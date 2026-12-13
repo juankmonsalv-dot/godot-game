@@ -4,6 +4,9 @@ extends Node2D
 ## items that appear in the arena, which starts the next floor.
 ## Boss floors pay double and offer one more item, one of them rare.
 ## Floors loop when the list ends. Main scene (F5).
+## Enemies killed by the ship sometimes drop scrap (money) to pick up.
+## Items can multiply floor rewards and give extra items after a boss
+## (ItemInventory.money_multiplier, minerals_multiplier, boss_bonus_items).
 
 const SPAWN_MARGIN: float = 48.0
 
@@ -29,6 +32,7 @@ var _beat_boss: bool = false
 @onready var _reward_screen: RewardScreen = $RewardScreen
 @onready var _inventory: ItemInventory = $ItemInventory
 @onready var _item_offer: ItemOffer = $ItemOffer
+@onready var _scrap: ScrapField = $ScrapField
 
 
 func _ready() -> void:
@@ -39,6 +43,8 @@ func _ready() -> void:
 	_item_offer.item_chosen.connect(_on_item_chosen)
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.wave_cleared.connect(_on_wave_cleared)
+	_spawner.enemy_died.connect(_on_enemy_died)
+	_scrap.target = _player
 	_player.died.connect(_on_player_died)
 	_reward_screen.reward_claimed.connect(_on_reward_claimed)
 	_hud.bind(_player, _card_hand, _spawner)
@@ -85,7 +91,9 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 	_beat_boss = _get_floor_wave().has_boss()
 	var multiplier: int = boss_loot_multiplier if _beat_boss else 1
 	get_tree().paused = true
-	_reward_screen.show_reward(reward_pool, (10 + 5 * floor_number) * multiplier, (2 + floor_number) * multiplier, _rng)
+	var money: int = roundi(float((10 + 5 * floor_number) * multiplier) * _inventory.money_multiplier)
+	var minerals: int = roundi(float((2 + floor_number) * multiplier) * _inventory.minerals_multiplier)
+	_reward_screen.show_reward(reward_pool, money, minerals, _rng)
 
 
 func _on_reward_claimed(card: CardData, money: int, minerals: int) -> void:
@@ -103,6 +111,9 @@ func _offer_items() -> bool:
 		return false
 	var owned: Array[StringName] = _inventory.get_owned_ids()
 	var choices: Array[ItemData] = []
+	if _beat_boss and _inventory.boss_bonus_items > 0:
+		_grant_bonus_items(_inventory.boss_bonus_items, owned)
+		owned = _inventory.get_owned_ids()
 	if _beat_boss:
 		# Boss reward: one rare item (if any is left) plus the usual choice.
 		choices = item_pool.pick_random(1, _rng, owned, ItemData.Rarity.RARE)
@@ -117,6 +128,18 @@ func _offer_items() -> bool:
 	return true
 
 
+## Boss loot items: free random items, added straight to the inventory.
+func _grant_bonus_items(count: int, owned: Array[StringName]) -> void:
+	for item: ItemData in item_pool.pick_random(count, _rng, owned):
+		_inventory.add_item(item)
+		_hud.show_item_toast(item)
+
+
+func _on_enemy_died(_enemy_data: EnemyData, death_position: Vector2, killed_by_player: bool) -> void:
+	if killed_by_player:
+		_scrap.drop_from_kill(death_position)
+
+
 func _on_item_chosen(item: ItemData) -> void:
 	_inventory.add_item(item)
 	_hud.show_item_toast(item)
@@ -127,5 +150,6 @@ func _on_player_died() -> void:
 	_is_game_over = true
 	_spawner.stop_wave()
 	_item_offer.clear()
+	_scrap.clear()
 	_card_hand.end_floor()
 	_hud.show_game_over(GameState.floor_number)

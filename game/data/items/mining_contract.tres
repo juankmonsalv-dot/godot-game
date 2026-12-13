@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://systems/items/effects/loot_bonus_effect.gd" id="5_loot_bonus"]
+
+[sub_resource type="Resource" id="StatModifier_1"]
+script = ExtResource("2_stat")
+stat = &"max_hp"
+flat = -1.0
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("5_loot_bonus")
+minerals_multiplier = 1.5
+
+[resource]
+script = ExtResource("1_item")
+id = &"mining_contract"
+display_name = "Contrato minero"
+description = "+50 % de minerales en cada recompensa, pero −1 de vida máxima."
+rarity = 0
+color = Color(0.6, 0.9, 0.95, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([SubResource("StatModifier_1")])
+projectile_modifiers = Array[ExtResource("3_proj")]([])
+effects = Array[ExtResource("4_effect")]([SubResource("Effect_1")])

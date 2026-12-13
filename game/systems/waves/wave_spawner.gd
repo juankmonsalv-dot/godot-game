@@ -9,6 +9,8 @@ extends Node2D
 ## floor's health and speed multipliers.
 ## A floor can also bring a boss (WaveData.boss): it counts as one enemy, its
 ## minions count too, and defeating it ends the floor.
+## Items tune every floor through the factors below (slows, extra squads,
+## slower enemy bullets) and listen to enemy_spawned.
 
 signal wave_started(wave: WaveData)
 signal squad_spawned(squad: SquadData, position: Vector2)
@@ -16,6 +18,8 @@ signal enemy_died(enemy_data: EnemyData, position: Vector2, killed_by_player: bo
 signal wave_cleared(wave: WaveData)
 signal boss_spawned(boss: Boss)
 signal boss_defeated(boss_data: BossData, position: Vector2)
+## Every regular enemy that enters play (squads, splits, drops, minions).
+signal enemy_spawned(enemy: Enemy)
 
 const ENEMY_SCENE: PackedScene = preload("res://entities/enemies/enemy.tscn")
 const SPAWN_ATTEMPTS: int = 12
@@ -38,6 +42,25 @@ var is_running: bool = false
 ## The boss on the field, if any.
 var current_boss: Boss
 
+@export_group("Item effects")
+## Extra speed factor for regular enemies (EMP slows them). Changing it also
+## changes the enemies already in play.
+@export var enemy_speed_factor: float = 1.0:
+	set(value):
+		enemy_speed_factor = maxf(0.0, value)
+		for enemy: Enemy in get_active_enemies():
+			enemy.set_speed_factor(enemy_speed_factor)
+## Wait before an enemy's first shot is multiplied by this (Sabotage = 2).
+@export var first_shot_delay_factor: float = 1.0
+## Chance that each squad comes with a second copy of itself (Gamble = 0.5).
+@export_range(0.0, 1.0) var extra_squad_chance: float = 0.0
+## Speed of every enemy bullet, bosses included (Inverted gravity = 0.8).
+@export var enemy_projectile_speed_factor: float = 1.0:
+	set(value):
+		enemy_projectile_speed_factor = maxf(0.0, value)
+		if _projectiles != null:
+			_projectiles.speed_factor = enemy_projectile_speed_factor
+
 var _target: Node2D
 var _pool: Array[Enemy] = []
 var _elapsed: float = 0.0
@@ -56,6 +79,7 @@ func _ready() -> void:
 		_rng.randomize()
 	_projectiles = EnemyProjectilePool.new()
 	_projectiles.name = &"EnemyProjectiles"
+	_projectiles.speed_factor = enemy_projectile_speed_factor
 	add_child(_projectiles)
 	for i: int in prewarm_count:
 		_pool.append(_create_enemy())
@@ -78,7 +102,8 @@ func start_wave(wave: WaveData, target: Node2D) -> void:
 	_projectiles.reserve(reserve)
 	# Enemies too: carriers and mine layers push late floors past the prewarm,
 	# and creating them mid-fight stutters. Done once, before the first squad.
-	_reserve_enemies(mini(wave.get_total_enemies(), MAX_ENEMY_RESERVE))
+	var expected: float = float(wave.get_total_enemies()) * (1.0 + extra_squad_chance)
+	_reserve_enemies(mini(ceili(expected), MAX_ENEMY_RESERVE))
 	is_running = true
 	set_process(true)
 	wave_started.emit(wave)
@@ -96,6 +121,31 @@ func stop_wave() -> void:
 	_despawn_enemies()
 	alive_count = 0
 	_projectiles.clear()
+
+
+## Regular enemies in play right now (bosses not included). Builds an array:
+## for effects that run now and then, not every frame.
+func get_active_enemies() -> Array[Enemy]:
+	var enemies: Array[Enemy] = []
+	for child: Node in get_children():
+		var enemy: Enemy = child as Enemy
+		if enemy != null and enemy.is_active:
+			enemies.append(enemy)
+	return enemies
+
+
+## Hits every enemy in play, and the boss if `include_boss`, as if the player
+## shot them (kills count, leeches split). With `lethal` false it never takes
+## an enemy below 1 health. Radiation uses it.
+func damage_all_enemies(amount: int, include_boss: bool = true, lethal: bool = true) -> void:
+	if not is_running or amount <= 0:
+		return
+	for enemy: Enemy in get_active_enemies():
+		var hit: int = amount if lethal else mini(amount, enemy.health - 1)
+		if hit > 0:
+			enemy.take_damage(hit)
+	if include_boss and is_instance_valid(current_boss) and current_boss.is_fighting:
+		current_boss.apply_damage(amount)
 
 
 ## Enemy bullets currently in flight.
@@ -118,6 +168,8 @@ func _process(delta: float) -> void:
 			due = mini(spawn.times, int((_elapsed - spawn.start_time) / spawn.interval) + 1)
 		while _spawned_times[i] < due:
 			_spawn_squad(spawn.pick_squad(_rng))
+			if extra_squad_chance > 0.0 and _rng.randf() < extra_squad_chance:
+				_spawn_squad(spawn.pick_squad(_rng))
 			_spawned_times[i] += 1
 			_pending_squads -= 1
 	if _boss_pending and _elapsed >= current_wave.boss_start_time:
@@ -163,7 +215,12 @@ func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2) -> void:
 	enemy.move_bounds = spawn_bounds
 	enemy.activate(enemy_data, _target, spawn_position, _projectiles,
 			current_wave.enemy_health_multiplier, current_wave.enemy_speed_multiplier)
+	if enemy_speed_factor != 1.0:
+		enemy.set_speed_factor(enemy_speed_factor)
+	if first_shot_delay_factor != 1.0:
+		enemy.delay_first_shot(first_shot_delay_factor)
 	alive_count += 1
+	enemy_spawned.emit(enemy)
 
 
 ## A random point on the ring around the target, inside spawn_bounds if set.

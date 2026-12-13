@@ -33,10 +33,17 @@ var is_active: bool = false
 ## Enemies that are not CHASE or ORBIT stay inside this rect (global
 ## coordinates) so they never hide behind the arena walls. Empty = no limit.
 var move_bounds: Rect2 = Rect2()
+## Bounty target (item Cazarrecompensas): drawn with a gold ring. Cleared on activate.
+var is_marked: bool = false:
+	set(value):
+		is_marked = value
+		queue_redraw()
 
 var _target: Node2D
 var _projectiles: EnemyProjectilePool
 var _speed_scale: float = 1.0
+## Speed from the floor, before temporary slows (set_speed_factor).
+var _base_speed_scale: float = 1.0
 var _age: float = 0.0
 var _orbit_angle: float = 0.0
 var _orbit_radius: float = 0.0
@@ -83,7 +90,9 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	max_health = maxi(1, ceili(float(data.max_health) * health_scale))
 	health = max_health
 	shield = data.shield_max
+	_base_speed_scale = speed_scale
 	_speed_scale = speed_scale
+	is_marked = false
 	_target = target
 	_projectiles = projectiles
 	global_position = spawn_position
@@ -130,6 +139,23 @@ func take_damage(amount: int) -> void:
 	health -= amount
 	if health <= 0:
 		_die(true)
+
+
+## Multiplies current and max health (at least 1). Floor effects use it right
+## after the enemy appears.
+func scale_health(factor: float) -> void:
+	max_health = maxi(1, ceili(float(max_health) * factor))
+	health = mini(max_health, maxi(1, ceili(float(health) * factor)))
+
+
+## Temporary slow or haste on top of the floor's speed (1 = normal).
+func set_speed_factor(factor: float) -> void:
+	_speed_scale = _base_speed_scale * factor
+
+
+## Stretches the wait before the first shot (2 = twice as long).
+func delay_first_shot(factor: float) -> void:
+	_fire_cooldown *= factor
 
 
 ## Heals up to the health it appeared with. Healers call this through the spawner.
@@ -378,6 +404,9 @@ func _draw() -> void:
 			draw_rect(Rect2(Vector2(-r * 0.5, -r * 0.3), Vector2(r, r * 0.6)), data.color.darkened(0.6))
 		EnemyData.Look.MEDIC:
 			draw_circle(Vector2.ZERO, r * 0.25, Color.WHITE)
+	if is_marked:
+		draw_arc(Vector2.ZERO, r * 1.8, 0.0, TAU, 24, Color(1.0, 0.85, 0.2), 3.0)
+		draw_circle(Vector2.ZERO, r * 0.3, Color(1.0, 0.85, 0.2))
 	if data.shield_max > 0 and shield > 0:
 		var fraction: float = float(shield) / float(data.shield_max)
 		draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)

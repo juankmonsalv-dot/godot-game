@@ -98,3 +98,11 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 Orden de un piso: cartel «Piso N» (1,5 s) → `CardHand.start_floor()` + `WaveSpawner.start_wave()` → `wave_cleared` → `CardHand.end_floor()`, pausa y recompensa → `GameState.add_loot()` + `advance_floor()` → `ItemOffer.offer()` de 2 objetos (sin pausa) → la nave recoge uno → siguiente piso. Si no quedan objetos por ofrecer, se pasa directo al siguiente piso. Los pisos se repiten en bucle cuando se acaba la lista. Si la nave muere: pantalla de fin y Enter recarga la escena.
 Dinero por piso: 10 + 5 × piso; minerales: 2 + piso.
 Pisos de jefe (`WaveData.boss`): el cartel dice «Piso N / Jefe: nombre»; al vencerlo, dinero y minerales ×2 (`boss_loot_multiplier`) y la oferta trae 3 objetos, uno raro si queda alguno.
+
+## Chatarra y efectos de piso (objetos de economía)
+- `ScrapField` (`game/entities/scrap/scrap_field.gd`, nodo `ScrapField` en `run.tscn`): `target`, `drop_chance`, `lifetime`, `pickup_radius`, `magnet`, `value_multiplier`. `drop_from_kill(position)`, `drop(position, count)`, `clear()`, `get_count()` → `signal collected(amount)`. Al recoger llama a `GameState.add_loot(amount, 0)`. Las piezas viven en arrays y las dibuja un solo nodo: nunca crea nodos.
+- La partida llama `drop_from_kill` en cada `enemy_died` con `killed_by_player`.
+- `ItemInventory`: export `scrap_field`; `money_multiplier`, `minerals_multiplier` (la partida multiplica la recompensa del piso) y `boss_bonus_items` (objetos gratis al vencer a un jefe).
+- `WaveSpawner`, factores que cambian los objetos: `enemy_speed_factor` (también a los enemigos ya activos), `first_shot_delay_factor`, `extra_squad_chance` (copia extra de cada escuadrón; la reserva de enemigos la tiene en cuenta), `enemy_projectile_speed_factor` (→ `EnemyProjectilePool.speed_factor`, jefes incluidos). `get_active_enemies()`, `damage_all_enemies(amount, include_boss, lethal)`. `signal enemy_spawned(enemy)` para cada enemigo normal que entra en juego; los de un escuadrón se emiten antes que su `squad_spawned`.
+- `Enemy`: `scale_health(factor)`, `set_speed_factor(factor)`, `delay_first_shot(factor)`, `is_marked` (anillo dorado; se limpia en `activate`).
+- Los scripts con `class_name` buscan `GameState` por ruta (`/root/GameState`) y no por su nombre: en las pruebas `-s` se compilan antes de que existan los autoloads.
