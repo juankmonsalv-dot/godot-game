@@ -1,9 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://tests/boss_sandbox/boss_sandbox.gd" id="1_sandbox"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
-[ext_resource type="Resource" path="res://data/waves/floor_05.tres" id="3_leech"]
-[ext_resource type="Resource" path="res://data/waves/floor_06.tres" id="4_fortress"]
+[ext_resource type="Resource" path="res://data/waves/floor_07.tres" id="3_leech"]
+[ext_resource type="Resource" path="res://data/waves/floor_14.tres" id="4_fortress"]
+[ext_resource type="Resource" path="res://data/waves/floor_20.tres" id="9_elite"]
 [ext_resource type="Script" path="res://levels/run/arena.gd" id="5_arena"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="6_player"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawner.gd" id="7_spawner"]
@@ -11,7 +12,7 @@
 
 [node name="BossSandbox" type="Node2D"]
 script = ExtResource("1_sandbox")
-bosses = Array[ExtResource("2_wave")]([ExtResource("3_leech"), ExtResource("4_fortress")])
+bosses = Array[ExtResource("2_wave")]([ExtResource("3_leech"), ExtResource("4_fortress"), ExtResource("9_elite")])
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("5_arena")
@@ -54,4 +55,4 @@ offset_bottom = -16.0
 grow_vertical = 0
 modulate = Color(1, 1, 1, 0.6)
 theme_override_font_sizes/font_size = 14
-text = "1 Sanguijuela madre · 2 Fortaleza torreta · K quitar 10 % al jefe · H reparar la nave · WASD + ratón + clic"
+text = "1 Sanguijuela madre · 2 Fortaleza torreta · 3 Fortaleza reforzada · K quitar 10 % al jefe · H reparar la nave · WASD + ratón + clic"

@@ -1,6 +1,6 @@
 extends Node2D
 ## Boss sandbox (F6): fight one boss at a time with the real ship.
-## 1 = Sanguijuela madre · 2 = Fortaleza torreta · K = 10 % damage to the boss
+## 1 = Sanguijuela madre · 2 = Fortaleza torreta · 3 = Fortaleza reforzada · K = 10 % damage to the boss
 ## · H = repair the ship. Test-only keys, not part of the game controls.
 
 const SPAWN_MARGIN: float = 48.0
@@ -17,7 +17,7 @@ const SPAWN_MARGIN: float = 48.0
 func _ready() -> void:
 	_spawner.spawn_bounds = _arena.get_bounds().grow(-SPAWN_MARGIN)
 	_spawner.boss_spawned.connect(_boss_bar.show_boss)
-	_spawner.wave_cleared.connect(func(_w: WaveData) -> void: _status.text = "¡Jefe derrotado! Pulsa 1 o 2 para otro.")
+	_spawner.wave_cleared.connect(func(_w: WaveData) -> void: _status.text = "¡Jefe derrotado! Pulsa 1, 2 o 3 para otro.")
 	_player.hp_changed.connect(_on_hp_changed)
 	_start(0)
 
@@ -31,6 +31,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_start(0)
 		KEY_2:
 			_start(1)
+		KEY_3:
+			_start(2)
 		KEY_K:
 			_hurt_boss()
 		KEY_H:
@@ -58,6 +60,6 @@ func _hurt_boss() -> void:
 
 func _on_hp_changed(hp: int, max_hp: int) -> void:
 	if hp <= 0:
-		_status.text = "Nave destruida: pulsa H para reparar y 1 o 2 para reintentar."
+		_status.text = "Nave destruida: pulsa H para reparar y 1, 2 o 3 para reintentar."
 	else:
 		_status.text = "Casco %d/%d" % [hp, max_hp]

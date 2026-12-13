@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SquadData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/squad_data.gd" id="1_squad"]
+[ext_resource type="Script" path="res://systems/waves/squad_member.gd" id="2_member"]
+[ext_resource type="Resource" path="res://data/enemies/blinker.tres" id="3_blinker"]
+[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="4_chaser"]
+
+[sub_resource type="Resource" id="member_1"]
+script = ExtResource("2_member")
+enemy = ExtResource("3_blinker")
+count = 4
+
+[sub_resource type="Resource" id="member_2"]
+script = ExtResource("2_member")
+enemy = ExtResource("4_chaser")
+count = 2
+
+[resource]
+script = ExtResource("1_squad")
+id = &"blinker_ambush"
+display_name = "Emboscada: 4 parpadeadores + 2 perseguidores"
+members = Array[ExtResource("2_member")]([SubResource("member_1"), SubResource("member_2")])
+spread = 140.0

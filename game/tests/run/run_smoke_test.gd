@@ -4,13 +4,17 @@ extends SceneTree
 ## Run: godot --headless --path game -s res://tests/run/run_smoke_test.gd
 
 const TARGET_FLOOR: int = 5
-const MAX_FRAMES: int = 8000
+const MAX_FRAMES: int = 12000
+## Real floors send squads for about a minute: play them 10 times faster.
+const TIME_SCALE: float = 10.0
 
 var _frames: int = 0
 var _rewards_seen: int = 0
 
 
 func _initialize() -> void:
+	Engine.time_scale = TIME_SCALE
+	Engine.max_physics_steps_per_frame = 16
 	change_scene_to_file("res://levels/run/run.tscn")
 
 
@@ -26,7 +30,7 @@ func _process(_delta: float) -> bool:
 	var player: Player = run.get_node("Player")
 	var item_offer: ItemOffer = run.get_node("ItemOffer")
 	var inventory: ItemInventory = run.get_node("ItemInventory")
-	if _frames % 20 == 0 and spawner.is_running:
+	if _frames % 4 == 0 and spawner.is_running:
 		for child: Node in spawner.get_children():
 			var enemy: Enemy = child as Enemy
 			if enemy != null and enemy.is_active:

@@ -57,10 +57,11 @@ func _start_floor() -> void:
 		push_error("Run: no floors assigned")
 		return
 	var wave: WaveData = _get_floor_wave()
+	var title: String = "Etapa %d · Piso %d" % [wave.stage, GameState.floor_number]
 	if wave.has_boss():
-		_hud.show_banner("Piso %d\nJefe: %s" % [GameState.floor_number, wave.boss.display_name])
+		_hud.show_banner("%s\nJefe: %s" % [title, wave.boss.display_name])
 	else:
-		_hud.show_banner("Piso %d" % GameState.floor_number)
+		_hud.show_banner(title)
 	await get_tree().create_timer(floor_start_delay).timeout
 	if _is_game_over:
 		return

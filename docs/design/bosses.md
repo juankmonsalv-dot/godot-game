@@ -11,7 +11,7 @@ Un jefe es el enemigo principal de un piso. Todo su balance vive en `game/data/b
 - **Recompensa especial:** el doble de dinero y minerales, y 3 objetos para elegir en vez de 2, uno de ellos raro (si quedan raros sin tener).
 - Choca: tocar al jefe quita 2 de casco (`contact_damage`), con la invulnerabilidad normal de la nave.
 
-## Sanguijuela madre (`mother_leech.tres`, piso 5)
+## Sanguijuela madre (`mother_leech.tres`, piso 7, fin de la etapa 1)
 Una sanguijuela enorme que se divide al perder vida.
 | Fase | Vida | Cuerpos |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Una sanguijuela enorme que se divide al perder vida.
 - **Crías:** cada 8 s uno de los cuerpos brilla 1 s (anillo del color de las crías) y suelta 3 crías de sanguijuela (`leechling`), que cuentan para el piso.
 - Vida total 240. Además, desde el segundo 20 llega una pareja de sanguijuelas cada 20 s.
 
-## Fortaleza torreta (`fortress.tres`, piso 6)
+## Fortaleza torreta (`fortress.tres`, piso 14, fin de la etapa 2; `fortress_elite.tres` en el piso 20)
 Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
 - Vida = núcleo (200) + 4 torretas (100 cada una) = 600.
 - **Escudo:** mientras quede una torreta, el núcleo para las balas pero no recibe daño.
@@ -32,7 +32,8 @@ Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
 - **Espiral:** un anillo avisa 1 s; luego la estación gira rápido 3 s y cada torreta dispara hacia fuera, dibujando brazos en espiral.
 - **Núcleo expuesto:** sin torretas cae el escudo y el núcleo dispara solo: abanicos de 9 balas más anchos y una espiral de 5 brazos.
 - Las fases de la fortaleza están en 67 % y 34 % para que coincidan con «la mitad de las torretas destruidas» y «núcleo expuesto».
-- En el piso salen tríos de perseguidores cada 10 s desde el segundo 8, para obligar a moverse.
+- En el piso salen escuadrones al azar (perseguidores, bombarderos o parpadeadores) cada 10 s desde el segundo 8, para obligar a moverse.
+- **Fortaleza reforzada** (piso 20, provisional hasta tener un tercer jefe): 6 torretas, 1330 de vida, fases al 63 % y 26 % (alineadas con las torretas) y cada fase un 35 % más rápida.
 
 ## Crear o ajustar un jefe
 - **Ajustar:** abre el `.tres` de `game/data/bosses/` en el inspector y cambia valores.
@@ -40,5 +41,5 @@ Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
 - **Jefe nuevo:** necesita código (Gameplay): un script que extienda `Boss`, sus piezas (`BossPart`) y sus datos (extienden `BossData`). Ver `docs/architecture/contracts.md`.
 
 ## Cómo probarlos
-- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, K = quitar 10 % al jefe, H = reparar la nave.
-- En la partida (F5) son los pisos 5 y 6.
+- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Fortaleza reforzada, K = quitar 10 % al jefe, H = reparar la nave.
+- En la partida (F5) son los pisos 7, 14 y 20.

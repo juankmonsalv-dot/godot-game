@@ -6,6 +6,8 @@ enum Behavior {
 	CHASE,   ## Flies straight at the target (optionally weaving side to side).
 	ORBIT,   ## Circles the target while slowly closing in.
 	RANGED,  ## Keeps its distance, strafes and shoots at the target.
+	DASH,    ## Closes in, stops to mark a line, then charges along it.
+	BLINK,   ## Drifts closer and teleports next to the target (warned on the floor).
 }
 
 ## Placeholder art, independent of the behavior.
@@ -14,6 +16,11 @@ enum Look {
 	DIAMOND,  ## Rhombus.
 	BLOB,     ## Soft elongated blob (leeches).
 	TURRET,   ## Hexagon with a barrel; glows while charging a shot.
+	RAM,      ## Arrowhead (chargers).
+	BOMB,     ## Round shell with a hot core.
+	MINE,     ## Spiky star that pulses.
+	CARRIER,  ## Big octagon with a hangar.
+	MEDIC,    ## Cross.
 }
 
 @export var id: StringName = &"enemy"
@@ -58,6 +65,65 @@ enum Look {
 @export_range(0.1, 10.0) var projectile_lifetime: float = 3.0
 @export var projectile_color: Color = Color(1.0, 0.55, 0.2)
 
+## Fires along the line it locked when the windup started, and draws that
+## line while charging (snipers). Off = aims at the target when it fires.
+@export var aim_line: bool = false
+## Bullets go out evenly in every direction instead of at the target.
+@export var ring_pattern: bool = false
+## Ring pattern only: each shot turns by this much (spirals).
+@export_range(-180.0, 180.0) var spin_degrees_per_shot: float = 0.0
+
+@export_group("Dash")
+## Starts the windup when the target is closer than this (pixels).
+@export_range(0.0, 2000.0) var dash_range: float = 320.0
+## Seconds it stands still showing the line before charging.
+@export_range(0.0, 5.0) var dash_windup: float = 0.6
+@export_range(0.0, 3000.0) var dash_speed: float = 900.0
+## Length of the charge (pixels). It also stops at the arena edge.
+@export_range(0.0, 3000.0) var dash_distance: float = 420.0
+## Seconds it drifts slowly after a charge.
+@export_range(0.0, 10.0) var dash_recover: float = 0.8
+
+@export_group("Blink")
+## Seconds between teleports (the windup is part of it).
+@export_range(0.5, 30.0) var blink_interval: float = 3.0
+## Seconds the destination is marked before it appears there.
+@export_range(0.0, 5.0) var blink_windup: float = 0.6
+## It appears this far from the target (pixels).
+@export_range(0.0, 2000.0) var blink_distance: float = 160.0
+
+@export_group("Shield")
+## Shield points absorb damage before health. 0 = no shield.
+@export_range(0, 1000) var shield_max: int = 0
+## Seconds without being hit before the shield starts to recharge.
+@export_range(0.0, 30.0) var shield_regen_delay: float = 2.0
+## Shield points recovered per second while recharging.
+@export_range(0.0, 100.0) var shield_regen_rate: float = 4.0
+
+@export_group("Spawn")
+## Every spawn_interval it drops spawn_count of these where it is (mines,
+## escorts). They count for the wave. Empty = none.
+@export var spawn_enemy: EnemyData
+@export_range(0.1, 60.0) var spawn_interval: float = 4.0
+@export_range(1, 16) var spawn_count: int = 1
+## Most it drops in its whole life (0 = no limit).
+@export_range(0, 200) var spawn_limit: int = 0
+
+@export_group("Heal")
+## Every heal_interval it heals other enemies within heal_radius. 0 = never.
+@export_range(0, 100) var heal_amount: int = 0
+@export_range(0.1, 30.0) var heal_interval: float = 2.5
+@export_range(0.0, 2000.0) var heal_radius: float = 220.0
+
+@export_group("Death burst")
+## Bullets it releases in a ring when the player kills it. 0 = none.
+@export_range(0, 64) var death_burst_count: int = 0
+@export_range(10.0, 3000.0) var death_burst_speed: float = 240.0
+
+@export_group("Lifetime")
+## Seconds until it vanishes on its own (not a kill). 0 = forever.
+@export_range(0.0, 300.0) var lifetime: float = 0.0
+
 @export_group("Split")
 ## When the player kills it, these appear where it died. Empty = no split.
 ## Must be a different type (a type that splits into itself is ignored).
@@ -71,3 +137,11 @@ func splits() -> bool:
 
 func is_ranged() -> bool:
 	return behavior == Behavior.RANGED
+
+
+func spawns_enemies() -> bool:
+	return spawn_enemy != null and spawn_enemy != self
+
+
+func heals() -> bool:
+	return heal_amount > 0 and heal_radius > 0.0

@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="WaveData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
+[ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://systems/waves/squad_data.gd" id="3_squad"]
+[ext_resource type="Resource" path="res://data/squads/chaser_swarm.tres" id="4_chaser_swarm"]
+[ext_resource type="Resource" path="res://data/squads/spiral_cross.tres" id="5_spiral_cross"]
+[ext_resource type="Resource" path="res://data/squads/charger_line.tres" id="6_charger_line"]
+[ext_resource type="Resource" path="res://data/squads/chaos.tres" id="7_chaos"]
+[ext_resource type="Resource" path="res://data/squads/medic_squad.tres" id="8_medic_squad"]
+[ext_resource type="Resource" path="res://data/squads/leech_nest.tres" id="9_leech_nest"]
+[ext_resource type="Resource" path="res://data/squads/carrier_fleet.tres" id="10_carrier_fleet"]
+[ext_resource type="Resource" path="res://data/squads/warden_wall.tres" id="11_warden_wall"]
+
+[sub_resource type="Resource" id="spawn_1"]
+script = ExtResource("2_spawn")
+squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_swarm")])
+start_time = 0.0
+times = 6
+interval = 11.0
+
+[sub_resource type="Resource" id="spawn_2"]
+script = ExtResource("2_spawn")
+squad_options = Array[ExtResource("3_squad")]([ExtResource("5_spiral_cross")])
+start_time = 8.0
+times = 1
+interval = 0.0
+
+[sub_resource type="Resource" id="spawn_3"]
+script = ExtResource("2_spawn")
+squad_options = Array[ExtResource("3_squad")]([ExtResource("6_charger_line"), ExtResource("7_chaos")])
+start_time = 12.0
+times = 6
+interval = 8.0
+
+[sub_resource type="Resource" id="spawn_4"]
+script = ExtResource("2_spawn")
+squad_options = Array[ExtResource("3_squad")]([ExtResource("8_medic_squad"), ExtResource("9_leech_nest")])
+start_time = 20.0
+times = 3
+interval = 15.0
+
+[sub_resource type="Resource" id="spawn_5"]
+script = ExtResource("2_spawn")
+squad_options = Array[ExtResource("3_squad")]([ExtResource("10_carrier_fleet"), ExtResource("11_warden_wall")])
+start_time = 30.0
+times = 2
+interval = 20.0
+
+[resource]
+script = ExtResource("1_wave")
+display_name = "Piso 17: Remolino"
+stage = 3
+enemy_health_multiplier = 2.0
+enemy_speed_multiplier = 1.12
+spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4"), SubResource("spawn_5")])
+projectile_reserve = 160
