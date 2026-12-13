@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="PackedScene" path="res://entities/player/weapons/laser_beam.tscn" id="4_scene"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"beam_emitter"
+display_name = "Láser continuo"
+description = "Cambias las balas por un rayo que quema a todos los enemigos que toca mientras disparas. Atraviesa enemigos, se para en las paredes."
+rarity = 2
+color = Color(1.0, 0.3, 0.55, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([])
+attachments = Array[PackedScene]([ExtResource("4_scene")])

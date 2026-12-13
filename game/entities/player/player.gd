@@ -15,6 +15,10 @@ const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_proj
 const MIN_ATTACK_SPEED: float = 0.1
 ## Spread used when a shot has several bullets but no modifier sets one.
 const DEFAULT_SPREAD_DEGREES: float = 8.0
+## Side distance between parallel barrels.
+const BARREL_SPACING: float = 14.0
+## Size multiplier of a charged shot (its damage comes from ProjectileStats).
+const CHARGED_SIZE_MULTIPLIER: float = 1.8
 # Input actions are defined in project.godot (see docs/architecture/contracts.md).
 const ACTION_UP: StringName = &"move_up"
 const ACTION_DOWN: StringName = &"move_down"
@@ -46,12 +50,18 @@ var hp: int = max_hp
 var is_dead: bool = false
 ## Permanent bullet changes (from items). Use add/remove_projectile_modifier().
 var projectile_modifiers: Array[ProjectileModifier] = []
+## False while something else is the weapon (the laser): clicking fires no bullets.
+var bullet_weapon_enabled: bool = true
 ## Called in order before a hit lands: func(amount: int) -> int returns the
 ## damage left. Items use it to block or soften hits (shield, last spark).
 var damage_filters: Array[Callable] = []
 
 var _fire_cooldown: float = 0.0
 var _invulnerable_left: float = 0.0
+## Seconds since the last shot (charged shots).
+var _idle_time: float = 0.0
+## Sum of every modifier's charge_time, kept up to date by add/remove.
+var _charge_time: float = 0.0
 
 @onready var _muzzle: Marker2D = $Muzzle
 @onready var _body: Node2D = $Body
@@ -106,10 +116,13 @@ func heal(amount: int) -> void:
 func add_projectile_modifier(modifier: ProjectileModifier) -> void:
 	if modifier != null:
 		projectile_modifiers.append(modifier)
+		_charge_time += modifier.charge_time
 
 
 func remove_projectile_modifier(modifier: ProjectileModifier) -> void:
-	projectile_modifiers.erase(modifier)
+	if projectile_modifiers.has(modifier):
+		projectile_modifiers.erase(modifier)
+		_charge_time -= modifier.charge_time
 
 
 ## What the next shot will fire: ship stats with every modifier applied.
@@ -132,6 +145,36 @@ func get_projectile_stats() -> ProjectileStats:
 	return stats
 
 
+## Where each bullet of one volley starts and flies: origin = spawn point,
+## x axis = direction. Barrels side by side, each fanning stats.count bullets
+## around the aim; with rear_shot every one is mirrored through the ship.
+## The laser uses it too, so every bullet item shapes its beams the same way.
+func get_volley(stats: ProjectileStats) -> Array[Transform2D]:
+	var volley: Array[Transform2D] = []
+	var muzzle: Vector2 = _muzzle.global_position
+	var side: Vector2 = Vector2.from_angle(global_rotation + PI * 0.5)
+	var step: float = deg_to_rad(stats.spread_degrees)
+	var barrels: int = maxi(1, stats.barrels)
+	for barrel: int in barrels:
+		var origin: Vector2 = muzzle + side * BARREL_SPACING * (barrel - (barrels - 1) * 0.5)
+		var angle: float = global_rotation - step * (stats.count - 1) * 0.5
+		for i: int in stats.count:
+			volley.append(Transform2D(angle, origin))
+			angle += step
+	if stats.rear_shot:
+		var center: Vector2 = global_position
+		for i: int in volley.size():
+			var front: Transform2D = volley[i]
+			volley.append(Transform2D(front.get_rotation() + PI, center * 2.0 - front.origin))
+	return volley
+
+
+## True when the next shot will be charged (an item gives charge_time and
+## the ship has not shot for that long).
+func is_shot_charged() -> bool:
+	return _charge_time > 0.0 and _idle_time >= _charge_time and bullet_weapon_enabled
+
+
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN)
 	velocity = velocity.move_toward(direction * move_speed, acceleration * delta)
@@ -140,7 +183,8 @@ func _move(delta: float) -> void:
 
 func _update_shooting(delta: float) -> void:
 	_fire_cooldown -= delta
-	if not Input.is_action_pressed(ACTION_SHOOT):
+	_idle_time += delta
+	if not bullet_weapon_enabled or not Input.is_action_pressed(ACTION_SHOOT):
 		# Idle: be ready to fire at once, but never bank extra shots.
 		_fire_cooldown = maxf(_fire_cooldown, 0.0)
 		return
@@ -154,17 +198,18 @@ func _update_shooting(delta: float) -> void:
 		_fire_cooldown += interval
 
 
-## Fires one volley: stats.count bullets fanned evenly around the aim.
+## Fires one volley (see get_volley). A charged shot hits harder and is bigger.
 func _shoot() -> void:
 	var stats: ProjectileStats = get_projectile_stats()
+	if is_shot_charged():
+		stats.damage = maxi(1, roundi(stats.damage * stats.charge_damage_multiplier))
+		stats.size *= CHARGED_SIZE_MULTIPLIER
+	_idle_time = 0.0
 	var parent: Node = projectile_parent if projectile_parent else get_tree().current_scene
-	var step: float = deg_to_rad(stats.spread_degrees)
-	var angle: float = global_rotation - step * (stats.count - 1) * 0.5
-	for i: int in stats.count:
+	for shot: Transform2D in get_volley(stats):
 		var projectile: PlayerProjectile = PROJECTILE_SCENE.instantiate() as PlayerProjectile
-		projectile.setup_with_stats(_muzzle.global_position, Vector2.from_angle(angle), stats)
+		projectile.setup_with_stats(shot.origin, shot.x, stats)
 		parent.add_child(projectile)
-		angle += step
 	shot_fired.emit()
 
 

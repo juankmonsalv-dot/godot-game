@@ -13,6 +13,8 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var color: Color = Color(0.4, 1.0, 0.8)
 @export var stat_modifiers: Array[StatModifier] = []
 @export var projectile_modifiers: Array[ProjectileModifier] = []
+## Scenes added as children of the ship (weapons with their own logic: laser, drones).
+@export var attachments: Array[PackedScene] = []
 ## Effects with their own logic (shield, card synergies...). The inventory
 ## attaches them, see ItemEffect.
 @export var effects: Array[ItemEffect] = []
@@ -24,3 +26,5 @@ func apply_to(player: Player) -> void:
 		modifier.apply(player)
 	for modifier: ProjectileModifier in projectile_modifiers:
 		player.add_projectile_modifier(modifier)
+	for scene: PackedScene in attachments:
+		player.add_child(scene.instantiate())
