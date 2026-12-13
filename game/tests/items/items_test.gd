@@ -119,7 +119,7 @@ func _test_catalog() -> void:
 	for entry: Variant in ITEM_POOL.items:
 		# Typed loop over a preloaded resource's array does not parse in -s scripts.
 		var item: ItemData = entry
-		var has_effect: bool = not item.stat_modifiers.is_empty() or not item.projectile_modifiers.is_empty()
+		var has_effect: bool = not item.stat_modifiers.is_empty() or not item.projectile_modifiers.is_empty() or not item.effects.is_empty()
 		if item.id == &"" or ids.has(item.id) or item.display_name.is_empty() or item.description.is_empty() or not has_effect:
 			valid = false
 			push_error("bad item: %s" % item.id)
