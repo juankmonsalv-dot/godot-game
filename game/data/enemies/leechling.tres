@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"leechling"
+behavior = 0
+look = 2
+max_health = 1
+speed = 175.0
+contact_damage = 1
+radius = 9.0
+color = Color(0.7, 1, 0.45, 1)
+weave_amplitude = 18.0
+weave_frequency = 2.5

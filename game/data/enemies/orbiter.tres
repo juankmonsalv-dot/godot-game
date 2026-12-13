@@ -6,6 +6,7 @@
 script = ExtResource("1_data")
 id = &"orbiter"
 behavior = 1
+look = 1
 max_health = 3
 speed = 220.0
 contact_damage = 2

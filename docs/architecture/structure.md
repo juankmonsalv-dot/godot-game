@@ -8,7 +8,7 @@ game/
 ├── autoload/                Game (flujo) y GameState (piso, dinero, minerales)
 ├── entities/
 │   ├── player/              Nave (player) y su bala (player_projectile)
-│   └── enemies/             Enemigo genérico (enemy) y su tipo de datos (EnemyData)
+│   └── enemies/             Enemigo genérico (enemy), su tipo de datos (EnemyData) y balas enemigas (enemy_projectile + pool)
 ├── systems/                 Reglas sin escena propia
 │   ├── waves/               WaveSpawner + tipos de datos SquadData, SquadMember, WaveData, WaveSpawn
 │   └── cards/               Mano, mazo, mejoras temporales y efectos de carta
@@ -19,7 +19,7 @@ game/
 │   ├── cards/               Vista de una carta (se usa en el HUD y en la recompensa)
 │   └── menus/reward/        Pantalla de recompensa
 ├── data/                    Balance en .tres, sin código (Diseño)
-│   ├── enemies/             Tipos de enemigo: chaser, orbiter
+│   ├── enemies/             Tipos de enemigo: chaser, orbiter, leech, leechling, turret, scatter_turret
 │   ├── squads/              Catálogo de escuadrones: «3 perseguidores», «2 perseguidores + 1 orbitador»…
 │   ├── waves/               Pisos: qué escuadrones salen y cuándo
 │   └── cards/               Cartas, mazo inicial y grupo de recompensas
@@ -28,7 +28,8 @@ game/
     ├── player_test/         Escena: nave contra dianas (F6)
     ├── wave_test/           Escena: nave contra los pisos, sin cartas (F6)
     ├── cards_test/          Escena: cartas y recompensa con la nave real (F6)
-    ├── gameplay/            Prueba automática: movimiento, paredes, cadencia, balas, aparición
+    ├── gameplay/            Pruebas automáticas: básicos (movimiento, paredes, cadencia, balas, aparición)
+    │                        y habilidades de enemigos (división, torretas, balas enemigas)
     └── run/                 Prueba automática: partida completa de punta a punta
 ```
 
@@ -47,6 +48,7 @@ game/
 Desde la raíz del repositorio, con Godot 4.3:
 ```
 godot --headless --path game -s res://tests/gameplay/gameplay_basics_test.gd
+godot --headless --path game -s res://tests/gameplay/enemy_abilities_test.gd
 godot --headless --path game -s res://tests/run/run_smoke_test.gd
 ```
-Las dos terminan con código 0 si todo va bien. Pásalas antes de abrir un PR que toque nave, enemigos, oleadas o la partida.
+Las tres terminan con código 0 si todo va bien. Pásalas antes de abrir un PR que toque nave, enemigos, oleadas o la partida.
