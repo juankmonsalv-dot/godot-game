@@ -1,0 +1,56 @@
+extends SceneTree
+## Plays the MVP run on its own: clears waves, plays cards, picks rewards
+## and finally destroys the ship. Exits with code 1 if the flow breaks.
+## Run: godot --headless --path game -s res://tests/run/run_smoke_test.gd
+
+const TARGET_FLOOR: int = 5
+const MAX_FRAMES: int = 8000
+
+var _frames: int = 0
+var _rewards_seen: int = 0
+
+
+func _initialize() -> void:
+	change_scene_to_file("res://levels/run/run.tscn")
+
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	var run: Node = current_scene
+	if run == null:
+		return false
+	var game_state: Node = root.get_node("GameState")
+	var spawner: WaveSpawner = run.get_node("WaveSpawner")
+	var hand: CardHand = run.get_node("CardHand")
+	var reward: RewardScreen = run.get_node("RewardScreen")
+	var player: Player = run.get_node("Player")
+	if _frames % 20 == 0 and spawner.is_running:
+		for child: Node in spawner.get_children():
+			var enemy: Enemy = child as Enemy
+			if enemy != null and enemy.is_active:
+				enemy.take_damage(999)
+		hand.energy = hand.max_energy
+		if not hand.play_slot(0):
+			return _fail("could not play a card")
+	if reward.visible and _frames % 10 == 0:
+		if not paused:
+			return _fail("game should be paused on the reward screen")
+		_rewards_seen += 1
+		reward.get_node("%Choices").get_child(0).emit_signal(&"pressed")
+	if game_state.get(&"floor_number") == TARGET_FLOOR and not player.is_dead:
+		player.invulnerability_time = 0.0
+		player.take_damage(player.hp)
+	if player.is_dead and _frames % 30 == 0:
+		if not run.get_node("RunHud/GameOver").visible:
+			return _fail("game over screen not shown")
+		print("OK: %d rewards, deck %d cards, money %d" % [_rewards_seen, hand.collection.size(), game_state.get(&"money")])
+		return true
+	if _frames > MAX_FRAMES:
+		return _fail("timed out on floor %d" % game_state.get(&"floor_number"))
+	return false
+
+
+func _fail(reason: String) -> bool:
+	push_error("Run smoke test failed: " + reason)
+	quit(1)
+	return true
