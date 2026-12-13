@@ -9,6 +9,8 @@ const PROJECTILE_SCENE: PackedScene = preload("res://entities/enemies/enemy_proj
 @export var prewarm_count: int = 48
 
 var active_count: int = 0
+## Every bullet flies this much faster (items can slow them, e.g. 0.8).
+var speed_factor: float = 1.0
 
 var _free: Array[EnemyProjectile] = []
 
@@ -28,7 +30,7 @@ func reserve(count: int) -> void:
 func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color) -> void:
 	var projectile: EnemyProjectile = _free.pop_back() if not _free.is_empty() else _create()
 	active_count += 1
-	projectile.launch(start_position, direction, speed, damage, lifetime, color)
+	projectile.launch(start_position, direction, speed * speed_factor, damage, lifetime, color)
 
 
 ## Removes every bullet in flight (end of a wave, game over).

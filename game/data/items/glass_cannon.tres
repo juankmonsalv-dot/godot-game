@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="StatModifier_1"]
+script = ExtResource("2_stat")
+stat = &"max_hp"
+percent = -0.5
+
+[sub_resource type="Resource" id="ProjectileModifier_1"]
+script = ExtResource("3_proj")
+damage_multiplier = 2.0
+
+[resource]
+script = ExtResource("1_item")
+id = &"glass_cannon"
+display_name = "Cañón de cristal"
+description = "Tus balas hacen el doble de daño, pero pierdes la mitad de tu vida máxima."
+rarity = 2
+color = Color(0.75, 0.95, 1.0, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([SubResource("StatModifier_1")])
+projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("ProjectileModifier_1")])
+effects = Array[ExtResource("4_effect")]([])

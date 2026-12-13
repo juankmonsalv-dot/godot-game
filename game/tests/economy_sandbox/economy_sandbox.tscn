@@ -1,0 +1,19 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://tests/economy_sandbox/economy_sandbox.gd" id="1_sandbox"]
+[ext_resource type="PackedScene" path="res://levels/run/run.tscn" id="2_run"]
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/items/scrap_magnet.tres" id="i1_scrap_magnet"]
+[ext_resource type="Resource" path="res://data/items/bounty_hunter.tres" id="i2_bounty_hunter"]
+[ext_resource type="Resource" path="res://data/items/compound_interest.tres" id="i3_compound_interest"]
+[ext_resource type="Resource" path="res://data/items/emp_pulse.tres" id="i4_emp_pulse"]
+[ext_resource type="Resource" path="res://data/items/radiation.tres" id="i5_radiation"]
+[ext_resource type="Resource" path="res://data/items/fear.tres" id="i6_fear"]
+[ext_resource type="Resource" path="res://data/items/inverted_gravity.tres" id="i7_inverted_gravity"]
+[ext_resource type="Resource" path="res://data/items/sabotage.tres" id="i8_sabotage"]
+
+[node name="EconomySandbox" type="Node"]
+script = ExtResource("1_sandbox")
+starting_items = Array[ExtResource("3_item")]([ExtResource("i1_scrap_magnet"), ExtResource("i2_bounty_hunter"), ExtResource("i3_compound_interest"), ExtResource("i4_emp_pulse"), ExtResource("i5_radiation"), ExtResource("i6_fear"), ExtResource("i7_inverted_gravity"), ExtResource("i8_sabotage")])
+
+[node name="Run" parent="." instance=ExtResource("2_run")]

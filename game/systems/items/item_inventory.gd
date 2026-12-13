@@ -9,6 +9,14 @@ signal item_added(item: ItemData)
 @export var card_hand: CardHand
 ## Optional: item effects that react to floors and kills need it.
 @export var spawner: WaveSpawner
+## Optional: economy effects (magnet, bounties, scrap value) need it.
+@export var scrap_field: ScrapField
+
+## Floor rewards are multiplied by these (run.gd reads them). Items change them.
+var money_multiplier: float = 1.0
+var minerals_multiplier: float = 1.0
+## Extra random items given for free after beating a boss.
+var boss_bonus_items: int = 0
 
 var items: Array[ItemData] = []
 

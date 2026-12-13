@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/items/item_pool.tres" id="14_items"]
 [ext_resource type="Script" path="res://systems/items/item_inventory.gd" id="15_inventory"]
 [ext_resource type="Script" path="res://systems/items/item_offer.gd" id="16_offer"]
+[ext_resource type="Script" path="res://entities/scrap/scrap_field.gd" id="17_scrap"]
 
 [node name="Run" type="Node2D"]
 script = ExtResource("1_run")
@@ -45,6 +46,9 @@ script = ExtResource("7_arena")
 
 [node name="ItemOffer" type="Node2D" parent="."]
 script = ExtResource("16_offer")
+
+[node name="ScrapField" type="Node2D" parent="."]
+script = ExtResource("17_scrap")
 
 [node name="Projectiles" type="Node2D" parent="."]
 
@@ -63,11 +67,12 @@ script = ExtResource("10_hand")
 starter_deck = ExtResource("11_deck")
 auto_start = false
 
-[node name="ItemInventory" type="Node" parent="." node_paths=PackedStringArray("player", "card_hand", "spawner")]
+[node name="ItemInventory" type="Node" parent="." node_paths=PackedStringArray("player", "card_hand", "spawner", "scrap_field")]
 script = ExtResource("15_inventory")
 player = NodePath("../Player")
 card_hand = NodePath("../CardHand")
 spawner = NodePath("../WaveSpawner")
+scrap_field = NodePath("../ScrapField")
 
 [node name="RunHud" parent="." instance=ExtResource("12_hud")]
 

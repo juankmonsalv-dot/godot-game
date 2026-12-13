@@ -1,0 +1,142 @@
+class_name ScrapField
+extends Node2D
+## Scrap (money) that enemies drop when the player kills them. The ship
+## collects a piece by flying over it; with a magnet every piece flies to it.
+## All pieces live in packed arrays and are drawn by this one node, so a
+## burst of drops never creates nodes.
+
+## Money collected, after value_multiplier.
+signal collected(amount: int)
+
+const COIN_SIZE: float = 5.0
+const SCATTER_SPEED: float = 160.0
+const FRICTION: float = 6.0
+## Pieces start to blink this many seconds before they vanish.
+const BLINK_TIME: float = 2.0
+const COLOR := Color(1.0, 0.82, 0.25)
+
+## Who collects the pieces (the ship).
+@export var target: Node2D
+## Chance that an enemy killed by the player drops one piece.
+@export_range(0.0, 1.0) var drop_chance: float = 0.35
+## Seconds a piece stays on the floor before vanishing.
+@export var lifetime: float = 9.0
+@export var pickup_radius: float = 34.0
+## Items: pieces fly to the target from anywhere (Imán de chatarra).
+@export var magnet: bool = false
+@export var magnet_acceleration: float = 2600.0
+@export var magnet_max_speed: float = 900.0
+## Items: each piece is worth this much money (Apuesta doubles it).
+@export var value_multiplier: float = 1.0
+
+var _positions := PackedVector2Array()
+var _velocities := PackedVector2Array()
+var _ages := PackedFloat32Array()
+var _rng := RandomNumberGenerator.new()
+var _carry: float = 0.0
+
+
+func _ready() -> void:
+	_rng.randomize()
+	set_process(false)
+
+
+## Pieces on the floor right now.
+func get_count() -> int:
+	return _positions.size()
+
+
+## Rolls drop_chance and drops one piece at `at` if it hits.
+func drop_from_kill(at: Vector2) -> void:
+	if _rng.randf() < drop_chance:
+		drop(at, 1)
+
+
+## Drops `count` pieces scattered around `at` (global coordinates).
+func drop(at: Vector2, count: int) -> void:
+	for i: int in count:
+		_positions.append(at)
+		var speed: float = SCATTER_SPEED * (0.3 + 0.7 * _rng.randf()) * (1.0 if count == 1 else 1.6)
+		_velocities.append(Vector2.from_angle(_rng.randf() * TAU) * speed)
+		_ages.append(0.0)
+	set_process(true)
+
+
+## Removes every piece without collecting it.
+func clear() -> void:
+	_positions.clear()
+	_velocities.clear()
+	_ages.clear()
+	set_process(false)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	var has_target: bool = is_instance_valid(target) and target.is_visible_in_tree()
+	var target_position: Vector2 = target.global_position if has_target else Vector2.ZERO
+	var radius_squared: float = pickup_radius * pickup_radius
+	var picked: int = 0
+	var i: int = 0
+	while i < _positions.size():
+		var position_i: Vector2 = _positions[i]
+		var velocity: Vector2 = _velocities[i]
+		var age: float = _ages[i] + delta
+		if has_target and magnet:
+			var pull: Vector2 = position_i.direction_to(target_position) * magnet_acceleration * delta
+			velocity = (velocity + pull).limit_length(magnet_max_speed)
+		else:
+			velocity = velocity.lerp(Vector2.ZERO, minf(1.0, FRICTION * delta))
+		position_i += velocity * delta
+		if has_target and position_i.distance_squared_to(target_position) <= radius_squared:
+			picked += 1
+			_remove(i)
+			continue
+		# The magnet keeps pieces alive until they arrive.
+		if age >= lifetime and not (has_target and magnet):
+			_remove(i)
+			continue
+		_positions[i] = position_i
+		_velocities[i] = velocity
+		_ages[i] = age
+		i += 1
+	if picked > 0:
+		_collect(picked)
+	if _positions.is_empty():
+		set_process(false)
+	queue_redraw()
+
+
+func _remove(index: int) -> void:
+	# Swap with the last one: order does not matter and nothing shifts.
+	var last: int = _positions.size() - 1
+	_positions[index] = _positions[last]
+	_velocities[index] = _velocities[last]
+	_ages[index] = _ages[last]
+	_positions.resize(last)
+	_velocities.resize(last)
+	_ages.resize(last)
+
+
+func _collect(pieces: int) -> void:
+	# Fractions carry over so ×1.5 still pays the right amount over time.
+	_carry += float(pieces) * value_multiplier
+	var amount: int = int(_carry)
+	_carry -= float(amount)
+	if amount > 0:
+		# Looked up by path: class_name scripts are compiled before autoloads
+		# exist in test scripts (-s), so the GameState identifier is not used.
+		var game_state: Node = get_node_or_null(^"/root/GameState")
+		if game_state != null:
+			game_state.call(&"add_loot", amount, 0)
+		collected.emit(amount)
+
+
+func _draw() -> void:
+	var s: float = COIN_SIZE
+	for i: int in _positions.size():
+		var color: Color = COLOR
+		var left: float = lifetime - _ages[i]
+		if left < BLINK_TIME and not magnet and fmod(left, 0.25) < 0.1:
+			color.a = 0.25
+		var p: Vector2 = to_local(_positions[i])
+		draw_colored_polygon(PackedVector2Array([p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0), p + Vector2(0, -s)]), color)

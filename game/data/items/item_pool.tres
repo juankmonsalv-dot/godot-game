@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemPool" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="ItemPool" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://systems/items/item_pool.gd" id="2_pool"]
@@ -9,7 +9,20 @@
 [ext_resource type="Resource" path="res://data/items/heavy_caliber.tres" id="7_heavy_caliber"]
 [ext_resource type="Resource" path="res://data/items/split_prism.tres" id="8_split_prism"]
 [ext_resource type="Resource" path="res://data/items/shrapnel_core.tres" id="9_shrapnel_core"]
+[ext_resource type="Resource" path="res://data/items/scrap_magnet.tres" id="e01_scrap_magnet"]
+[ext_resource type="Resource" path="res://data/items/mining_contract.tres" id="e02_mining_contract"]
+[ext_resource type="Resource" path="res://data/items/compound_interest.tres" id="e03_compound_interest"]
+[ext_resource type="Resource" path="res://data/items/boss_loot.tres" id="e04_boss_loot"]
+[ext_resource type="Resource" path="res://data/items/emp_pulse.tres" id="e05_emp_pulse"]
+[ext_resource type="Resource" path="res://data/items/radiation.tres" id="e06_radiation"]
+[ext_resource type="Resource" path="res://data/items/fear.tres" id="e07_fear"]
+[ext_resource type="Resource" path="res://data/items/inverted_gravity.tres" id="e08_inverted_gravity"]
+[ext_resource type="Resource" path="res://data/items/sabotage.tres" id="e09_sabotage"]
+[ext_resource type="Resource" path="res://data/items/glass_cannon.tres" id="e10_glass_cannon"]
+[ext_resource type="Resource" path="res://data/items/frenzy.tres" id="e11_frenzy"]
+[ext_resource type="Resource" path="res://data/items/gamble.tres" id="e12_gamble"]
+[ext_resource type="Resource" path="res://data/items/bounty_hunter.tres" id="e13_bounty_hunter"]
 
 [resource]
 script = ExtResource("2_pool")
-items = Array[ExtResource("1_item")]([ExtResource("3_tungsten_tip"), ExtResource("4_rail_coil"), ExtResource("5_hair_trigger"), ExtResource("6_seeker_chip"), ExtResource("7_heavy_caliber"), ExtResource("8_split_prism"), ExtResource("9_shrapnel_core")])
+items = Array[ExtResource("1_item")]([ExtResource("3_tungsten_tip"), ExtResource("4_rail_coil"), ExtResource("5_hair_trigger"), ExtResource("6_seeker_chip"), ExtResource("7_heavy_caliber"), ExtResource("8_split_prism"), ExtResource("9_shrapnel_core"), ExtResource("e01_scrap_magnet"), ExtResource("e02_mining_contract"), ExtResource("e03_compound_interest"), ExtResource("e04_boss_loot"), ExtResource("e05_emp_pulse"), ExtResource("e06_radiation"), ExtResource("e07_fear"), ExtResource("e08_inverted_gravity"), ExtResource("e09_sabotage"), ExtResource("e10_glass_cannon"), ExtResource("e11_frenzy"), ExtResource("e12_gamble"), ExtResource("e13_bounty_hunter")])
