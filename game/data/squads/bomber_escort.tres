@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SquadData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/squad_data.gd" id="1_squad"]
+[ext_resource type="Script" path="res://systems/waves/squad_member.gd" id="2_member"]
+[ext_resource type="Resource" path="res://data/enemies/bomber.tres" id="3_bomber"]
+[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="4_chaser"]
+
+[sub_resource type="Resource" id="member_1"]
+script = ExtResource("2_member")
+enemy = ExtResource("3_bomber")
+count = 2
+
+[sub_resource type="Resource" id="member_2"]
+script = ExtResource("2_member")
+enemy = ExtResource("4_chaser")
+count = 3
+
+[resource]
+script = ExtResource("1_squad")
+id = &"bomber_escort"
+display_name = "Bombarderos escoltados: 2 bombarderos + 3 perseguidores"
+members = Array[ExtResource("2_member")]([SubResource("member_1"), SubResource("member_2")])
+spread = 80.0

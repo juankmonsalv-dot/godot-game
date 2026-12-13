@@ -4,12 +4,21 @@ extends Resource
 ## New floors are new .tres files in game/data/waves/, no code needed.
 
 @export var display_name: String = "Floor"
+## Stage of the run (1, 2, 3). Shown on the floor banner.
+@export_range(1, 9) var stage: int = 1
+## Every regular enemy of this floor appears with this much health (rounded up)
+## and moves this much faster. Bosses keep their own numbers.
+@export_range(0.1, 10.0) var enemy_health_multiplier: float = 1.0
+@export_range(0.1, 5.0) var enemy_speed_multiplier: float = 1.0
 @export var spawns: Array[WaveSpawn] = []
 ## Boss of this floor (empty = none). Defeating it clears the floor: its
 ## minions and any squad still to come are removed.
 @export var boss: BossData
 ## Seconds after the wave starts when the boss begins to appear.
 @export_range(0.0, 300.0) var boss_start_time: float = 0.0
+## Enemy bullets created when the floor starts, so dense patterns (spiral
+## turrets) never create nodes mid-fight. A boss can ask for more.
+@export_range(0, 1000) var projectile_reserve: int = 0
 ## Squads appear on a ring around the target between these distances (pixels).
 @export var spawn_radius_min: float = 450.0
 @export var spawn_radius_max: float = 600.0
@@ -29,7 +38,7 @@ func get_total_enemies() -> int:
 func get_total_squads() -> int:
 	var total: int = 0
 	for spawn: WaveSpawn in spawns:
-		if spawn.squad != null and spawn.squad.get_size() > 0:
+		if spawn.has_squads():
 			total += spawn.times
 	return total
 

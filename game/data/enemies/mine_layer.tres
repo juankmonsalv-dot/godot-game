@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/enemies/mine.tres" id="2_spawn"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"mine_layer"
+behavior = 1
+look = 0
+max_health = 3
+speed = 170.0
+contact_damage = 1
+radius = 15.0
+color = Color(1, 0.9, 0.3, 1)
+orbit_angular_speed = 0.9
+orbit_close_in_speed = 0.0
+spawn_enemy = ExtResource("2_spawn")
+spawn_interval = 1.6
+spawn_count = 1
+spawn_limit = 10

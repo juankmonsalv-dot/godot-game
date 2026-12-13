@@ -53,10 +53,15 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 
 ## Oleadas (`game/systems/waves/`)
 - Datos: `EnemyData` (un tipo de enemigo) → `SquadData` (escuadrón con nombre: lista de `SquadMember` = enemigo + cantidad) → `WaveData` (un piso: lista de `WaveSpawn` = escuadrón + `start_time` + `times` + `interval`).
+- `WaveSpawn.squad_options`: si no está vacío, cada salida elige uno al azar (`pick_squad(rng)`); `get_choices()`, `has_squads()`. `get_total_enemies()` da la media si hay opciones.
+- `WaveData.stage` (1-3, sale en el cartel), `enemy_health_multiplier` y `enemy_speed_multiplier` (para enemigos normales, no jefes), `projectile_reserve` (balas creadas al empezar el piso).
 - `WaveSpawner.start_wave(wave: WaveData, target: Node2D)`, `stop_wave()`, `spawn_bounds: Rect2` (zona donde pueden aparecer).
 - Señales: `wave_started(wave)`, `squad_spawned(squad, position)`, `enemy_died(enemy_data, position, killed_by_player)`, `wave_cleared(wave)`.
 - Enemigo (`Enemy`, `Area2D` capa 2, máscara 1): al tocar la nave llama su `take_damage(contact_damage)` y desaparece (`killed_by_player = false`). Mientras está en el pool su forma de colisión está desactivada.
-- Comportamientos de `EnemyData`: `CHASE`, `ORBIT`, `RANGED` (mantiene distancia y dispara). Los `RANGED` no salen de `spawn_bounds`.
+- Comportamientos de `EnemyData`: `CHASE`, `ORBIT`, `RANGED` (mantiene distancia y dispara), `DASH` (avisa y embiste), `BLINK` (avisa y se teletransporta). `RANGED`, `DASH` y `BLINK` no salen de `spawn_bounds`.
+- `Enemy.activate(data, target, position, projectiles, health_scale, speed_scale)`; `max_health`, `shield`, `heal(amount)`.
+- Habilidades que necesitan a otros enemigos van por señales que atiende el `WaveSpawner` (diferido, nunca en mitad de un paso de física): `spawn_requested(enemy_data, count, center)` (minas, perseguidores de la nodriza; cuentan en `alive_count`) y `heal_requested(source, center, radius, amount)` (cura a los enemigos activos del radio, menos a quien cura).
+- Estallido al morir (`death_burst_count`) y vida limitada (`lifetime`, muere con `killed_by_player = false`) los resuelve el propio `Enemy`.
 - División: si `EnemyData.splits()`, al morir por el jugador el spawner suelta `split_count` enemigos `split_into` en ese punto **antes** de emitir `enemy_died`; cuentan en `alive_count` y `wave_cleared` los espera.
 - Balas enemigas: en pool dentro del `WaveSpawner` (`EnemyProjectilePool`); `get_projectile_count()` dice cuántas vuelan. Se borran al emitir `wave_cleared` y en `stop_wave()`.
 

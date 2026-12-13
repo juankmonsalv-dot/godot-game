@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"warden"
+behavior = 0
+look = 1
+max_health = 4
+speed = 75.0
+contact_damage = 2
+radius = 20.0
+color = Color(0.55, 0.7, 1, 1)
+shield_max = 6
+shield_regen_delay = 1.5
+shield_regen_rate = 6.0

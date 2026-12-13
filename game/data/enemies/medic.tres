@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"medic"
+behavior = 2
+look = 8
+max_health = 3
+speed = 100.0
+contact_damage = 1
+radius = 13.0
+color = Color(0.4, 1, 0.6, 1)
+preferred_distance = 330.0
+distance_tolerance = 80.0
+strafe_speed = 70.0
+fire_range = 0.0
+heal_amount = 2
+heal_interval = 2.5
+heal_radius = 240.0

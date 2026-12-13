@@ -10,7 +10,9 @@ const ENEMY_SCENE: PackedScene = preload("res://entities/enemies/enemy.tscn")
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_projectile.tscn")
 const CHASER: EnemyData = preload("res://data/enemies/chaser.tres")
 const FLOOR_01: WaveData = preload("res://data/waves/floor_01.tres")
-const FLOOR_03: WaveData = preload("res://data/waves/floor_03.tres")
+const CHASER_PACK: SquadData = preload("res://data/squads/chaser_pack.tres")
+const ESCORT: SquadData = preload("res://data/squads/escort.tres")
+const ORBITER_PAIR: SquadData = preload("res://data/squads/orbiter_pair.tres")
 
 var _failures: int = 0
 
@@ -141,6 +143,22 @@ func _test_spawn_positions() -> void:
 	world.free()
 
 
+## A short floor with fixed and random lines, like the real ones but quick.
+func _short_wave() -> WaveData:
+	var wave := WaveData.new()
+	var fixed := WaveSpawn.new()
+	fixed.squad = CHASER_PACK
+	fixed.times = 3
+	fixed.interval = 0.5
+	var random := WaveSpawn.new()
+	random.squad_options = [ESCORT, ORBITER_PAIR]
+	random.start_time = 0.5
+	random.times = 4
+	random.interval = 0.4
+	wave.spawns = [fixed, random]
+	return wave
+
+
 func _test_squads_spawn_whole() -> void:
 	var world: Node2D = _new_world()
 	var target := Node2D.new()
@@ -150,11 +168,13 @@ func _test_squads_spawn_whole() -> void:
 	world.add_child(spawner)
 	var squads: Array[int] = [0]
 	spawner.squad_spawned.connect(func(_s: SquadData, _p: Vector2) -> void: squads[0] += 1)
-	spawner.start_wave(FLOOR_03, target)
-	var expected_squads: int = FLOOR_03.get_total_squads()
-	var last_time: float = FLOOR_03.get_last_spawn_time()
-	await create_timer(last_time + 0.5).timeout
-	_check(squads[0] == expected_squads, "floor 3 drops all its squads (%d of %d)" % [squads[0], expected_squads])
-	_check(spawner.alive_count == FLOOR_03.get_total_enemies(), "floor 3 spawns %d enemies (expected %d)" % [spawner.alive_count, FLOOR_03.get_total_enemies()])
+	var spawned_size: Array[int] = [0]
+	spawner.squad_spawned.connect(func(s: SquadData, _p: Vector2) -> void: spawned_size[0] += s.get_size())
+	var wave: WaveData = _short_wave()
+	spawner.start_wave(wave, target)
+	var expected_squads: int = wave.get_total_squads()
+	await create_timer(wave.get_last_spawn_time() + 0.5).timeout
+	_check(squads[0] == expected_squads, "a floor drops all its squads (%d of %d)" % [squads[0], expected_squads])
+	_check(spawner.alive_count == spawned_size[0], "every squad arrives whole (%d alive, %d spawned)" % [spawner.alive_count, spawned_size[0]])
 	spawner.stop_wave()
 	world.free()

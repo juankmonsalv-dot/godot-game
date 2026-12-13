@@ -113,10 +113,10 @@ func _test_data() -> void:
 	_check(leech.get_tempo(2) > leech.get_tempo(1) and leech.get_tempo(1) > leech.get_tempo(0), "each phase is faster")
 	var fortress: FortressData = FORTRESS
 	_check(fortress.scene != null and leech.scene != null, "both bosses have a scene")
-	var wave: WaveData = load("res://data/waves/floor_05.tres")
-	_check(wave.has_boss() and wave.boss == MOTHER_LEECH, "floor 5 is the mother leech")
-	wave = load("res://data/waves/floor_06.tres")
-	_check(wave.has_boss() and wave.boss == FORTRESS, "floor 6 is the fortress")
+	var wave: WaveData = load("res://data/waves/floor_07.tres")
+	_check(wave.has_boss() and wave.boss == MOTHER_LEECH, "floor 7 (end of stage 1) is the mother leech")
+	wave = load("res://data/waves/floor_14.tres")
+	_check(wave.has_boss() and wave.boss == FORTRESS, "floor 14 (end of stage 2) is the fortress")
 
 
 func _test_rare_items() -> void:

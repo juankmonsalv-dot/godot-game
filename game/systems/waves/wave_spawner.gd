@@ -4,7 +4,9 @@ extends Node2D
 ## on a ring around the target, and the spawner reports when the wave is cleared.
 ## Enemies and their bullets are pooled: created once and reused, never freed
 ## during play. Enemies whose data splits (leeches) drop their children where
-## they die; the children count towards the same wave.
+## they die; the children count towards the same wave. So do the mines and
+## escorts that some enemies drop while alive. Each enemy appears with the
+## floor's health and speed multipliers.
 ## A floor can also bring a boss (WaveData.boss): it counts as one enemy, its
 ## minions count too, and defeating it ends the floor.
 
@@ -68,8 +70,10 @@ func start_wave(wave: WaveData, target: Node2D) -> void:
 	_pending_squads = wave.get_total_squads()
 	alive_count = 0
 	_boss_pending = wave.has_boss()
+	var reserve: int = wave.projectile_reserve
 	if _boss_pending:
-		_projectiles.reserve(wave.boss.projectile_reserve)
+		reserve = maxi(reserve, wave.boss.projectile_reserve)
+	_projectiles.reserve(reserve)
 	is_running = true
 	set_process(true)
 	wave_started.emit(wave)
@@ -99,7 +103,7 @@ func _process(delta: float) -> void:
 	var spawns: Array[WaveSpawn] = current_wave.spawns
 	for i: int in spawns.size():
 		var spawn: WaveSpawn = spawns[i]
-		if spawn.squad == null or spawn.squad.get_size() == 0:
+		if not spawn.has_squads():
 			continue
 		if _spawned_times[i] >= spawn.times or _elapsed < spawn.start_time:
 			continue
@@ -107,7 +111,7 @@ func _process(delta: float) -> void:
 		if spawn.interval > 0.0:
 			due = mini(spawn.times, int((_elapsed - spawn.start_time) / spawn.interval) + 1)
 		while _spawned_times[i] < due:
-			_spawn_squad(spawn.squad)
+			_spawn_squad(spawn.pick_squad(_rng))
 			_spawned_times[i] += 1
 			_pending_squads -= 1
 	if _boss_pending and _elapsed >= current_wave.boss_start_time:
@@ -151,7 +155,8 @@ func _spawn_boss(boss_data: BossData) -> void:
 func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2) -> void:
 	var enemy: Enemy = _pool.pop_back() if not _pool.is_empty() else _create_enemy()
 	enemy.move_bounds = spawn_bounds
-	enemy.activate(enemy_data, _target, spawn_position, _projectiles)
+	enemy.activate(enemy_data, _target, spawn_position, _projectiles,
+			current_wave.enemy_health_multiplier, current_wave.enemy_speed_multiplier)
 	alive_count += 1
 
 
@@ -182,6 +187,8 @@ func _create_enemy() -> Enemy:
 	var enemy: Enemy = ENEMY_SCENE.instantiate() as Enemy
 	add_child(enemy)
 	enemy.died.connect(_on_enemy_died)
+	enemy.spawn_requested.connect(_on_enemy_spawn_requested)
+	enemy.heal_requested.connect(_on_enemy_heal_requested)
 	return enemy
 
 
@@ -209,6 +216,30 @@ func _spawn_ring(enemy_data: EnemyData, count: int, center: Vector2, radius: flo
 	for i: int in count:
 		var offset: Vector2 = Vector2.from_angle(start_angle + TAU * float(i) / float(count)) * radius
 		_spawn_enemy(enemy_data, _clamp_to_bounds(center + offset))
+
+
+## Carriers and mine layers: deferred, the enemy asks during a physics step.
+func _on_enemy_spawn_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:
+	if enemy_data != null and count > 0:
+		_spawn_from_enemy.call_deferred(enemy_data, count, center)
+
+
+func _spawn_from_enemy(enemy_data: EnemyData, count: int, center: Vector2) -> void:
+	if not is_running:
+		return
+	if count == 1:
+		_spawn_enemy(enemy_data, _clamp_to_bounds(center))
+	else:
+		_spawn_ring(enemy_data, count, center, enemy_data.radius * 2.5)
+
+
+func _on_enemy_heal_requested(source: Enemy, center: Vector2, radius: float, amount: int) -> void:
+	var radius_squared: float = radius * radius
+	for child: Node in get_children():
+		var enemy: Enemy = child as Enemy
+		if enemy != null and enemy != source and enemy.is_active \
+				and enemy.global_position.distance_squared_to(center) <= radius_squared:
+			enemy.heal(amount)
 
 
 func _on_minions_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:

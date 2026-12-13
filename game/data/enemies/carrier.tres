@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="2_spawn"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"carrier"
+behavior = 2
+look = 7
+max_health = 14
+speed = 45.0
+contact_damage = 3
+radius = 30.0
+color = Color(0.85, 0.35, 1, 1)
+preferred_distance = 500.0
+distance_tolerance = 120.0
+strafe_speed = 25.0
+fire_range = 0.0
+spawn_enemy = ExtResource("2_spawn")
+spawn_interval = 4.0
+spawn_count = 3
+spawn_limit = 15
