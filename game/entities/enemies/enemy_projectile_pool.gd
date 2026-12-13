@@ -18,6 +18,13 @@ func _ready() -> void:
 		_free.append(_create())
 
 
+## Makes sure at least `count` bullets exist, so a dense pattern (a boss)
+## never creates nodes mid-fight.
+func reserve(count: int) -> void:
+	while _free.size() + active_count < count:
+		_free.append(_create())
+
+
 func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color) -> void:
 	var projectile: EnemyProjectile = _free.pop_back() if not _free.is_empty() else _create()
 	active_count += 1

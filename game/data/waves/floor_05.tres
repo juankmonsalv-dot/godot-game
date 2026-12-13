@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WaveData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
+[ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
+[ext_resource type="Resource" path="res://data/bosses/mother_leech.tres" id="3_boss"]
+[ext_resource type="Resource" path="res://data/squads/leech_pair.tres" id="4_leech_pair"]
+
+[sub_resource type="Resource" id="spawn_1"]
+script = ExtResource("2_spawn")
+squad = ExtResource("4_leech_pair")
+start_time = 20.0
+times = 3
+interval = 20.0
+
+[resource]
+script = ExtResource("1_wave")
+display_name = "Piso 5: Sanguijuela madre"
+spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1")])
+boss = ExtResource("3_boss")
+boss_start_time = 0.0

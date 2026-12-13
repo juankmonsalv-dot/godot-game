@@ -2,6 +2,7 @@ extends Node2D
 ## MVP run: the ship fights one wave per floor, plays cards with Q/E/R,
 ## picks a card reward after each wave, then flies into one of the passive
 ## items that appear in the arena, which starts the next floor.
+## Boss floors pay double and offer one more item, one of them rare.
 ## Floors loop when the list ends. Main scene (F5).
 
 const SPAWN_MARGIN: float = 48.0
@@ -13,9 +14,12 @@ const SPAWN_MARGIN: float = 48.0
 @export var items_per_offer: int = 2
 ## Seconds between picking a reward and the next wave.
 @export var floor_start_delay: float = 1.5
+## Loot multiplier after beating a boss.
+@export var boss_loot_multiplier: int = 2
 
 var _rng := RandomNumberGenerator.new()
 var _is_game_over: bool = false
+var _beat_boss: bool = false
 
 @onready var _arena: Arena = $Arena
 @onready var _player: Player = $Player
@@ -52,13 +56,20 @@ func _start_floor() -> void:
 	if floors.is_empty():
 		push_error("Run: no floors assigned")
 		return
-	_hud.show_banner("Piso %d" % GameState.floor_number)
+	var wave: WaveData = _get_floor_wave()
+	if wave.has_boss():
+		_hud.show_banner("Piso %d\nJefe: %s" % [GameState.floor_number, wave.boss.display_name])
+	else:
+		_hud.show_banner("Piso %d" % GameState.floor_number)
 	await get_tree().create_timer(floor_start_delay).timeout
 	if _is_game_over:
 		return
-	var wave: WaveData = floors[(GameState.floor_number - 1) % floors.size()]
 	_card_hand.start_floor()
 	_spawner.start_wave(wave, _player)
+
+
+func _get_floor_wave() -> WaveData:
+	return floors[(GameState.floor_number - 1) % floors.size()]
 
 
 func _on_wave_started(_wave: WaveData) -> void:
@@ -70,8 +81,10 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 		return
 	_card_hand.end_floor()
 	var floor_number: int = GameState.floor_number
+	_beat_boss = _get_floor_wave().has_boss()
+	var multiplier: int = boss_loot_multiplier if _beat_boss else 1
 	get_tree().paused = true
-	_reward_screen.show_reward(reward_pool, 10 + 5 * floor_number, 2 + floor_number, _rng)
+	_reward_screen.show_reward(reward_pool, (10 + 5 * floor_number) * multiplier, (2 + floor_number) * multiplier, _rng)
 
 
 func _on_reward_claimed(card: CardData, money: int, minerals: int) -> void:
@@ -87,10 +100,18 @@ func _on_reward_claimed(card: CardData, money: int, minerals: int) -> void:
 func _offer_items() -> bool:
 	if item_pool == null or items_per_offer <= 0:
 		return false
-	var choices: Array[ItemData] = item_pool.pick_random(items_per_offer, _rng, _inventory.get_owned_ids())
+	var owned: Array[StringName] = _inventory.get_owned_ids()
+	var choices: Array[ItemData] = []
+	if _beat_boss:
+		# Boss reward: one rare item (if any is left) plus the usual choice.
+		choices = item_pool.pick_random(1, _rng, owned, ItemData.Rarity.RARE)
+		for item: ItemData in choices:
+			owned.append(item.id)
+	var count: int = items_per_offer + (1 if _beat_boss else 0) - choices.size()
+	choices.append_array(item_pool.pick_random(count, _rng, owned))
 	if choices.is_empty():
 		return false
-	_hud.show_banner("Recoge un objeto")
+	_hud.show_banner("Recompensa del jefe: recoge un objeto" if _beat_boss else "Recoge un objeto")
 	_item_offer.offer(choices, _player.global_position)
 	return true
 

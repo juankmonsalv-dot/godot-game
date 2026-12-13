@@ -5,9 +5,18 @@ extends Resource
 
 @export var display_name: String = "Floor"
 @export var spawns: Array[WaveSpawn] = []
+## Boss of this floor (empty = none). Defeating it clears the floor: its
+## minions and any squad still to come are removed.
+@export var boss: BossData
+## Seconds after the wave starts when the boss begins to appear.
+@export_range(0.0, 300.0) var boss_start_time: float = 0.0
 ## Squads appear on a ring around the target between these distances (pixels).
 @export var spawn_radius_min: float = 450.0
 @export var spawn_radius_max: float = 600.0
+
+
+func has_boss() -> bool:
+	return boss != null and boss.scene != null
 
 
 func get_total_enemies() -> int:
