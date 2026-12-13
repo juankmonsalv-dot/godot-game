@@ -1,0 +1,198 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://tests/player_test/test_dummy.gd" id="2_dummy"]
+[ext_resource type="Script" path="res://tests/items_sandbox/items_sandbox.gd" id="3_sandbox"]
+[ext_resource type="Resource" path="res://data/items/item_pool.tres" id="4_pool"]
+[ext_resource type="Script" path="res://levels/run/arena.gd" id="5_arena"]
+[ext_resource type="Script" path="res://systems/items/item_inventory.gd" id="6_inventory"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dummy"]
+radius = 20.0
+
+[node name="ItemsSandbox" type="Node2D"]
+script = ExtResource("3_sandbox")
+item_pool = ExtResource("4_pool")
+
+[node name="Arena" type="Node2D" parent="."]
+script = ExtResource("5_arena")
+size = Vector2(2000, 1400)
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="Dummies" type="Node2D" parent="."]
+
+[node name="Dummy1" type="CharacterBody2D" parent="Dummies"]
+position = Vector2(600, -60)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_dummy")
+
+[node name="Body" type="Polygon2D" parent="Dummies/Dummy1"]
+color = Color(1, 0.35, 0.35, 1)
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dummies/Dummy1"]
+shape = SubResource("CircleShape2D_dummy")
+
+[node name="Label" type="Label" parent="Dummies/Dummy1"]
+offset_left = -20.0
+offset_top = -48.0
+offset_right = 20.0
+offset_bottom = -25.0
+text = "0"
+horizontal_alignment = 1
+
+[node name="Dummy2" type="CharacterBody2D" parent="Dummies"]
+position = Vector2(700, -60)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_dummy")
+
+[node name="Body" type="Polygon2D" parent="Dummies/Dummy2"]
+color = Color(1, 0.35, 0.35, 1)
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dummies/Dummy2"]
+shape = SubResource("CircleShape2D_dummy")
+
+[node name="Label" type="Label" parent="Dummies/Dummy2"]
+offset_left = -20.0
+offset_top = -48.0
+offset_right = 20.0
+offset_bottom = -25.0
+text = "0"
+horizontal_alignment = 1
+
+[node name="Dummy3" type="CharacterBody2D" parent="Dummies"]
+position = Vector2(800, -60)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_dummy")
+
+[node name="Body" type="Polygon2D" parent="Dummies/Dummy3"]
+color = Color(1, 0.35, 0.35, 1)
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dummies/Dummy3"]
+shape = SubResource("CircleShape2D_dummy")
+
+[node name="Label" type="Label" parent="Dummies/Dummy3"]
+offset_left = -20.0
+offset_top = -48.0
+offset_right = 20.0
+offset_bottom = -25.0
+text = "0"
+horizontal_alignment = 1
+
+[node name="Dummy4" type="CharacterBody2D" parent="Dummies"]
+position = Vector2(900, -60)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_dummy")
+
+[node name="Body" type="Polygon2D" parent="Dummies/Dummy4"]
+color = Color(1, 0.35, 0.35, 1)
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dummies/Dummy4"]
+shape = SubResource("CircleShape2D_dummy")
+
+[node name="Label" type="Label" parent="Dummies/Dummy4"]
+offset_left = -20.0
+offset_top = -48.0
+offset_right = 20.0
+offset_bottom = -25.0
+text = "0"
+horizontal_alignment = 1
+
+[node name="Dummy5" type="CharacterBody2D" parent="Dummies"]
+position = Vector2(650, 180)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_dummy")
+
+[node name="Body" type="Polygon2D" parent="Dummies/Dummy5"]
+color = Color(1, 0.35, 0.35, 1)
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dummies/Dummy5"]
+shape = SubResource("CircleShape2D_dummy")
+
+[node name="Label" type="Label" parent="Dummies/Dummy5"]
+offset_left = -20.0
+offset_top = -48.0
+offset_right = 20.0
+offset_bottom = -25.0
+text = "0"
+horizontal_alignment = 1
+
+[node name="Dummy6" type="CharacterBody2D" parent="Dummies"]
+position = Vector2(-620, -200)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_dummy")
+
+[node name="Body" type="Polygon2D" parent="Dummies/Dummy6"]
+color = Color(1, 0.35, 0.35, 1)
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dummies/Dummy6"]
+shape = SubResource("CircleShape2D_dummy")
+
+[node name="Label" type="Label" parent="Dummies/Dummy6"]
+offset_left = -20.0
+offset_top = -48.0
+offset_right = 20.0
+offset_bottom = -25.0
+text = "0"
+horizontal_alignment = 1
+
+[node name="Dummy7" type="CharacterBody2D" parent="Dummies"]
+position = Vector2(-560, 240)
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("2_dummy")
+
+[node name="Body" type="Polygon2D" parent="Dummies/Dummy7"]
+color = Color(1, 0.35, 0.35, 1)
+polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Dummies/Dummy7"]
+shape = SubResource("CircleShape2D_dummy")
+
+[node name="Label" type="Label" parent="Dummies/Dummy7"]
+offset_left = -20.0
+offset_top = -48.0
+offset_right = 20.0
+offset_bottom = -25.0
+text = "0"
+horizontal_alignment = 1
+
+[node name="Player" parent="." node_paths=PackedStringArray("projectile_parent") instance=ExtResource("1_player")]
+projectile_parent = NodePath("../Projectiles")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+ignore_rotation = true
+
+[node name="ItemInventory" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("6_inventory")
+player = NodePath("../Player")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="InfoLabel" type="Label" parent="CanvasLayer"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 1500.0
+offset_bottom = 40.0
+theme_override_font_sizes/font_size = 16
+
+[node name="HelpLabel" type="Label" parent="CanvasLayer"]
+modulate = Color(1, 1, 1, 0.6)
+offset_left = 16.0
+offset_top = 44.0
+offset_right = 1500.0
+offset_bottom = 66.0
+text = "Vuela sobre un objeto para recogerlo · WASD mover · ratón apuntar · clic disparar"

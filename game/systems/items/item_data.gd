@@ -1,0 +1,23 @@
+class_name ItemData
+extends Resource
+## One passive item. It lasts the whole run once picked up.
+## Balance numbers live in the .tres files of game/data/items/.
+
+enum Rarity { COMMON, UNCOMMON, RARE }
+
+@export var id: StringName = &""
+@export var display_name: String = ""
+@export_multiline var description: String = ""
+@export var rarity: Rarity = Rarity.COMMON
+## Placeholder art: the pickup and the HUD use this color.
+@export var color: Color = Color(0.4, 1.0, 0.8)
+@export var stat_modifiers: Array[StatModifier] = []
+@export var projectile_modifiers: Array[ProjectileModifier] = []
+
+
+## Gives the item's effects to the player for the rest of the run.
+func apply_to(player: Player) -> void:
+	for modifier: StatModifier in stat_modifiers:
+		modifier.apply(player)
+	for modifier: ProjectileModifier in projectile_modifiers:
+		player.add_projectile_modifier(modifier)

@@ -1,46 +1,219 @@
 class_name PlayerProjectile
 extends Node2D
-## Straight-flying bullet. Every physics frame it ray-casts the segment it is
-## about to travel, so fast bullets never pass through small enemies.
-## Hits the first enemy (layer 2) or wall (layer 5) on its way.
+## Player bullet. Every physics frame it sweeps its hit circle along the
+## segment it is about to travel, so fast bullets never pass through enemies
+## and big bullets hit with their whole size.
+## Hits enemies (layer 2) and stops at walls (layer 5). With ProjectileStats it
+## can also go through enemies (pierce), turn toward them (homing) and burst
+## into fragments on every hit.
 
-const HIT_MASK: int = (1 << 1) | (1 << 4)
+const ENEMY_MASK: int = 1 << 1
+const WORLD_MASK: int = 1 << 4
+const HIT_MASK: int = ENEMY_MASK | WORLD_MASK
+## Safety cap for one frame of a piercing bullet inside a crowd.
+const MAX_HITS_PER_FRAME: int = 8
+## Homing: how far a bullet looks for enemies and how often it looks again.
+const HOMING_RANGE: float = 450.0
+const RETARGET_INTERVAL: float = 0.15
+## Fragments: fan width, life and size relative to the bullet that made them.
+const FRAGMENT_FAN_DEGREES: float = 100.0
+const FRAGMENT_SPEED_RATIO: float = 0.8
+const FRAGMENT_LIFETIME: float = 0.3
+const FRAGMENT_SIZE: float = 0.6
+const SCENE_PATH: String = "res://entities/player/player_projectile.tscn"
+
+## Loaded on the first fragment (a script cannot preload its own scene).
+static var _scene: PackedScene
 
 var _velocity: Vector2 = Vector2.ZERO
-var _damage: int = 1
 var _lifetime: float = 1.0
-var _query: PhysicsRayQueryParameters2D
+var _stats := ProjectileStats.new()
+var _pierce_left: int = 0
+var _homing_rate: float = 0.0
+var _homing_target: Node2D
+var _retarget_left: float = 0.0
+## Enemies this bullet already hit: never hit, or chase, them twice.
+var _hit_rids: Array[RID] = []
+var _sweep := PhysicsShapeQueryParameters2D.new()
+var _seek: PhysicsShapeQueryParameters2D
 
 
+## Plain bullet: straight, no pierce, size 1.
 func setup(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float) -> void:
+	var stats := ProjectileStats.new()
+	stats.speed = speed
+	stats.damage = damage
+	stats.lifetime = lifetime
+	setup_with_stats(start_position, direction, stats)
+
+
+## Copies the stats, so later changes to them do not affect this bullet.
+func setup_with_stats(start_position: Vector2, direction: Vector2, stats: ProjectileStats) -> void:
+	_stats = stats.copy()
 	global_position = start_position
 	rotation = direction.angle()
-	_velocity = direction * speed
-	_damage = damage
-	_lifetime = lifetime
+	scale = Vector2.ONE * _stats.size
+	_velocity = direction.normalized() * _stats.speed
+	_lifetime = _stats.lifetime
+	_pierce_left = _stats.pierce
+	_homing_rate = deg_to_rad(_stats.homing_turn_rate)
+
+
+## Enemies the bullet must ignore from the start (a fragment ignores the
+## enemy that produced it).
+func ignore(rid: RID) -> void:
+	_hit_rids.append(rid)
 
 
 func _ready() -> void:
-	_query = PhysicsRayQueryParameters2D.new()
-	_query.collision_mask = HIT_MASK
-	_query.collide_with_areas = true
-	_query.collide_with_bodies = true
-	_query.hit_from_inside = true
+	var circle := CircleShape2D.new()
+	circle.radius = _stats.get_radius()
+	_sweep.shape = circle
+	_sweep.collision_mask = HIT_MASK
+	_sweep.collide_with_areas = true
+	_sweep.collide_with_bodies = true
+	_sweep.exclude = _hit_rids
 
 
 func _physics_process(delta: float) -> void:
-	var from: Vector2 = global_position
-	var to: Vector2 = from + _velocity * delta
-	_query.from = from
-	_query.to = to
-	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(_query)
-	if not hit.is_empty():
-		var target: Object = hit["collider"]
-		if target != null and target.has_method(&"take_damage"):
-			target.call(&"take_damage", _damage)
-		queue_free()
+	if _homing_rate > 0.0:
+		_steer(delta)
+	if not _travel(_velocity * delta):
 		return
-	global_position = to
 	_lifetime -= delta
 	if _lifetime <= 0.0:
 		queue_free()
+
+
+## Moves along `motion`, hitting what is in the way. Returns false if the
+## bullet was destroyed.
+func _travel(motion: Vector2) -> bool:
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	var from: Vector2 = global_position
+	for i: int in MAX_HITS_PER_FRAME:
+		_sweep.transform = Transform2D(0.0, from)
+		_sweep.motion = motion
+		var fractions: PackedFloat32Array = space.cast_motion(_sweep)
+		if fractions[1] >= 1.0:
+			break
+		var contact: Vector2 = from + motion * fractions[1]
+		var hit: Dictionary = _get_hit_at(space, contact)
+		if hit.is_empty():
+			break
+		var collider: Object = hit["collider"]
+		if _is_wall(collider):
+			queue_free()
+			return false
+		_hit_enemy(collider, hit["rid"], contact)
+		if _pierce_left <= 0:
+			queue_free()
+			return false
+		_pierce_left -= 1
+		motion *= 1.0 - fractions[1]
+		from = contact
+	global_position = from + motion
+	return true
+
+
+## What the hit circle touches at `point`. Enemies win over walls, so a bullet
+## that grazes both on the same frame still does damage.
+func _get_hit_at(space: PhysicsDirectSpaceState2D, point: Vector2) -> Dictionary:
+	_sweep.transform = Transform2D(0.0, point)
+	_sweep.motion = Vector2.ZERO
+	var hits: Array[Dictionary] = space.intersect_shape(_sweep, 4)
+	var wall: Dictionary = {}
+	for hit: Dictionary in hits:
+		if _is_wall(hit["collider"]):
+			wall = hit
+		else:
+			return hit
+	return wall
+
+
+func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
+	_hit_rids.append(rid)
+	_sweep.exclude = _hit_rids
+	if _homing_target == collider:
+		_homing_target = null
+	if collider != null and collider.has_method(&"take_damage"):
+		collider.call(&"take_damage", _stats.damage)
+	if _stats.fragments > 0:
+		_spawn_fragments(contact, rid)
+
+
+func _spawn_fragments(origin: Vector2, source: RID) -> void:
+	if _scene == null:
+		_scene = load(SCENE_PATH)
+	var shard := ProjectileStats.new()
+	shard.damage = maxi(1, roundi(_stats.damage * _stats.fragment_damage_ratio))
+	shard.speed = _stats.speed * FRAGMENT_SPEED_RATIO
+	shard.lifetime = FRAGMENT_LIFETIME
+	shard.size = FRAGMENT_SIZE
+	var step: float = deg_to_rad(FRAGMENT_FAN_DEGREES) / maxf(1.0, _stats.fragments - 1.0)
+	var angle: float = _velocity.angle()
+	if _stats.fragments > 1:
+		angle -= deg_to_rad(FRAGMENT_FAN_DEGREES) * 0.5
+	for i: int in _stats.fragments:
+		var fragment: PlayerProjectile = _scene.instantiate()
+		fragment.setup_with_stats(origin, Vector2.from_angle(angle), shard)
+		fragment.ignore(source)
+		# Deferred: never add bodies to the tree in the middle of a physics query.
+		get_parent().add_child.call_deferred(fragment)
+		angle += step
+
+
+## Homing: turns the velocity toward the current target, at most
+## _homing_rate radians per second, and looks for a new target when needed.
+func _steer(delta: float) -> void:
+	_retarget_left -= delta
+	if not _is_valid_target(_homing_target):
+		_homing_target = null
+		if _retarget_left <= 0.0:
+			_retarget_left = RETARGET_INTERVAL
+			_homing_target = _find_target()
+	if _homing_target == null:
+		return
+	var wanted: float = (_homing_target.global_position - global_position).angle()
+	var current: float = _velocity.angle()
+	var turn: float = clampf(angle_difference(current, wanted), -_homing_rate * delta, _homing_rate * delta)
+	_velocity = _velocity.rotated(turn)
+	rotation = _velocity.angle()
+
+
+## Nearest enemy in range that is not behind the bullet.
+func _find_target() -> Node2D:
+	if _seek == null:
+		_seek = PhysicsShapeQueryParameters2D.new()
+		var circle := CircleShape2D.new()
+		circle.radius = HOMING_RANGE
+		_seek.shape = circle
+		_seek.collision_mask = ENEMY_MASK
+		_seek.collide_with_areas = true
+		_seek.collide_with_bodies = true
+	_seek.transform = Transform2D(0.0, global_position)
+	_seek.exclude = _hit_rids
+	var heading: Vector2 = _velocity.normalized()
+	var best: Node2D = null
+	var best_distance: float = INF
+	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(_seek, 16):
+		var candidate: Node2D = hit["collider"] as Node2D
+		if candidate == null:
+			continue
+		var offset: Vector2 = candidate.global_position - global_position
+		if offset.normalized().dot(heading) < 0.0:
+			continue
+		var distance: float = offset.length_squared()
+		if distance < best_distance:
+			best_distance = distance
+			best = candidate
+	return best
+
+
+func _is_valid_target(target: Node2D) -> bool:
+	# Pooled enemies are hidden: a hidden target is gone.
+	return is_instance_valid(target) and target.is_visible_in_tree()
+
+
+static func _is_wall(collider: Object) -> bool:
+	var body: CollisionObject2D = collider as CollisionObject2D
+	return body != null and (body.collision_layer & WORLD_MASK) != 0

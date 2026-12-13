@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -14,14 +14,21 @@
 [ext_resource type="Resource" path="res://data/cards/starter_deck.tres" id="11_deck"]
 [ext_resource type="PackedScene" path="res://ui/hud/run_hud.tscn" id="12_hud"]
 [ext_resource type="PackedScene" path="res://ui/menus/reward/reward_screen.tscn" id="13_reward"]
+[ext_resource type="Resource" path="res://data/items/item_pool.tres" id="14_items"]
+[ext_resource type="Script" path="res://systems/items/item_inventory.gd" id="15_inventory"]
+[ext_resource type="Script" path="res://systems/items/item_offer.gd" id="16_offer"]
 
 [node name="Run" type="Node2D"]
 script = ExtResource("1_run")
 floors = Array[ExtResource("2_wave")]([ExtResource("3_floor1"), ExtResource("4_floor2"), ExtResource("5_floor3"), ExtResource("14_floor4")])
 reward_pool = ExtResource("6_pool")
+item_pool = ExtResource("14_items")
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("7_arena")
+
+[node name="ItemOffer" type="Node2D" parent="."]
+script = ExtResource("16_offer")
 
 [node name="Projectiles" type="Node2D" parent="."]
 
@@ -39,6 +46,10 @@ position_smoothing_enabled = true
 script = ExtResource("10_hand")
 starter_deck = ExtResource("11_deck")
 auto_start = false
+
+[node name="ItemInventory" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("15_inventory")
+player = NodePath("../Player")
 
 [node name="RunHud" parent="." instance=ExtResource("12_hud")]
 
