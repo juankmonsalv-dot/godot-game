@@ -15,6 +15,8 @@ var _age: float = 0.0
 
 
 func _process(delta: float) -> void:
+	if not is_active:
+		return  # Destroyed or not out yet: nothing to animate.
 	_age += delta
 	queue_redraw()
 

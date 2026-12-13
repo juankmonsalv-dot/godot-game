@@ -41,6 +41,7 @@ func show_boss(boss: Boss) -> void:
 	_fraction = float(boss.health) / float(maxi(1, boss.max_health))
 	_trail = _fraction
 	_hide_left = 0.0
+	modulate.a = 1.0  # The last boss faded the bar out.
 	_on_phase_changed(boss.phase)
 	show()
 	set_process(true)
@@ -111,4 +112,5 @@ func _unbind() -> void:
 		_boss.phase_changed.disconnect(_on_phase_changed)
 		_boss.defeated.disconnect(_on_defeated)
 		_boss.tree_exiting.disconnect(_on_boss_gone)
+	_boss = null
 	_boss = null
