@@ -8,6 +8,8 @@ extends CharacterBody2D
 signal hp_changed(hp: int, max_hp: int)
 signal died()
 signal shot_fired()
+## A hit was fully absorbed by a damage filter (shield, items...).
+signal damage_blocked(amount: int)
 
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_projectile.tscn")
 const MIN_ATTACK_SPEED: float = 0.1
@@ -50,6 +52,9 @@ var is_dead: bool = false
 var projectile_modifiers: Array[ProjectileModifier] = []
 ## False while something else is the weapon (the laser): clicking fires no bullets.
 var bullet_weapon_enabled: bool = true
+## Called in order before a hit lands: func(amount: int) -> int returns the
+## damage left. Items use it to block or soften hits (shield, last spark).
+var damage_filters: Array[Callable] = []
 
 var _fire_cooldown: float = 0.0
 var _invulnerable_left: float = 0.0
@@ -81,6 +86,17 @@ func _physics_process(delta: float) -> void:
 
 func take_damage(amount: int) -> void:
 	if is_dead or amount <= 0 or _invulnerable_left > 0.0:
+		return
+	var incoming: int = amount
+	for filter: Callable in damage_filters:
+		if amount <= 0:
+			break
+		amount = filter.call(amount)
+	if amount <= 0:
+		# Blocked hits still give invulnerability, so touching a boss part
+		# does not eat the block and the next hit in the same frame.
+		_invulnerable_left = invulnerability_time
+		damage_blocked.emit(incoming)
 		return
 	hp = maxi(0, hp - amount)
 	hp_changed.emit(hp, max_hp)

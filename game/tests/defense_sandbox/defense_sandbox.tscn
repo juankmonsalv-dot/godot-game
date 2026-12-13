@@ -1,0 +1,52 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://tests/defense_sandbox/defense_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="2_item"]
+[ext_resource type="Resource" path="res://data/items/energy_shield.tres" id="3_shield"]
+[ext_resource type="Resource" path="res://data/items/nanobots.tres" id="4_nanobots"]
+[ext_resource type="Resource" path="res://data/items/phase_drive.tres" id="5_phase"]
+[ext_resource type="Resource" path="res://data/items/last_spark.tres" id="6_spark"]
+[ext_resource type="Resource" path="res://data/items/extra_battery.tres" id="7_battery"]
+[ext_resource type="Resource" path="res://data/items/echo.tres" id="8_echo"]
+[ext_resource type="Resource" path="res://data/items/recycler.tres" id="9_recycler"]
+[ext_resource type="Resource" path="res://data/waves/floor_02.tres" id="10_wave"]
+[ext_resource type="Script" path="res://levels/run/arena.gd" id="11_arena"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="12_player"]
+[ext_resource type="Script" path="res://systems/waves/wave_spawner.gd" id="13_spawner"]
+[ext_resource type="Script" path="res://systems/cards/card_hand.gd" id="14_hand"]
+[ext_resource type="Resource" path="res://data/cards/starter_deck.tres" id="15_deck"]
+[ext_resource type="Script" path="res://systems/items/item_inventory.gd" id="16_inventory"]
+[ext_resource type="PackedScene" path="res://ui/hud/run_hud.tscn" id="17_hud"]
+
+[node name="DefenseSandbox" type="Node2D"]
+script = ExtResource("1_sandbox")
+items = Array[ExtResource("2_item")]([ExtResource("3_shield"), ExtResource("4_nanobots"), ExtResource("5_phase"), ExtResource("6_spark"), ExtResource("7_battery"), ExtResource("8_echo"), ExtResource("9_recycler")])
+wave = ExtResource("10_wave")
+
+[node name="Arena" type="Node2D" parent="."]
+script = ExtResource("11_arena")
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="WaveSpawner" type="Node2D" parent="."]
+script = ExtResource("13_spawner")
+
+[node name="Player" parent="." node_paths=PackedStringArray("projectile_parent") instance=ExtResource("12_player")]
+projectile_parent = NodePath("../Projectiles")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+ignore_rotation = true
+position_smoothing_enabled = true
+
+[node name="CardHand" type="Node" parent="."]
+script = ExtResource("14_hand")
+starter_deck = ExtResource("15_deck")
+auto_start = false
+
+[node name="ItemInventory" type="Node" parent="." node_paths=PackedStringArray("player", "card_hand", "spawner")]
+script = ExtResource("16_inventory")
+player = NodePath("../Player")
+card_hand = NodePath("../CardHand")
+spawner = NodePath("../WaveSpawner")
+
+[node name="RunHud" parent="." instance=ExtResource("17_hud")]

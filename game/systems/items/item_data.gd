@@ -15,6 +15,9 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var projectile_modifiers: Array[ProjectileModifier] = []
 ## Scenes added as children of the ship (weapons with their own logic: laser, drones).
 @export var attachments: Array[PackedScene] = []
+## Effects with their own logic (shield, card synergies...). The inventory
+## attaches them, see ItemEffect.
+@export var effects: Array[ItemEffect] = []
 
 
 ## Gives the item's effects to the player for the rest of the run.

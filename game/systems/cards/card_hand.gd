@@ -97,6 +97,12 @@ func play_slot(slot: int) -> bool:
 	return true
 
 
+## Gives (or with a negative amount, takes) energy, capped at max_energy.
+## Also re-sends energy_changed, so call add_energy(0.0) after changing max_energy.
+func add_energy(amount: float) -> void:
+	_set_energy(clampf(energy + amount, 0.0, max_energy))
+
+
 func get_buffs() -> StatBuffs:
 	return _buffs
 
