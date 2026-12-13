@@ -13,6 +13,9 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var color: Color = Color(0.4, 1.0, 0.8)
 @export var stat_modifiers: Array[StatModifier] = []
 @export var projectile_modifiers: Array[ProjectileModifier] = []
+## Effects with their own logic (shield, card synergies...). The inventory
+## attaches them, see ItemEffect.
+@export var effects: Array[ItemEffect] = []
 
 
 ## Gives the item's effects to the player for the rest of the run.

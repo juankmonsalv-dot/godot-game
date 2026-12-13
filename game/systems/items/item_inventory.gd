@@ -5,6 +5,10 @@ extends Node
 signal item_added(item: ItemData)
 
 @export var player: Player
+## Optional: item effects that touch cards (energy, replays) need it.
+@export var card_hand: CardHand
+## Optional: item effects that react to floors and kills need it.
+@export var spawner: WaveSpawner
 
 var items: Array[ItemData] = []
 
@@ -17,6 +21,9 @@ func add_item(item: ItemData) -> void:
 		return
 	items.append(item)
 	item.apply_to(player)
+	for effect: ItemEffect in item.effects:
+		if effect != null:
+			effect.attach(self)
 	item_added.emit(item)
 
 

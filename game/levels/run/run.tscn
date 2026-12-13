@@ -63,9 +63,11 @@ script = ExtResource("10_hand")
 starter_deck = ExtResource("11_deck")
 auto_start = false
 
-[node name="ItemInventory" type="Node" parent="." node_paths=PackedStringArray("player")]
+[node name="ItemInventory" type="Node" parent="." node_paths=PackedStringArray("player", "card_hand", "spawner")]
 script = ExtResource("15_inventory")
 player = NodePath("../Player")
+card_hand = NodePath("../CardHand")
+spawner = NodePath("../WaveSpawner")
 
 [node name="RunHud" parent="." instance=ExtResource("12_hud")]
 
