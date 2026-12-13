@@ -38,6 +38,9 @@ const MAX_ENEMY_RESERVE: int = 200
 
 var current_wave: WaveData
 var alive_count: int = 0
+## Endless floors (events like Sobrevivir): the timeline starts over when its
+## last squad appears, so the wave never clears by itself. finish_wave() ends it.
+var endless: bool = false
 var is_running: bool = false
 ## The boss on the field, if any.
 var current_boss: Boss
@@ -123,6 +126,26 @@ func stop_wave() -> void:
 	_projectiles.clear()
 
 
+## Ends the wave now as if it had been cleared: enemies, boss and bullets
+## vanish without enemy_died, then wave_cleared is emitted. Timed events use it.
+func finish_wave() -> void:
+	if not is_running:
+		return
+	var wave: WaveData = current_wave
+	stop_wave()
+	wave_cleared.emit(wave)
+
+
+## Points every enemy in play at a new target (and the ones still to come).
+## Events use it: enemies go for the core, or back to the ship.
+func set_target(target: Node2D) -> void:
+	_target = target
+	for enemy: Enemy in get_active_enemies():
+		enemy.set_target(target)
+	if is_instance_valid(current_boss):
+		current_boss.set_target(target)
+
+
 ## Regular enemies in play right now (bosses not included). Builds an array:
 ## for effects that run now and then, not every frame.
 func get_active_enemies() -> Array[Enemy]:
@@ -176,8 +199,18 @@ func _process(delta: float) -> void:
 		_boss_pending = false
 		_spawn_boss(current_wave.boss)
 	if _pending_squads <= 0 and not _boss_pending:
+		if endless and current_wave.get_total_squads() > 0:
+			_restart_timeline()
+			return
 		set_process(false)
 		_check_cleared()
+
+
+## Endless: the squads come again from the start of the timeline.
+func _restart_timeline() -> void:
+	_elapsed = 0.0
+	_spawned_times.fill(0)
+	_pending_squads = current_wave.get_total_squads()
 
 
 func _spawn_squad(squad: SquadData) -> void:

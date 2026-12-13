@@ -153,6 +153,15 @@ func set_speed_factor(factor: float) -> void:
 	_speed_scale = _base_speed_scale * factor
 
 
+## New target to chase, orbit or shoot (events: the core, back to the ship).
+func set_target(target: Node2D) -> void:
+	_target = target
+	if is_instance_valid(target):
+		var offset: Vector2 = global_position - target.global_position
+		_orbit_angle = offset.angle()
+		_orbit_radius = maxf(offset.length(), data.radius * 4.0) if data != null else offset.length()
+
+
 ## Stretches the wait before the first shot (2 = twice as long).
 func delay_first_shot(factor: float) -> void:
 	_fire_cooldown *= factor
