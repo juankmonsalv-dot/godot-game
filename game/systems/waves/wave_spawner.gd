@@ -21,6 +21,8 @@ const ENEMY_SCENE: PackedScene = preload("res://entities/enemies/enemy.tscn")
 const SPAWN_ATTEMPTS: int = 12
 ## Golden angle: spreads squad members evenly inside their circle.
 const GOLDEN_ANGLE: float = 2.39996323
+## Most enemies created ahead when a floor starts (late floors grow the pool).
+const MAX_ENEMY_RESERVE: int = 200
 
 ## Enemies created up front so the first wave does not stutter.
 @export var prewarm_count: int = 64
@@ -74,6 +76,9 @@ func start_wave(wave: WaveData, target: Node2D) -> void:
 	if _boss_pending:
 		reserve = maxi(reserve, wave.boss.projectile_reserve)
 	_projectiles.reserve(reserve)
+	# Enemies too: carriers and mine layers push late floors past the prewarm,
+	# and creating them mid-fight stutters. Done once, before the first squad.
+	_reserve_enemies(mini(wave.get_total_enemies(), MAX_ENEMY_RESERVE))
 	is_running = true
 	set_process(true)
 	wave_started.emit(wave)
@@ -103,9 +108,10 @@ func _process(delta: float) -> void:
 	var spawns: Array[WaveSpawn] = current_wave.spawns
 	for i: int in spawns.size():
 		var spawn: WaveSpawn = spawns[i]
-		if not spawn.has_squads():
-			continue
+		# Cheap checks first: has_squads() builds an array, keep it off most frames.
 		if _spawned_times[i] >= spawn.times or _elapsed < spawn.start_time:
+			continue
+		if not spawn.has_squads():
 			continue
 		var due: int = spawn.times
 		if spawn.interval > 0.0:
@@ -181,6 +187,14 @@ func _clamp_to_bounds(point: Vector2) -> Vector2:
 	if not spawn_bounds.has_area():
 		return point
 	return point.clamp(spawn_bounds.position, spawn_bounds.end)
+
+
+## Makes sure at least `count` pooled enemies exist (free or in play).
+func _reserve_enemies(count: int) -> void:
+	var existing: int = _pool.size() + alive_count
+	while existing < count:
+		_pool.append(_create_enemy())
+		existing += 1
 
 
 func _create_enemy() -> Enemy:
