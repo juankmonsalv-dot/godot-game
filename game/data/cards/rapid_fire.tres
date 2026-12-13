@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="1_173qg"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="2_81cu8"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="3_nvwko"]
+
+[sub_resource type="Resource" id="Resource_uu23b"]
+script = ExtResource("2_81cu8")
+stat = &"attack_speed"
+flat = 0.0
+percent = 0.75
+duration = 5.0
+
+[resource]
+script = ExtResource("3_nvwko")
+id = &"rapid_fire"
+display_name = "Fuego rápido"
+description = "Disparas un 75 % más rápido durante 5 s."
+cost = 1
+card_type = 0
+rarity = 0
+effects = Array[ExtResource("1_173qg")]([SubResource("Resource_uu23b")])

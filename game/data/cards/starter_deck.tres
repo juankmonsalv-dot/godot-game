@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardPool" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="1_anrvh"]
+[ext_resource type="Resource" path="res://data/cards/rapid_fire.tres" id="2_m814u"]
+[ext_resource type="Resource" path="res://data/cards/heavy_rounds.tres" id="3_ni2ur"]
+[ext_resource type="Resource" path="res://data/cards/thrusters.tres" id="4_fr788"]
+[ext_resource type="Resource" path="res://data/cards/patch_hull.tres" id="5_ja3jp"]
+[ext_resource type="Script" path="res://systems/cards/card_pool.gd" id="6_ulfcm"]
+
+[resource]
+script = ExtResource("6_ulfcm")
+cards = Array[ExtResource("1_anrvh")]([ExtResource("2_m814u"), ExtResource("2_m814u"), ExtResource("2_m814u"), ExtResource("3_ni2ur"), ExtResource("3_ni2ur"), ExtResource("4_fr788"), ExtResource("4_fr788"), ExtResource("5_ja3jp")])
