@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WaveData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
+[ext_resource type="Script" path="res://systems/waves/wave_group.gd" id="2_group"]
+[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="3_chaser"]
+[ext_resource type="Resource" path="res://data/enemies/orbiter.tres" id="4_orbiter"]
+
+[sub_resource type="Resource" id="group_1"]
+script = ExtResource("2_group")
+enemy = ExtResource("3_chaser")
+count = 12
+start_delay = 0.0
+spawn_interval = 0.35
+
+[sub_resource type="Resource" id="group_2"]
+script = ExtResource("2_group")
+enemy = ExtResource("4_orbiter")
+count = 3
+start_delay = 3.0
+spawn_interval = 1.0
+
+[resource]
+script = ExtResource("1_wave")
+display_name = "Piso 2"
+groups = Array[ExtResource("2_group")]([SubResource("group_1"), SubResource("group_2")])
