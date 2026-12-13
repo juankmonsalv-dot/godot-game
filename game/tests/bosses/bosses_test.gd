@@ -29,6 +29,7 @@ func _run() -> void:
 	await _test_fortress_attacks_are_telegraphed()
 	await _test_boss_ends_floor()
 	await _test_stop_wave_removes_boss()
+	await _test_late_boss_keeps_floor_open()
 	await _test_boss_bar()
 	print("Bosses: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
@@ -276,6 +277,31 @@ func _test_stop_wave_removes_boss() -> void:
 	_check(not is_instance_valid(boss) and spawner.current_boss == null, "stop_wave removes the boss")
 
 
+## A boss that comes later than every squad: killing the squads first must
+## not end the floor before the boss shows up.
+func _test_late_boss_keeps_floor_open() -> void:
+	var world: Node2D = _new_world()
+	var target := Node2D.new()
+	world.add_child(target)
+	var spawner: WaveSpawner = _new_spawner(world)
+	var cleared: Array[int] = [0]
+	spawner.wave_cleared.connect(func(_w: WaveData) -> void: cleared[0] += 1)
+	var wave: WaveData = _boss_wave(_quick(MOTHER_LEECH), CHASER_TRIO)
+	wave.spawns[0].times = 1
+	wave.boss_start_time = 0.5
+	spawner.start_wave(wave, target)
+	await _frames(2)
+	for child: Node in spawner.get_children():
+		var enemy: Enemy = child as Enemy
+		if enemy != null and enemy.is_active:
+			enemy.take_damage(9999)
+	await _frames(2)
+	_check(cleared[0] == 0 and spawner.is_running, "killing every squad before the boss comes does not end the floor")
+	await _seconds(0.7)
+	_check(spawner.current_boss != null and cleared[0] == 0, "the late boss appears and the floor goes on")
+	spawner.stop_wave()
+
+
 func _test_boss_bar() -> void:
 	var world: Node2D = _new_world()
 	var bar: BossBar = BOSS_BAR_SCENE.instantiate()
@@ -298,3 +324,7 @@ func _test_boss_bar() -> void:
 		body.take_damage(9999)
 	await _seconds(BossBar.HIDE_DELAY + 0.3)
 	_check(not bar.visible, "the bar hides after the boss is defeated")
+	# The next boss (a later floor) must show the bar again, fully opaque.
+	spawner.start_wave(_boss_wave(_quick(FORTRESS)), target)
+	await _frames(2)
+	_check(bar.visible and is_equal_approx(bar.modulate.a, 1.0), "the bar shows again, opaque, for the next boss")

@@ -245,7 +245,7 @@ func _despawn_enemies() -> void:
 
 
 func _check_cleared() -> void:
-	if is_running and _pending_squads <= 0 and alive_count <= 0:
+	if is_running and _pending_squads <= 0 and not _boss_pending and alive_count <= 0:
 		is_running = false
 		_projectiles.clear()
 		wave_cleared.emit(current_wave)
