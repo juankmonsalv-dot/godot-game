@@ -1,0 +1,77 @@
+class_name EnemyProjectile
+extends Node2D
+## Pooled enemy bullet. Like the player's, it is not a physics body: every
+## physics frame it ray-casts the segment it is about to travel and hits the
+## player (layer 1) or a wall (layer 5). Owned by an EnemyProjectilePool.
+
+## Emitted when the bullet leaves play (hit, wall or end of life).
+signal expired(projectile: EnemyProjectile)
+
+const HIT_MASK: int = (1 << 0) | (1 << 4)
+const RADIUS: float = 5.0
+
+var is_active: bool = false
+
+var _velocity: Vector2 = Vector2.ZERO
+var _damage: int = 1
+var _lifetime: float = 0.0
+var _color: Color = Color.WHITE
+var _query := PhysicsRayQueryParameters2D.new()
+
+
+func _ready() -> void:
+	_query.collision_mask = HIT_MASK
+	_query.collide_with_areas = false
+	_query.collide_with_bodies = true
+	_query.hit_from_inside = true
+	if not is_active:
+		_set_active(false)
+
+
+func launch(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color) -> void:
+	global_position = start_position
+	rotation = direction.angle()
+	_velocity = direction.normalized() * speed
+	_damage = damage
+	_lifetime = lifetime
+	if _color != color:
+		_color = color
+		queue_redraw()
+	_set_active(true)
+
+
+## Removes the bullet without hitting anything.
+func expire() -> void:
+	if not is_active:
+		return
+	_set_active(false)
+	expired.emit(self)
+
+
+func _physics_process(delta: float) -> void:
+	var from: Vector2 = global_position
+	var to: Vector2 = from + _velocity * delta
+	_query.from = from
+	_query.to = to
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(_query)
+	if not hit.is_empty():
+		var target: Object = hit["collider"]
+		if target != null and target.has_method(&"take_damage"):
+			target.call(&"take_damage", _damage)
+		expire()
+		return
+	global_position = to
+	_lifetime -= delta
+	if _lifetime <= 0.0:
+		expire()
+
+
+func _draw() -> void:
+	draw_circle(Vector2.ZERO, RADIUS, _color)
+	draw_circle(Vector2.ZERO, RADIUS * 0.45, Color.WHITE)
+
+
+func _set_active(value: bool) -> void:
+	is_active = value
+	visible = value
+	set_physics_process(value)

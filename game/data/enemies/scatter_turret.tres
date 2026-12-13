@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"scatter_turret"
+behavior = 2
+look = 3
+max_health = 5
+speed = 80.0
+contact_damage = 2
+radius = 19.0
+color = Color(1, 0.3, 0.6, 1)
+preferred_distance = 520.0
+distance_tolerance = 80.0
+strafe_speed = 35.0
+fire_range = 800.0
+fire_interval = 3.0
+fire_windup = 0.7
+burst_count = 5
+burst_spread_degrees = 50.0
+projectile_speed = 260.0
+projectile_damage = 1
+projectile_lifetime = 3.5
+projectile_color = Color(1, 0.4, 0.75, 1)

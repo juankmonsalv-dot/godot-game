@@ -2,7 +2,9 @@ class_name WaveSpawner
 extends Node2D
 ## Plays a WaveData timeline: each WaveSpawn drops a whole squad at one point
 ## on a ring around the target, and the spawner reports when the wave is cleared.
-## Enemies are pooled: created once and reused, never freed during play.
+## Enemies and their bullets are pooled: created once and reused, never freed
+## during play. Enemies whose data splits (leeches) drop their children where
+## they die; the children count towards the same wave.
 
 signal wave_started(wave: WaveData)
 signal squad_spawned(squad: SquadData, position: Vector2)
@@ -33,6 +35,7 @@ var _elapsed: float = 0.0
 var _spawned_times: PackedInt32Array = PackedInt32Array()
 var _pending_squads: int = 0
 var _rng := RandomNumberGenerator.new()
+var _projectiles: EnemyProjectilePool
 
 
 func _ready() -> void:
@@ -40,6 +43,9 @@ func _ready() -> void:
 		_rng.seed = rng_seed
 	else:
 		_rng.randomize()
+	_projectiles = EnemyProjectilePool.new()
+	_projectiles.name = &"EnemyProjectiles"
+	add_child(_projectiles)
 	for i: int in prewarm_count:
 		_pool.append(_create_enemy())
 	set_process(false)
@@ -60,7 +66,7 @@ func start_wave(wave: WaveData, target: Node2D) -> void:
 	_process(0.0)
 
 
-## Removes every active enemy without emitting enemy_died.
+## Removes every active enemy and enemy bullet without emitting enemy_died.
 func stop_wave() -> void:
 	is_running = false
 	set_process(false)
@@ -70,6 +76,12 @@ func stop_wave() -> void:
 			enemy.despawn()
 			_pool.append(enemy)
 	alive_count = 0
+	_projectiles.clear()
+
+
+## Enemy bullets currently in flight.
+func get_projectile_count() -> int:
+	return _projectiles.active_count
 
 
 func _process(delta: float) -> void:
@@ -109,7 +121,8 @@ func _spawn_squad(squad: SquadData) -> void:
 
 func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2) -> void:
 	var enemy: Enemy = _pool.pop_back() if not _pool.is_empty() else _create_enemy()
-	enemy.activate(enemy_data, _target, spawn_position)
+	enemy.move_bounds = spawn_bounds
+	enemy.activate(enemy_data, _target, spawn_position, _projectiles)
 	alive_count += 1
 
 
@@ -144,13 +157,29 @@ func _create_enemy() -> Enemy:
 
 
 func _on_enemy_died(enemy: Enemy, killed_by_player: bool) -> void:
+	var enemy_data: EnemyData = enemy.data
+	var death_position: Vector2 = enemy.global_position
+	# Children first, and before the parent goes back to the pool: the wave can
+	# never look cleared in between, and the parent node is not reused for them.
+	if killed_by_player and is_running and enemy_data.splits():
+		_spawn_split(enemy_data, death_position)
 	_pool.append(enemy)
 	alive_count -= 1
-	enemy_died.emit(enemy.data, enemy.global_position, killed_by_player)
+	enemy_died.emit(enemy_data, death_position, killed_by_player)
 	_check_cleared()
+
+
+## Drops `split_count` children evenly around the death point.
+func _spawn_split(parent: EnemyData, center: Vector2) -> void:
+	var count: int = parent.split_count
+	var start_angle: float = _rng.randf() * TAU
+	for i: int in count:
+		var offset: Vector2 = Vector2.from_angle(start_angle + TAU * float(i) / float(count)) * parent.radius
+		_spawn_enemy(parent.split_into, _clamp_to_bounds(center + offset))
 
 
 func _check_cleared() -> void:
 	if is_running and _pending_squads <= 0 and alive_count <= 0:
 		is_running = false
+		_projectiles.clear()
 		wave_cleared.emit(current_wave)
