@@ -25,6 +25,21 @@ var homing_turn_rate: float = 0.0
 var fragments: int = 0
 ## Damage of each fragment, relative to the bullet's damage (minimum 1).
 var fragment_damage_ratio: float = 0.5
+## Parallel copies of the whole fan, side by side (double barrel = 2).
+var barrels: int = 1
+## Every bullet is also fired backwards from the tail of the ship.
+var rear_shot: bool = false
+## Times a bullet bounces off a wall before a wall stops it.
+var bounces: int = 0
+## Enemies an electric arc jumps to after each enemy hit.
+var chain_jumps: int = 0
+## Distance an arc can jump, and its damage relative to the bullet's (minimum 1).
+var chain_range: float = 170.0
+var chain_damage_ratio: float = 0.5
+## Seconds without shooting that charge the next shot. 0 = no charge.
+var charge_time: float = 0.0
+## Damage multiplier of a charged shot.
+var charge_damage_multiplier: float = 5.0
 
 
 func get_radius() -> float:
@@ -43,4 +58,12 @@ func copy() -> ProjectileStats:
 	other.homing_turn_rate = homing_turn_rate
 	other.fragments = fragments
 	other.fragment_damage_ratio = fragment_damage_ratio
+	other.barrels = barrels
+	other.rear_shot = rear_shot
+	other.bounces = bounces
+	other.chain_jumps = chain_jumps
+	other.chain_range = chain_range
+	other.chain_damage_ratio = chain_damage_ratio
+	other.charge_time = charge_time
+	other.charge_damage_multiplier = charge_damage_multiplier
 	return other

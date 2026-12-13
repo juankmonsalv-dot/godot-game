@@ -16,6 +16,16 @@ extends Resource
 @export var homing_turn_rate: float = 0.0
 ## Fragments released on every enemy hit.
 @export var fragments: int = 0
+## Extra parallel barrels: each one fires the whole fan again, side by side.
+@export var extra_barrels: int = 0
+## Every bullet is also fired backwards.
+@export var rear_shot: bool = false
+## Wall bounces per bullet.
+@export var bounces: int = 0
+## Enemies an electric arc jumps to after each hit.
+@export var chain_jumps: int = 0
+## Seconds without shooting that charge the next shot (several add up).
+@export var charge_time: float = 0.0
 
 @export_group("Multiplied")
 @export var damage_multiplier: float = 1.0
@@ -31,6 +41,11 @@ func apply_flat(stats: ProjectileStats) -> void:
 	stats.spread_degrees += spread_degrees
 	stats.homing_turn_rate += homing_turn_rate
 	stats.fragments += fragments
+	stats.barrels += extra_barrels
+	stats.rear_shot = stats.rear_shot or rear_shot
+	stats.bounces += bounces
+	stats.chain_jumps += chain_jumps
+	stats.charge_time += charge_time
 
 
 func apply_multipliers(stats: ProjectileStats) -> void:

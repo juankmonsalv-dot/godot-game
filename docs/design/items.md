@@ -22,6 +22,23 @@ Issue #10. Objetos al estilo roguelike: una vez recogidos duran toda la run y ca
 | Prisma divisor | `split_prism` | Raro | 3 balas por disparo en abanico (12° entre ellas), −15 % de velocidad de ataque |
 | Núcleo de metralla | `shrapnel_core` | Raro | Cada impacto suelta 3 fragmentos en abanico con la mitad de daño (mínimo 1) |
 
+## Objetos de ataque (cambian la forma de disparar)
+
+| Objeto | id | Rareza | Efecto |
+| --- | --- | --- | --- |
+| Doble cañón | `twin_barrel` | Poco común | Dos balas en paralelo, separadas 14 px (con el Prisma: dos abanicos) |
+| Disparo trasero | `rear_guard` | Común | Cada bala sale también hacia atrás, desde la cola de la nave |
+| Rebote | `ricochet` | Común | Las balas rebotan 2 veces en las paredes y duran ×1,3; tras rebotar pueden volver a golpear al mismo enemigo |
+| Carga | `capacitor` | Poco común | Tras 1,5 s sin disparar, la siguiente ráfaga hace ×5 de daño y sale ×1,8 de grande. Un brillo en la punta de la nave avisa |
+| Cadena eléctrica | `arc_coil` | Poco común | Cada impacto salta a 2 enemigos más (radio 170 px, de uno a otro) con la mitad del daño (mínimo 1) |
+| Láser continuo | `beam_emitter` | Raro | Cambia las balas por un rayo mientras mantienes el clic. Quema a todos los enemigos que toca, tantas veces por segundo como tu velocidad de ataque, con el daño de una bala. Llega hasta el alcance de las balas o la primera pared |
+| Misiles en órbita | `orbit_missiles` | Raro | 2 drones giran alrededor de la nave y, sin que dispares, lanzan 1 misil teledirigido por segundo cada uno al enemigo más cercano (radio 520 px), con la mitad de tu daño |
+
+Sinergias:
+- El láser usa la misma ráfaga que las balas: Prisma, Doble cañón y Disparo trasero le añaden rayos. Calibre pesado lo ensancha, Bobina de riel lo alarga y Cadena eléctrica salta desde el enemigo más cercano del rayo. Rastreo, metralla, rebote y carga no le afectan.
+- Los misiles de los drones heredan perforar, metralla, rebote y cadena de tus balas.
+- Carga se aplica a toda la ráfaga (cada bala del Prisma, del Doble cañón y la trasera).
+
 ## Cómo se combinan
 - Todo se suma primero y luego se multiplica, así que el orden en que recoges los objetos no importa.
   Ejemplo: daño 1, «+1» y «×2» dan (1 + 1) × 2 = 4 siempre.
@@ -32,7 +49,9 @@ Issue #10. Objetos al estilo roguelike: una vez recogidos duran toda la run y ca
 ## Añadir un objeto
 1. Crea `game/data/items/<id>.tres` de tipo `ItemData`: nombre, descripción, rareza, color.
 2. Añade cambios de stats (`StatModifier`: stat + fijo + porcentaje) o de balas (`ProjectileModifier`).
+   Si necesita lógica propia (un arma nueva), ponla en una escena y añádela a `attachments`: se crea como hija de la nave al recogerlo (así funcionan el láser, los drones y el brillo de la carga, en `game/entities/player/weapons/`).
 3. Añádelo a `game/data/items/item_pool.tres`.
+4. Pruébalo en `game/tests/items_sandbox/items_sandbox.tscn` (F6) y pasa `tests/items/items_test.gd`, que valida el catálogo. Los objetos de ataque tienen su prueba en `tests/items/attack_items_test.gd`.
 4. Pruébalo en `game/tests/items_sandbox/items_sandbox.tscn` (F6) y pasa `tests/items/items_test.gd`, que valida el catálogo.
 
 ## Objetos de defensa y de cartas
