@@ -2,6 +2,8 @@ class_name Enemy
 extends Area2D
 ## Generic pooled enemy. Its look and behavior come from an EnemyData resource.
 ## Collision: layer 2 (enemies), mask 1 (player).
+## While pooled (inactive) its shape is disabled, so bullets and the player
+## never touch an invisible enemy.
 
 ## Emitted once when the enemy leaves play. The spawner returns it to the pool.
 signal died(enemy: Enemy, killed_by_player: bool)
@@ -24,7 +26,6 @@ var _polygon: PackedVector2Array = PackedVector2Array()
 func _ready() -> void:
 	_collision.shape = _shape
 	body_entered.connect(_on_contact)
-	area_entered.connect(_on_contact)
 	if not is_active:
 		_set_active(false)
 
@@ -112,6 +113,5 @@ func _set_active(value: bool) -> void:
 	is_active = value
 	visible = value
 	set_physics_process(value)
-	# Deferred: monitoring cannot change during a physics callback.
-	set_deferred(&"monitoring", value)
-	set_deferred(&"monitorable", value)
+	# Deferred: shapes cannot change during a physics callback.
+	_collision.set_deferred(&"disabled", not value)

@@ -1,0 +1,114 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/run_hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://ui/cards/card_view.tscn" id="2_card"]
+
+[node name="RunHud" type="CanvasLayer"]
+script = ExtResource("1_hud")
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatsLabel" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+
+[node name="EnemiesLabel" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+
+[node name="HelpLabel" type="Label" parent="Margin/Layout"]
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 13
+text = "WASD mover · ratón apuntar · clic izquierdo disparar (mantener = ráfaga) · Q / E / R jugar cartas"
+
+[node name="Spacer" type="Control" parent="Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Bottom" type="HBoxContainer" parent="Margin/Layout"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Hand" type="HBoxContainer" parent="Margin/Layout/Bottom"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Slot1" parent="Margin/Layout/Bottom/Hand" instance=ExtResource("2_card")]
+layout_mode = 2
+
+[node name="Slot2" parent="Margin/Layout/Bottom/Hand" instance=ExtResource("2_card")]
+layout_mode = 2
+
+[node name="Slot3" parent="Margin/Layout/Bottom/Hand" instance=ExtResource("2_card")]
+layout_mode = 2
+
+[node name="Side" type="VBoxContainer" parent="Margin/Layout/Bottom"]
+layout_mode = 2
+alignment = 2
+
+[node name="EnergyLabel" type="Label" parent="Margin/Layout/Bottom/Side"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Energía"
+
+[node name="EnergyBar" type="ProgressBar" parent="Margin/Layout/Bottom/Side"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 24)
+layout_mode = 2
+mouse_filter = 2
+max_value = 3.0
+step = 0.0
+show_percentage = false
+
+[node name="BannerLabel" type="Label" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -120.0
+offset_right = 200.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 40
+text = "Piso 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GameOver" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.8)
+
+[node name="GameOverLabel" type="Label" parent="GameOver"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1

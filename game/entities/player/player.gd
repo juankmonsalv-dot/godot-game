@@ -9,6 +9,13 @@ signal died()
 signal shot_fired()
 
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_projectile.tscn")
+const MIN_ATTACK_SPEED: float = 0.1
+# Input actions are defined in project.godot (see docs/architecture/contracts.md).
+const ACTION_UP: StringName = &"move_up"
+const ACTION_DOWN: StringName = &"move_down"
+const ACTION_LEFT: StringName = &"move_left"
+const ACTION_RIGHT: StringName = &"move_right"
+const ACTION_SHOOT: StringName = &"shoot"
 
 @export_group("Stats")
 @export var max_hp: int = 5:
@@ -41,8 +48,7 @@ var _invulnerable_left: float = 0.0
 
 
 func _ready() -> void:
-	add_to_group("player")
-	_ensure_input_actions()
+	add_to_group(&"player")
 	hp = max_hp
 	hp_changed.emit(hp, max_hp)
 
@@ -77,22 +83,29 @@ func heal(amount: int) -> void:
 
 
 func _move(delta: float) -> void:
-	var direction: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var direction: Vector2 = Input.get_vector(ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN)
 	velocity = velocity.move_toward(direction * move_speed, acceleration * delta)
 	move_and_slide()
 
 
 func _update_shooting(delta: float) -> void:
-	# Cooldown keeps counting down while idle, but never banks extra shots.
-	_fire_cooldown = maxf(0.0, _fire_cooldown - delta)
-	if not Input.is_action_pressed(&"shoot") or _fire_cooldown > 0.0:
+	_fire_cooldown -= delta
+	if not Input.is_action_pressed(ACTION_SHOOT):
+		# Idle: be ready to fire at once, but never bank extra shots.
+		_fire_cooldown = maxf(_fire_cooldown, 0.0)
 		return
-	_shoot()
-	_fire_cooldown = 1.0 / maxf(attack_speed, 0.01)
+	# Leftover time carries over, so the real fire rate matches attack_speed
+	# exactly even when it does not divide the frame rate.
+	var interval: float = 1.0 / maxf(attack_speed, MIN_ATTACK_SPEED)
+	# After a long frame (hitch) fire at most one catch-up shot, not a burst.
+	_fire_cooldown = maxf(_fire_cooldown, -interval)
+	while _fire_cooldown <= 0.0:
+		_shoot()
+		_fire_cooldown += interval
 
 
 func _shoot() -> void:
-	var projectile: PlayerProjectile = PROJECTILE_SCENE.instantiate()
+	var projectile: PlayerProjectile = PROJECTILE_SCENE.instantiate() as PlayerProjectile
 	var direction: Vector2 = Vector2.RIGHT.rotated(global_rotation)
 	projectile.setup(_muzzle.global_position, direction, projectile_speed, damage, projectile_lifetime)
 	var parent: Node = projectile_parent if projectile_parent else get_tree().current_scene
@@ -107,26 +120,3 @@ func _die() -> void:
 	hide()
 	set_deferred(&"process_mode", Node.PROCESS_MODE_DISABLED)
 
-
-## Registers default bindings when project.godot does not define them yet.
-## Architecture owns the input map; this is only a fallback.
-static func _ensure_input_actions() -> void:
-	var keys: Dictionary = {
-		&"move_up": [KEY_W, KEY_UP],
-		&"move_down": [KEY_S, KEY_DOWN],
-		&"move_left": [KEY_A, KEY_LEFT],
-		&"move_right": [KEY_D, KEY_RIGHT],
-	}
-	for action: StringName in keys:
-		if InputMap.has_action(action):
-			continue
-		InputMap.add_action(action)
-		for keycode: Key in keys[action]:
-			var event := InputEventKey.new()
-			event.physical_keycode = keycode
-			InputMap.action_add_event(action, event)
-	if not InputMap.has_action(&"shoot"):
-		InputMap.add_action(&"shoot")
-		var click := InputEventMouseButton.new()
-		click.button_index = MOUSE_BUTTON_LEFT
-		InputMap.action_add_event(&"shoot", click)

@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="1_player"]
-[ext_resource type="Script" path="res://entities/player/test_dummy.gd" id="2_dummy"]
+[ext_resource type="Script" path="res://tests/player_test/test_dummy.gd" id="2_dummy"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_dummy"]
 radius = 20.0

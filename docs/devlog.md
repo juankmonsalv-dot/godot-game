@@ -3,3 +3,7 @@
 ## Semana del 2026-12-13
 - Se crea el repositorio con la estructura base, las reglas (`CLAUDE.md`) y las plantillas.
 - Decisiones: Godot 4.x con GDScript tipado; código en inglés y documentos en español; board en GitHub Issues; departamentos activos: Arquitectura, Gameplay y Diseño.
+- Se fusionan nave (#1), oleadas (#2) y cartas (#3). La partida completa (`game/levels/run/run.tscn`) es la escena principal: F5 la abre.
+- Arquitectura: acciones de control y capas físicas en `project.godot`; dinero, minerales y piso en `GameState`; pruebas movidas a `game/tests/`.
+- Las balas usan un rayo por frame (no atraviesan enemigos a ninguna velocidad) y la cadencia de disparo es exacta.
+- Oleadas por catálogo de escuadrones (`game/data/squads/`): los pisos dicen qué escuadrón sale y cuándo.

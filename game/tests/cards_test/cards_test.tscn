@@ -1,26 +1,19 @@
 [gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://systems/cards/demo/cards_demo.gd" id="1_6r7jn"]
+[ext_resource type="Script" path="res://tests/cards_test/cards_test.gd" id="1_6r7jn"]
 [ext_resource type="Resource" path="res://data/cards/reward_pool.tres" id="2_0ie0b"]
-[ext_resource type="Script" path="res://systems/cards/demo/fake_player.gd" id="3_8msla"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_8msla"]
 [ext_resource type="Script" path="res://systems/cards/card_hand.gd" id="4_niw6d"]
 [ext_resource type="Resource" path="res://data/cards/starter_deck.tres" id="5_x76ok"]
 [ext_resource type="PackedScene" path="res://ui/cards/card_view.tscn" id="6_0dfnj"]
 [ext_resource type="PackedScene" path="res://ui/menus/reward/reward_screen.tscn" id="8_qlra0"]
 
-[node name="CardsDemo" type="Node2D"]
+[node name="CardsTest" type="Node2D"]
 script = ExtResource("1_6r7jn")
 reward_pool = ExtResource("2_0ie0b")
 
-[node name="FakePlayer" type="Node2D" parent="."]
-position = Vector2(576, 260)
-script = ExtResource("3_8msla")
-max_hp = 3
-hp = 2
-move_speed = 300.0
-damage = 1
-attack_speed = 4.0
-projectile_speed = 800.0
+[node name="Player" parent="." instance=ExtResource("3_8msla")]
+position = Vector2(576, 300)
 
 [node name="CardHand" type="Node" parent="."]
 script = ExtResource("4_niw6d")

@@ -1,16 +1,33 @@
 class_name WaveData
 extends Resource
-## One floor = one wave. Create new floors as .tres files in game/data/waves/.
+## One floor = one wave: a timeline of squads from game/data/squads/.
+## New floors are new .tres files in game/data/waves/, no code needed.
 
 @export var display_name: String = "Floor"
-@export var groups: Array[WaveGroup] = []
-## Enemies appear on a ring around the target between these distances (pixels).
+@export var spawns: Array[WaveSpawn] = []
+## Squads appear on a ring around the target between these distances (pixels).
 @export var spawn_radius_min: float = 450.0
 @export var spawn_radius_max: float = 600.0
 
 
 func get_total_enemies() -> int:
 	var total: int = 0
-	for group: WaveGroup in groups:
-		total += group.count
+	for spawn: WaveSpawn in spawns:
+		total += spawn.get_total_enemies()
 	return total
+
+
+func get_total_squads() -> int:
+	var total: int = 0
+	for spawn: WaveSpawn in spawns:
+		if spawn.squad != null and spawn.squad.get_size() > 0:
+			total += spawn.times
+	return total
+
+
+## Seconds from the wave start until the last squad appears.
+func get_last_spawn_time() -> float:
+	var last: float = 0.0
+	for spawn: WaveSpawn in spawns:
+		last = maxf(last, spawn.get_last_spawn_time())
+	return last

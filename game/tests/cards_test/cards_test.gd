@@ -1,6 +1,6 @@
 extends Node2D
-## Test scene for cards: play the hand with Q/E/R, then end the floor
-## (Enter or the button) to see the reward screen.
+## Test scene for cards (F6): play the hand with Q/E/R and watch the ship's
+## stats change, then end the floor (Enter or the button) to see the reward screen.
 
 const KEY_HINTS: Array[String] = ["Q", "E", "R"]
 
@@ -11,20 +11,13 @@ var _money: int = 0
 var _minerals: int = 0
 var _floor: int = 1
 
-@onready var _player: Node2D = $FakePlayer
+@onready var _player: Player = $Player
 @onready var _card_hand: CardHand = $CardHand
 @onready var _reward_screen: RewardScreen = $RewardScreen
 @onready var _stats_label: Label = %StatsLabel
 @onready var _energy_bar: ProgressBar = %EnergyBar
 @onready var _hand_box: HBoxContainer = %Hand
 @onready var _end_floor_button: Button = %EndFloorButton
-
-
-func _enter_tree() -> void:
-	# Until Architecture adds these actions to project.godot (issue #3).
-	_ensure_key_action(&"card_1", KEY_Q)
-	_ensure_key_action(&"card_2", KEY_E)
-	_ensure_key_action(&"card_3", KEY_R)
 
 
 func _ready() -> void:
@@ -94,11 +87,3 @@ func _refresh_stats() -> void:
 		_player.move_speed, _player.projectile_speed, _card_hand.get_buffs().get_active_count(),
 	]
 
-
-static func _ensure_key_action(action: StringName, key: Key) -> void:
-	if InputMap.has_action(action):
-		return
-	InputMap.add_action(action)
-	var event := InputEventKey.new()
-	event.physical_keycode = key
-	InputMap.action_add_event(action, event)

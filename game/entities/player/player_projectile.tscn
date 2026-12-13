@@ -1,19 +1,10 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://entities/player/player_projectile.gd" id="1_projectile"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bolt"]
-size = Vector2(12, 4)
-
-[node name="PlayerProjectile" type="Area2D"]
-collision_layer = 4
-collision_mask = 2
-monitorable = false
+[node name="PlayerProjectile" type="Node2D"]
 script = ExtResource("1_projectile")
 
 [node name="Body" type="Polygon2D" parent="."]
 color = Color(1, 0.9, 0.3, 1)
 polygon = PackedVector2Array(6, 0, -6, -2, -6, 2)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("RectangleShape2D_bolt")

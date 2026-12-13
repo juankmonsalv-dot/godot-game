@@ -1,14 +1,62 @@
 # Contratos
 
-Acuerdos entre piezas. Solo Arquitectura edita este archivo.
+Acuerdos entre piezas. Solo Arquitectura edita este archivo. Si una pieza necesita algo de otra, lo pide aquí.
 
 ## Autoload `Game` (`game/autoload/game.gd`)
 - `func change_screen(screen_name: String) -> void`: cambia a otra pantalla.
 - `signal screen_changed(screen_name: String)`: se emite después de cambiar.
 
 ## Autoload `GameState` (`game/autoload/game_state.gd`)
-- `signal state_reset()`: se emite al empezar una partida nueva.
-- `func reset() -> void`: deja el estado como al inicio de una partida.
+Estado de la run en curso. Decisión: el dinero y los minerales viven aquí porque los leen el HUD, la recompensa y, más adelante, la tienda y la metaprogresión.
+- `var floor_number: int` (empieza en 1), `var money: int`, `var minerals: int`.
+- `func reset() -> void`: deja todo como al empezar una run. Emite `state_reset`, `floor_changed` y `loot_changed`.
+- `func add_loot(money_amount: int, minerals_amount: int) -> void` → `signal loot_changed(money: int, minerals: int)`.
+- `func advance_floor() -> void` → `signal floor_changed(floor_number: int)`.
 
-## Acciones de control (mapa de entrada)
-- Pendiente: se definen en el issue de cimientos según el MVP.
+## Acciones de control (`project.godot`)
+| Acción | Teclas |
+| --- | --- |
+| `move_up` / `move_down` / `move_left` / `move_right` | W S A D y flechas (tecla física, sirve en cualquier distribución de teclado) |
+| `shoot` | clic izquierdo (mantener = ráfaga) |
+| `card_1` / `card_2` / `card_3` | Q / E / R |
+
+Ningún script crea acciones en tiempo de ejecución: si falta una, se añade aquí y en `project.godot`.
+
+## Capas físicas (2D)
+| Capa | Nombre | Quién está | Detecta (máscara) |
+| --- | --- | --- | --- |
+| 1 | `player` | Nave (`CharacterBody2D`) | 5 (choca con las paredes) |
+| 2 | `enemies` | Enemigos (`Area2D`) | 1 (choque con la nave) |
+| 3 | `player_projectiles` | Reservada (las balas no son cuerpos, ver abajo) | — |
+| 4 | `enemy_projectiles` | Reservada para balas enemigas | — |
+| 5 | `world` | Paredes de la arena (`StaticBody2D`) | — |
+
+Las balas del jugador lanzan un rayo cada frame por el tramo que recorren (máscara 2 + 5), así nunca atraviesan un enemigo aunque vayan muy rápido, y se paran en las paredes.
+
+## Nave `Player` (`game/entities/player/player.tscn`, grupo `player`)
+- Stats modificables en tiempo real: `max_hp`, `hp`, `move_speed`, `acceleration`, `damage`, `attack_speed` (disparos por segundo), `projectile_speed`, `projectile_lifetime`, `invulnerability_time`.
+- `func take_damage(amount: int) -> void`, `func heal(amount: int) -> void`.
+- Señales: `hp_changed(hp: int, max_hp: int)`, `died()`, `shot_fired()`.
+- `projectile_parent`: nodo donde se crean las balas (si está vacío, la escena actual).
+
+## Cualquier cosa que reciba daño
+Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan eso.
+
+## Oleadas (`game/systems/waves/`)
+- Datos: `EnemyData` (un tipo de enemigo) → `SquadData` (escuadrón con nombre: lista de `SquadMember` = enemigo + cantidad) → `WaveData` (un piso: lista de `WaveSpawn` = escuadrón + `start_time` + `times` + `interval`).
+- `WaveSpawner.start_wave(wave: WaveData, target: Node2D)`, `stop_wave()`, `spawn_bounds: Rect2` (zona donde pueden aparecer).
+- Señales: `wave_started(wave)`, `squad_spawned(squad, position)`, `enemy_died(enemy_data, position, killed_by_player)`, `wave_cleared(wave)`.
+- Enemigo (`Enemy`, `Area2D` capa 2, máscara 1): al tocar la nave llama su `take_damage(contact_damage)` y desaparece (`killed_by_player = false`). Mientras está en el pool su forma de colisión está desactivada.
+
+## Cartas (`game/systems/cards/`)
+- `CardHand`: `start_floor()`, `end_floor()`, `play_slot(slot: int) -> bool`, `add_card_to_collection(card: CardData)`; `auto_start` en falso si otra pieza decide cuándo empieza el piso.
+- Señales: `hand_changed(hand)`, `energy_changed(energy, max_energy)`, `card_played(card, slot)`, `card_rejected(slot, reason)`.
+- Las cartas cambian propiedades de la nave con `StatBuffs` y las deshacen al caducar o al terminar el piso.
+
+## Recompensa (`game/ui/menus/reward/reward_screen.tscn`)
+- `show_reward(pool: CardPool, money: int, minerals: int, rng)` → `signal reward_claimed(card: CardData, money: int, minerals: int)` (`card` es `null` si se salta).
+- Funciona con el juego en pausa (`process_mode = Always`).
+
+## Partida (`game/levels/run/run.tscn`, escena principal)
+Orden de un piso: cartel «Piso N» (1,5 s) → `CardHand.start_floor()` + `WaveSpawner.start_wave()` → `wave_cleared` → `CardHand.end_floor()`, pausa y recompensa → `GameState.add_loot()` + `advance_floor()` → siguiente piso. Los pisos se repiten en bucle cuando se acaba la lista. Si la nave muere: pantalla de fin y Enter recarga la escena.
+Dinero por piso: 10 + 5 × piso; minerales: 2 + piso.

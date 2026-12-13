@@ -6,7 +6,7 @@ Juego en Godot 4 hecho con agentes que trabajan en paralelo. Objetivo actual: un
 
 1. Instala Godot 4.x (versión estándar, GDScript).
 2. En el gestor de proyectos de Godot, pulsa **Importar** y elige `game/project.godot`.
-3. Pulsa F5 para ejecutar.
+3. Pulsa F5 para jugar: WASD mover, ratón apuntar, clic izquierdo disparar (mantener = ráfaga), Q/E/R jugar cartas.
 
 ## Organización
 

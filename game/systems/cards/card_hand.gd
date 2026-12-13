@@ -20,6 +20,8 @@ const SLOT_ACTIONS: Array[StringName] = [&"card_1", &"card_2", &"card_3"]
 @export var starting_energy: float = 1.0
 ## Fixed seed for repeatable runs. 0 = random.
 @export var rng_seed: int = 0
+## Draw the first hand on _ready. The run turns it off and calls start_floor() itself.
+@export var auto_start: bool = true
 
 ## The run's card list. Grows with rewards; survives end_floor().
 var collection: Array[CardData] = []
@@ -42,7 +44,10 @@ func _ready() -> void:
 	add_child(_buffs)
 	if starter_deck != null and collection.is_empty():
 		collection = starter_deck.cards.duplicate()
-	start_floor()
+	if auto_start:
+		start_floor()
+	else:
+		set_process(false)
 
 
 ## Shuffles the whole collection, draws a fresh hand and resets energy.

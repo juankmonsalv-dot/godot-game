@@ -1,16 +1,26 @@
 class_name WaveSpawner
 extends Node2D
-## Spawns the enemies of a WaveData around a target and reports when the wave is cleared.
-## Enemies are pooled: they are created once and reused, never freed during play.
+## Plays a WaveData timeline: each WaveSpawn drops a whole squad at one point
+## on a ring around the target, and the spawner reports when the wave is cleared.
+## Enemies are pooled: created once and reused, never freed during play.
 
 signal wave_started(wave: WaveData)
+signal squad_spawned(squad: SquadData, position: Vector2)
 signal enemy_died(enemy_data: EnemyData, position: Vector2, killed_by_player: bool)
 signal wave_cleared(wave: WaveData)
 
 const ENEMY_SCENE: PackedScene = preload("res://entities/enemies/enemy.tscn")
+const SPAWN_ATTEMPTS: int = 12
+## Golden angle: spreads squad members evenly inside their circle.
+const GOLDEN_ANGLE: float = 2.39996323
 
 ## Enemies created up front so the first wave does not stutter.
 @export var prewarm_count: int = 64
+## Play area in global coordinates. When set, squads appear inside it
+## (still on the ring around the target). Empty = no limit.
+@export var spawn_bounds: Rect2 = Rect2()
+## Fixed seed for repeatable waves. 0 = random.
+@export var rng_seed: int = 0
 
 var current_wave: WaveData
 var alive_count: int = 0
@@ -19,15 +29,20 @@ var is_running: bool = false
 var _target: Node2D
 var _pool: Array[Enemy] = []
 var _elapsed: float = 0.0
-## Per group: how many enemies are already spawned.
-var _spawned_per_group: PackedInt32Array = PackedInt32Array()
-var _pending_spawns: int = 0
+## Per WaveSpawn: how many copies of its squad already appeared.
+var _spawned_times: PackedInt32Array = PackedInt32Array()
+var _pending_squads: int = 0
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	if rng_seed != 0:
+		_rng.seed = rng_seed
+	else:
+		_rng.randomize()
 	for i: int in prewarm_count:
 		_pool.append(_create_enemy())
-	set_process(is_running)
+	set_process(false)
 
 
 func start_wave(wave: WaveData, target: Node2D) -> void:
@@ -35,9 +50,9 @@ func start_wave(wave: WaveData, target: Node2D) -> void:
 	current_wave = wave
 	_target = target
 	_elapsed = 0.0
-	_spawned_per_group.resize(wave.groups.size())
-	_spawned_per_group.fill(0)
-	_pending_spawns = wave.get_total_enemies()
+	_spawned_times.resize(wave.spawns.size())
+	_spawned_times.fill(0)
+	_pending_squads = wave.get_total_squads()
 	alive_count = 0
 	is_running = true
 	set_process(true)
@@ -59,30 +74,66 @@ func stop_wave() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	var groups: Array[WaveGroup] = current_wave.groups
-	for i: int in groups.size():
-		var group: WaveGroup = groups[i]
-		if _spawned_per_group[i] >= group.count or _elapsed < group.start_delay:
+	var spawns: Array[WaveSpawn] = current_wave.spawns
+	for i: int in spawns.size():
+		var spawn: WaveSpawn = spawns[i]
+		if spawn.squad == null or spawn.squad.get_size() == 0:
 			continue
-		var due: int = group.count
-		if group.spawn_interval > 0.0:
-			due = mini(group.count, int((_elapsed - group.start_delay) / group.spawn_interval) + 1)
-		while _spawned_per_group[i] < due:
-			_spawn(group.enemy)
-			_spawned_per_group[i] += 1
-			_pending_spawns -= 1
-	if _pending_spawns <= 0:
+		if _spawned_times[i] >= spawn.times or _elapsed < spawn.start_time:
+			continue
+		var due: int = spawn.times
+		if spawn.interval > 0.0:
+			due = mini(spawn.times, int((_elapsed - spawn.start_time) / spawn.interval) + 1)
+		while _spawned_times[i] < due:
+			_spawn_squad(spawn.squad)
+			_spawned_times[i] += 1
+			_pending_squads -= 1
+	if _pending_squads <= 0:
 		set_process(false)
 		_check_cleared()
 
 
-func _spawn(enemy_data: EnemyData) -> void:
+func _spawn_squad(squad: SquadData) -> void:
+	var center: Vector2 = _pick_spawn_position()
+	var total: int = squad.get_size()
+	var index: int = 0
+	for member: SquadMember in squad.members:
+		for n: int in member.count:
+			# Sunflower layout: even spacing for any squad size.
+			var radius: float = squad.spread * sqrt((float(index) + 0.5) / float(total))
+			var offset: Vector2 = Vector2.from_angle(float(index) * GOLDEN_ANGLE) * radius
+			_spawn_enemy(member.enemy, _clamp_to_bounds(center + offset))
+			index += 1
+	squad_spawned.emit(squad, center)
+
+
+func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2) -> void:
 	var enemy: Enemy = _pool.pop_back() if not _pool.is_empty() else _create_enemy()
-	var center: Vector2 = _target.global_position if is_instance_valid(_target) else global_position
-	var distance: float = randf_range(current_wave.spawn_radius_min, current_wave.spawn_radius_max)
-	var spawn_position: Vector2 = center + Vector2.from_angle(randf() * TAU) * distance
 	enemy.activate(enemy_data, _target, spawn_position)
 	alive_count += 1
+
+
+## A random point on the ring around the target, inside spawn_bounds if set.
+func _pick_spawn_position() -> Vector2:
+	var center: Vector2 = _target.global_position if is_instance_valid(_target) else global_position
+	var point: Vector2 = center
+	for attempt: int in SPAWN_ATTEMPTS:
+		point = center + Vector2.from_angle(_rng.randf() * TAU) * _random_radius()
+		if not spawn_bounds.has_area() or spawn_bounds.has_point(point):
+			return point
+	# Target is in a tight corner: spawn toward the middle of the play area.
+	var inward: Vector2 = center.direction_to(spawn_bounds.get_center())
+	return _clamp_to_bounds(center + inward.rotated(_rng.randf_range(-0.5, 0.5)) * _random_radius())
+
+
+func _random_radius() -> float:
+	return _rng.randf_range(current_wave.spawn_radius_min, current_wave.spawn_radius_max)
+
+
+func _clamp_to_bounds(point: Vector2) -> Vector2:
+	if not spawn_bounds.has_area():
+		return point
+	return point.clamp(spawn_bounds.position, spawn_bounds.end)
 
 
 func _create_enemy() -> Enemy:
@@ -100,6 +151,6 @@ func _on_enemy_died(enemy: Enemy, killed_by_player: bool) -> void:
 
 
 func _check_cleared() -> void:
-	if is_running and _pending_spawns <= 0 and alive_count <= 0:
+	if is_running and _pending_squads <= 0 and alive_count <= 0:
 		is_running = false
 		wave_cleared.emit(current_wave)
