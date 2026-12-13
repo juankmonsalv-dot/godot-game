@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="1_rangn"]
+[ext_resource type="Script" path="res://systems/cards/effects/heal_effect.gd" id="2_xntq3"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="3_2cwcm"]
+
+[sub_resource type="Resource" id="Resource_c7cpg"]
+script = ExtResource("2_xntq3")
+amount = 1
+
+[resource]
+script = ExtResource("3_2cwcm")
+id = &"patch_hull"
+display_name = "Parche de casco"
+description = "Reparas 1 punto de casco."
+cost = 2
+card_type = 1
+rarity = 1
+effects = Array[ExtResource("1_rangn")]([SubResource("Resource_c7cpg")])

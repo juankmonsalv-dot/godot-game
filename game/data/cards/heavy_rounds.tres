@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="1_er63g"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="2_3pot1"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="3_2584b"]
+
+[sub_resource type="Resource" id="Resource_1xiv0"]
+script = ExtResource("2_3pot1")
+stat = &"damage"
+flat = 1.0
+percent = 0.0
+duration = 8.0
+
+[resource]
+script = ExtResource("3_2584b")
+id = &"heavy_rounds"
+display_name = "Munición pesada"
+description = "+1 de daño por disparo durante 8 s."
+cost = 1
+card_type = 0
+rarity = 0
+effects = Array[ExtResource("1_er63g")]([SubResource("Resource_1xiv0")])

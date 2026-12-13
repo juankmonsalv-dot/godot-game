@@ -1,0 +1,122 @@
+class_name CardHand
+extends Node
+## The cards the player can play during a floor: a hand of 3 slots (Q, E, R),
+## energy that refills over time, and the deck behind them.
+## Add it to the floor scene; it finds the ship through the "player" group.
+
+signal hand_changed(hand: Array[CardData])
+signal energy_changed(energy: float, max_energy: float)
+signal card_played(card: CardData, slot: int)
+## reason: &"empty_slot", &"no_energy", &"no_target"
+signal card_rejected(slot: int, reason: StringName)
+
+const SLOT_ACTIONS: Array[StringName] = [&"card_1", &"card_2", &"card_3"]
+
+@export var starter_deck: CardPool
+@export var hand_size: int = 3
+@export var max_energy: float = 3.0
+## Seconds to refill 1 energy point.
+@export var seconds_per_energy: float = 3.0
+@export var starting_energy: float = 1.0
+## Fixed seed for repeatable runs. 0 = random.
+@export var rng_seed: int = 0
+
+## The run's card list. Grows with rewards; survives end_floor().
+var collection: Array[CardData] = []
+var hand: Array[CardData] = []
+var energy: float = 0.0
+var deck: Deck
+
+var _rng := RandomNumberGenerator.new()
+var _buffs: StatBuffs
+var _target: Node
+
+
+func _ready() -> void:
+	if rng_seed != 0:
+		_rng.seed = rng_seed
+	else:
+		_rng.randomize()
+	_buffs = StatBuffs.new()
+	_buffs.name = "StatBuffs"
+	add_child(_buffs)
+	if starter_deck != null and collection.is_empty():
+		collection = starter_deck.cards.duplicate()
+	start_floor()
+
+
+## Shuffles the whole collection, draws a fresh hand and resets energy.
+func start_floor() -> void:
+	deck = Deck.new(collection, _rng)
+	hand.clear()
+	hand.resize(hand_size)
+	for slot: int in hand_size:
+		hand[slot] = deck.draw()
+	_set_energy(starting_energy)
+	set_process(true)
+	hand_changed.emit(hand)
+
+
+## Removes floor-long buffs and stops energy regen. Call it when the wave is cleared.
+func end_floor() -> void:
+	_buffs.clear()
+	set_process(false)
+
+
+func add_card_to_collection(card: CardData) -> void:
+	if card == null:
+		return
+	collection.append(card)
+	if deck != null:
+		deck.add_card(card)
+
+
+func play_slot(slot: int) -> bool:
+	if slot < 0 or slot >= hand.size() or hand[slot] == null:
+		card_rejected.emit(slot, &"empty_slot")
+		return false
+	var card: CardData = hand[slot]
+	if energy < float(card.cost):
+		card_rejected.emit(slot, &"no_energy")
+		return false
+	var target: Node = _get_target()
+	if target == null:
+		card_rejected.emit(slot, &"no_target")
+		return false
+	_set_energy(energy - float(card.cost))
+	card.play(target, _buffs)
+	deck.discard(card)
+	hand[slot] = deck.draw()
+	card_played.emit(card, slot)
+	hand_changed.emit(hand)
+	return true
+
+
+func get_buffs() -> StatBuffs:
+	return _buffs
+
+
+func _process(delta: float) -> void:
+	if energy < max_energy and seconds_per_energy > 0.0:
+		_set_energy(minf(energy + delta / seconds_per_energy, max_energy))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_pressed() or event.is_echo():
+		return
+	for slot: int in SLOT_ACTIONS.size():
+		if InputMap.has_action(SLOT_ACTIONS[slot]) and event.is_action_pressed(SLOT_ACTIONS[slot]):
+			play_slot(slot)
+			get_viewport().set_input_as_handled()
+			return
+
+
+func _set_energy(value: float) -> void:
+	energy = value
+	energy_changed.emit(energy, max_energy)
+
+
+func _get_target() -> Node:
+	if not is_instance_valid(_target):
+		_target = get_tree().get_first_node_in_group(&"player")
+	return _target

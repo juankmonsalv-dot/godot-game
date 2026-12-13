@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="1_swv5s"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="2_vqupp"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="3_xipkr"]
+
+[sub_resource type="Resource" id="Resource_n885k"]
+script = ExtResource("2_vqupp")
+stat = &"attack_speed"
+flat = 0.0
+percent = 0.3
+duration = 0.0
+
+[resource]
+script = ExtResource("3_xipkr")
+id = &"overclock"
+display_name = "Sobrecarga"
+description = "El resto del piso disparas un 30 % más rápido."
+cost = 2
+card_type = 3
+rarity = 1
+effects = Array[ExtResource("1_swv5s")]([SubResource("Resource_n885k")])

@@ -1,0 +1,48 @@
+class_name CardView
+extends Button
+## Shows one card. Used by the hand HUD and the reward screen.
+## It is a Button so it can be clicked or picked with the keyboard.
+
+const TYPE_COLORS: Array[Color] = [
+	Color(0.85, 0.3, 0.25),  # ATTACK
+	Color(0.3, 0.6, 0.9),  # DEFENSE
+	Color(0.35, 0.8, 0.45),  # MOVEMENT
+	Color(0.7, 0.4, 0.9),  # POWER
+	Color(0.9, 0.75, 0.3),  # UTILITY
+]
+const TYPE_NAMES: Array[String] = ["Ataque", "Defensa", "Movimiento", "Poder", "Utilidad"]
+
+var card: CardData
+
+@onready var _key_label: Label = %KeyLabel
+@onready var _cost_label: Label = %CostLabel
+@onready var _name_label: Label = %NameLabel
+@onready var _type_label: Label = %TypeLabel
+@onready var _description_label: Label = %DescriptionLabel
+@onready var _stripe: ColorRect = %Stripe
+
+
+## key_hint is shown in the corner (Q, E, R). Pass "" to hide it.
+func set_card(new_card: CardData, key_hint: String = "") -> void:
+	card = new_card
+	if not is_node_ready():
+		await ready
+	_key_label.text = key_hint
+	_key_label.visible = key_hint != ""
+	if card == null:
+		_cost_label.text = ""
+		_name_label.text = "—"
+		_type_label.text = ""
+		_description_label.text = ""
+		_stripe.color = Color(0.3, 0.3, 0.3)
+		return
+	_cost_label.text = str(card.cost)
+	_name_label.text = card.display_name
+	_type_label.text = TYPE_NAMES[card.card_type]
+	_description_label.text = card.description
+	_stripe.color = TYPE_COLORS[card.card_type]
+
+
+## Dims the card when there is not enough energy to play it.
+func set_playable(playable: bool) -> void:
+	modulate.a = 1.0 if playable else 0.45

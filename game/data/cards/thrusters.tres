@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="1_uaeic"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="2_aq137"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="3_esn2v"]
+
+[sub_resource type="Resource" id="Resource_v88nl"]
+script = ExtResource("2_aq137")
+stat = &"move_speed"
+flat = 0.0
+percent = 0.5
+duration = 3.0
+
+[resource]
+script = ExtResource("3_esn2v")
+id = &"thrusters"
+display_name = "Propulsores"
+description = "Te mueves un 50 % más rápido durante 3 s."
+cost = 0
+card_type = 2
+rarity = 0
+effects = Array[ExtResource("1_uaeic")]([SubResource("Resource_v88nl")])
