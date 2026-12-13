@@ -9,6 +9,8 @@ signal expired(projectile: EnemyProjectile)
 
 const HIT_MASK: int = (1 << 0) | (1 << 4)
 const RADIUS: float = 5.0
+## How strongly gravity wells bend the bullet (drift added per second).
+const GRAVITY_BEND: float = 2.0
 
 var is_active: bool = false
 
@@ -49,6 +51,11 @@ func expire() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if GravityField.well_count > 0:
+		_velocity += GravityField.pull_at(global_position) * (GRAVITY_BEND * delta)
+		if GravityField.is_swallowed(global_position):
+			expire()
+			return
 	var from: Vector2 = global_position
 	var to: Vector2 = from + _velocity * delta
 	_query.from = from

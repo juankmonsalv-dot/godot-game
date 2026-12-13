@@ -1,8 +1,9 @@
 class_name RunHud
 extends CanvasLayer
 ## In-run HUD: hull, floor, loot, enemies left, items, the card hand (Q/E/R),
-## energy and the boss bar. Call bind() (and bind_items()) once with the run's
-## pieces; it only listens to their signals.
+## energy, the boss bar and the floor event panel. Call bind() (and
+## bind_items(), bind_events()) once with the run's pieces; it only listens to
+## their signals.
 
 const KEY_HINTS: Array[String] = ["Q", "E", "R"]
 ## Seconds the name of a new item stays on screen.
@@ -13,6 +14,7 @@ var _card_hand: CardHand
 var _spawner: WaveSpawner
 var _inventory: ItemInventory
 var _toast_tween: Tween
+var _event_panel := EventPanel.new()
 
 @onready var _stats_label: Label = %StatsLabel
 @onready var _enemies_label: Label = %EnemiesLabel
@@ -46,10 +48,27 @@ func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
 		var view: CardView = views[slot]
 		view.focus_mode = Control.FOCUS_NONE
 		view.pressed.connect(_card_hand.play_slot.bind(slot))
+	_card_hand.slot_jammed_changed.connect(_on_slot_jammed_changed)
 	_game_over.hide()
 	_on_hand_changed(_card_hand.hand)
 	_on_stats_changed()
 	_on_enemies_changed()
+
+
+## Floor events: name and goal on the top right, status line, result.
+func bind_events(director: EventDirector) -> void:
+	director.event_started.connect(func(event: FloorEvent) -> void: _event_panel.show_event(event.data))
+	director.event_status_changed.connect(_event_panel.set_status)
+	director.event_finished.connect(_on_event_finished)
+
+
+## The event panel, for events that want to show more than a status line.
+func get_event_panel() -> EventPanel:
+	return _event_panel
+
+
+func hide_event() -> void:
+	_event_panel.hide_event()
 
 
 func bind_items(inventory: ItemInventory) -> void:
@@ -69,6 +88,21 @@ func show_item_toast(item: ItemData) -> void:
 	_toast_tween.tween_interval(ITEM_TOAST_TIME)
 	_toast_tween.tween_property(_item_toast, "modulate:a", 0.0, 0.5)
 	_toast_tween.tween_callback(_item_toast.hide)
+
+
+func _ready() -> void:
+	_event_panel.name = &"EventPanel"
+	add_child(_event_panel)
+
+
+func _on_event_finished(_event_data: EventData, success: bool) -> void:
+	_event_panel.show_result(success)
+
+
+func _on_slot_jammed_changed(slot: int, jammed: bool) -> void:
+	var views: Array[Node] = _hand_box.get_children()
+	if slot < views.size():
+		(views[slot] as CardView).set_jammed(jammed)
 
 
 func show_banner(text: String) -> void:
@@ -111,6 +145,8 @@ func _on_hand_changed(hand: Array[CardData]) -> void:
 	for slot: int in views.size():
 		var view: CardView = views[slot]
 		view.set_card(hand[slot] if slot < hand.size() else null, KEY_HINTS[slot])
+		if _card_hand.is_slot_jammed(slot):
+			view.set_jammed(true)
 	_on_energy_changed(_card_hand.energy, _card_hand.max_energy)
 	_on_stats_changed()
 
