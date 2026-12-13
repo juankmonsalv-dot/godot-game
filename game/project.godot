@@ -1,0 +1,18 @@
+; Engine configuration file.
+; Solo Arquitectura edita este archivo.
+
+config_version=5
+
+[application]
+
+config/name="godot-game"
+config/features=PackedStringArray("4.3")
+
+[autoload]
+
+Game="*res://autoload/game.gd"
+GameState="*res://autoload/game_state.gd"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
