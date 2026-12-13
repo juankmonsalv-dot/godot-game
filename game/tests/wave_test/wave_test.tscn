@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://tests/wave_test/wave_test.gd" id="1_test"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawner.gd" id="2_spawner"]
@@ -7,10 +7,11 @@
 [ext_resource type="Resource" path="res://data/waves/floor_01.tres" id="4_floor1"]
 [ext_resource type="Resource" path="res://data/waves/floor_02.tres" id="5_floor2"]
 [ext_resource type="Resource" path="res://data/waves/floor_03.tres" id="6_floor3"]
+[ext_resource type="Resource" path="res://data/waves/floor_04.tres" id="14_floor4"]
 
 [node name="WaveTest" type="Node2D"]
 script = ExtResource("1_test")
-floors = Array[ExtResource("7_wave")]([ExtResource("4_floor1"), ExtResource("5_floor2"), ExtResource("6_floor3")])
+floors = Array[ExtResource("7_wave")]([ExtResource("4_floor1"), ExtResource("5_floor2"), ExtResource("6_floor3"), ExtResource("14_floor4")])
 
 [node name="Projectiles" type="Node2D" parent="."]
 

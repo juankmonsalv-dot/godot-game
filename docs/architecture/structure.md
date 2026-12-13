@@ -8,7 +8,7 @@ game/
 ├── autoload/                Game (flujo) y GameState (piso, dinero, minerales)
 ├── entities/
 │   ├── player/              Nave (player), su bala (player_projectile) y ProjectileStats/ProjectileModifier
-│   ├── enemies/             Enemigo genérico (enemy) y su tipo de datos (EnemyData)
+│   ├── enemies/             Enemigo genérico (enemy), su tipo de datos (EnemyData) y balas enemigas (enemy_projectile + pool)
 │   └── items/               Objeto en el suelo que la nave recoge (item_pickup)
 ├── systems/                 Reglas sin escena propia
 │   ├── waves/               WaveSpawner + tipos de datos SquadData, SquadMember, WaveData, WaveSpawn
@@ -21,7 +21,7 @@ game/
 │   ├── cards/               Vista de una carta (se usa en el HUD y en la recompensa)
 │   └── menus/reward/        Pantalla de recompensa
 ├── data/                    Balance en .tres, sin código (Diseño)
-│   ├── enemies/             Tipos de enemigo: chaser, orbiter
+│   ├── enemies/             Tipos de enemigo: chaser, orbiter, leech, leechling, turret, scatter_turret
 │   ├── squads/              Catálogo de escuadrones: «3 perseguidores», «2 perseguidores + 1 orbitador»…
 │   ├── waves/               Pisos: qué escuadrones salen y cuándo
 │   ├── cards/               Cartas, mazo inicial y grupo de recompensas
@@ -33,7 +33,8 @@ game/
     ├── cards_test/          Escena: cartas y recompensa con la nave real (F6)
     ├── items_sandbox/       Escena: todos los objetos alrededor de la nave y dianas (F6)
     ├── items/               Prueba automática: tubería de balas, perforar, tamaño, rastreo, metralla, catálogo y recogida
-    ├── gameplay/            Prueba automática: movimiento, paredes, cadencia, balas, aparición
+    ├── gameplay/            Pruebas automáticas: básicos (movimiento, paredes, cadencia, balas, aparición)
+    │                        y habilidades de enemigos (división, torretas, balas enemigas)
     └── run/                 Prueba automática: partida completa de punta a punta
 ```
 
@@ -52,7 +53,8 @@ game/
 Desde la raíz del repositorio, con Godot 4.3:
 ```
 godot --headless --path game -s res://tests/gameplay/gameplay_basics_test.gd
+godot --headless --path game -s res://tests/gameplay/enemy_abilities_test.gd
 godot --headless --path game -s res://tests/run/run_smoke_test.gd
 godot --headless --path game -s res://tests/items/items_test.gd
 ```
-Las tres terminan con código 0 si todo va bien. Pásalas antes de abrir un PR que toque nave, balas, objetos, enemigos, oleadas o la partida.
+Las cuatro terminan con código 0 si todo va bien. Pásalas antes de abrir un PR que toque nave, balas, objetos, enemigos, oleadas o la partida.

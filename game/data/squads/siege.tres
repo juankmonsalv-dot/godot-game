@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SquadData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/squad_data.gd" id="1_squad"]
+[ext_resource type="Script" path="res://systems/waves/squad_member.gd" id="2_member"]
+[ext_resource type="Resource" path="res://data/enemies/scatter_turret.tres" id="3_scatter_turret"]
+[ext_resource type="Resource" path="res://data/enemies/turret.tres" id="4_turret"]
+[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="5_chaser"]
+
+[sub_resource type="Resource" id="member_1"]
+script = ExtResource("2_member")
+enemy = ExtResource("3_scatter_turret")
+count = 1
+
+[sub_resource type="Resource" id="member_2"]
+script = ExtResource("2_member")
+enemy = ExtResource("4_turret")
+count = 2
+
+[sub_resource type="Resource" id="member_3"]
+script = ExtResource("2_member")
+enemy = ExtResource("5_chaser")
+count = 3
+
+[resource]
+script = ExtResource("1_squad")
+id = &"siege"
+display_name = "Asedio: 1 torreta de dispersión + 2 torretas + 3 perseguidores"
+members = Array[ExtResource("2_member")]([SubResource("member_1"), SubResource("member_2"), SubResource("member_3")])
+spread = 140.0

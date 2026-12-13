@@ -28,10 +28,11 @@ Ningún script crea acciones en tiempo de ejecución: si falta una, se añade aq
 | 1 | `player` | Nave (`CharacterBody2D`) | 5 (choca con las paredes) |
 | 2 | `enemies` | Enemigos (`Area2D`) | 1 (choque con la nave) |
 | 3 | `player_projectiles` | Reservada (las balas no son cuerpos, ver abajo) | — |
-| 4 | `enemy_projectiles` | Reservada para balas enemigas | — |
+| 4 | `enemy_projectiles` | Reservada (las balas enemigas tampoco son cuerpos, ver abajo) | — |
 | 5 | `world` | Paredes de la arena (`StaticBody2D`) | — |
 
 Las balas del jugador barren su círculo de impacto cada frame por el tramo que recorren (máscara 2 + 5), así nunca atraviesan un enemigo aunque vayan muy rápido, las grandes golpean con todo su tamaño, y se paran en las paredes.
+Las balas enemigas (`EnemyProjectile`) lanzan un rayo cada frame con máscara 1 + 5: dañan a la nave con `take_damage` y se paran en las paredes.
 Los objetos en el suelo (`ItemPickup`) no tienen capa (nadie los golpea) y su máscara es 1: solo notan la nave.
 
 ## Nave `Player` (`game/entities/player/player.tscn`, grupo `player`)
@@ -55,6 +56,9 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 - `WaveSpawner.start_wave(wave: WaveData, target: Node2D)`, `stop_wave()`, `spawn_bounds: Rect2` (zona donde pueden aparecer).
 - Señales: `wave_started(wave)`, `squad_spawned(squad, position)`, `enemy_died(enemy_data, position, killed_by_player)`, `wave_cleared(wave)`.
 - Enemigo (`Enemy`, `Area2D` capa 2, máscara 1): al tocar la nave llama su `take_damage(contact_damage)` y desaparece (`killed_by_player = false`). Mientras está en el pool su forma de colisión está desactivada.
+- Comportamientos de `EnemyData`: `CHASE`, `ORBIT`, `RANGED` (mantiene distancia y dispara). Los `RANGED` no salen de `spawn_bounds`.
+- División: si `EnemyData.splits()`, al morir por el jugador el spawner suelta `split_count` enemigos `split_into` en ese punto **antes** de emitir `enemy_died`; cuentan en `alive_count` y `wave_cleared` los espera.
+- Balas enemigas: en pool dentro del `WaveSpawner` (`EnemyProjectilePool`); `get_projectile_count()` dice cuántas vuelan. Se borran al emitir `wave_cleared` y en `stop_wave()`.
 
 ## Cartas (`game/systems/cards/`)
 - `CardHand`: `start_floor()`, `end_floor()`, `play_slot(slot: int) -> bool`, `add_card_to_collection(card: CardData)`; `auto_start` en falso si otra pieza decide cuándo empieza el piso.
