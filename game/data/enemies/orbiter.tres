@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"orbiter"
+behavior = 1
+max_health = 3
+speed = 220.0
+contact_damage = 2
+radius = 16.0
+color = Color(0.4, 0.8, 1, 1)
+orbit_angular_speed = 1.2
+orbit_close_in_speed = 30.0
