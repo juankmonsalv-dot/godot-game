@@ -5,7 +5,8 @@ extends Node2D
 ## and big bullets hit with their whole size.
 ## Hits enemies (layer 2) and stops at walls (layer 5). With ProjectileStats it
 ## can also go through enemies (pierce), turn toward them (homing) and burst
-## into fragments on every hit.
+## into fragments on every hit, bounce off walls and send an electric arc to
+## nearby enemies (ChainLightning).
 
 const ENEMY_MASK: int = 1 << 1
 const WORLD_MASK: int = 1 << 4
@@ -29,6 +30,7 @@ var _velocity: Vector2 = Vector2.ZERO
 var _lifetime: float = 1.0
 var _stats := ProjectileStats.new()
 var _pierce_left: int = 0
+var _bounces_left: int = 0
 var _homing_rate: float = 0.0
 var _homing_target: Node2D
 var _retarget_left: float = 0.0
@@ -56,6 +58,7 @@ func setup_with_stats(start_position: Vector2, direction: Vector2, stats: Projec
 	_velocity = direction.normalized() * _stats.speed
 	_lifetime = _stats.lifetime
 	_pierce_left = _stats.pierce
+	_bounces_left = _stats.bounces
 	_homing_rate = deg_to_rad(_stats.homing_turn_rate)
 
 
@@ -102,8 +105,20 @@ func _travel(motion: Vector2) -> bool:
 			break
 		var collider: Object = hit["collider"]
 		if _is_wall(collider):
-			queue_free()
-			return false
+			if _bounces_left <= 0:
+				queue_free()
+				return false
+			_bounces_left -= 1
+			# Stop just before the wall and send the rest of the motion back.
+			var normal: Vector2 = _get_wall_normal(space, contact, motion)
+			from += motion * fractions[0]
+			motion = (motion * (1.0 - fractions[0])).bounce(normal)
+			_velocity = _velocity.bounce(normal)
+			rotation = _velocity.angle()
+			# A bounced bullet may hit the same enemies again.
+			_hit_rids.clear()
+			_sweep.exclude = _hit_rids
+			continue
 		_hit_enemy(collider, hit["rid"], contact)
 		if _pierce_left <= 0:
 			queue_free()
@@ -130,6 +145,18 @@ func _get_hit_at(space: PhysicsDirectSpaceState2D, point: Vector2) -> Dictionary
 	return wall
 
 
+## Normal of the wall the hit circle touches at `point`.
+func _get_wall_normal(space: PhysicsDirectSpaceState2D, point: Vector2, motion: Vector2) -> Vector2:
+	_sweep.transform = Transform2D(0.0, point)
+	_sweep.motion = Vector2.ZERO
+	_sweep.collision_mask = WORLD_MASK
+	var info: Dictionary = space.get_rest_info(_sweep)
+	_sweep.collision_mask = HIT_MASK
+	if info.is_empty():
+		return -motion.normalized()
+	return info["normal"]
+
+
 func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 	_hit_rids.append(rid)
 	_sweep.exclude = _hit_rids
@@ -137,6 +164,8 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 		_homing_target = null
 	if collider != null and collider.has_method(&"take_damage"):
 		collider.call(&"take_damage", _stats.damage)
+	if _stats.chain_jumps > 0:
+		ChainLightning.strike(get_parent(), contact, rid, _stats)
 	if _stats.fragments > 0:
 		_spawn_fragments(contact, rid)
 

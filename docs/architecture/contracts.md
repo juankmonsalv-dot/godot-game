@@ -45,7 +45,10 @@ Los objetos en el suelo (`ItemPickup`) no tienen capa (nadie los golpea) y su m�
 
 ## Balas del jugador (`PlayerProjectile`)
 - `setup(posición, dirección, velocidad, daño, vida)` para una bala simple; `setup_with_stats(posición, dirección, stats)` para todo lo demás (copia los stats).
-- `ProjectileStats`: `damage`, `speed`, `lifetime`, `size`, `pierce`, `count`, `spread_degrees`, `homing_turn_rate`, `fragments`, `fragment_damage_ratio`.
+- `ProjectileStats`: `damage`, `speed`, `lifetime`, `size`, `pierce`, `count`, `spread_degrees`, `homing_turn_rate`, `fragments`, `fragment_damage_ratio`, `barrels`, `rear_shot`, `bounces`, `chain_jumps`, `chain_range`, `chain_damage_ratio`, `charge_time`, `charge_damage_multiplier`.
+- `Player.get_volley(stats) -> Array[Transform2D]`: de dónde sale y hacia dónde va cada bala de una ráfaga (origen + eje x). La usan las balas y el láser.
+- `Player.bullet_weapon_enabled`: en `false` el clic no dispara balas (lo pone el láser). `Player.is_shot_charged()`: la próxima ráfaga va cargada.
+- Armas con lógica propia (`game/entities/player/weapons/`): `LaserBeam`, `OrbitDrones`, `ChargeGlow` son hijos de la nave; `ChainLightning.strike(padre, origen, rid_origen, stats)` hace el daño del arco y deja el destello.
 - Nunca golpean dos veces al mismo enemigo. El rastreo solo busca en la capa 2 y descarta enemigos ocultos (en el pool).
 
 ## Cualquier cosa que reciba daño
@@ -86,7 +89,7 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 - Funciona con el juego en pausa (`process_mode = Always`).
 
 ## Objetos (`game/systems/items/`)
-- Datos: `ItemData` (id, nombre, descripción, rareza, color, `stat_modifiers: Array[StatModifier]`, `projectile_modifiers: Array[ProjectileModifier]`) → catálogo `ItemPool.pick_random(count, rng, excluded_ids, min_rarity = COMMON)`.
+- Datos: `ItemData` (id, nombre, descripción, rareza, color, `stat_modifiers: Array[StatModifier]`, `projectile_modifiers: Array[ProjectileModifier]`, `attachments: Array[PackedScene]` = escenas que se añaden como hijas de la nave) → catálogo `ItemPool.pick_random(count, rng, excluded_ids, min_rarity = COMMON)`.
 - `ItemInventory` (`player`): `add_item(item)` lo aplica a la nave al momento → `signal item_added(item)`; `has_item(id)`, `get_owned_ids()`.
 - `ItemOffer`: `offer(items, center)` pone los objetos en fila en la arena (`bounds` los mantiene dentro), `clear()`, `is_open` → `signal item_chosen(item)` cuando la nave recoge uno; los demás desaparecen.
 - `ItemPickup` (`game/entities/items/`): `signal collected(pickup)`, `collect()`.

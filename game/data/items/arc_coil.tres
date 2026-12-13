@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+
+[sub_resource type="Resource" id="ProjectileModifier_1"]
+script = ExtResource("3_proj")
+chain_jumps = 2
+
+[resource]
+script = ExtResource("1_item")
+id = &"arc_coil"
+display_name = "Cadena eléctrica"
+description = "Cada impacto salta a 2 enemigos cercanos con la mitad de daño."
+rarity = 1
+color = Color(0.55, 0.85, 1.0, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("ProjectileModifier_1")])
