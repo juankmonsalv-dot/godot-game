@@ -1,6 +1,6 @@
 extends SceneTree
-## Plays the MVP run on its own: clears waves, plays cards, picks rewards
-## and finally destroys the ship. Exits with code 1 if the flow breaks.
+## Plays the MVP run on its own: clears waves, plays cards, picks rewards,
+## flies into an item after each floor and finally destroys the ship. Exits with code 1 if the flow breaks.
 ## Run: godot --headless --path game -s res://tests/run/run_smoke_test.gd
 
 const TARGET_FLOOR: int = 5
@@ -24,6 +24,8 @@ func _process(_delta: float) -> bool:
 	var hand: CardHand = run.get_node("CardHand")
 	var reward: RewardScreen = run.get_node("RewardScreen")
 	var player: Player = run.get_node("Player")
+	var item_offer: ItemOffer = run.get_node("ItemOffer")
+	var inventory: ItemInventory = run.get_node("ItemInventory")
 	if _frames % 20 == 0 and spawner.is_running:
 		for child: Node in spawner.get_children():
 			var enemy: Enemy = child as Enemy
@@ -37,13 +39,26 @@ func _process(_delta: float) -> bool:
 			return _fail("game should be paused on the reward screen")
 		_rewards_seen += 1
 		reward.get_node("%Choices").get_child(0).emit_signal(&"pressed")
+	if item_offer.is_open and _frames % 30 == 0:
+		if paused:
+			return _fail("game should run while items are offered")
+		if spawner.is_running:
+			return _fail("next wave started before an item was taken")
+		# Fly into the first item: the real pickup has to notice the ship.
+		player.global_position = item_offer.get_pickups()[0].global_position
 	if game_state.get(&"floor_number") == TARGET_FLOOR and not player.is_dead:
 		player.invulnerability_time = 0.0
 		player.take_damage(player.hp)
 	if player.is_dead and _frames % 30 == 0:
 		if not run.get_node("RunHud/GameOver").visible:
 			return _fail("game over screen not shown")
-		print("OK: %d rewards, deck %d cards, money %d" % [_rewards_seen, hand.collection.size(), game_state.get(&"money")])
+		# Items are taken after floors 1..3; the ship dies while floor 4's are on offer.
+		var expected_items: int = TARGET_FLOOR - 2
+		if inventory.items.size() != expected_items:
+			return _fail("expected %d items, got %d" % [expected_items, inventory.items.size()])
+		if not item_offer.get_pickups().is_empty():
+			return _fail("items left in the arena after game over")
+		print("OK: %d rewards, %d items, deck %d cards, money %d" % [_rewards_seen, inventory.items.size(), hand.collection.size(), game_state.get(&"money")])
 		return true
 	if _frames > MAX_FRAMES:
 		return _fail("timed out on floor %d" % game_state.get(&"floor_number"))

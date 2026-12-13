@@ -1,12 +1,16 @@
 extends Node2D
 ## MVP run: the ship fights one wave per floor, plays cards with Q/E/R,
-## picks a reward after each wave and moves on. Floors loop when the list ends.
-## Main scene (F5).
+## picks a card reward after each wave, then flies into one of the passive
+## items that appear in the arena, which starts the next floor.
+## Floors loop when the list ends. Main scene (F5).
 
 const SPAWN_MARGIN: float = 48.0
 
 @export var floors: Array[WaveData] = []
 @export var reward_pool: CardPool
+@export var item_pool: ItemPool
+## Items to choose from after each floor (the player takes one).
+@export var items_per_offer: int = 2
 ## Seconds between picking a reward and the next wave.
 @export var floor_start_delay: float = 1.5
 
@@ -19,17 +23,22 @@ var _is_game_over: bool = false
 @onready var _card_hand: CardHand = $CardHand
 @onready var _hud: RunHud = $RunHud
 @onready var _reward_screen: RewardScreen = $RewardScreen
+@onready var _inventory: ItemInventory = $ItemInventory
+@onready var _item_offer: ItemOffer = $ItemOffer
 
 
 func _ready() -> void:
 	_rng.randomize()
 	GameState.reset()
 	_spawner.spawn_bounds = _arena.get_bounds().grow(-SPAWN_MARGIN)
+	_item_offer.bounds = _arena.get_bounds().grow(-SPAWN_MARGIN * 2.0)
+	_item_offer.item_chosen.connect(_on_item_chosen)
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.wave_cleared.connect(_on_wave_cleared)
 	_player.died.connect(_on_player_died)
 	_reward_screen.reward_claimed.connect(_on_reward_claimed)
 	_hud.bind(_player, _card_hand, _spawner)
+	_hud.bind_items(_inventory)
 	_start_floor()
 
 
@@ -70,11 +79,31 @@ func _on_reward_claimed(card: CardData, money: int, minerals: int) -> void:
 	_card_hand.add_card_to_collection(card)
 	GameState.add_loot(money, minerals)
 	GameState.advance_floor()
+	if not _offer_items():
+		_start_floor()
+
+
+## Lays out the item choice. Returns false when there is nothing left to offer.
+func _offer_items() -> bool:
+	if item_pool == null or items_per_offer <= 0:
+		return false
+	var choices: Array[ItemData] = item_pool.pick_random(items_per_offer, _rng, _inventory.get_owned_ids())
+	if choices.is_empty():
+		return false
+	_hud.show_banner("Recoge un objeto")
+	_item_offer.offer(choices, _player.global_position)
+	return true
+
+
+func _on_item_chosen(item: ItemData) -> void:
+	_inventory.add_item(item)
+	_hud.show_item_toast(item)
 	_start_floor()
 
 
 func _on_player_died() -> void:
 	_is_game_over = true
 	_spawner.stop_wave()
+	_item_offer.clear()
 	_card_hand.end_floor()
 	_hud.show_game_over(GameState.floor_number)

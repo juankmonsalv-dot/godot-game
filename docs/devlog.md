@@ -7,3 +7,4 @@
 - Arquitectura: acciones de control y capas físicas en `project.godot`; dinero, minerales y piso en `GameState`; pruebas movidas a `game/tests/`.
 - Las balas usan un rayo por frame (no atraviesan enemigos a ninguna velocidad) y la cadencia de disparo es exacta.
 - Oleadas por catálogo de escuadrones (`game/data/squads/`): los pisos dicen qué escuadrón sale y cuándo.
+- Objetos pasivos (#10): tras la recompensa de cada piso aparecen 2 objetos en la arena; recoger uno empieza el siguiente piso. 7 objetos que cambian las balas (perforar, abanico, rastreo, tamaño, metralla) o los stats.

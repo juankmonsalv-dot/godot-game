@@ -1,16 +1,23 @@
 class_name RunHud
 extends CanvasLayer
-## In-run HUD: hull, floor, loot, enemies left, the card hand (Q/E/R) and energy.
-## Call bind() once with the run's pieces; it only listens to their signals.
+## In-run HUD: hull, floor, loot, enemies left, items, the card hand (Q/E/R)
+## and energy. Call bind() (and bind_items()) once with the run's pieces; it
+## only listens to their signals.
 
 const KEY_HINTS: Array[String] = ["Q", "E", "R"]
+## Seconds the name of a new item stays on screen.
+const ITEM_TOAST_TIME: float = 3.0
 
 var _player: Player
 var _card_hand: CardHand
 var _spawner: WaveSpawner
+var _inventory: ItemInventory
+var _toast_tween: Tween
 
 @onready var _stats_label: Label = %StatsLabel
 @onready var _enemies_label: Label = %EnemiesLabel
+@onready var _items_label: Label = %ItemsLabel
+@onready var _item_toast: Label = %ItemToast
 @onready var _banner_label: Label = %BannerLabel
 @onready var _game_over: Control = %GameOver
 @onready var _game_over_label: Label = %GameOverLabel
@@ -41,6 +48,25 @@ func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
 	_on_enemies_changed()
 
 
+func bind_items(inventory: ItemInventory) -> void:
+	_inventory = inventory
+	_inventory.item_added.connect(_on_items_changed.unbind(1))
+	_on_items_changed()
+
+
+## Shows the name and effect of a freshly taken item for a few seconds.
+func show_item_toast(item: ItemData) -> void:
+	_item_toast.text = "%s\n%s" % [item.display_name, item.description]
+	_item_toast.modulate = item.color
+	_item_toast.show()
+	if _toast_tween != null:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(ITEM_TOAST_TIME)
+	_toast_tween.tween_property(_item_toast, "modulate:a", 0.0, 0.5)
+	_toast_tween.tween_callback(_item_toast.hide)
+
+
 func show_banner(text: String) -> void:
 	_banner_label.text = text
 	_banner_label.show()
@@ -63,6 +89,13 @@ func _on_stats_changed() -> void:
 		_player.hp, _player.max_hp, GameState.floor_number, GameState.money, GameState.minerals,
 		_card_hand.collection.size(),
 	]
+
+
+func _on_items_changed() -> void:
+	var names: PackedStringArray = PackedStringArray()
+	for item: ItemData in _inventory.items:
+		names.append(item.display_name)
+	_items_label.text = "Objetos: " + ", ".join(names) if not names.is_empty() else ""
 
 
 func _on_enemies_changed() -> void:

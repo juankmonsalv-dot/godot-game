@@ -30,6 +30,11 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 
+[node name="ItemsLabel" type="Label" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+
 [node name="HelpLabel" type="Label" parent="Margin/Layout"]
 layout_mode = 2
 modulate = Color(1, 1, 1, 0.6)
@@ -94,6 +99,22 @@ theme_override_font_sizes/font_size = 40
 text = "Piso 1"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ItemToast" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 110.0
+offset_right = 320.0
+offset_bottom = 180.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="GameOver" type="ColorRect" parent="."]
 unique_name_in_owner = true

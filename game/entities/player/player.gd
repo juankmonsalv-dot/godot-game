@@ -3,6 +3,7 @@ extends CharacterBody2D
 ## Player ship: WASD movement, aims at the mouse, shoots with left click.
 ## Holding the shoot button fires continuously at `attack_speed` shots per second.
 ## Stats are plain properties so cards and upgrades can modify them at runtime.
+## Bullets: ship stats + projectile_modifiers (items) -> ProjectileStats -> one volley.
 
 signal hp_changed(hp: int, max_hp: int)
 signal died()
@@ -10,6 +11,8 @@ signal shot_fired()
 
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_projectile.tscn")
 const MIN_ATTACK_SPEED: float = 0.1
+## Spread used when a shot has several bullets but no modifier sets one.
+const DEFAULT_SPREAD_DEGREES: float = 8.0
 # Input actions are defined in project.godot (see docs/architecture/contracts.md).
 const ACTION_UP: StringName = &"move_up"
 const ACTION_DOWN: StringName = &"move_down"
@@ -39,6 +42,8 @@ const ACTION_SHOOT: StringName = &"shoot"
 
 var hp: int = max_hp
 var is_dead: bool = false
+## Permanent bullet changes (from items). Use add/remove_projectile_modifier().
+var projectile_modifiers: Array[ProjectileModifier] = []
 
 var _fire_cooldown: float = 0.0
 var _invulnerable_left: float = 0.0
@@ -82,6 +87,35 @@ func heal(amount: int) -> void:
 	hp_changed.emit(hp, max_hp)
 
 
+func add_projectile_modifier(modifier: ProjectileModifier) -> void:
+	if modifier != null:
+		projectile_modifiers.append(modifier)
+
+
+func remove_projectile_modifier(modifier: ProjectileModifier) -> void:
+	projectile_modifiers.erase(modifier)
+
+
+## What the next shot will fire: ship stats with every modifier applied.
+func get_projectile_stats() -> ProjectileStats:
+	var stats := ProjectileStats.new()
+	stats.damage = damage
+	stats.speed = projectile_speed
+	stats.lifetime = projectile_lifetime
+	for modifier: ProjectileModifier in projectile_modifiers:
+		modifier.apply_flat(stats)
+	for modifier: ProjectileModifier in projectile_modifiers:
+		modifier.apply_multipliers(stats)
+	stats.damage = maxi(1, stats.damage)
+	stats.count = maxi(1, stats.count)
+	stats.pierce = maxi(0, stats.pierce)
+	stats.fragments = maxi(0, stats.fragments)
+	stats.size = maxf(0.1, stats.size)
+	if stats.count > 1 and stats.spread_degrees <= 0.0:
+		stats.spread_degrees = DEFAULT_SPREAD_DEGREES
+	return stats
+
+
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN)
 	velocity = velocity.move_toward(direction * move_speed, acceleration * delta)
@@ -104,12 +138,17 @@ func _update_shooting(delta: float) -> void:
 		_fire_cooldown += interval
 
 
+## Fires one volley: stats.count bullets fanned evenly around the aim.
 func _shoot() -> void:
-	var projectile: PlayerProjectile = PROJECTILE_SCENE.instantiate() as PlayerProjectile
-	var direction: Vector2 = Vector2.RIGHT.rotated(global_rotation)
-	projectile.setup(_muzzle.global_position, direction, projectile_speed, damage, projectile_lifetime)
+	var stats: ProjectileStats = get_projectile_stats()
 	var parent: Node = projectile_parent if projectile_parent else get_tree().current_scene
-	parent.add_child(projectile)
+	var step: float = deg_to_rad(stats.spread_degrees)
+	var angle: float = global_rotation - step * (stats.count - 1) * 0.5
+	for i: int in stats.count:
+		var projectile: PlayerProjectile = PROJECTILE_SCENE.instantiate() as PlayerProjectile
+		projectile.setup_with_stats(_muzzle.global_position, Vector2.from_angle(angle), stats)
+		parent.add_child(projectile)
+		angle += step
 	shot_fired.emit()
 
 

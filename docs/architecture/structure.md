@@ -7,11 +7,13 @@ game/
 ├── project.godot            Escena principal, acciones de control, capas físicas (Arquitectura)
 ├── autoload/                Game (flujo) y GameState (piso, dinero, minerales)
 ├── entities/
-│   ├── player/              Nave (player) y su bala (player_projectile)
-│   └── enemies/             Enemigo genérico (enemy) y su tipo de datos (EnemyData)
+│   ├── player/              Nave (player), su bala (player_projectile) y ProjectileStats/ProjectileModifier
+│   ├── enemies/             Enemigo genérico (enemy) y su tipo de datos (EnemyData)
+│   └── items/               Objeto en el suelo que la nave recoge (item_pickup)
 ├── systems/                 Reglas sin escena propia
 │   ├── waves/               WaveSpawner + tipos de datos SquadData, SquadMember, WaveData, WaveSpawn
-│   └── cards/               Mano, mazo, mejoras temporales y efectos de carta
+│   ├── cards/               Mano, mazo, mejoras temporales y efectos de carta
+│   └── items/               Objetos pasivos: ItemData, StatModifier, catálogo, inventario y oferta en la arena
 ├── levels/
 │   └── run/                 Partida completa (escena principal) y arena
 ├── ui/
@@ -22,12 +24,15 @@ game/
 │   ├── enemies/             Tipos de enemigo: chaser, orbiter
 │   ├── squads/              Catálogo de escuadrones: «3 perseguidores», «2 perseguidores + 1 orbitador»…
 │   ├── waves/               Pisos: qué escuadrones salen y cuándo
-│   └── cards/               Cartas, mazo inicial y grupo de recompensas
+│   ├── cards/               Cartas, mazo inicial y grupo de recompensas
+│   └── items/               Objetos pasivos y su catálogo (item_pool)
 ├── assets/                  Arte y sonido compartidos (textures/, audio/, fonts/)
 └── tests/
     ├── player_test/         Escena: nave contra dianas (F6)
     ├── wave_test/           Escena: nave contra los pisos, sin cartas (F6)
     ├── cards_test/          Escena: cartas y recompensa con la nave real (F6)
+    ├── items_sandbox/       Escena: todos los objetos alrededor de la nave y dianas (F6)
+    ├── items/               Prueba automática: tubería de balas, perforar, tamaño, rastreo, metralla, catálogo y recogida
     ├── gameplay/            Prueba automática: movimiento, paredes, cadencia, balas, aparición
     └── run/                 Prueba automática: partida completa de punta a punta
 ```
@@ -36,7 +41,7 @@ game/
 | --- | --- | --- |
 | Flujo del juego y estado de la run | `game/autoload/` | Arquitectura |
 | Entidades | `game/entities/` | Gameplay |
-| Sistemas (oleadas, cartas) | `game/systems/` | Gameplay |
+| Sistemas (oleadas, cartas, objetos) | `game/systems/` | Gameplay |
 | Niveles | `game/levels/` | Gameplay |
 | Interfaz | `game/ui/` | Interfaz (por ahora Gameplay) |
 | Datos de balance | `game/data/` | Diseño |
@@ -48,5 +53,6 @@ Desde la raíz del repositorio, con Godot 4.3:
 ```
 godot --headless --path game -s res://tests/gameplay/gameplay_basics_test.gd
 godot --headless --path game -s res://tests/run/run_smoke_test.gd
+godot --headless --path game -s res://tests/items/items_test.gd
 ```
-Las dos terminan con código 0 si todo va bien. Pásalas antes de abrir un PR que toque nave, enemigos, oleadas o la partida.
+Las tres terminan con código 0 si todo va bien. Pásalas antes de abrir un PR que toque nave, balas, objetos, enemigos, oleadas o la partida.

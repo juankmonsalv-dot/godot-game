@@ -31,13 +31,21 @@ Ningún script crea acciones en tiempo de ejecución: si falta una, se añade aq
 | 4 | `enemy_projectiles` | Reservada para balas enemigas | — |
 | 5 | `world` | Paredes de la arena (`StaticBody2D`) | — |
 
-Las balas del jugador lanzan un rayo cada frame por el tramo que recorren (máscara 2 + 5), así nunca atraviesan un enemigo aunque vayan muy rápido, y se paran en las paredes.
+Las balas del jugador barren su círculo de impacto cada frame por el tramo que recorren (máscara 2 + 5), así nunca atraviesan un enemigo aunque vayan muy rápido, las grandes golpean con todo su tamaño, y se paran en las paredes.
+Los objetos en el suelo (`ItemPickup`) no tienen capa (nadie los golpea) y su máscara es 1: solo notan la nave.
 
 ## Nave `Player` (`game/entities/player/player.tscn`, grupo `player`)
 - Stats modificables en tiempo real: `max_hp`, `hp`, `move_speed`, `acceleration`, `damage`, `attack_speed` (disparos por segundo), `projectile_speed`, `projectile_lifetime`, `invulnerability_time`.
 - `func take_damage(amount: int) -> void`, `func heal(amount: int) -> void`.
 - Señales: `hp_changed(hp: int, max_hp: int)`, `died()`, `shot_fired()`.
 - `projectile_parent`: nodo donde se crean las balas (si está vacío, la escena actual).
+- Balas: `projectile_modifiers: Array[ProjectileModifier]`, `add_projectile_modifier()`, `remove_projectile_modifier()`, `get_projectile_stats() -> ProjectileStats`.
+  Tubería: stats de la nave → suma lo fijo de cada modificador → multiplica → `ProjectileStats` → una ráfaga de `count` balas en abanico. `shot_fired` se emite una vez por ráfaga.
+
+## Balas del jugador (`PlayerProjectile`)
+- `setup(posición, dirección, velocidad, daño, vida)` para una bala simple; `setup_with_stats(posición, dirección, stats)` para todo lo demás (copia los stats).
+- `ProjectileStats`: `damage`, `speed`, `lifetime`, `size`, `pierce`, `count`, `spread_degrees`, `homing_turn_rate`, `fragments`, `fragment_damage_ratio`.
+- Nunca golpean dos veces al mismo enemigo. El rastreo solo busca en la capa 2 y descarta enemigos ocultos (en el pool).
 
 ## Cualquier cosa que reciba daño
 Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan eso.
@@ -57,6 +65,12 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 - `show_reward(pool: CardPool, money: int, minerals: int, rng)` → `signal reward_claimed(card: CardData, money: int, minerals: int)` (`card` es `null` si se salta).
 - Funciona con el juego en pausa (`process_mode = Always`).
 
+## Objetos (`game/systems/items/`)
+- Datos: `ItemData` (id, nombre, descripción, rareza, color, `stat_modifiers: Array[StatModifier]`, `projectile_modifiers: Array[ProjectileModifier]`) → catálogo `ItemPool.pick_random(count, rng, excluded_ids)`.
+- `ItemInventory` (`player`): `add_item(item)` lo aplica a la nave al momento → `signal item_added(item)`; `has_item(id)`, `get_owned_ids()`.
+- `ItemOffer`: `offer(items, center)` pone los objetos en fila en la arena (`bounds` los mantiene dentro), `clear()`, `is_open` → `signal item_chosen(item)` cuando la nave recoge uno; los demás desaparecen.
+- `ItemPickup` (`game/entities/items/`): `signal collected(pickup)`, `collect()`.
+
 ## Partida (`game/levels/run/run.tscn`, escena principal)
-Orden de un piso: cartel «Piso N» (1,5 s) → `CardHand.start_floor()` + `WaveSpawner.start_wave()` → `wave_cleared` → `CardHand.end_floor()`, pausa y recompensa → `GameState.add_loot()` + `advance_floor()` → siguiente piso. Los pisos se repiten en bucle cuando se acaba la lista. Si la nave muere: pantalla de fin y Enter recarga la escena.
+Orden de un piso: cartel «Piso N» (1,5 s) → `CardHand.start_floor()` + `WaveSpawner.start_wave()` → `wave_cleared` → `CardHand.end_floor()`, pausa y recompensa → `GameState.add_loot()` + `advance_floor()` → `ItemOffer.offer()` de 2 objetos (sin pausa) → la nave recoge uno → siguiente piso. Si no quedan objetos por ofrecer, se pasa directo al siguiente piso. Los pisos se repiten en bucle cuando se acaba la lista. Si la nave muere: pantalla de fin y Enter recarga la escena.
 Dinero por piso: 10 + 5 × piso; minerales: 2 + piso.

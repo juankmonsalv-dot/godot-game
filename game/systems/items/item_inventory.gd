@@ -1,0 +1,34 @@
+class_name ItemInventory
+extends Node
+## Items the player owns this run. Adding one applies it to the player at once.
+
+signal item_added(item: ItemData)
+
+@export var player: Player
+
+var items: Array[ItemData] = []
+
+
+func add_item(item: ItemData) -> void:
+	if item == null:
+		return
+	if player == null:
+		push_error("ItemInventory: no player assigned")
+		return
+	items.append(item)
+	item.apply_to(player)
+	item_added.emit(item)
+
+
+func has_item(id: StringName) -> bool:
+	for item: ItemData in items:
+		if item.id == id:
+			return true
+	return false
+
+
+func get_owned_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for item: ItemData in items:
+		ids.append(item.id)
+	return ids
