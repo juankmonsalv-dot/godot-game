@@ -43,8 +43,11 @@ Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al te
 | 2 | `chaser_pack` ×3 desde 0 s cada 2 s · `escort` ×2 desde 3 s cada 3 s · `leech_pair` ×2 desde 4 s cada 4 s | 25 (+8 crías) |
 | 3 | `chaser_swarm` ×1 en 0 s · `orbiter_pair` ×3 desde 2 s cada 2 s · `turret_pair` ×2 desde 3 s cada 6 s · `chaser_pack` ×4 desde 5 s cada 1,5 s · `escort` ×2 desde 8 s cada 2 s | 46 |
 | 4 | `siege` ×1 en 0 s · `leech_nest` ×1 en 4 s · `chaser_pack` ×3 desde 6 s cada 2 s · `turret_pair` ×1 en 10 s · `leech_pair` ×2 desde 12 s cada 3 s | 34 (+14 crías) |
+| 5 | **Jefe: Sanguijuela madre** en 0 s · `leech_pair` ×3 desde 20 s cada 20 s | jefe + 6 |
+| 6 | **Jefe: Fortaleza torreta** en 0 s · `chaser_trio` ×6 desde 8 s cada 10 s | jefe + 18 |
 
 La columna «Enemigos» cuenta los que aparecen al principio; las crías de sanguijuela se suman al matar a sus madres.
+En los pisos de jefe, vencerlo termina el piso aunque falten escuadrones por salir. Reglas de jefes: `docs/design/bosses.md`.
 
 ## Cómo aparecen
 - Cada escuadrón elige un punto al azar en un anillo alrededor de la nave (entre `spawn_radius_min` y `spawn_radius_max` del piso, 450–600 px por defecto) y dentro de la arena.
@@ -58,4 +61,4 @@ La columna «Enemigos» cuenta los que aparecen al principio; las crías de sang
 - **Enemigo nuevo:** duplica `game/data/enemies/chaser.tres` (cuerpo a cuerpo), `turret.tres` (a distancia) o `leech.tres` (se divide) y cambia sus valores.
 
 ## Ritmo (decisión de Juan)
-Partidas de 20 a 30 minutos, unos 20 pisos en 3 etapas, oleadas de 60 a 90 segundos. Jefes: fuera del MVP.
+Partidas de 20 a 30 minutos, unos 20 pisos en 3 etapas, oleadas de 60 a 90 segundos. Jefes: ver `docs/design/bosses.md` (de momento, pisos 5 y 6 para probarlos).

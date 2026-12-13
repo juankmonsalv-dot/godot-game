@@ -1,0 +1,39 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/boss_bar.gd" id="1_bar"]
+
+[node name="BossBar" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 128.0
+offset_right = 360.0
+offset_bottom = 182.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1_bar")
+
+[node name="NameLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 28.0
+theme_override_font_sizes/font_size = 20
+text = "JEFE"
+
+[node name="PhaseLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -200.0
+offset_bottom = 28.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 16
+text = "FASE 1/3"
+horizontal_alignment = 2
+vertical_alignment = 2

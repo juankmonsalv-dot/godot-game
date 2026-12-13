@@ -60,6 +60,17 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 - División: si `EnemyData.splits()`, al morir por el jugador el spawner suelta `split_count` enemigos `split_into` en ese punto **antes** de emitir `enemy_died`; cuentan en `alive_count` y `wave_cleared` los espera.
 - Balas enemigas: en pool dentro del `WaveSpawner` (`EnemyProjectilePool`); `get_projectile_count()` dice cuántas vuelan. Se borran al emitir `wave_cleared` y en `stop_wave()`.
 
+## Jefes (`game/entities/bosses/`)
+- Datos: `BossData` (nombre, escena, vida, `phase_thresholds`, `phase_tempo_step`, color, daño por choque, `intro_time`, balas). Cada jefe lo extiende con sus ataques: `MotherLeechData`, `FortressData`. Instancias en `game/data/bosses/`.
+- Un piso trae jefe con `WaveData.boss` + `boss_start_time`; `WaveData.has_boss()`.
+- `Boss` (`Node2D`, base de `MotherLeech` y `Fortress`): `setup(data, target, projectiles, bounds)` y `start(position)` (los llama el `WaveSpawner`), `apply_damage(amount)`, `health`, `max_health`, `phase` (0, 1, 2), `is_fighting`, `is_defeated`, `get_tempo()`.
+  - Señales: `health_changed(health, max_health)`, `phase_changed(phase)`, `defeated(boss)`, `minions_requested(enemy_data, count, center)`.
+  - Todas sus piezas se crean al aparecer (nada se crea en mitad de la pelea). Tras `defeated` se libera sola después de su explosión (`Boss.DEATH_TIME`).
+- `BossPart` (`Area2D`, capa 2, máscara 1): lo que las balas golpean y la nave choca. `take_damage(amount)` → `signal hit(part, amount)`; el jefe decide qué hace el daño. Con `shielded` las balas se paran en ella sin hacer daño. Mientras la nave la toca, le hace `contact_damage` (la invulnerabilidad de la nave marca el ritmo).
+- `AttackTelegraph`: avisos en coordenadas globales `warn_line`, `warn_cone`, `warn_circle` (duración = tiempo hasta el golpe).
+- `WaveSpawner` con jefe: `current_boss`, señales `boss_spawned(boss)` y `boss_defeated(boss_data, position)`. El jefe cuenta como 1 en `alive_count`; sus esbirros (`minions_requested`) también cuentan. Al vencerlo se quitan los enemigos vivos y los escuadrones pendientes, y se emite `wave_cleared`. `stop_wave()` libera al jefe. Reserva `BossData.projectile_reserve` balas enemigas al empezar el piso (`EnemyProjectilePool.reserve()`).
+- Barra (`game/ui/hud/boss_bar.tscn`, `BossBar`): `show_boss(boss)`; se esconde sola al vencerlo o si el jefe desaparece. El `RunHud` la conecta a `boss_spawned`.
+
 ## Cartas (`game/systems/cards/`)
 - `CardHand`: `start_floor()`, `end_floor()`, `play_slot(slot: int) -> bool`, `add_card_to_collection(card: CardData)`; `auto_start` en falso si otra pieza decide cuándo empieza el piso.
 - Señales: `hand_changed(hand)`, `energy_changed(energy, max_energy)`, `card_played(card, slot)`, `card_rejected(slot, reason)`.
@@ -70,7 +81,7 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 - Funciona con el juego en pausa (`process_mode = Always`).
 
 ## Objetos (`game/systems/items/`)
-- Datos: `ItemData` (id, nombre, descripción, rareza, color, `stat_modifiers: Array[StatModifier]`, `projectile_modifiers: Array[ProjectileModifier]`) → catálogo `ItemPool.pick_random(count, rng, excluded_ids)`.
+- Datos: `ItemData` (id, nombre, descripción, rareza, color, `stat_modifiers: Array[StatModifier]`, `projectile_modifiers: Array[ProjectileModifier]`) → catálogo `ItemPool.pick_random(count, rng, excluded_ids, min_rarity = COMMON)`.
 - `ItemInventory` (`player`): `add_item(item)` lo aplica a la nave al momento → `signal item_added(item)`; `has_item(id)`, `get_owned_ids()`.
 - `ItemOffer`: `offer(items, center)` pone los objetos en fila en la arena (`bounds` los mantiene dentro), `clear()`, `is_open` → `signal item_chosen(item)` cuando la nave recoge uno; los demás desaparecen.
 - `ItemPickup` (`game/entities/items/`): `signal collected(pickup)`, `collect()`.
@@ -78,3 +89,4 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 ## Partida (`game/levels/run/run.tscn`, escena principal)
 Orden de un piso: cartel «Piso N» (1,5 s) → `CardHand.start_floor()` + `WaveSpawner.start_wave()` → `wave_cleared` → `CardHand.end_floor()`, pausa y recompensa → `GameState.add_loot()` + `advance_floor()` → `ItemOffer.offer()` de 2 objetos (sin pausa) → la nave recoge uno → siguiente piso. Si no quedan objetos por ofrecer, se pasa directo al siguiente piso. Los pisos se repiten en bucle cuando se acaba la lista. Si la nave muere: pantalla de fin y Enter recarga la escena.
 Dinero por piso: 10 + 5 × piso; minerales: 2 + piso.
+Pisos de jefe (`WaveData.boss`): el cartel dice «Piso N / Jefe: nombre»; al vencerlo, dinero y minerales ×2 (`boss_loot_multiplier`) y la oferta trae 3 objetos, uno raro si queda alguno.

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="MotherLeechData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/mother_leech/mother_leech_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/bosses/mother_leech/mother_leech.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/leechling.tres" id="3_brood"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"mother_leech"
+display_name = "Sanguijuela madre"
+scene = ExtResource("2_scene")
+max_health = 240
+phase_thresholds = PackedFloat32Array(0.66, 0.33)
+phase_tempo_step = 0.25
+color = Color(0.45, 1, 0.35, 1)
+contact_damage = 2
+intro_time = 1.2
+arena_margin = 160.0
+projectile_reserve = 0
+body_radius = 62.0
+speed = 70.0
+split_speed_bonus = 0.3
+weave_amplitude = 40.0
+weave_frequency = 0.6
+split_push = 380.0
+lunge_interval = 4.5
+lunge_windup = 0.9
+lunge_speed = 720.0
+lunge_distance = 440.0
+brood_enemy = ExtResource("3_brood")
+brood_count = 3
+brood_interval = 8.0
+brood_windup = 1.0

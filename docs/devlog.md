@@ -8,3 +8,4 @@
 - Las balas usan un rayo por frame (no atraviesan enemigos a ninguna velocidad) y la cadencia de disparo es exacta.
 - Oleadas por catálogo de escuadrones (`game/data/squads/`): los pisos dicen qué escuadrón sale y cuándo.
 - Objetos pasivos (#10): tras la recompensa de cada piso aparecen 2 objetos en la arena; recoger uno empieza el siguiente piso. 7 objetos que cambian las balas (perforar, abanico, rastreo, tamaño, metralla) o los stats.
+- Jefes (#13): base común (vida grande, fases al 66 % y 33 %, barra arriba, ataques avisados con brillo, recompensa doble y un objeto raro). Sanguijuela madre (se divide 1 → 2 → 4) en el piso 5 y Fortaleza torreta (4 torretas, escudo, abanicos y espiral) en el piso 6. Escena de prueba `game/tests/boss_sandbox/`.

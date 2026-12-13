@@ -1,0 +1,57 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://tests/boss_sandbox/boss_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
+[ext_resource type="Resource" path="res://data/waves/floor_05.tres" id="3_leech"]
+[ext_resource type="Resource" path="res://data/waves/floor_06.tres" id="4_fortress"]
+[ext_resource type="Script" path="res://levels/run/arena.gd" id="5_arena"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="6_player"]
+[ext_resource type="Script" path="res://systems/waves/wave_spawner.gd" id="7_spawner"]
+[ext_resource type="PackedScene" path="res://ui/hud/boss_bar.tscn" id="8_bar"]
+
+[node name="BossSandbox" type="Node2D"]
+script = ExtResource("1_sandbox")
+bosses = Array[ExtResource("2_wave")]([ExtResource("3_leech"), ExtResource("4_fortress")])
+
+[node name="Arena" type="Node2D" parent="."]
+script = ExtResource("5_arena")
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="WaveSpawner" type="Node2D" parent="."]
+script = ExtResource("7_spawner")
+
+[node name="Player" parent="." node_paths=PackedStringArray("projectile_parent") instance=ExtResource("6_player")]
+projectile_parent = NodePath("../Projectiles")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+ignore_rotation = true
+position_smoothing_enabled = true
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="BossBar" parent="Hud" instance=ExtResource("8_bar")]
+unique_name_in_owner = true
+offset_top = 24.0
+offset_bottom = 78.0
+
+[node name="StatusLabel" type="Label" parent="Hud"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 600.0
+offset_bottom = 44.0
+theme_override_font_sizes/font_size = 18
+
+[node name="HelpLabel" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -40.0
+offset_right = 900.0
+offset_bottom = -16.0
+grow_vertical = 0
+modulate = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 14
+text = "1 Sanguijuela madre · 2 Fortaleza torreta · K quitar 10 % al jefe · H reparar la nave · WASD + ratón + clic"

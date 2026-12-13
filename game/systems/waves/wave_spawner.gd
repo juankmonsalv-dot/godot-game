@@ -5,11 +5,15 @@ extends Node2D
 ## Enemies and their bullets are pooled: created once and reused, never freed
 ## during play. Enemies whose data splits (leeches) drop their children where
 ## they die; the children count towards the same wave.
+## A floor can also bring a boss (WaveData.boss): it counts as one enemy, its
+## minions count too, and defeating it ends the floor.
 
 signal wave_started(wave: WaveData)
 signal squad_spawned(squad: SquadData, position: Vector2)
 signal enemy_died(enemy_data: EnemyData, position: Vector2, killed_by_player: bool)
 signal wave_cleared(wave: WaveData)
+signal boss_spawned(boss: Boss)
+signal boss_defeated(boss_data: BossData, position: Vector2)
 
 const ENEMY_SCENE: PackedScene = preload("res://entities/enemies/enemy.tscn")
 const SPAWN_ATTEMPTS: int = 12
@@ -27,6 +31,8 @@ const GOLDEN_ANGLE: float = 2.39996323
 var current_wave: WaveData
 var alive_count: int = 0
 var is_running: bool = false
+## The boss on the field, if any.
+var current_boss: Boss
 
 var _target: Node2D
 var _pool: Array[Enemy] = []
@@ -36,6 +42,7 @@ var _spawned_times: PackedInt32Array = PackedInt32Array()
 var _pending_squads: int = 0
 var _rng := RandomNumberGenerator.new()
 var _projectiles: EnemyProjectilePool
+var _boss_pending: bool = false
 
 
 func _ready() -> void:
@@ -60,6 +67,9 @@ func start_wave(wave: WaveData, target: Node2D) -> void:
 	_spawned_times.fill(0)
 	_pending_squads = wave.get_total_squads()
 	alive_count = 0
+	_boss_pending = wave.has_boss()
+	if _boss_pending:
+		_projectiles.reserve(wave.boss.projectile_reserve)
 	is_running = true
 	set_process(true)
 	wave_started.emit(wave)
@@ -70,11 +80,11 @@ func start_wave(wave: WaveData, target: Node2D) -> void:
 func stop_wave() -> void:
 	is_running = false
 	set_process(false)
-	for child: Node in get_children():
-		var enemy: Enemy = child as Enemy
-		if enemy != null and enemy.is_active:
-			enemy.despawn()
-			_pool.append(enemy)
+	_boss_pending = false
+	if current_boss != null:
+		current_boss.queue_free()
+		current_boss = null
+	_despawn_enemies()
 	alive_count = 0
 	_projectiles.clear()
 
@@ -100,7 +110,10 @@ func _process(delta: float) -> void:
 			_spawn_squad(spawn.squad)
 			_spawned_times[i] += 1
 			_pending_squads -= 1
-	if _pending_squads <= 0:
+	if _boss_pending and _elapsed >= current_wave.boss_start_time:
+		_boss_pending = false
+		_spawn_boss(current_wave.boss)
+	if _pending_squads <= 0 and not _boss_pending:
 		set_process(false)
 		_check_cleared()
 
@@ -117,6 +130,22 @@ func _spawn_squad(squad: SquadData) -> void:
 			_spawn_enemy(member.enemy, _clamp_to_bounds(center + offset))
 			index += 1
 	squad_spawned.emit(squad, center)
+
+
+func _spawn_boss(boss_data: BossData) -> void:
+	var boss: Boss = boss_data.scene.instantiate() as Boss
+	if boss == null:
+		push_error("WaveSpawner: boss scene of '%s' is not a Boss" % boss_data.id)
+		return
+	boss.setup(boss_data, _target, _projectiles, spawn_bounds)
+	boss.minions_requested.connect(_on_minions_requested)
+	boss.defeated.connect(_on_boss_defeated)
+	add_child(boss)
+	var spawn_position: Vector2 = boss.clamp_to_arena(_pick_spawn_position(), boss_data.arena_margin)
+	boss.start(spawn_position)
+	current_boss = boss
+	alive_count += 1
+	boss_spawned.emit(boss)
 
 
 func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2) -> void:
@@ -171,15 +200,52 @@ func _on_enemy_died(enemy: Enemy, killed_by_player: bool) -> void:
 
 ## Drops `split_count` children evenly around the death point.
 func _spawn_split(parent: EnemyData, center: Vector2) -> void:
-	var count: int = parent.split_count
+	_spawn_ring(parent.split_into, parent.split_count, center, parent.radius)
+
+
+## `count` enemies evenly spaced on a circle of `radius` around `center`.
+func _spawn_ring(enemy_data: EnemyData, count: int, center: Vector2, radius: float) -> void:
 	var start_angle: float = _rng.randf() * TAU
 	for i: int in count:
-		var offset: Vector2 = Vector2.from_angle(start_angle + TAU * float(i) / float(count)) * parent.radius
-		_spawn_enemy(parent.split_into, _clamp_to_bounds(center + offset))
+		var offset: Vector2 = Vector2.from_angle(start_angle + TAU * float(i) / float(count)) * radius
+		_spawn_enemy(enemy_data, _clamp_to_bounds(center + offset))
+
+
+func _on_minions_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:
+	if enemy_data != null and count > 0:
+		# Deferred: the boss may ask in the middle of a physics step.
+		_spawn_minions.call_deferred(enemy_data, count, center)
+
+
+func _spawn_minions(enemy_data: EnemyData, count: int, center: Vector2) -> void:
+	if is_running and current_boss != null:
+		_spawn_ring(enemy_data, count, center, enemy_data.radius * 2.0)
+
+
+## The boss ends the floor: its minions and the squads still to come go away.
+func _on_boss_defeated(boss: Boss) -> void:
+	if boss != current_boss:
+		return
+	current_boss = null  # It frees itself after its death burst.
+	var boss_position: Vector2 = boss.global_position
+	_pending_squads = 0
+	set_process(false)
+	_despawn_enemies()
+	alive_count = 0
+	boss_defeated.emit(boss.data, boss_position)
+	_check_cleared()
+
+
+func _despawn_enemies() -> void:
+	for child: Node in get_children():
+		var enemy: Enemy = child as Enemy
+		if enemy != null and enemy.is_active:
+			enemy.despawn()
+			_pool.append(enemy)
 
 
 func _check_cleared() -> void:
-	if is_running and _pending_squads <= 0 and alive_count <= 0:
+	if is_running and _pending_squads <= 0 and not _boss_pending and alive_count <= 0:
 		is_running = false
 		_projectiles.clear()
 		wave_cleared.emit(current_wave)

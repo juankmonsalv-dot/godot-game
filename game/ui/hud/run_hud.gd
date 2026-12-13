@@ -1,8 +1,8 @@
 class_name RunHud
 extends CanvasLayer
-## In-run HUD: hull, floor, loot, enemies left, items, the card hand (Q/E/R)
-## and energy. Call bind() (and bind_items()) once with the run's pieces; it
-## only listens to their signals.
+## In-run HUD: hull, floor, loot, enemies left, items, the card hand (Q/E/R),
+## energy and the boss bar. Call bind() (and bind_items()) once with the run's
+## pieces; it only listens to their signals.
 
 const KEY_HINTS: Array[String] = ["Q", "E", "R"]
 ## Seconds the name of a new item stays on screen.
@@ -23,6 +23,7 @@ var _toast_tween: Tween
 @onready var _game_over_label: Label = %GameOverLabel
 @onready var _hand_box: HBoxContainer = %Hand
 @onready var _energy_bar: ProgressBar = %EnergyBar
+@onready var _boss_bar: BossBar = %BossBar
 
 
 func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
@@ -37,6 +38,9 @@ func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
 	_spawner.wave_started.connect(_on_enemies_changed.unbind(1))
 	_spawner.squad_spawned.connect(_on_enemies_changed.unbind(2))
 	_spawner.enemy_died.connect(_on_enemies_changed.unbind(3))
+	_spawner.boss_spawned.connect(_boss_bar.show_boss)
+	_spawner.boss_spawned.connect(_on_enemies_changed.unbind(1))
+	_spawner.boss_defeated.connect(_on_enemies_changed.unbind(2))
 	var views: Array[Node] = _hand_box.get_children()
 	for slot: int in views.size():
 		var view: CardView = views[slot]
