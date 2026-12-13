@@ -1,7 +1,7 @@
 class_name LastSparkNode
 extends ItemEffectNode
-## Runtime of LastSparkEffect. Goes after the other damage filters (it is
-## added last), so a shield is spent before the spark.
+## Runtime of LastSparkEffect. It sits at the end of the damage filters and
+## the shield at the front, so a shield is always spent before the spark.
 
 var is_used: bool = false
 

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemPool" load_steps=23 format=3]
+[gd_resource type="Resource" script_class="ItemPool" load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://systems/items/item_pool.gd" id="2_pool"]
@@ -22,7 +22,14 @@
 [ext_resource type="Resource" path="res://data/items/frenzy.tres" id="e11_frenzy"]
 [ext_resource type="Resource" path="res://data/items/gamble.tres" id="e12_gamble"]
 [ext_resource type="Resource" path="res://data/items/bounty_hunter.tres" id="e13_bounty_hunter"]
+[ext_resource type="Resource" path="res://data/items/energy_shield.tres" id="d1_energy_shield"]
+[ext_resource type="Resource" path="res://data/items/nanobots.tres" id="d2_nanobots"]
+[ext_resource type="Resource" path="res://data/items/phase_drive.tres" id="d3_phase_drive"]
+[ext_resource type="Resource" path="res://data/items/last_spark.tres" id="d4_last_spark"]
+[ext_resource type="Resource" path="res://data/items/extra_battery.tres" id="d5_extra_battery"]
+[ext_resource type="Resource" path="res://data/items/echo.tres" id="d6_echo"]
+[ext_resource type="Resource" path="res://data/items/recycler.tres" id="d7_recycler"]
 
 [resource]
 script = ExtResource("2_pool")
-items = Array[ExtResource("1_item")]([ExtResource("3_tungsten_tip"), ExtResource("4_rail_coil"), ExtResource("5_hair_trigger"), ExtResource("6_seeker_chip"), ExtResource("7_heavy_caliber"), ExtResource("8_split_prism"), ExtResource("9_shrapnel_core"), ExtResource("e01_scrap_magnet"), ExtResource("e02_mining_contract"), ExtResource("e03_compound_interest"), ExtResource("e04_boss_loot"), ExtResource("e05_emp_pulse"), ExtResource("e06_radiation"), ExtResource("e07_fear"), ExtResource("e08_inverted_gravity"), ExtResource("e09_sabotage"), ExtResource("e10_glass_cannon"), ExtResource("e11_frenzy"), ExtResource("e12_gamble"), ExtResource("e13_bounty_hunter")])
+items = Array[ExtResource("1_item")]([ExtResource("3_tungsten_tip"), ExtResource("4_rail_coil"), ExtResource("5_hair_trigger"), ExtResource("6_seeker_chip"), ExtResource("7_heavy_caliber"), ExtResource("8_split_prism"), ExtResource("9_shrapnel_core"), ExtResource("d1_energy_shield"), ExtResource("d2_nanobots"), ExtResource("d3_phase_drive"), ExtResource("d4_last_spark"), ExtResource("d5_extra_battery"), ExtResource("d6_echo"), ExtResource("d7_recycler"), ExtResource("e01_scrap_magnet"), ExtResource("e02_mining_contract"), ExtResource("e03_compound_interest"), ExtResource("e04_boss_loot"), ExtResource("e05_emp_pulse"), ExtResource("e06_radiation"), ExtResource("e07_fear"), ExtResource("e08_inverted_gravity"), ExtResource("e09_sabotage"), ExtResource("e10_glass_cannon"), ExtResource("e11_frenzy"), ExtResource("e12_gamble"), ExtResource("e13_bounty_hunter")])

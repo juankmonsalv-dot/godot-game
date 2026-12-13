@@ -18,7 +18,8 @@ func _setup() -> void:
 	_ring.radius = RING_RADIUS
 	_ring.width = RING_WIDTH
 	player.add_child(_ring)
-	player.damage_filters.append(_filter_damage)
+	# First in line: a blocked hit never reaches softer filters (last spark).
+	player.damage_filters.push_front(_filter_damage)
 	if spawner != null:
 		spawner.wave_started.connect(_on_wave_started)
 	recharge()
