@@ -42,7 +42,9 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `titan` | Titán | ×1,7 tamaño, ×3 vida, ×0,7 velocidad, +1 daño al chocar y 6 balas extra al morir |
 
 - Fija: `SquadMember.affix` (toda la línea del escuadrón sale así).
-- Al azar: `WaveData.affix_chance` (0 a 1, por enemigo) + `WaveData.affixes` (de cuáles elige). Por defecto 0: ningún piso tiene variantes al azar hasta que se ajusten.
+- Al azar: `WaveData.affix_chance` (0 a 1, por enemigo) + `WaveData.affixes` (de cuáles elige). Por defecto 0.
+- En los pisos (decisión de Juan, 2026-12-14): pisos 4-6 un 4-5 % (Sobrecargado o Kamikaze), 8-13 del 7 al 10 % y 15-19 del 12 al 15 % (también Titán). Pisos 1-3 y de jefe, sin variantes al azar.
+- Los escuadrones nuevos entran como opciones extra de líneas que ya existían (mismos tiempos): kamikazes desde el piso 3, sobrecargados en el 4, fantasmas y trazadores en el 5, imán en el 6, bastiones en el 8, barredores en el 9, misiles en el 11, vallas en el 12, titán en el 15.
 
 ## Enemigos
 | Archivo | Nombre | Comportamiento | Vida | Cómo se juega |

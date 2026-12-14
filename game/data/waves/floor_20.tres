@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
@@ -9,10 +9,11 @@
 [ext_resource type="Resource" path="res://data/squads/blinker_trio.tres" id="7_blinker_trio"]
 [ext_resource type="Resource" path="res://data/squads/medic_squad.tres" id="8_medic_squad"]
 [ext_resource type="Resource" path="res://data/squads/bomber_escort.tres" id="9_bomber_escort"]
+[ext_resource type="Resource" path="res://data/squads/kamikaze_wing.tres" id="n_kamikaze_wing"]
 
 [sub_resource type="Resource" id="spawn_1"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("5_chaos"), ExtResource("6_charger_pair"), ExtResource("7_blinker_trio")])
+squad_options = Array[ExtResource("3_squad")]([ExtResource("5_chaos"), ExtResource("6_charger_pair"), ExtResource("7_blinker_trio"), ExtResource("n_kamikaze_wing")])
 start_time = 10.0
 times = 6
 interval = 10.0

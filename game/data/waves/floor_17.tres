@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
@@ -11,6 +11,12 @@
 [ext_resource type="Resource" path="res://data/squads/leech_nest.tres" id="9_leech_nest"]
 [ext_resource type="Resource" path="res://data/squads/carrier_fleet.tres" id="10_carrier_fleet"]
 [ext_resource type="Resource" path="res://data/squads/warden_wall.tres" id="11_warden_wall"]
+[ext_resource type="Resource" path="res://data/squads/linker_fence.tres" id="n_linker_fence"]
+[ext_resource type="Resource" path="res://data/squads/magnet_trap.tres" id="n_magnet_trap"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a_kamikaze"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a_titan"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="5_affix"]
 
 [sub_resource type="Resource" id="spawn_1"]
 script = ExtResource("2_spawn")
@@ -28,14 +34,14 @@ interval = 0.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("6_charger_line"), ExtResource("7_chaos")])
+squad_options = Array[ExtResource("3_squad")]([ExtResource("6_charger_line"), ExtResource("7_chaos"), ExtResource("n_linker_fence")])
 start_time = 4.6
 times = 2
 interval = 8.0
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("8_medic_squad"), ExtResource("9_leech_nest")])
+squad_options = Array[ExtResource("3_squad")]([ExtResource("8_medic_squad"), ExtResource("9_leech_nest"), ExtResource("n_magnet_trap")])
 start_time = 7.6
 times = 1
 interval = 15.0
@@ -56,3 +62,5 @@ enemy_speed_multiplier = 1.12
 enemy_damage_multiplier = 1.8
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4"), SubResource("spawn_5")])
 projectile_reserve = 160
+affix_chance = 0.13
+affixes = Array[ExtResource("5_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])
