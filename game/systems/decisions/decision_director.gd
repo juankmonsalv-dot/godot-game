@@ -187,11 +187,16 @@ func add_condition(condition: RunCondition) -> void:
 static func describe(condition: RunCondition, left: int = -1) -> String:
 	if left < 0:
 		left = condition.floors
-	var duration: String = "toda la run" if left <= 0 else ("1 piso" if left == 1 else "%d pisos" % left)
+	var duration: String = describe_duration(left)
 	var detail: String = condition.description.trim_suffix(".")
 	if detail == "":
 		return duration
 	return "%s%s · %s" % [detail.substr(0, 1).to_lower(), detail.substr(1), duration]
+
+
+## "1 piso", "3 pisos" or "toda la run" (0 or less).
+static func describe_duration(left: int) -> String:
+	return "toda la run" if left <= 0 else ("1 piso" if left == 1 else "%d pisos" % left)
 
 
 ## Floors left of the active condition `id`: -1 not active, 0 rest of the run.

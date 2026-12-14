@@ -36,6 +36,7 @@ func _start() -> void:
 	_test_void_altar_hull()
 	_test_every_choice_resolves()
 	await _test_screen_flow()
+	await _test_condition_list_toggle()
 	print("Decision events: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -265,3 +266,19 @@ func _test_screen_flow() -> void:
 	_director.set(&"forced_event", null)
 	_director.set(&"chance", 0.0)
 	_check(_director.call(&"choose_event", 5) == null, "director: chance 0 never shows an event")
+
+
+func _test_condition_list_toggle() -> void:
+	_reset(0)
+	var list: ConditionList = _run.get_node(^"ConditionList")
+	var box: VBoxContainer = list.get_node(^"%Box")
+	ConditionList.show_details = false
+	_director.call(&"resolve", _event("bounty_contract"), 0)
+	await process_frame
+	var line: Label = box.get_child(box.get_child_count() - 2) as Label
+	_check(line != null and line.text == "Contrato del Gremio (1 piso)", "list: short by default")
+	list.toggle_details()
+	await process_frame
+	line = box.get_child(box.get_child_count() - 2) as Label
+	_check(line != null and line.text.contains("botín ×2,5 · 1 piso"), "list: Tab shows the details")
+	list.toggle_details()
