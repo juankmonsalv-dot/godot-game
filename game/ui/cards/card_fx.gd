@@ -64,7 +64,7 @@ func _draw() -> void:
 
 func _draw_cooldown(fill: PackedVector2Array) -> void:
 	var palette: NeonPalette = NeonPalette.current()
-	draw_colored_polygon(fill, Color(palette.background, 0.62))
+	draw_colored_polygon(fill, Color(palette.background, 0.85))
 	# Recharge bar along the bottom: fills up as the cooldown runs out.
 	var bar := Rect2(8.0, size.y - 6.0, size.x - 16.0, 3.0)
 	draw_rect(bar, Color(accent, 0.2))

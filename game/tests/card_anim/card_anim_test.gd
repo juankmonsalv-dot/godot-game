@@ -27,11 +27,23 @@ func _run() -> void:
 	hand.add_energy(hand.max_energy)
 	var cheapest: int = _cheapest_slot(hand)
 	var played: CardData = hand.hand[cheapest]
-	_check(hand.play_slot(cheapest), "se juega la carta más barata")
-	_check(_ghost_count(view) == 1, "la carta usada sale volando como copia")
+	# Cards with several uses stay in the hand: play it until it leaves.
+	var max_ghosts: int = 0
+	var plays: int = 0
+	for attempt: int in 40:
+		if hand.hand[cheapest] != played:
+			break
+		hand.add_energy(hand.max_energy)
+		if hand.play_slot(cheapest):
+			plays += 1
+			if plays == 1 and _has_timed_effect(played):
+				_check(effects.get_tag_count() >= 1, "un efecto con duración muestra su etiqueta")
+		for i: int in 10:
+			max_ghosts = maxi(max_ghosts, _ghost_count(view))
+			await create_timer(0.1).timeout
+	_check(plays >= 1, "se juega la carta más barata")
+	_check(max_ghosts >= 1, "la carta usada sale volando como copia")
 	_check(pile.discard_count >= 1, "el descarte cuenta la carta usada")
-	if _has_timed_effect(played):
-		_check(effects.get_tag_count() >= 1, "un efecto con duración muestra su etiqueta")
 	for i: int in 60:
 		await process_frame
 	_check(_ghost_count(view) == 0, "la copia se borra al llegar al descarte")
