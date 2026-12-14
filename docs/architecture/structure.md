@@ -16,7 +16,9 @@ game/
 ├── systems/                 Reglas sin escena propia
 │   ├── waves/               WaveSpawner + tipos de datos SquadData, SquadMember, WaveData, WaveSpawn
 │   ├── cards/               Mano, mazo, mejoras temporales y efectos de carta
-│   └── items/               Objetos pasivos: ItemData, StatModifier, catálogo, inventario y oferta en la arena
+│   ├── items/               Objetos pasivos: ItemData, StatModifier, catálogo, inventario y oferta en la arena
+│   └── events/              Eventos de piso: EventData, EventDirector, FloorEvent, GravityField
+│       └── hazards/         Peligros del entorno: meteor_shower, solar_storm, black_hole (escena + script)
 ├── levels/
 │   └── run/                 Partida completa (escena principal) y arena
 ├── ui/
@@ -29,7 +31,8 @@ game/
 │   ├── squads/              Catálogo de escuadrones: «3 perseguidores», «2 perseguidores + 1 orbitador»…
 │   ├── waves/               Pisos: qué escuadrones salen y cuándo (y si hay jefe)
 │   ├── cards/               Cartas, mazo inicial y grupo de recompensas
-│   └── items/               Objetos pasivos y su catálogo (item_pool)
+│   ├── items/               Objetos pasivos y su catálogo (item_pool)
+│   └── events/              Eventos de piso y su catálogo (event_pool)
 ├── assets/                  Arte y sonido compartidos (textures/, audio/, fonts/)
 └── tests/
     ├── player_test/         Escena: nave contra dianas (F6)
@@ -37,6 +40,8 @@ game/
     ├── cards_test/          Escena: cartas y recompensa con la nave real (F6)
     ├── items_sandbox/       Escena: todos los objetos alrededor de la nave y dianas (F6)
     ├── boss_sandbox/        Escena: pelea contra cada jefe (1 / 2, K quita vida, H repara) (F6)
+    ├── events_sandbox/      Escena: la partida con un evento en cada piso (F1-F4 eligen, F5 limpia la oleada) (F6)
+    ├── events/              Prueba automática: director de eventos, modos del spawner y peligros
     ├── bosses/              Prueba automática: fases, división, escudo, avisos, barra y fin del piso
     ├── items/               Prueba automática: tubería de balas, perforar, tamaño, rastreo, metralla, catálogo y recogida
     ├── gameplay/            Pruebas automáticas: básicos (movimiento, paredes, cadencia, balas, aparición)
@@ -63,6 +68,7 @@ godot --headless --path game -s res://tests/gameplay/enemy_abilities_test.gd
 godot --headless --path game -s res://tests/run/run_smoke_test.gd
 godot --headless --path game -s res://tests/items/items_test.gd
 godot --headless --path game -s res://tests/bosses/bosses_test.gd
+godot --headless --path game -s res://tests/events/events_test.gd
 ```
 Si se añadieron clases nuevas (`class_name`), corre antes `godot --headless --path game --import`.
 Las cinco terminan con código 0 si todo va bien. Pásalas antes de abrir un PR que toque nave, balas, objetos, enemigos, jefes, oleadas o la partida.

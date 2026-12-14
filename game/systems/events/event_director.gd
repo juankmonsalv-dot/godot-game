@@ -29,6 +29,8 @@ var current_data: EventData
 var _rng := RandomNumberGenerator.new()
 var _last_event_id: StringName = &""
 var _result: EventReward
+## True while stop() aborts the event: no reward and no end of the wave.
+var _stopping: bool = false
 
 
 func _ready() -> void:
@@ -99,7 +101,9 @@ func end_floor() -> EventReward:
 ## Aborts the event (ship destroyed, run reset). The wave is the run's business.
 func stop() -> void:
 	if current_event != null and current_event.is_running:
+		_stopping = true
 		current_event.abort()
+		_stopping = false
 	_release_event()
 	if context.spawner != null:
 		context.spawner.hold_clear = false
@@ -111,6 +115,8 @@ func _on_event_finished(success: bool, node: FloorEvent) -> void:
 		return
 	_result = node.reward if success else null
 	event_finished.emit(current_data, success)
+	if _stopping:
+		return
 	if current_data.floor_end == EventData.FloorEnd.EVENT_FINISHED:
 		var spawner: WaveSpawner = context.spawner
 		spawner.hold_clear = false
