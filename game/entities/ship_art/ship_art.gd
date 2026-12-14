@@ -7,9 +7,6 @@ extends RefCounted
 ##     var art: ShipArt = ShipArt.get_art(&"chaser", 12.0)
 ##     art.draw(self, color)   # inside _draw()
 
-## Same as NeonPalette.glow_energy. TODO: use NeonPalette.current().glow()
-## once the neon visuals PR is in main.
-const GLOW_ENERGY: float = 2.2
 const FILL_DARKEN: float = 0.88
 const FILL_ALPHA: float = 0.92
 const HALO_ALPHA: float = 0.18
@@ -39,14 +36,18 @@ static func get_art(design_id: StringName, size: float) -> ShipArt:
 	return art
 
 
-## Colour that blooms: above 1.0 when the viewport renders in HDR (NeonGlow
-## turns it on), plain otherwise, so the hue never clips to white.
+## Colour that blooms: NeonPalette.glow() when the viewport renders in HDR
+## (NeonGlow turns it on), plain otherwise, so the hue never clips to white.
 static func glow(color: Color, canvas: CanvasItem, boost: float = 1.0) -> Color:
-	var viewport: Viewport = canvas.get_viewport()
-	if viewport == null or not viewport.use_hdr_2d:
+	if not is_hdr(canvas):
 		return color
-	var energy: float = GLOW_ENERGY * boost
-	return Color(color.r * energy, color.g * energy, color.b * energy, color.a)
+	var palette: NeonPalette = NeonPalette.current()
+	return palette.glow(color, palette.glow_energy * boost)
+
+
+static func is_hdr(canvas: CanvasItem) -> bool:
+	var viewport: Viewport = canvas.get_viewport()
+	return viewport != null and viewport.use_hdr_2d
 
 
 func _build(design_id: StringName, size: float) -> void:
@@ -84,16 +85,19 @@ func draw(canvas: CanvasItem, color: Color, alpha: float = 1.0, core_color: Colo
 
 ## Outline only (halo + bright line), e.g. for variant marks in another colour.
 func draw_outline(canvas: CanvasItem, color: Color, alpha: float = 1.0, width_scale: float = 1.0) -> void:
+	# With HDR the bloom makes the halo; without it, a soft wide line fakes it.
+	var fake_halo: bool = not is_hdr(canvas)
 	var halo := Color(color, HALO_ALPHA * alpha)
 	var line: Color = glow(Color(color, alpha), canvas)
 	for loop: PackedVector2Array in loops:
-		canvas.draw_polyline(loop, halo, line_width * 3.0 * width_scale)
+		if fake_halo:
+			canvas.draw_polyline(loop, halo, line_width * 3.0 * width_scale)
 		canvas.draw_polyline(loop, line, line_width * width_scale)
 
 
 func draw_cores(canvas: CanvasItem, color: Color) -> void:
-	var bright: Color = glow(color, canvas, 1.1)
-	var center: Color = glow(Color(1.0, 1.0, 1.0, color.a), canvas, 0.9)
+	var bright: Color = glow(color, canvas, 0.7)
+	var center: Color = glow(Color(1.0, 1.0, 1.0, color.a), canvas, 0.6)
 	for i: int in core_points.size():
 		canvas.draw_circle(core_points[i], core_sizes[i], bright)
 		canvas.draw_circle(core_points[i], core_sizes[i] * 0.5, center)

@@ -40,7 +40,7 @@ func _draw() -> void:
 	draw_polyline(panel, ShipArt.glow(color, self, 0.55), width * 0.5)
 	var heart: Color = Color.WHITE if charging else color
 	var heart_size: float = radius * (0.3 if not is_core else 0.38)
-	draw_circle(Vector2.ZERO, heart_size, ShipArt.glow(heart, self, 1.1))
+	draw_circle(Vector2.ZERO, heart_size, ShipArt.glow(heart, self, 0.6))
 	draw_circle(Vector2.ZERO, heart_size * 0.5, ShipArt.glow(Color.WHITE, self))
 	if charging:
 		draw_arc(Vector2.ZERO, radius * 1.4, 0.0, TAU, 32, ShipArt.glow(Color(1.0, 1.0, 1.0, 0.85), self), 3.0)
@@ -56,7 +56,8 @@ func _draw_neon(points: PackedVector2Array, line_color: Color, width: float) -> 
 	draw_colored_polygon(points, Color(color.darkened(ShipArt.FILL_DARKEN), ShipArt.FILL_ALPHA))
 	var loop: PackedVector2Array = points.duplicate()
 	loop.append(points[0])
-	draw_polyline(loop, Color(line_color, ShipArt.HALO_ALPHA), width * 3.0)
+	if not ShipArt.is_hdr(self):
+		draw_polyline(loop, Color(line_color, ShipArt.HALO_ALPHA), width * 3.0)
 	draw_polyline(loop, ShipArt.glow(line_color, self), width)
 
 

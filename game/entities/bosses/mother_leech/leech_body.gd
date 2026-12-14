@@ -122,7 +122,7 @@ func _draw() -> void:
 	# Neon vector style (see ShipArt): dark fill, glowing outlines, bright nucleus.
 	var glowing: bool = state == State.WINDUP or is_brooding
 	var line_color: Color = Color.WHITE if is_flashing() else color
-	var width: float = clampf(radius * 0.08, 1.5, 5.0)
+	var width: float = clampf(radius * 0.06, 1.5, 3.5)
 	var wobble: float = 1.0 + 0.06 * sin(_age * 5.0)
 	# Tail: shrinking segments that sway behind the body.
 	for i: int in TAIL_SEGMENTS:
@@ -142,15 +142,16 @@ func _draw() -> void:
 		points.append(Vector2(cos(angle) * radius * 1.15 * wobble, sin(angle) * radius * 0.85 / wobble) * ripple)
 	draw_colored_polygon(points, Color(color.darkened(ShipArt.FILL_DARKEN), ShipArt.FILL_ALPHA))
 	points.append(points[0])
-	draw_polyline(points, Color(line_color, ShipArt.HALO_ALPHA), width * 3.0)
-	draw_polyline(points, ShipArt.glow(line_color, self), width)
+	if not ShipArt.is_hdr(self):
+		draw_polyline(points, Color(line_color, ShipArt.HALO_ALPHA), width * 3.0)
+	draw_polyline(points, ShipArt.glow(line_color, self, 0.7), width)
 	# Ribs, then the nucleus near the mouth.
 	var rib: Color = ShipArt.glow(Color(color, 0.8), self, 0.55)
 	for x: float in [0.15, -0.42]:
 		draw_polyline(PackedVector2Array([Vector2(radius * (x + 0.12), -radius * 0.7 / wobble),
 				Vector2(radius * x, 0.0), Vector2(radius * (x + 0.12), radius * 0.7 / wobble)]), rib, width * 0.5)
 	var nucleus: Color = Color.WHITE if glowing else color
-	draw_circle(Vector2(radius * 0.45, 0.0), radius * 0.26, ShipArt.glow(nucleus, self, 1.1))
+	draw_circle(Vector2(radius * 0.45, 0.0), radius * 0.26, ShipArt.glow(nucleus, self, 0.6))
 	draw_circle(Vector2(radius * 0.45, 0.0), radius * 0.13, ShipArt.glow(Color.WHITE, self))
 	if glowing:
 		draw_arc(Vector2.ZERO, radius * 1.45, 0.0, TAU, 32, ShipArt.glow(Color(1.0, 1.0, 1.0, 0.8), self), 3.0)
