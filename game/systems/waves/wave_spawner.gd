@@ -191,6 +191,12 @@ func damage_all_enemies(amount: int, include_boss: bool = true, lethal: bool = t
 		current_boss.apply_damage(amount)
 
 
+## The pool every enemy and boss bullet comes from (events change how it is
+## drawn or listen to where shots come from).
+func get_projectile_pool() -> EnemyProjectilePool:
+	return _projectiles
+
+
 ## Enemy bullets currently in flight.
 func get_projectile_count() -> int:
 	return _projectiles.active_count

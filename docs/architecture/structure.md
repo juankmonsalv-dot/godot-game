@@ -12,17 +12,20 @@ game/
 │   ├── bosses/              Base de jefes: Boss, BossData, BossPart (pieza golpeable) y AttackTelegraph (avisos)
 │   │   ├── mother_leech/    Sanguijuela madre: escena, script, cuerpos (leech_body) y sus datos
 │   │   └── fortress/        Fortaleza torreta: escena, script, torretas/núcleo (fortress_turret) y sus datos
-│   └── items/               Objeto en el suelo que la nave recoge (item_pickup)
+│   ├── items/               Objeto en el suelo que la nave recoge (item_pickup)
+│   └── events/              Piezas de eventos: asteroids (AsteroidField), fugitive (Fugitive),
+│                            ion_storm (IonStorm + shader), chase (ChaseScroll)
 ├── systems/                 Reglas sin escena propia
 │   ├── waves/               WaveSpawner + tipos de datos SquadData, SquadMember, WaveData, WaveSpawn
 │   ├── cards/               Mano, mazo, mejoras temporales y efectos de carta
 │   ├── items/               Objetos pasivos: ItemData, StatModifier, catálogo, inventario y oferta en la arena
 │   └── events/              Eventos de piso: EventData, EventDirector, FloorEvent, GravityField
-│       └── hazards/         Peligros del entorno: meteor_shower, solar_storm, black_hole (escena + script)
+│       ├── hazards/         Peligros del entorno: meteor_shower, solar_storm, black_hole (escena + script)
+│       └── chase/ asteroids/ ion_storm/ hunt/   Cambios de espacio y caza del fugitivo (escena + script)
 ├── levels/
-│   └── run/                 Partida completa (escena principal) y arena
+│   └── run/                 Partida completa (escena principal), arena y cámara (RunCamera)
 ├── ui/
-│   ├── hud/                 HUD de la partida y barra de vida de jefes (boss_bar)
+│   ├── hud/                 HUD de la partida, barra de vida de jefes (boss_bar) y flecha de borde (offscreen_indicator)
 │   ├── cards/               Vista de una carta (se usa en el HUD y en la recompensa)
 │   └── menus/reward/        Pantalla de recompensa
 ├── data/                    Balance en .tres, sin código (Diseño)
@@ -41,7 +44,9 @@ game/
     ├── items_sandbox/       Escena: todos los objetos alrededor de la nave y dianas (F6)
     ├── boss_sandbox/        Escena: pelea contra cada jefe (1 / 2, K quita vida, H repara) (F6)
     ├── events_sandbox/      Escena: la partida con un evento en cada piso (F1-F4 eligen, F5 limpia la oleada) (F6)
-    ├── events/              Prueba automática: director de eventos, modos del spawner y peligros
+    ├── exploration_sandbox/ Escena: la partida con persecución, asteroides, tormenta de iones o fugitivo (1-4) (F6)
+    ├── events/              Pruebas automáticas: director de eventos, modos del spawner y peligros;
+    │                        cámara, arena, asteroides, fugitivo, tormenta de iones y persecución
     ├── bosses/              Prueba automática: fases, división, escudo, avisos, barra y fin del piso
     ├── items/               Prueba automática: tubería de balas, perforar, tamaño, rastreo, metralla, catálogo y recogida
     ├── gameplay/            Pruebas automáticas: básicos (movimiento, paredes, cadencia, balas, aparición)
@@ -69,6 +74,7 @@ godot --headless --path game -s res://tests/run/run_smoke_test.gd
 godot --headless --path game -s res://tests/items/items_test.gd
 godot --headless --path game -s res://tests/bosses/bosses_test.gd
 godot --headless --path game -s res://tests/events/events_test.gd
+godot --headless --path game -s res://tests/events/exploration_events_test.gd
 ```
 Si se añadieron clases nuevas (`class_name`), corre antes `godot --headless --path game --import`.
 Las cinco terminan con código 0 si todo va bien. Pásalas antes de abrir un PR que toque nave, balas, objetos, enemigos, jefes, oleadas o la partida.

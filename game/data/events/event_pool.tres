@@ -1,11 +1,15 @@
-[gd_resource type="Resource" script_class="EventPool" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="EventPool" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://systems/events/event_pool.gd" id="1_pool"]
 [ext_resource type="Script" path="res://systems/events/event_data.gd" id="2_data"]
 [ext_resource type="Resource" path="res://data/events/meteor_shower.tres" id="3_meteors"]
 [ext_resource type="Resource" path="res://data/events/solar_storm.tres" id="4_storm"]
 [ext_resource type="Resource" path="res://data/events/black_hole.tres" id="5_hole"]
+[ext_resource type="Resource" path="res://data/events/chase.tres" id="ev_chase"]
+[ext_resource type="Resource" path="res://data/events/asteroid_field.tres" id="ev_asteroid_field"]
+[ext_resource type="Resource" path="res://data/events/ion_storm.tres" id="ev_ion_storm"]
+[ext_resource type="Resource" path="res://data/events/hunt.tres" id="ev_hunt"]
 
 [resource]
 script = ExtResource("1_pool")
-events = Array[ExtResource("2_data")]([ExtResource("3_meteors"), ExtResource("4_storm"), ExtResource("5_hole")])
+events = Array[ExtResource("2_data")]([ExtResource("3_meteors"), ExtResource("4_storm"), ExtResource("5_hole"), ExtResource("ev_chase"), ExtResource("ev_asteroid_field"), ExtResource("ev_ion_storm"), ExtResource("ev_hunt")])
