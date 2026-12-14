@@ -6,10 +6,12 @@ extends Resource
 @export var display_name: String = "Floor"
 ## Stage of the run (1, 2, 3). Shown on the floor banner.
 @export_range(1, 9) var stage: int = 1
-## Every regular enemy of this floor appears with this much health (rounded up)
-## and moves this much faster. Bosses keep their own numbers.
+## Every regular enemy of this floor appears with this much health (rounded up),
+## moves this much faster and hits this much harder (contact and bullets,
+## rounded). Bosses keep their own numbers.
 @export_range(0.1, 10.0) var enemy_health_multiplier: float = 1.0
 @export_range(0.1, 5.0) var enemy_speed_multiplier: float = 1.0
+@export_range(0.1, 10.0) var enemy_damage_multiplier: float = 1.0
 @export var spawns: Array[WaveSpawn] = []
 ## Boss of this floor (empty = none). Defeating it clears the floor: its
 ## minions and any squad still to come are removed.

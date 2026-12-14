@@ -16,34 +16,34 @@
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_pack"), ExtResource("5_chaser_trio")])
 start_time = 0.0
-times = 10
+times = 3
 interval = 6.0
 
 [sub_resource type="Resource" id="spawn_2"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("6_blinker_trio")])
-start_time = 5.0
-times = 5
+start_time = 1.6
+times = 2
 interval = 11.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("7_leech_pair"), ExtResource("8_bomber_pack")])
-start_time = 12.0
-times = 4
+start_time = 3.8
+times = 1
 interval = 12.0
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("9_charger_pair"), ExtResource("10_orbiter_pair")])
-start_time = 20.0
-times = 4
+start_time = 6.3
+times = 1
 interval = 10.0
 
 [sub_resource type="Resource" id="spawn_5"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("11_siege")])
-start_time = 40.0
+start_time = 12.6
 times = 1
 interval = 0.0
 
@@ -51,6 +51,7 @@ interval = 0.0
 script = ExtResource("1_wave")
 display_name = "Piso 4: Parpadeo"
 stage = 1
-enemy_health_multiplier = 1.0
+enemy_health_multiplier = 1.18
 enemy_speed_multiplier = 1.0
+enemy_damage_multiplier = 1.15
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4"), SubResource("spawn_5")])

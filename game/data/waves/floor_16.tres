@@ -17,34 +17,35 @@
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_escort"), ExtResource("5_chaser_pack")])
 start_time = 0.0
-times = 10
+times = 3
 interval = 7.0
 
 [sub_resource type="Resource" id="spawn_2"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("6_mine_field"), ExtResource("7_carrier_solo")])
-start_time = 6.0
-times = 3
+start_time = 2.0
+times = 1
 interval = 20.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("8_blinker_ambush"), ExtResource("9_bomber_escort"), ExtResource("10_orbit_bombers")])
-start_time = 10.0
-times = 6
+start_time = 3.3
+times = 2
 interval = 9.0
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("11_siege"), ExtResource("12_sniper_pair")])
-start_time = 20.0
-times = 3
+start_time = 6.7
+times = 1
 interval = 15.0
 
 [resource]
 script = ExtResource("1_wave")
 display_name = "Piso 16: Hangar"
 stage = 3
-enemy_health_multiplier = 2.0
+enemy_health_multiplier = 1.9
 enemy_speed_multiplier = 1.12
+enemy_damage_multiplier = 1.75
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4")])
