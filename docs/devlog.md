@@ -10,3 +10,6 @@
 - Objetos pasivos (#10): tras la recompensa de cada piso aparecen 2 objetos en la arena; recoger uno empieza el siguiente piso. 7 objetos que cambian las balas (perforar, abanico, rastreo, tamaño, metralla) o los stats.
 - Jefes (#13): base común (vida grande, fases al 66 % y 33 %, barra arriba, ataques avisados con brillo, recompensa doble y un objeto raro). Sanguijuela madre (se divide 1 → 2 → 4) en el piso 5 y Fortaleza torreta (4 torretas, escudo, abanicos y espiral) en el piso 6. Escena de prueba `game/tests/boss_sandbox/`.
 - Oleadas (#15): 9 enemigos nuevos (embestidor, bombardero, acorazado, parpadeador, francotirador, minador con minas, nodriza, reparador, torreta espiral), 20 escuadrones nuevos y líneas de piso que eligen escuadrón al azar. 20 pisos en 3 etapas con vida y velocidad crecientes; jefes en los pisos 7, 14 y 20. Escena de prueba `game/tests/enemy_sandbox/`.
+
+## 2026-12-14
+- Audio (#46): autoload `Audio` (buses Música/Efectos/Interfaz, pool de 48 voces con límite por sonido, bucles y música con fundido) y 148 sonidos sintéticos propios: muerte distinta para cada enemigo, voces para cada jefe, sonido por arma, carta, rareza de objeto, evento y decisión, y 11 temas synthwave (menú, 2 por etapa, jefes y decisiones). Opciones tiene volumen de Música y Efectos. Sala de sonido en `game/tests/audio_sandbox/`.

@@ -114,9 +114,11 @@ func _travel(motion: Vector2) -> bool:
 		var collider: Object = hit["collider"]
 		if _is_wall(collider):
 			if _bounces_left <= 0:
+				Sfx.play_at(&"hit_wall", contact)
 				queue_free()
 				return false
 			_bounces_left -= 1
+			Sfx.play_at(&"ricochet", contact)
 			# Stop just before the wall and send the rest of the motion back.
 			var normal: Vector2 = _get_wall_normal(space, contact, motion)
 			from += motion * fractions[0]
@@ -172,6 +174,7 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 		_homing_target = null
 	if collider != null and collider.has_method(&"take_damage"):
 		collider.call(&"take_damage", _stats.damage_against(collider))
+		Sfx.play_at(&"hit", contact)
 	if _stats.chain_jumps > 0:
 		ChainLightning.strike(get_parent(), contact, rid, _stats)
 	if _stats.fragments > 0:
@@ -179,6 +182,7 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 
 
 func _spawn_fragments(origin: Vector2, source: RID) -> void:
+	Sfx.play_at(&"fragment", origin)
 	if _scene == null:
 		_scene = load(SCENE_PATH)
 	var shard := ProjectileStats.new()

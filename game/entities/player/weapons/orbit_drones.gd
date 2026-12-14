@@ -103,6 +103,7 @@ func _fire(from: Vector2, direction: Vector2) -> void:
 	missile.modulate = DRONE_COLOR
 	var parent: Node = _player.projectile_parent if _player.projectile_parent else get_tree().current_scene
 	parent.add_child(missile)
+	Sfx.play_at(&"drone_shot", from)
 
 
 func _draw() -> void:

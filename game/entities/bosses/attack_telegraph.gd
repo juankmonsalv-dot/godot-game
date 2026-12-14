@@ -49,6 +49,7 @@ func _add(warning: Dictionary, duration: float) -> void:
 		return
 	warning.total = duration
 	warning.left = duration
+	Sfx.play(&"boss_warn")
 	_warnings.append(warning)
 	set_process(true)
 	queue_redraw()
