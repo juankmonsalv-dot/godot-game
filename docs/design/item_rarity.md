@@ -108,6 +108,6 @@ Primero se sortea la **rareza** y luego un objeto al azar dentro de ese pool. As
 ## Notas para implementar
 
 - `ItemData.Rarity` pasa a 4 valores (`FILLER`, `UPGRADE`, `KEY`, `LEGENDARY`) y `ItemPool` sortea por rareza con la tabla de la etapa, no por peso de cada objeto.
-- El daño de la nave y de las balas tiene que ser `float` para que funcionen +0,15 y +0,25; la vida de los enemigos puede seguir siendo entera si el daño se resta como decimal. Si no, el relleno de daño se vuelve % y pierde sentido con daño 1.
+- **Decidido (Juan, 2026-12-14): el daño pasa a decimal.** El daño de la nave y de las balas es `float` para que funcionen +0,15 y +0,25, y la vida de los enemigos también acepta decimales.
 - Los objetos "al recogerlo" (reparar, dinero, minerales) son instantáneos pero cuentan como objetos de la run (aparecen en el HUD).
 - `Botín de jefe` y la recompensa de jefe usan `min_rarity = KEY`.
