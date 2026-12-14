@@ -197,7 +197,8 @@ func _refresh_uses(slot: int) -> void:
 
 
 func _refresh_deck() -> void:
-	if deck_pile == null or _has_deck_signal or _card_hand.deck == null:
+	# Also with deck_counts_changed: it may have fired before bind().
+	if deck_pile == null or _card_hand.deck == null:
 		return
 	deck_pile.set_counts(_card_hand.deck.draw_pile.size(), _card_hand.deck.discard_pile.size())
 

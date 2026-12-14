@@ -32,6 +32,7 @@ var _cost_tween: Tween
 @onready var _body: Control = %Body
 @onready var _face: PunchCardFace = %Face
 @onready var _fx: CardFx = %Fx
+@onready var _margin: Control = $Body/Margin
 @onready var _key_label: Label = %KeyLabel
 @onready var _cost_label: Label = %CostLabel
 @onready var _name_label: Label = %NameLabel
@@ -71,7 +72,7 @@ func set_card(new_card: CardData, key_hint: String = "", cost: int = -1) -> void
 		return
 	_cost_label.text = str(card.cost if cost < 0 else cost)
 	_name_label.text = card.display_name
-	_type_label.text = TYPE_NAMES[card.card_type]
+	_type_label.text = _type_text()
 	_description_label.text = card.description
 	var color: Color = type_color(card)
 	_face.edge_color = color
@@ -126,7 +127,7 @@ func set_jammed(jammed: bool) -> void:
 	if _jam_tween != null:
 		_jam_tween.kill()
 	self_modulate = Color(1.0, 0.55, 0.45) if jammed else Color.WHITE
-	_type_label.text = "INTERFERENCIA" if jammed else (TYPE_NAMES[card.card_type] if card != null else "")
+	_type_label.text = "INTERFERENCIA" if jammed else _type_text()
 	if jammed:
 		_jam_tween = create_tween().set_loops()
 		_jam_tween.tween_property(_face, "interference", 1.0, 0.6).from(0.05)
@@ -143,6 +144,8 @@ func set_cooldown(seconds_left: float, total: float) -> void:
 	_fx.cooldown_seconds = seconds_left
 	if cooling != _cooling:
 		_cooling = cooling
+		# Text fades back so the countdown on the veil reads clearly.
+		_margin.modulate.a = 0.12 if cooling else 1.0
 		if not cooling and card != null:
 			play_ready()
 
@@ -214,6 +217,18 @@ func play_ready() -> void:
 ## Position of the card body (it may be mid-animation), for ghosts.
 func get_body_global_position() -> Vector2:
 	return _body.global_position if is_node_ready() else global_position
+
+
+## "MOVIMIENTO · 3 usos · recarga 4 s" when CardData can describe its reuse.
+func _type_text() -> String:
+	if card == null:
+		return ""
+	var text: String = TYPE_NAMES[card.card_type]
+	if card.has_method(&"get_reuse_text"):
+		var reuse: String = str(card.call(&"get_reuse_text"))
+		if reuse != "":
+			text += " · " + reuse
+	return text
 
 
 func _play_ring(color: Color, time: float) -> void:
