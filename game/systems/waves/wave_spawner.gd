@@ -106,6 +106,10 @@ func start_wave(wave: WaveData, target: Node2D, mode: TimelineMode = TimelineMod
 	_elapsed = 0.0
 	_spawned_times.resize(wave.spawns.size())
 	_spawned_times.fill(0)
+	if mode == TimelineMode.NONE:
+		# Mark every squad as already out, so _process never spawns them.
+		for i: int in wave.spawns.size():
+			_spawned_times[i] = wave.spawns[i].times
 	_pending_squads = wave.get_total_squads() if mode != TimelineMode.NONE else 0
 	alive_count = 0
 	_boss_pending = wave.has_boss() and mode == TimelineMode.ONCE
@@ -138,6 +142,22 @@ func finish_wave() -> void:
 	alive_count = 0
 	set_process(false)
 	_check_cleared()
+
+
+## Points every enemy in play at a new target, and the ones still to come.
+## Events use it: enemies go for the core instead of the ship.
+func set_target(target: Node2D) -> void:
+	_target = target
+	for enemy: Enemy in get_active_enemies():
+		enemy.set_target(target)
+	if is_instance_valid(current_boss):
+		current_boss.set_target(target)
+
+
+## True once every squad of the timeline (and the boss) has appeared.
+## With hold_clear, an event checks this plus alive_count to see the field empty.
+func is_timeline_done() -> bool:
+	return is_running and _pending_squads <= 0 and not _boss_pending
 
 
 ## One enemy of the current wave at `spawn_position` (floor multipliers and

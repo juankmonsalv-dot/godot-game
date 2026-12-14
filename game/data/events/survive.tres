@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://systems/events/event_reward.gd" id="2_reward"]
+[ext_resource type="PackedScene" path="res://entities/events/survive_event.tscn" id="3_scene"]
+
+[sub_resource type="Resource" id="reward"]
+script = ExtResource("2_reward")
+loot_multiplier = 1.5
+bonus_items = 1
+
+[resource]
+script = ExtResource("1_data")
+id = &"survive"
+display_name = "Sobrevivir"
+description = "Enemigos sin fin. Aguanta 60 segundos con vida; no hace falta limpiar la oleada."
+category = 2
+scene = ExtResource("3_scene")
+floor_end = 1
+wave_mode = 1
+reward = SubResource("reward")
+color = Color(1, 0.55, 0.3, 1)
+min_floor = 3
+weight = 1.0

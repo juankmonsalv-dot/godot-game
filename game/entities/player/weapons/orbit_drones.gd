@@ -81,7 +81,8 @@ func _find_target(from: Vector2) -> Node2D:
 	var best_distance: float = INF
 	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(_query, MAX_CANDIDATES):
 		var candidate: Node2D = hit["collider"] as Node2D
-		if candidate == null or not candidate.has_method(&"take_damage"):
+		# Neutral ships (the merchant) are only hit on purpose, never picked.
+		if candidate == null or not candidate.has_method(&"take_damage") or candidate.is_in_group(&"neutral"):
 			continue
 		var distance: float = from.distance_squared_to(candidate.global_position)
 		if distance < best_distance:

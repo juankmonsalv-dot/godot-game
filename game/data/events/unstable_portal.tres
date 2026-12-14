@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://systems/events/event_reward.gd" id="2_reward"]
+[ext_resource type="PackedScene" path="res://entities/events/portal/portal_event.tscn" id="3_scene"]
+
+[sub_resource type="Resource" id="reward"]
+script = ExtResource("2_reward")
+loot_multiplier = 2.0
+bonus_items = 1
+bonus_item_min_rarity = 2
+
+[resource]
+script = ExtResource("1_data")
+id = &"unstable_portal"
+display_name = "Portal inestable"
+description = "Entra al portal antes de que colapse: un piso difícil con mucho mejor botín. Si lo ignoras, piso normal."
+category = 3
+scene = ExtResource("3_scene")
+floor_end = 1
+wave_mode = 2
+reward = SubResource("reward")
+color = Color(0.85, 0.3, 1, 1)
+min_floor = 4
+weight = 0.8

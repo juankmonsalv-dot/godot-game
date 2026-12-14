@@ -50,7 +50,8 @@ static func strike(parent: Node, origin: Vector2, source: RID, stats: Projectile
 		var best_distance: float = INF
 		for hit: Dictionary in space.intersect_shape(_query, MAX_CANDIDATES):
 			var candidate: Node2D = hit["collider"] as Node2D
-			if candidate == null or not candidate.has_method(&"take_damage"):
+			# Neutral ships (the merchant) are only hit on purpose, never picked.
+			if candidate == null or not candidate.has_method(&"take_damage") or candidate.is_in_group(&"neutral"):
 				continue
 			var distance: float = from.distance_squared_to(candidate.global_position)
 			if distance < best_distance:

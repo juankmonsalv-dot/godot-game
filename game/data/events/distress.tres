@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://systems/events/event_reward.gd" id="2_reward"]
+[ext_resource type="PackedScene" path="res://entities/events/distress/distress_event.tscn" id="3_scene"]
+
+[sub_resource type="Resource" id="reward"]
+script = ExtResource("2_reward")
+
+[resource]
+script = ExtResource("1_data")
+id = &"distress"
+display_name = "Nave en apuros"
+description = "Una nave aliada pide ayuda. Quédate cerca para remolcarla mientras te atacan; si la salvas te da una carta o un objeto."
+category = 3
+scene = ExtResource("3_scene")
+floor_end = 0
+wave_mode = 0
+reward = SubResource("reward")
+color = Color(0.4, 1, 0.55, 1)
+min_floor = 2
+weight = 1.0
