@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"missile"
+behavior = 0
+look = 13
+max_health = 1
+speed = 270.0
+contact_damage = 1
+radius = 8.0
+color = Color(1, 0.75, 0.3, 1)
+turn_rate = 2.2
+lifetime = 4.5

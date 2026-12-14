@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SquadData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/squad_data.gd" id="1_squad"]
+[ext_resource type="Script" path="res://systems/waves/squad_member.gd" id="2_member"]
+[ext_resource type="Resource" path="res://data/enemies/charger.tres" id="e_charger"]
+[ext_resource type="Resource" path="res://data/enemies/chaser.tres" id="e_chaser"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a_titan"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
+
+[sub_resource type="Resource" id="member_1"]
+script = ExtResource("2_member")
+enemy = ExtResource("e_charger")
+count = 1
+affix = ExtResource("a_titan")
+
+[sub_resource type="Resource" id="member_2"]
+script = ExtResource("2_member")
+enemy = ExtResource("e_chaser")
+count = 3
+affix = ExtResource("a_overcharged")
+
+[resource]
+script = ExtResource("1_squad")
+id = &"titan_charger"
+display_name = "Titán embestidor + 3 sobrecargados"
+members = Array[ExtResource("2_member")]([SubResource("member_1"), SubResource("member_2")])
+spread = 80.0

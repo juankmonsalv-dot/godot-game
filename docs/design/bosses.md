@@ -22,18 +22,18 @@ Una sanguijuela enorme que se divide al perder vida.
 - La vida es compartida: cada cuerpo guarda su parte y al dividirse la reparte a la mitad. La barra es la suma.
 - **Embestida:** cada cuerpo, cada ~4,5 s, fija una dirección, marca una franja de neón durante 0,9 s y carga por ella a 720 px/s.
 - **Crías:** cada 8 s uno de los cuerpos brilla 1 s (anillo del color de las crías) y suelta 3 crías de sanguijuela (`leechling`), que cuentan para el piso.
-- Vida total 240. Además, desde el segundo 20 llega una pareja de sanguijuelas cada 20 s.
+- Vida total 480. Además, desde el segundo 20 llega una pareja de sanguijuelas cada 20 s.
 
 ## Fortaleza torreta (`fortress.tres`, piso 14, fin de la etapa 2; `fortress_elite.tres` en el piso 20)
 Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
-- Vida = núcleo (200) + 4 torretas (100 cada una) = 600.
+- Vida = núcleo (300) + 4 torretas (175 cada una) = 1000.
 - **Escudo:** mientras quede una torreta, el núcleo para las balas pero no recibe daño.
 - **Abanico:** la estación se detiene, cada torreta marca un cono hacia la nave (0,9 s) y dispara 5 balas en 50°. Lo hace 2 veces seguidas.
 - **Espiral:** un anillo avisa 1 s; luego la estación gira rápido 3 s y cada torreta dispara hacia fuera, dibujando brazos en espiral.
 - **Núcleo expuesto:** sin torretas cae el escudo y el núcleo dispara solo: abanicos de 9 balas más anchos y una espiral de 5 brazos.
 - Las fases de la fortaleza están en 67 % y 34 % para que coincidan con «la mitad de las torretas destruidas» y «núcleo expuesto».
 - En el piso salen escuadrones al azar (perseguidores, bombarderos o parpadeadores) cada 10 s desde el segundo 8, para obligar a moverse.
-- **Fortaleza reforzada** (piso 20, provisional hasta tener un tercer jefe): 6 torretas, 1330 de vida, fases al 63 % y 26 % (alineadas con las torretas) y cada fase un 35 % más rápida.
+- **Fortaleza reforzada** (piso 20, provisional hasta tener un tercer jefe): núcleo 450 + 6 torretas de 225 = 1800 de vida, fases al 63 % y 26 % (alineadas con las torretas) y cada fase un 35 % más rápida.
 
 ## Crear o ajustar un jefe
 - **Ajustar:** abre el `.tres` de `game/data/bosses/` en el inspector y cambia valores.

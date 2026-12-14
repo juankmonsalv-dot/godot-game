@@ -70,8 +70,11 @@ static func pull_at(point: Vector2) -> Vector2:
 
 
 ## True when `point` (with `radius`) is inside a well's kill radius.
+## Wells with kill radius 0 only pull (magnet enemies), they never swallow.
 static func is_swallowed(point: Vector2, radius: float = 0.0) -> bool:
 	for i: int in well_count:
+		if _kill_radii[i] <= 0.0:
+			continue
 		var reach: float = _kill_radii[i] + radius
 		if point.distance_squared_to(_centers[i]) <= reach * reach:
 			return true
