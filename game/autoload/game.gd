@@ -12,7 +12,9 @@ const SCREENS: Dictionary = {
 const TEST_SCREEN: String = "test"
 ## What the Test button opens. Edit this resource to test something else.
 const TEST_CONFIG_PATH: String = "res://tests/test_launch/test_launch.tres"
-const DEBUG_PANEL_SCENE: PackedScene = preload("res://ui/debug/debug_panel.tscn")
+## Debug panel for test mode. Optional: the game runs the same without it
+## (delete ui/debug/ and the Test button simply opens the scene alone).
+const DEBUG_PANEL_PATH: String = "res://ui/debug/debug_panel.tscn"
 
 var current_screen: String = ""
 ## True while a scene opened by the Test button is running.
@@ -70,9 +72,11 @@ func _go_to(path: String, screen_name: String) -> void:
 
 func _set_test_mode(enabled: bool) -> void:
 	is_test_mode = enabled
-	if enabled and _debug_panel == null:
-		_debug_panel = DEBUG_PANEL_SCENE.instantiate() as CanvasLayer
-		add_child(_debug_panel)
+	if enabled and _debug_panel == null and ResourceLoader.exists(DEBUG_PANEL_PATH):
+		var scene: PackedScene = load(DEBUG_PANEL_PATH) as PackedScene
+		_debug_panel = scene.instantiate() as CanvasLayer if scene != null else null
+		if _debug_panel != null:
+			add_child(_debug_panel)
 	elif not enabled and _debug_panel != null:
 		_debug_panel.queue_free()
 		_debug_panel = null
