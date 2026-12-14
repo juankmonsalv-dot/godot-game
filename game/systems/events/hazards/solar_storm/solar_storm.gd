@@ -87,6 +87,7 @@ func add_stripe(center: Vector2, direction: Vector2) -> Stripe:
 	stripe.center = center
 	stripe.direction = direction.normalized()
 	stripes.append(stripe)
+	Sfx.play(&"solar_stripe")
 	return stripe
 
 

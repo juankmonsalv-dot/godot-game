@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundBank" load_steps=293 format=3]
+[gd_resource type="Resource" script_class="SoundBank" load_steps=304 format=3]
 
 [ext_resource type="Script" path="res://systems/audio/sound_bank.gd" id="bank_script"]
 [ext_resource type="Script" path="res://systems/audio/sound_data.gd" id="data_script"]
@@ -140,14 +140,21 @@
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_sweeper.wav" id="s135"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_linker.wav" id="s136"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_magnet.wav" id="s137"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_menu.ogg" id="s138"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage1.ogg" id="s139"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage2.ogg" id="s140"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage3.ogg" id="s141"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss.ogg" id="s142"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss_mother_leech.ogg" id="s143"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss_fortress.ogg" id="s144"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_decision.ogg" id="s145"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/loops/low_hull_loop.ogg" id="s138"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/energy_full.wav" id="s139"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_draw.wav" id="s140"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/solar_stripe.wav" id="s141"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_menu.ogg" id="s142"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage1.ogg" id="s143"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage1__b.ogg" id="s144"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage2.ogg" id="s145"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage2__b.ogg" id="s146"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage3.ogg" id="s147"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage3__b.ogg" id="s148"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss.ogg" id="s149"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss_mother_leech.ogg" id="s150"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss_fortress.ogg" id="s151"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_decision.ogg" id="s152"]
 
 [sub_resource type="Resource" id="d0"]
 script = ExtResource("data_script")
@@ -1783,10 +1790,10 @@ loop = false
 
 [sub_resource type="Resource" id="d136"]
 script = ExtResource("data_script")
-id = &"music_menu"
+id = &"low_hull_loop"
 streams = Array[AudioStream]([ExtResource("s138")])
-bus = &"Music"
-volume_db = -6.0
+bus = &"SFX"
+volume_db = -10.0
 pitch_jitter = 0.0
 max_voices = 1
 min_interval = 0.0
@@ -1795,43 +1802,43 @@ loop = true
 
 [sub_resource type="Resource" id="d137"]
 script = ExtResource("data_script")
-id = &"music_stage1"
+id = &"energy_full"
 streams = Array[AudioStream]([ExtResource("s139")])
-bus = &"Music"
-volume_db = -6.0
+bus = &"UI"
+volume_db = -14.0
 pitch_jitter = 0.0
 max_voices = 1
-min_interval = 0.0
+min_interval = 0.5
 positional = false
-loop = true
+loop = false
 
 [sub_resource type="Resource" id="d138"]
 script = ExtResource("data_script")
-id = &"music_stage2"
+id = &"card_draw"
 streams = Array[AudioStream]([ExtResource("s140")])
-bus = &"Music"
-volume_db = -6.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 0.0
+bus = &"UI"
+volume_db = -16.0
+pitch_jitter = 0.08
+max_voices = 2
+min_interval = 0.08
 positional = false
-loop = true
+loop = false
 
 [sub_resource type="Resource" id="d139"]
 script = ExtResource("data_script")
-id = &"music_stage3"
+id = &"solar_stripe"
 streams = Array[AudioStream]([ExtResource("s141")])
-bus = &"Music"
-volume_db = -6.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 0.0
+bus = &"SFX"
+volume_db = -12.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.3
 positional = false
-loop = true
+loop = false
 
 [sub_resource type="Resource" id="d140"]
 script = ExtResource("data_script")
-id = &"music_boss"
+id = &"music_menu"
 streams = Array[AudioStream]([ExtResource("s142")])
 bus = &"Music"
 volume_db = -6.0
@@ -1843,8 +1850,8 @@ loop = true
 
 [sub_resource type="Resource" id="d141"]
 script = ExtResource("data_script")
-id = &"music_boss_mother_leech"
-streams = Array[AudioStream]([ExtResource("s143")])
+id = &"music_stage1"
+streams = Array[AudioStream]([ExtResource("s143"), ExtResource("s144")])
 bus = &"Music"
 volume_db = -6.0
 pitch_jitter = 0.0
@@ -1855,8 +1862,8 @@ loop = true
 
 [sub_resource type="Resource" id="d142"]
 script = ExtResource("data_script")
-id = &"music_boss_fortress"
-streams = Array[AudioStream]([ExtResource("s144")])
+id = &"music_stage2"
+streams = Array[AudioStream]([ExtResource("s145"), ExtResource("s146")])
 bus = &"Music"
 volume_db = -6.0
 pitch_jitter = 0.0
@@ -1867,8 +1874,56 @@ loop = true
 
 [sub_resource type="Resource" id="d143"]
 script = ExtResource("data_script")
+id = &"music_stage3"
+streams = Array[AudioStream]([ExtResource("s147"), ExtResource("s148")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d144"]
+script = ExtResource("data_script")
+id = &"music_boss"
+streams = Array[AudioStream]([ExtResource("s149")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d145"]
+script = ExtResource("data_script")
+id = &"music_boss_mother_leech"
+streams = Array[AudioStream]([ExtResource("s150")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d146"]
+script = ExtResource("data_script")
+id = &"music_boss_fortress"
+streams = Array[AudioStream]([ExtResource("s151")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d147"]
+script = ExtResource("data_script")
 id = &"music_decision"
-streams = Array[AudioStream]([ExtResource("s145")])
+streams = Array[AudioStream]([ExtResource("s152")])
 bus = &"Music"
 volume_db = -6.0
 pitch_jitter = 0.0
@@ -1879,4 +1934,4 @@ loop = true
 
 [resource]
 script = ExtResource("bank_script")
-sounds = Array[ExtResource("data_script")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3"), SubResource("d4"), SubResource("d5"), SubResource("d6"), SubResource("d7"), SubResource("d8"), SubResource("d9"), SubResource("d10"), SubResource("d11"), SubResource("d12"), SubResource("d13"), SubResource("d14"), SubResource("d15"), SubResource("d16"), SubResource("d17"), SubResource("d18"), SubResource("d19"), SubResource("d20"), SubResource("d21"), SubResource("d22"), SubResource("d23"), SubResource("d24"), SubResource("d25"), SubResource("d26"), SubResource("d27"), SubResource("d28"), SubResource("d29"), SubResource("d30"), SubResource("d31"), SubResource("d32"), SubResource("d33"), SubResource("d34"), SubResource("d35"), SubResource("d36"), SubResource("d37"), SubResource("d38"), SubResource("d39"), SubResource("d40"), SubResource("d41"), SubResource("d42"), SubResource("d43"), SubResource("d44"), SubResource("d45"), SubResource("d46"), SubResource("d47"), SubResource("d48"), SubResource("d49"), SubResource("d50"), SubResource("d51"), SubResource("d52"), SubResource("d53"), SubResource("d54"), SubResource("d55"), SubResource("d56"), SubResource("d57"), SubResource("d58"), SubResource("d59"), SubResource("d60"), SubResource("d61"), SubResource("d62"), SubResource("d63"), SubResource("d64"), SubResource("d65"), SubResource("d66"), SubResource("d67"), SubResource("d68"), SubResource("d69"), SubResource("d70"), SubResource("d71"), SubResource("d72"), SubResource("d73"), SubResource("d74"), SubResource("d75"), SubResource("d76"), SubResource("d77"), SubResource("d78"), SubResource("d79"), SubResource("d80"), SubResource("d81"), SubResource("d82"), SubResource("d83"), SubResource("d84"), SubResource("d85"), SubResource("d86"), SubResource("d87"), SubResource("d88"), SubResource("d89"), SubResource("d90"), SubResource("d91"), SubResource("d92"), SubResource("d93"), SubResource("d94"), SubResource("d95"), SubResource("d96"), SubResource("d97"), SubResource("d98"), SubResource("d99"), SubResource("d100"), SubResource("d101"), SubResource("d102"), SubResource("d103"), SubResource("d104"), SubResource("d105"), SubResource("d106"), SubResource("d107"), SubResource("d108"), SubResource("d109"), SubResource("d110"), SubResource("d111"), SubResource("d112"), SubResource("d113"), SubResource("d114"), SubResource("d115"), SubResource("d116"), SubResource("d117"), SubResource("d118"), SubResource("d119"), SubResource("d120"), SubResource("d121"), SubResource("d122"), SubResource("d123"), SubResource("d124"), SubResource("d125"), SubResource("d126"), SubResource("d127"), SubResource("d128"), SubResource("d129"), SubResource("d130"), SubResource("d131"), SubResource("d132"), SubResource("d133"), SubResource("d134"), SubResource("d135"), SubResource("d136"), SubResource("d137"), SubResource("d138"), SubResource("d139"), SubResource("d140"), SubResource("d141"), SubResource("d142"), SubResource("d143")])
+sounds = Array[ExtResource("data_script")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3"), SubResource("d4"), SubResource("d5"), SubResource("d6"), SubResource("d7"), SubResource("d8"), SubResource("d9"), SubResource("d10"), SubResource("d11"), SubResource("d12"), SubResource("d13"), SubResource("d14"), SubResource("d15"), SubResource("d16"), SubResource("d17"), SubResource("d18"), SubResource("d19"), SubResource("d20"), SubResource("d21"), SubResource("d22"), SubResource("d23"), SubResource("d24"), SubResource("d25"), SubResource("d26"), SubResource("d27"), SubResource("d28"), SubResource("d29"), SubResource("d30"), SubResource("d31"), SubResource("d32"), SubResource("d33"), SubResource("d34"), SubResource("d35"), SubResource("d36"), SubResource("d37"), SubResource("d38"), SubResource("d39"), SubResource("d40"), SubResource("d41"), SubResource("d42"), SubResource("d43"), SubResource("d44"), SubResource("d45"), SubResource("d46"), SubResource("d47"), SubResource("d48"), SubResource("d49"), SubResource("d50"), SubResource("d51"), SubResource("d52"), SubResource("d53"), SubResource("d54"), SubResource("d55"), SubResource("d56"), SubResource("d57"), SubResource("d58"), SubResource("d59"), SubResource("d60"), SubResource("d61"), SubResource("d62"), SubResource("d63"), SubResource("d64"), SubResource("d65"), SubResource("d66"), SubResource("d67"), SubResource("d68"), SubResource("d69"), SubResource("d70"), SubResource("d71"), SubResource("d72"), SubResource("d73"), SubResource("d74"), SubResource("d75"), SubResource("d76"), SubResource("d77"), SubResource("d78"), SubResource("d79"), SubResource("d80"), SubResource("d81"), SubResource("d82"), SubResource("d83"), SubResource("d84"), SubResource("d85"), SubResource("d86"), SubResource("d87"), SubResource("d88"), SubResource("d89"), SubResource("d90"), SubResource("d91"), SubResource("d92"), SubResource("d93"), SubResource("d94"), SubResource("d95"), SubResource("d96"), SubResource("d97"), SubResource("d98"), SubResource("d99"), SubResource("d100"), SubResource("d101"), SubResource("d102"), SubResource("d103"), SubResource("d104"), SubResource("d105"), SubResource("d106"), SubResource("d107"), SubResource("d108"), SubResource("d109"), SubResource("d110"), SubResource("d111"), SubResource("d112"), SubResource("d113"), SubResource("d114"), SubResource("d115"), SubResource("d116"), SubResource("d117"), SubResource("d118"), SubResource("d119"), SubResource("d120"), SubResource("d121"), SubResource("d122"), SubResource("d123"), SubResource("d124"), SubResource("d125"), SubResource("d126"), SubResource("d127"), SubResource("d128"), SubResource("d129"), SubResource("d130"), SubResource("d131"), SubResource("d132"), SubResource("d133"), SubResource("d134"), SubResource("d135"), SubResource("d136"), SubResource("d137"), SubResource("d138"), SubResource("d139"), SubResource("d140"), SubResource("d141"), SubResource("d142"), SubResource("d143"), SubResource("d144"), SubResource("d145"), SubResource("d146"), SubResource("d147")])

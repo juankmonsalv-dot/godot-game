@@ -147,25 +147,6 @@ def lowpass_sweep(x: np.ndarray, cutoffs: np.ndarray, block: int = 256, q_order:
     return out
 
 
-def resonant_lowpass_sweep(x: np.ndarray, cutoffs: np.ndarray, q: float = 4.0, block: int = 128) -> np.ndarray:
-    """Chamberlin state-variable filter in blocks (resonant synth filter)."""
-    out = np.empty_like(x)
-    low = band = 0.0
-    damp = 1.0 / q
-    for start in range(0, x.size, block):
-        c = float(np.clip(cutoffs[min(start, cutoffs.size - 1)], 30.0, SR * 0.2))
-        f = 2.0 * np.sin(np.pi * c / SR)
-        chunk = x[start:start + block]
-        res = np.empty_like(chunk)
-        for i, v in enumerate(chunk):
-            low += f * band
-            high = v - low - damp * band
-            band += f * high
-            res[i] = low
-        out[start:start + block] = res
-    return out
-
-
 def comb(x: np.ndarray, delay: float, feedback: float) -> np.ndarray:
     d = max(1, int(delay * SR))
     a = np.zeros(d + 1)
@@ -1222,7 +1203,7 @@ def sfx_roar_fortress(pitch: float = 1.0, grit: float = 1.0) -> np.ndarray:
     siren = lowpass(siren, 2500) * 0.25
     out = at(servo(0.5, 80 * pitch, 200 * pitch) * 0.5, 0.0, total) + at(voice, 0.35, total) + at(siren, 0.4, total)
     out += at(lowpass(noise(int(1.5 * SR)), 120) * env_adsr(int(1.5 * SR), 0.1, 0.3, 0.6, 0.6) * 1.5, 0.3, total)
-    out = drive(out, 1.0 + 0.8 * grit)
+    out = lowpass(drive(out, 1.0 + 0.8 * grit), 6500)
     return out + reverb(out, 1.4, 3000) * 0.4
 
 
@@ -1599,8 +1580,9 @@ def sfx_dec_void_altar() -> np.ndarray:
     chord /= 15
     choir = (bandpass(chord, 400, 900) + bandpass(chord, 900, 1300) * 0.6 + lowpass(chord, 300)) * (1 + 0.05 * np.sin(2 * np.pi * 4.5 * t))
     choir *= env_adsr(n, 0.9, 0.3, 0.8, 0.9)
-    sub = sine(np.full(n, midi_hz(26))) * env_adsr(n, 1.0, 0.2, 0.8, 0.8) * 0.5
-    out = choir * 1.2 + sub
+    sub = sine(np.full(n, midi_hz(38))) * env_adsr(n, 1.0, 0.2, 0.8, 0.8) * 0.12
+    bell = at(chime([midi_hz(74)], 1.6, 0, sine, 1.5), 0.5, n) * 0.25
+    out = highpass(choir, 120) * 2.2 + sub + bell
     return out + reverb(out, 1.8, 3000) * 0.5
 
 
@@ -1728,7 +1710,67 @@ EXTRA_SOUNDS = [
       0.06, 4 if ENEMY_DEATHS[eid][2] < 0.6 else 2, 0.03 if ENEMY_DEATHS[eid][2] < 0.6 else 0.08, True)
      for eid in ENEMY_DEATHS]
 
+# ---------------------------------------------------------------- more ship and run sounds
+
+def loop_low_hull() -> np.ndarray:
+    """Heartbeat-like warning while the hull is almost gone (1 s, loops)."""
+    n = int(1.0 * SR)
+    out = np.zeros(n)
+    for pos, g in ((0.0, 1.0), (0.22, 0.7)):
+        m = int(0.18 * SR)
+        beat = sine(exp_sweep(90, 45, m)) * env_exp(m, 0.18) * g
+        out += at(beat, pos, n)
+    blip = sine(np.full(int(0.06 * SR), 1760.0)) * env_exp(int(0.06 * SR), 0.06) * 0.15
+    return out + at(blip, 0.5, n)
+
+
+def sfx_energy_full() -> np.ndarray:
+    n = int(0.35 * SR)
+    up = sine(exp_sweep(600, 1800, n)) * env_adsr(n, 0.15, 0.05, 0.5, 0.15) * 0.5
+    return mix(up, at(chime([midi_hz(91)], 0.3, 0, triangle, 0.25) * 0.4, 0.15, n))
+
+
+def sfx_card_draw() -> np.ndarray:
+    n = int(0.12 * SR)
+    swish = lowpass_sweep(bandpass(noise(n), 1000, 9000), exp_sweep(2000, 9000, n)) * env_adsr(n, 0.03, 0.02, 0.5, 0.06)
+    return swish * 0.6
+
+
+def sfx_solar_stripe() -> np.ndarray:
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    buzz = saw(np.full(n, 220.0)) * (0.5 + 0.5 * np.sin(2 * np.pi * 14 * t))
+    return lowpass_sweep(buzz, exp_sweep(800, 5000, n)) * env_adsr(n, 0.2, 0.1, 0.7, 0.2) * 0.5
+
+
+EXTRA_SOUNDS += [
+    ("low_hull_loop", loop_low_hull, "loop", "SFX", -10.0, 0.0, 1, 0.0, False),
+    ("energy_full", sfx_energy_full, "sfx", "UI", -14.0, 0.0, 1, 0.5, False),
+    ("card_draw", sfx_card_draw, "sfx", "UI", -16.0, 0.08, 2, 0.08, False),
+    ("solar_stripe", sfx_solar_stripe, "sfx", "SFX", -12.0, 0.05, 2, 0.3, False),
+]
+
 EXTRA_MUSIC = {
+    # Second versions of the stage tracks (other chords and grooves).
+    "music_stage1__b": dict(seed=22, bpm=100, bars=16, intensity=1,
+                            chords=[(45, True), (41, False), (48, False), (43, False)],
+                            arp_steps=8, arp_order="updown", bass_steps=8, bass_pattern="rrrorrfo", arp_from=0.0,
+                            arp_bright=3000, gains=dict(pad=0.7, bass=0.8, arp=0.45)),
+    "music_stage2__b": dict(seed=32, bpm=112, bars=16, intensity=2,
+                            chords=[(47, True), (43, False), (45, False), (42, True)],
+                            arp_steps=16, bass_steps=16, bass_pattern="r.rrorr.r.rrofmo", bass_cutoff=1000,
+                            melody_from=0.25,
+                            melody=[[(0, 1, 7), (1, 1, 10), (2, 2, 12)], [(0, 2, 10), (2, 2, 7)],
+                                    [(0, 1, 3), (1, 1, 5), (2, 2, 7)], [(0, 3, 5), (3, 1, 3)]],
+                            gains=dict(pad=0.5, bass=0.85, arp=0.4, lead=0.35)),
+    "music_stage3__b": dict(seed=42, bpm=130, bars=16, intensity=3, kick_punch=1.15,
+                            chords=[(46, True), (42, False), (49, False), (44, False)],
+                            arp_steps=16, arp_order="updown", bass_steps=16, bass_pattern="rorororororofmfo",
+                            bass_cutoff=1500, bass_grit=0.6, arp_bright=5500, toms=True, melody_from=0.5,
+                            melody=[[(0, 0.5, 15), (0.5, 0.5, 14), (1, 1, 12), (2, 2, 10)],
+                                    [(0, 1, 7), (1, 1, 10), (2, 2, 12)]],
+                            gains=dict(pad=0.45, bass=0.9, arp=0.4, lead=0.4)),
+
     "music_boss_mother_leech": dict(seed=61, bpm=118, bars=16, intensity=2, kick_punch=0.9,
                                     chords=[(45, True), (46, False), (45, True), (41, False)],
                                     four_on_floor=False, snare_beats=(2,), hats_per_beat=3,
@@ -1839,7 +1881,7 @@ def write_ogg(path: str, x: np.ndarray, quality: int) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         tmp_wav = os.path.join(tmp, "x.wav")
         write_wav(tmp_wav, x)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp_wav, "-c:a", "libvorbis",
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp_wav, "-c:a", "libvorbis", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-serial_offset", "1",
                         "-q:a", str(quality), path], check=True)
 
 
@@ -1879,7 +1921,16 @@ def main() -> None:
         if with_music or not os.path.exists(path):
             print("  %-18s rendering..." % track_id, flush=True)
             write_ogg(path, render_track(spec), 5)
-        entries.append((track_id, ["res://assets/audio/music/%s.ogg" % track_id], "Music", -6.0, 0.0, 1, 0.0, False, True))
+        # "music_stage1__b" is a second version of music_stage1: one of them is
+        # picked each time the track starts.
+        base_id = track_id.split("__")[0]
+        res = "res://assets/audio/music/%s.ogg" % track_id
+        for e in entries:
+            if e[0] == base_id:
+                e[1].append(res)
+                break
+        else:
+            entries.append((base_id, [res], "Music", -6.0, 0.0, 1, 0.0, False, True))
 
     write_bank(entries)
     print("Bank: %s (%d sounds)" % (os.path.relpath(BANK_PATH, ROOT), len(entries)))

@@ -13,6 +13,9 @@ const MENU_SCENE: String = "res://ui/menus/main_menu/main_menu.tscn"
 const BIG_ENEMY_RADIUS: float = 24.0
 ## Radius whose death plays at normal pitch; smaller = higher, bigger = lower.
 const PITCH_REFERENCE_RADIUS: float = 14.0
+## Hull at or below this share of max (and at most LOW_HULL_MAX) beats the alarm.
+const LOW_HULL_RATIO: float = 0.25
+const LOW_HULL_MAX: int = 2
 ## Ion storm strength below this is silent.
 const STORM_AUDIBLE: float = 0.05
 const MUSIC_FADE: float = 1.2
@@ -22,6 +25,9 @@ var _ship_hp: Dictionary = {}
 var _lasers: Array[LaserBeam] = []
 var _storms: Array[IonStorm] = []
 var _music_override: StringName = &""
+## Per card hand: last energy and hand size (energy full, card drawn).
+var _hand_energy: Dictionary = {}
+var _hand_size: Dictionary = {}
 
 @onready var _audio: Node = get_parent()
 
@@ -132,10 +138,15 @@ func _hook_player(player: Player) -> void:
 	player.died.connect(_on_player_died.bind(player))
 
 
-func _on_player_hp_changed(hp: int, _max_hp: int, player: Player) -> void:
+func _on_player_hp_changed(hp: int, max_hp: int, player: Player) -> void:
 	var key: int = player.get_instance_id()
 	var before: int = _ship_hp.get(key, hp)
 	_ship_hp[key] = hp
+	var low: bool = hp > 0 and hp <= mini(LOW_HULL_MAX, maxi(1, floori(float(max_hp) * LOW_HULL_RATIO)))
+	if low:
+		_audio.call(&"start_loop", &"low_hull_loop", player)
+	elif _audio.call(&"is_loop_playing", player):
+		_audio.call(&"stop_loop", player, 0.3)
 	if hp <= 0:
 		return  # died() plays the explosion.
 	if hp < before:
@@ -244,6 +255,8 @@ func _hook_card_hand(hand: CardHand) -> void:
 	hand.card_played.connect(_on_card_played)
 	hand.card_rejected.connect(_on_card_rejected)
 	hand.slot_jammed_changed.connect(_on_slot_jammed)
+	hand.energy_changed.connect(_on_energy_changed.bind(hand))
+	hand.hand_changed.connect(_on_hand_changed.bind(hand))
 
 
 func _on_card_played(card: CardData, _slot: int) -> void:
@@ -253,6 +266,26 @@ func _on_card_played(card: CardData, _slot: int) -> void:
 
 func _on_card_rejected(_slot: int, _reason: StringName) -> void:
 	_play(&"card_reject")
+
+
+func _on_energy_changed(energy: float, max_energy: float, hand: CardHand) -> void:
+	var key: int = hand.get_instance_id()
+	var before: float = _hand_energy.get(key, energy)
+	_hand_energy[key] = energy
+	if energy >= max_energy and before < max_energy and max_energy > 0.0:
+		_play(&"energy_full")
+
+
+func _on_hand_changed(hand_cards: Array[CardData], hand: CardHand) -> void:
+	var key: int = hand.get_instance_id()
+	var count: int = 0
+	for card: CardData in hand_cards:
+		if card != null:
+			count += 1
+	var before: int = _hand_size.get(key, count)
+	_hand_size[key] = count
+	if count > before:
+		_play(&"card_draw")
 
 
 func _on_slot_jammed(_slot: int, jammed: bool) -> void:
