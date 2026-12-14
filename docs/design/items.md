@@ -7,7 +7,7 @@ Issue #10. Objetos al estilo roguelike: una vez recogidos duran toda la run y ca
 2. Al cerrarla, aparecen **2 objetos** flotando en la arena, encima de la nave, con su nombre y efecto escritos debajo.
 3. Vuelas sobre uno para recogerlo; el otro desaparece. **Recoger el objeto empieza el siguiente piso.**
 - Nunca se ofrece un objeto que ya tienes. Si ya los tienes todos, se salta este paso.
-- Peso por rareza al sortear: común 6, poco común 3, raro 1 (igual que las cartas).
+- Rareza 1-4 (Relleno, Mejora, Clave, Legendario): ver la sección "Rarezas" abajo y `docs/design/item_rarity.md`. Las columnas "Rareza" de las tablas antiguas de este documento ya no valen: manda `item_rarity.md` y el campo `rarity` de cada `.tres`.
 - Un objeto recién aparecido no se puede recoger durante 0,4 s, para no cogerlo por accidente.
 
 ## Los 7 objetos iniciales
@@ -47,7 +47,7 @@ Sinergias:
 - Los porcentajes de stats (Gatillo fino, Prisma divisor) se aplican sobre el valor de la nave en ese momento. Se recogen entre pisos, cuando no hay cartas activas.
 
 ## Añadir un objeto
-1. Crea `game/data/items/<id>.tres` de tipo `ItemData`: nombre, descripción, rareza, color.
+1. Crea `game/data/items/<id>.tres` de tipo `ItemData`: nombre, descripción, rareza (0 = Relleno … 3 = Legendario), color.
 2. Añade cambios de stats (`StatModifier`: stat + fijo + porcentaje) o de balas (`ProjectileModifier`).
    Si necesita lógica propia (un arma nueva), ponla en una escena y añádela a `attachments`: se crea como hija de la nave al recogerlo (así funcionan el láser, los drones y el brillo de la carga, en `game/entities/player/weapons/`).
 3. Añádelo a `game/data/items/item_pool.tres`.
@@ -107,3 +107,27 @@ Estos objetos tienen lógica propia (no solo cambian stats o balas): usan `ItemD
 - Ganchos: `CardHand.cost_discount`, `start_with_full_energy` y `get_card_cost()` (el HUD muestra el coste rebajado); `ScrapField.pieces_collected(count)`; `Boss.damage_taken_multiplier`; `EnemyProjectilePool.clear_in_radius()`; `ItemInventory.event_chance_bonus`, `event_money_multiplier`, `failed_event_money` (los lee `run.gd`); `Shockwave.blast()` para ondas de daño.
 - Prueba automática: `tests/items/more_items_test.gd`.
 
+## Rarezas (implementación)
+
+La lista y los números están en `docs/design/item_rarity.md`. Así funciona en el juego:
+
+- `ItemData.Rarity`: `FILLER` (1, Relleno), `UPGRADE` (2, Mejora), `KEY` (3, Clave), `LEGENDARY` (4, Legendario). Pools: 36 / 24 / 14 / 8 objetos.
+- **Sorteo en dos pasos** (`ItemPool`): primero la rareza con los pesos de la etapa, luego un objeto al azar de esa rareza. Si esa rareza ya no tiene objetos, baja una; si abajo no queda nada, sube.
+  - Pesos en `game/data/items/item_pool.tres`: `stage_rarity_weights` (etapa 1: 60/28/10/2, etapa 2: 45/32/18/5, etapa 3: 35/32/23/10). Sin etapa se usa `rarity_weights`.
+  - Jefe y Botín de jefe: `boss_rarity_weights` (solo Clave 75 % o Legendario 25 %).
+  - Nunca dos legendarios en la misma oferta.
+- **Se ve en la arena**: anillo y nombre en el color neón de la rareza (gris, verde, azul, dorado), un rombo por nivel encima del objeto (1 a 4) y el texto "Clave (3) · efecto". El legendario brilla con pulso. En el HUD cada objeto sale en su color, y el aviso al recogerlo también.
+- **Mercader**: precio por rareza 30 / 60 / 120 / 220 (+2 por piso).
+- **Daño decimal**: el daño de la nave y de las balas es `float` (+0,25 funciona). La vida de enemigos, jefes y objetivos sigue mostrándose entera: la parte decimal se guarda y se suma al siguiente golpe (4 golpes de 1,25 quitan 5 exactos). Fragmentos, arcos y drones hacen como mínimo 1.
+
+### Mecánicas nuevas para los rellenos y mejoras
+- `InstantEffect`: al recogerlo repara, da dinero o minerales (Parche, Kit, Monedero, Saco, parte de Casco reforzado). Cuenta como objeto de la run.
+- `ScrapFieldStatEffect`: cambia una propiedad de la chatarra (Imán pequeño: radio de recogida).
+- `ProjectileModifier`: `crit_chance` (Módulo crítico, ×2), `affix_damage_multiplier` (Mira de cazador), `kinetic_ratio` (Balas cinéticas: compara con la velocidad de bala con la que la nave empezó la run, así sirve para cualquier tipo de nave), `inaccuracy_degrees` (Tormenta de plomo).
+- `Player.moving_attack_speed_bonus` (Inercia: cuenta como "moviéndose" por encima de 40 px/s).
+- `FloorClearEnergyEffect` (Célula sobrecargada): al limpiar el piso guarda energía para el siguiente (`CardHand.bonus_energy_next_floor`).
+- `CardTempoEffect` (Núcleo sobrecargado): cada carta da un buff temporal que se acumula; se borra al acabar el piso.
+- `VolatileEffect` (Balas volátiles): los enemigos que matas explotan; las muertes por explosión también explotan (reacción en cadena).
+- `DuplicatorEffect` (Duplicador): al recogerlo aparecen hasta 4 de tus objetos (los de mayor rareza primero) y el que recoges cuenta doble (sale "×2" en el HUD). Un objeto se duplica una sola vez y el Duplicador no se duplica a sí mismo.
+
+Prueba: `godot --headless --path game -s res://tests/items/rarity_items_test.gd`.

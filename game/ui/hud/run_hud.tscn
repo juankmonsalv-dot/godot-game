@@ -31,10 +31,16 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 
-[node name="ItemsLabel" type="Label" parent="Margin/Layout"]
+[node name="ItemsLabel" type="RichTextLabel" parent="Margin/Layout"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(900, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 15
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 
 [node name="HelpLabel" type="Label" parent="Margin/Layout"]
 layout_mode = 2

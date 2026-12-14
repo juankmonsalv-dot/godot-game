@@ -17,6 +17,8 @@ const DANGER_COLOR := Color(1.0, 0.3, 0.35)
 @export var radius: float = 54.0
 
 var health: int = 0
+## Fraction of decimal damage not removed yet (see _whole_damage).
+var _damage_carry: float = 0.0
 var is_destroyed: bool = false
 
 var _time: float = 0.0
@@ -34,10 +36,10 @@ func _ready() -> void:
 	health = max_health
 
 
-func take_damage(amount: int) -> void:
-	if is_destroyed or amount <= 0:
+func take_damage(raw_amount: float) -> void:
+	if is_destroyed or raw_amount <= 0.0:
 		return
-	health = maxi(0, health - amount)
+	health = maxi(0, health - _whole_damage(raw_amount))
 	_flash = FLASH_TIME
 	health_changed.emit(health, max_health)
 	if health <= 0:
@@ -79,3 +81,12 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, radius + 14.0, 0.0, TAU, 48, Color(1, 1, 1, 0.12), 6.0, true)
 	if ratio > 0.0:
 		draw_arc(Vector2.ZERO, radius + 14.0, -PI * 0.5, -PI * 0.5 + TAU * ratio, 48, color, 6.0, true)
+
+
+## Player damage can be decimal (1.25): health stays whole and the fraction
+## carries over to the next hit, so 4 hits of 1.25 remove exactly 5.
+func _whole_damage(raw_amount: float) -> int:
+	_damage_carry += raw_amount
+	var whole: int = floori(_damage_carry + 0.0001)
+	_damage_carry -= float(whole)
+	return whole

@@ -1,13 +1,13 @@
 extends CharacterBody2D
 ## Test-only target for player_test.tscn: flashes and counts hits. Not a real enemy.
 
-var hits: int = 0
+var hits: float = 0.0
 
 @onready var _label: Label = $Label
 @onready var _body: Polygon2D = $Body
 
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: float) -> void:
 	hits += amount
 	_label.text = str(hits)
 	_body.color = Color.WHITE

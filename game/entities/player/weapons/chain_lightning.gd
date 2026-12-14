@@ -38,7 +38,7 @@ static func strike(parent: Node, origin: Vector2, source: RID, stats: Projectile
 		_query.collide_with_bodies = true
 	_circle.radius = stats.chain_range
 	var space: PhysicsDirectSpaceState2D = canvas.get_world_2d().direct_space_state
-	var damage: int = maxi(1, roundi(stats.damage * stats.chain_damage_ratio))
+	var damage: float = maxf(1.0, stats.damage * stats.chain_damage_ratio)
 	var excluded: Array[RID] = [source]
 	var path := PackedVector2Array([origin])
 	var from: Vector2 = origin

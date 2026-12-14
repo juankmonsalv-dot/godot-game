@@ -31,6 +31,10 @@ var _event_reward: EventReward
 ## This floor's event (null = none) and whether it succeeded.
 var _floor_event: EventData
 var _event_succeeded: bool = false
+## Duplicador: items to choose from after the current pick (empty = none).
+var _pending_duplicate: Array[ItemData] = []
+## The item offer on screen is the Duplicador's choice.
+var _choosing_duplicate: bool = false
 ## Chance of a random event before items add to it.
 var _base_event_chance: float = 0.0
 
@@ -54,6 +58,7 @@ func _ready() -> void:
 	_apply_arena_bounds(_arena.get_bounds())
 	_arena.bounds_changed.connect(_apply_arena_bounds)
 	_item_offer.item_chosen.connect(_on_item_chosen)
+	_inventory.duplicate_requested.connect(_on_duplicate_requested)
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.wave_cleared.connect(_on_wave_cleared)
 	_spawner.enemy_died.connect(_on_enemy_died)
@@ -184,25 +189,29 @@ func _offer_items() -> bool:
 		return false
 	var owned: Array[StringName] = _inventory.get_owned_ids()
 	var choices: Array[ItemData] = []
+	# The floor already advanced: use the stage of the floor that comes next.
+	var stage: int = _get_floor_wave().stage
 	if _beat_boss and _inventory.boss_bonus_items > 0:
 		_grant_bonus_items(_inventory.boss_bonus_items, owned)
 		owned = _inventory.get_owned_ids()
 	if _beat_boss:
-		# Boss reward: one rare item (if any is left) plus the usual choice.
-		choices = item_pool.pick_random(1, _rng, owned, ItemData.Rarity.RARE)
+		# Boss reward: one key/legendary item (if any is left) plus the usual choice.
+		choices = item_pool.pick_boss(1, _rng, owned)
 		for item: ItemData in choices:
 			owned.append(item.id)
 	if _event_reward != null and _event_reward.bonus_items > 0:
 		# Event reward: extra items of at least the reward's rarity when possible.
 		var bonus: Array[ItemData] = item_pool.pick_random(
-				_event_reward.bonus_items, _rng, owned, _event_reward.bonus_item_min_rarity)
+				_event_reward.bonus_items, _rng, owned, _event_reward.bonus_item_min_rarity, stage,
+				_legendaries_left(choices))
 		for item: ItemData in bonus:
 			owned.append(item.id)
 		choices.append_array(bonus)
 	var count: int = items_per_offer + (1 if _beat_boss else 0) - choices.size()
 	if _event_reward != null:
 		count += _event_reward.bonus_items
-	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned))
+	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned, ItemData.Rarity.FILLER,
+			stage, _legendaries_left(choices)))
 	_event_reward = null
 	if choices.is_empty():
 		return false
@@ -211,9 +220,17 @@ func _offer_items() -> bool:
 	return true
 
 
-## Boss loot items: free random items, added straight to the inventory.
+## At most one legendary per item offer: 1 if `choices` has none yet, else 0.
+func _legendaries_left(choices: Array[ItemData]) -> int:
+	for item: ItemData in choices:
+		if item.rarity == ItemData.Rarity.LEGENDARY:
+			return 0
+	return 1
+
+
+## Boss loot items: free key/legendary items, added straight to the inventory.
 func _grant_bonus_items(count: int, owned: Array[StringName]) -> void:
-	for item: ItemData in item_pool.pick_random(count, _rng, owned):
+	for item: ItemData in item_pool.pick_boss(count, _rng, owned, count):
 		_inventory.add_item(item)
 		_hud.show_item_toast(item)
 
@@ -228,9 +245,26 @@ func _on_enemy_died(_enemy_data: EnemyData, death_position: Vector2, killed_by_p
 
 
 func _on_item_chosen(item: ItemData) -> void:
+	if _choosing_duplicate:
+		_choosing_duplicate = false
+		_inventory.duplicate_item(item)
+		_hud.show_item_toast(item, true)
+		_start_floor()
+		return
 	_inventory.add_item(item)
 	_hud.show_item_toast(item)
+	if not _pending_duplicate.is_empty():
+		# Duplicador: the next pick chooses which owned item counts twice.
+		_choosing_duplicate = true
+		_hud.show_banner("Duplicador: recoge el objeto que quieres duplicar")
+		_item_offer.offer(_pending_duplicate, _player.global_position)
+		_pending_duplicate = []
+		return
 	_start_floor()
+
+
+func _on_duplicate_requested(choices: Array[ItemData]) -> void:
+	_pending_duplicate = choices
 
 
 func _on_player_died() -> void:

@@ -12,7 +12,7 @@ extends Resource
 @export var minerals: int = 0
 ## Extra items in the item offer, at least this rarity when possible.
 @export_range(0, 5) var bonus_items: int = 0
-@export var bonus_item_min_rarity: ItemData.Rarity = ItemData.Rarity.COMMON
+@export var bonus_item_min_rarity: ItemData.Rarity = ItemData.Rarity.FILLER
 ## Random cards from the reward pool added to the collection.
 @export_range(0, 5) var bonus_cards: int = 0
 

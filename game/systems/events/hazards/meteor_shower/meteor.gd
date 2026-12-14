@@ -17,6 +17,8 @@ const COLOR_EDGE := Color(1.0, 0.6, 0.25)
 
 var size_class: int = 0
 var health: int = 1
+## Fraction of decimal damage not removed yet (see _whole_damage).
+var _damage_carry: float = 0.0
 var velocity: Vector2 = Vector2.ZERO
 var radius: float = 16.0
 var is_active: bool = false
@@ -47,6 +49,7 @@ func activate(new_size: int, start: Vector2, new_velocity: Vector2, rng: RandomN
 	size_class = clampi(new_size, 0, 2)
 	radius = SIZE_RADIUS[size_class]
 	health = SIZE_HEALTH[size_class]
+	_damage_carry = 0.0
 	_shape.radius = radius
 	velocity = new_velocity
 	global_position = start
@@ -61,10 +64,10 @@ func despawn() -> void:
 	_set_active(false)
 
 
-func take_damage(amount: int) -> void:
-	if not is_active or amount <= 0:
+func take_damage(raw_amount: float) -> void:
+	if not is_active or raw_amount <= 0.0:
 		return
-	health -= amount
+	health -= _whole_damage(raw_amount)
 	if health <= 0:
 		_set_active(false)
 		shattered.emit(self)
@@ -118,3 +121,12 @@ func _set_active(value: bool) -> void:
 	visible = value
 	set_physics_process(value)
 	_collision.set_deferred(&"disabled", not value)
+
+
+## Player damage can be decimal (1.25): health stays whole and the fraction
+## carries over to the next hit, so 4 hits of 1.25 remove exactly 5.
+func _whole_damage(raw_amount: float) -> int:
+	_damage_carry += raw_amount
+	var whole: int = floori(_damage_carry + 0.0001)
+	_damage_carry -= float(whole)
+	return whole

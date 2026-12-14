@@ -7,7 +7,7 @@ extends RefCounted
 ## Hit radius of a bullet with size 1.0.
 const BASE_RADIUS: float = 3.0
 
-var damage: int = 1
+var damage: float = 1.0
 var speed: float = 900.0
 ## Seconds before the bullet disappears (range = speed * lifetime).
 var lifetime: float = 1.2
@@ -40,6 +40,15 @@ var chain_damage_ratio: float = 0.5
 var charge_time: float = 0.0
 ## Damage multiplier of a charged shot.
 var charge_damage_multiplier: float = 5.0
+## Chance (0-1) that a hit is critical, and its damage multiplier.
+var crit_chance: float = 0.0
+var crit_multiplier: float = 2.0
+## Damage multiplier against enemy variants (enemies with an affix).
+var affix_damage_multiplier: float = 1.0
+## Random deviation of each shot, ± degrees.
+var inaccuracy_degrees: float = 0.0
+## See ProjectileModifier.kinetic_ratio (the Player applies it to damage).
+var kinetic_ratio: float = 0.0
 
 
 func get_radius() -> float:
@@ -66,4 +75,19 @@ func copy() -> ProjectileStats:
 	other.chain_damage_ratio = chain_damage_ratio
 	other.charge_time = charge_time
 	other.charge_damage_multiplier = charge_damage_multiplier
+	other.crit_chance = crit_chance
+	other.crit_multiplier = crit_multiplier
+	other.affix_damage_multiplier = affix_damage_multiplier
+	other.inaccuracy_degrees = inaccuracy_degrees
+	other.kinetic_ratio = kinetic_ratio
 	return other
+
+
+## Damage of one hit on `target`: variant bonus and critical roll included.
+func damage_against(target: Object) -> float:
+	var amount: float = damage
+	if affix_damage_multiplier != 1.0 and target is Enemy and (target as Enemy).affix != null:
+		amount *= affix_damage_multiplier
+	if crit_chance > 0.0 and randf() < crit_chance:
+		amount *= crit_multiplier
+	return amount
