@@ -36,6 +36,9 @@ const TRAIL_WIDTH: float = 6.0
 ## Ghosts flicker this long before turning solid again.
 const PHASE_WARN_TIME: float = 0.4
 const GUARD_FLASH_TIME: float = 0.15
+## White flash when hit: how long and how bright (above 1 = it glows).
+const HIT_FLASH_TIME: float = 0.07
+const HIT_FLASH_COLOR := Color(2.6, 2.6, 2.6)
 ## Launchers glow this long before dropping what they carry (missiles).
 const SPAWN_WARN_TIME: float = 0.6
 
@@ -116,6 +119,8 @@ var _trace_timer: float = 0.0
 var _trail_points: PackedVector2Array = PackedVector2Array()
 var _trail_times: PackedFloat32Array = PackedFloat32Array()
 var _well_id: int = -1
+## Seconds left of the white flash after a hit (NeonFx look).
+var _hit_flash: float = 0.0
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
@@ -219,6 +224,7 @@ func take_damage(raw_amount: float) -> void:
 	if data.guard_degrees > 0.0 and _is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
 		queue_redraw()
+		Sfx.play_at(&"hit_guard", global_position)
 		return
 	var amount: int = _whole_damage(raw_amount)
 	if amount <= 0:
@@ -232,9 +238,15 @@ func take_damage(raw_amount: float) -> void:
 		queue_redraw()
 	if amount <= 0:
 		return
+	NeonFx.damage_number(self, mini(amount, health))
 	health -= amount
 	if health <= 0:
 		_die(true)
+	elif _hit_flash <= 0.0:
+		_hit_flash = HIT_FLASH_TIME
+		modulate = HIT_FLASH_COLOR
+	else:
+		_hit_flash = HIT_FLASH_TIME
 
 
 ## Multiplies current and max health (at least 1). Floor effects use it right
@@ -293,6 +305,10 @@ func despawn() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _hit_flash > 0.0:
+		_hit_flash -= delta
+		if _hit_flash <= 0.0:
+			modulate = Color.WHITE
 	if not is_instance_valid(_target):
 		return
 	_age += delta
@@ -392,6 +408,7 @@ func _update_fire(delta: float) -> void:
 func _fire() -> void:
 	if data.has_beam():
 		_beam_left = data.beam_duration
+		Sfx.play_variant_at(&"enemy_beam", data.id, global_position)
 		_beam_angle = _aim.angle()
 		# Sweeps towards where the target went while the line was showing.
 		var to_target: Vector2 = global_position.direction_to(_target.global_position)
@@ -400,6 +417,7 @@ func _fire() -> void:
 		queue_redraw()
 		return
 	var count: int = data.burst_count
+	Sfx.play_variant_at(&"enemy_shot", data.id, global_position)
 	if data.ring_pattern:
 		for i: int in count:
 			_shoot(Vector2.from_angle(_spin_angle + TAU * float(i) / float(count)), data.projectile_speed)
@@ -520,6 +538,7 @@ func _dash(delta: float) -> void:
 				rotation = _aim.angle()
 				_dash_state = DashState.WINDUP
 				_dash_timer = data.dash_windup
+				Sfx.play_at(&"enemy_dash_windup", global_position)
 				queue_redraw()
 		DashState.WINDUP:
 			_dash_timer -= delta
@@ -527,6 +546,7 @@ func _dash(delta: float) -> void:
 			if _dash_timer <= 0.0:
 				_dash_state = DashState.DASH
 				_dash_left = data.dash_distance
+				Sfx.play_at(&"enemy_dash", global_position)
 				queue_redraw()
 		DashState.DASH:
 			var step: float = minf(data.dash_speed * _speed_scale * delta, _dash_left)
@@ -552,6 +572,7 @@ func _blink(delta: float) -> void:
 	if _is_blink_marked:
 		if _blink_timer <= 0.0:
 			global_position = _blink_destination
+			Sfx.play_at(&"enemy_blink", global_position)
 			rotation = global_position.direction_to(_target.global_position).angle()
 			_is_blink_marked = false
 			_blink_timer = data.blink_interval
@@ -887,6 +908,8 @@ func _set_active(value: bool) -> void:
 		set_deferred(&"collision_layer", ENEMY_LAYER)
 		return
 	_is_ghost = false
+	_hit_flash = 0.0
+	modulate = Color.WHITE
 	if _partner != null:
 		_unlink()
 	_linkers.erase(self)

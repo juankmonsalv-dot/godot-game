@@ -14,12 +14,25 @@ Jugar → `Game.change_screen("run")`; Opciones → `OptionsMenu`; Salir → `Ga
 Estilo compartido: `game/ui/menus/neon_theme.tres` (variaciones `TestButton`, `DebugButton`, `DebugPanel`).
 
 ## Autoload `Settings` (`game/autoload/settings.gd`)
-- `master_volume: float` (0 a 1), `fullscreen: bool`. Se cargan y aplican al arrancar desde `user://settings.cfg`.
-- `set_master_volume(value)`, `set_fullscreen(enabled)` → `signal settings_changed()`; `save_settings()`.
+- `master_volume`, `music_volume`, `sfx_volume: float` (0 a 1), `fullscreen: bool`. Se cargan y aplican al arrancar desde `user://settings.cfg`.
+- `set_master_volume(value)`, `set_music_volume(value)` (bus Music), `set_sfx_volume(value)` (buses SFX y UI), `set_fullscreen(enabled)` → `signal settings_changed()`; `save_settings()`; `apply_volumes()` (lo llama `Audio` al crear sus buses).
+
+## Autoload `Audio` (`game/autoload/audio.gd`)
+Todo el sonido pasa por aquí. Diseño y lista de sonidos: `docs/design/audio.md`.
+- Buses (los crea al arrancar): `Music`, `SFX`, `UI` → `Master` (con limitador). El volumen lo pone `Settings`.
+- Banco: `SoundBank` (`game/data/audio/sound_bank.tres`) = lista de `SoundData` (`game/systems/audio/`): `id`, `streams` (variantes al azar), `bus`, `volume_db`, `pitch_jitter`, `max_voices`, `min_interval`, `positional`, `loop`.
+- `play(id, volumen_extra_db = 0, tono = 1)`, `play_at(id, posición_global, …)` (si el sonido es `positional`, suena desde ahí). Pool fijo: 32 voces con posición + 16 sin posición; `max_voices` por sonido (roba la copia más vieja) y `min_interval` (descarta). Nunca crea reproductores al disparar.
+- `resolve(id, variante) -> StringName`: `"<id>_<variante>"` si existe, si no `id` (sonidos por enemigo, jefe, carta, evento…). `has_sound(id)`, `register_sound(data)`.
+- Bucles atados a un dueño: `start_loop(id, dueño, volumen_extra_db, fundido)`, `stop_loop(dueño, fundido)`, `set_loop_volume`, `set_loop_pitch`, `is_loop_playing`. Si el dueño se libera, el bucle se apaga solo.
+- Música: `play_music(id, fundido = 1.2)` (fundido cruzado; la misma pista no reinicia), `stop_music(fundido)`, `current_music`, `set_music_muffled(bool)` → `signal music_changed(id)`.
+- `stop_effects()` (efectos y bucles, no la música). Contadores para pruebas: `play_counts`, `dropped_count`, `stolen_count`, `get_active_voice_count()`, `get_voice_capacity()`.
+- Desde scripts con `class_name` (compilan antes que los autoloads): `Sfx.play(id)`, `Sfx.play_at(id, posición)`, `Sfx.play_variant_at(id, variante, posición)` (`game/systems/audio/sfx.gd`). No hacen nada si no hay `Audio`.
+- Ganchos: `AudioHooks` (`game/systems/audio/audio_hooks.gd`, hijo de `Audio`) escucha `SceneTree.node_added` y conecta las señales de las piezas que conoce (nave, `WaveSpawner`, jefes, cartas, objetos, chatarra, eventos, decisiones, menús, botones). Una pieza nueva con sonido se añade allí; solo lo que no tiene señal lleva una línea `Sfx.play_at(...)` en su script (balas, láser, drones, disparos y movimientos enemigos, avisos de jefe).
 - `OptionsMenu` (`game/ui/menus/options/options_menu.tscn`): `open()`, `close()` (guarda) → `signal closed()`. Funciona en pausa (sirve para un futuro menú de pausa).
 
-## Panel de depuración (`game/ui/debug/debug_panel.tscn`, `DebugPanel`)
-Solo en modo Test (lo crea `Game` como hijo suyo; sobrevive a recargar la escena). F1 lo oculta. Acciones: F2 +100 oro (`GameState.add_loot`), F3 pasar oleada (`WaveSpawner.finish_wave()`; sigue la recompensa normal), F10 menú principal.
+## Panel de depuración (`game/ui/debug/`, `DebugPanel`)
+Solo en modo Test (lo crea `Game` como hijo suyo; sobrevive a recargar la escena). Es opcional: `Game` lo carga solo si `res://ui/debug/debug_panel.tscn` existe, y ningún otro archivo del juego lo usa. Quitarlo = borrar `game/ui/debug/` y `game/tests/debug_panel/`.
+F1 lo oculta. Pestañas General (F2 oro, F3 pasar oleada, F4 invencible, F5 reparar, F6 energía, F7 matar a todos, F8 velocidad, F9 hitboxes, F11 estadísticas, F10 menú), Objetos, Cartas, Eventos, Enemigos y Pisos. Las listas se leen de `game/data/` por clase. Detalle en `game/ui/debug/README.md`.
 Añadir una acción: una línea `add_action(texto, tecla, función)` en `_register_actions()`; la función devuelve el texto de estado.
 
 ## Autoload `GameState` (`game/autoload/game_state.gd`)
@@ -152,3 +165,11 @@ Algunos pisos traen un evento (peligro, cambio de espacio, objetivo, encuentro).
 - `Arena`: `set_size(tamaño)`, `set_center(punto)` (ajustado a la rejilla), `set_active(bool)` (sin paredes ni rejilla), `is_active()` → `signal bounds_changed(bounds)`. La partida la escucha y actualiza `spawn_bounds` del spawner, los límites de `ItemOffer` y `context.arena_bounds`.
 - `WaveSpawner.get_projectile_pool() -> EnemyProjectilePool`. `EnemyProjectilePool.track_recent_shots` (apagado por defecto) llena `recent_shots` (16 huecos: x, y, segundo del disparo).
 - Piezas (`game/entities/events/`): `AsteroidField` (`StaticBody2D` en la capa 5: bloquea balas y nave como una pared; un solo nodo con una forma por roca) `generate(bounds, cantidad, rng, centro_libre, radio_libre)`, `clear()`, `is_blocked(punto)`. `Fugitive` (`Area2D` capa 2, máscara 0) `start(objetivo, posición, bounds)`, `take_damage`, señales `caught`, `escaped`. `IonStorm` `start(nave, cámara, pool)`, `stop(inmediato)`: sube las balas enemigas a `z_index` 2001 mientras dura. `ChaseScroll` `start(nave, cámara, arena, spawner, dirección)`, `stop()`, `get_front_bounds()`.
+
+## Visual neón (`game/systems/visual/`, ver `docs/design/visual.md`)
+- Paleta: `NeonPalette.current()` (datos en `game/data/visual/neon_palette.tres`): `primary`, `secondary`, `accent`, `danger`, `heal`, `background`, `panel`, `text`, `text_dim`, `get_stage(etapa) -> NeonStageColors`, `glow(color, energía)` (color por encima de 1 = brilla). Nadie más define colores neón globales.
+- `NeonGlow` (`WorldEnvironment`): HDR 2D + bloom; solo brillan las capas hasta `glow_max_layer` (0 = el mundo).
+- `NeonFx` (nodo `Fx` de `run.tscn`; `player`, `spawner`, `camera`). Funciones estáticas que no hacen nada si no hay `NeonFx`: `explosion(punto, color, tamaño)`, `hit(punto, color, dirección)`, `damage_number(origen, cantidad)`, `ring(punto, color, radio)`, `shake(trauma 0-1)`, `hit_stop(segundos)`. Escucha `enemy_died`, `boss_defeated`, `wave_started`, `hp_changed`, `damage_blocked` y `shot_fired`. El temblor usa `Camera2D.offset` (nadie más lo toca); el hit-stop baja `Engine.time_scale` y lo devuelve como estaba.
+- `NeonGrid.ripple(punto, fuerza)`, `NeonGrid.set_stage_all(etapa)`: rejilla y borde de la `Arena` (shader). `SpaceBackground` (nodo `Background`, `CanvasLayer` -100): estrellas y nebulosa por etapa.
+- `NeonUi` (`game/ui/neon_ui.gd`): `hud_theme()`, `panel_style()`, `card_style()`, `pop_in()`, `stagger_in()`.
+- `Enemy` destella en blanco al recibir daño usando `modulate` (se restablece en `activate`/`_set_active`).

@@ -47,6 +47,8 @@ func open() -> void:
 	get_tree().paused = true
 	_root.show()
 	_continue_button.grab_focus()
+	var buttons: Array[Control] = [_continue_button, _options_button, _menu_button]
+	NeonUi.stagger_in(buttons)
 	opened.emit()
 
 

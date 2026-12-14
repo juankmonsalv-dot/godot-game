@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="DecisionEventData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
 [ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
 [ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
 [ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
 [ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/void_altar/void_altar_illustration.tscn" id="art"]
 
 [sub_resource type="Resource" id="outcome_1"]
 script = ExtResource("outcome")
@@ -68,5 +69,6 @@ text = "Un monolito negro flota entre las estrellas, rodeado de un anillo de luz
 «Ofrece... y recibe.»"
 color = Color(0.6, 0.3, 1.0, 1)
 choices = Array[ExtResource("choice")]([SubResource("choice_2"), SubResource("choice_4"), SubResource("choice_7")])
+illustration = ExtResource("art")
 min_floor = 3
 weight = 1.0

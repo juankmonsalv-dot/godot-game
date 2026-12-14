@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="DecisionEventData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
 [ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
 [ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
 [ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
 [ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/bounty_contract/bounty_contract_illustration.tscn" id="art"]
 
 [sub_resource type="Resource" id="cond_1"]
 script = ExtResource("cond")
@@ -51,5 +52,6 @@ text = "Un holograma con el sello del Gremio parpadea en tu cabina:
 «Se busca escuadra hostil en el próximo sector. Pago doble y medio a quien la limpie.»"
 color = Color(1.0, 0.8, 0.2, 1)
 choices = Array[ExtResource("choice")]([SubResource("choice_3"), SubResource("choice_5")])
+illustration = ExtResource("art")
 min_floor = 3
 weight = 1.0

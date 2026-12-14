@@ -72,6 +72,7 @@ func apply_damage(amount: int) -> void:
 			return
 	health = maxi(0, health - amount)
 	health_changed.emit(health, max_health)
+	NeonFx.damage_number(self, amount)
 	var new_phase: int = data.get_phase_for(health, max_health)
 	while phase < new_phase and health > 0:
 		phase += 1
@@ -134,6 +135,7 @@ func fire_bullet(from: Vector2, direction: Vector2, speed_multiplier: float = 1.
 	if _projectiles != null:
 		_projectiles.fire(from, direction, data.projectile_speed * speed_multiplier,
 				data.projectile_damage, data.projectile_lifetime, data.projectile_color)
+		Sfx.play_variant_at(&"boss_shot", data.id, from)
 
 
 ## Fires `count` bullets fanned over `spread_degrees` around `direction`.

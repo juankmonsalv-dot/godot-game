@@ -1,0 +1,66 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://tests/neon_sandbox/neon_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
+[ext_resource type="Resource" path="res://data/waves/floor_03.tres" id="f03"]
+[ext_resource type="Resource" path="res://data/waves/floor_09.tres" id="f09"]
+[ext_resource type="Resource" path="res://data/waves/floor_16.tres" id="f16"]
+[ext_resource type="Script" path="res://levels/run/arena.gd" id="3_arena"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="4_player"]
+[ext_resource type="Script" path="res://systems/waves/wave_spawner.gd" id="5_spawner"]
+[ext_resource type="Script" path="res://levels/run/run_camera.gd" id="6_camera"]
+[ext_resource type="Script" path="res://systems/visual/neon_fx.gd" id="7_fx"]
+[ext_resource type="Script" path="res://systems/visual/neon_glow.gd" id="8_glow"]
+[ext_resource type="Script" path="res://systems/visual/space_background.gd" id="9_background"]
+
+[node name="NeonSandbox" type="Node2D"]
+script = ExtResource("1_sandbox")
+stage_floors = Array[ExtResource("2_wave")]([ExtResource("f03"), ExtResource("f09"), ExtResource("f16")])
+
+[node name="Arena" type="Node2D" parent="."]
+script = ExtResource("3_arena")
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="WaveSpawner" type="Node2D" parent="."]
+script = ExtResource("5_spawner")
+
+[node name="Player" parent="." node_paths=PackedStringArray("projectile_parent") instance=ExtResource("4_player")]
+projectile_parent = NodePath("../Projectiles")
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("6_camera")
+target = NodePath("../Player")
+
+[node name="Fx" type="Node2D" parent="." node_paths=PackedStringArray("player", "spawner", "camera")]
+script = ExtResource("7_fx")
+player = NodePath("../Player")
+spawner = NodePath("../WaveSpawner")
+camera = NodePath("../Camera")
+
+[node name="Glow" type="WorldEnvironment" parent="."]
+script = ExtResource("8_glow")
+
+[node name="Background" type="CanvasLayer" parent="." node_paths=PackedStringArray("spawner")]
+script = ExtResource("9_background")
+spawner = NodePath("../WaveSpawner")
+
+[node name="Ui" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Margin" type="MarginContainer" parent="Ui"]
+offset_right = 900.0
+offset_bottom = 80.0
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 12
+
+[node name="Layout" type="VBoxContainer" parent="Ui/Margin"]
+layout_mode = 2
+
+[node name="HelpLabel" type="Label" parent="Ui/Margin/Layout"]
+layout_mode = 2
+text = "1/2/3 etapa · Espacio destruir todo · X explosión en el ratón · H dañar la nave · G glow sí/no · WASD + ratón + clic"
+
+[node name="StatusLabel" type="Label" parent="Ui/Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2

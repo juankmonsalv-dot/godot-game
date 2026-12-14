@@ -25,6 +25,9 @@ func _ready() -> void:
 	_toast.modulate.a = 0.0
 	_refresh_test_button()
 	_play_button.grab_focus()
+	# Entry animation once the containers have placed the buttons.
+	var buttons: Array[Control] = [_play_button, _options_button, _quit_button, _test_button]
+	NeonUi.stagger_in.call_deferred(buttons)
 
 
 func _refresh_test_button() -> void:

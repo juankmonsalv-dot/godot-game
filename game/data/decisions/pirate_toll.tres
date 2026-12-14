@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DecisionEventData" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
 [ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a_kamikaze"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a_titan"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/pirate_toll/pirate_toll_illustration.tscn" id="art"]
 
 [sub_resource type="Resource" id="cond_1"]
 script = ExtResource("cond")
@@ -92,5 +93,6 @@ text = "Tres cazas con calaveras holográficas te cierran el paso.
 «Este sector es nuestro. 40 créditos y te dejamos pasar... o lo pagas de otra forma.»"
 color = Color(1.0, 0.3, 0.3, 1)
 choices = Array[ExtResource("choice")]([SubResource("choice_3"), SubResource("choice_6"), SubResource("choice_9")])
+illustration = ExtResource("art")
 min_floor = 2
 weight = 1.0
