@@ -32,6 +32,7 @@ var _cost_tween: Tween
 @onready var _body: Control = %Body
 @onready var _face: PunchCardFace = %Face
 @onready var _fx: CardFx = %Fx
+@onready var _margin: Control = $Body/Margin
 @onready var _key_label: Label = %KeyLabel
 @onready var _cost_label: Label = %CostLabel
 @onready var _name_label: Label = %NameLabel
@@ -143,6 +144,8 @@ func set_cooldown(seconds_left: float, total: float) -> void:
 	_fx.cooldown_seconds = seconds_left
 	if cooling != _cooling:
 		_cooling = cooling
+		# Text fades back so the countdown on the veil reads clearly.
+		_margin.modulate.a = 0.12 if cooling else 1.0
 		if not cooling and card != null:
 			play_ready()
 
