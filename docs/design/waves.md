@@ -81,7 +81,7 @@ Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al te
 | `chaos` | Caos | 1 charger + 1 bomber + 1 blinker + 2 chaser |
 
 ## Los 20 pisos
-Cada piso manda escuadrones durante unos 50-70 s; con la limpieza final dura de 60 a 90 s. Cada etapa presenta enemigos nuevos de uno en uno y luego los mezcla. «A / B» = la línea elige al azar.
+Cada piso normal manda escuadrones un poco más de tiempo que el anterior: de 45 s en el piso 1 a 78 s en el 19 (unos 2 s más por piso). Con la limpieza final dura de 60 a 90 s. Los pisos de jefe duran lo que tarde el jefe. Cada etapa presenta enemigos nuevos de uno en uno y luego los mezcla. «A / B» = la línea elige al azar.
 
 | Etapa | Vida / velocidad | Pisos |
 | --- | --- | --- |

@@ -17,33 +17,33 @@ script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_pack"), ExtResource("5_chaser_trio")])
 start_time = 0.0
 times = 10
-interval = 6.0
+interval = 5.7
 
 [sub_resource type="Resource" id="spawn_2"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("6_blinker_trio")])
-start_time = 5.0
+start_time = 4.7
 times = 5
-interval = 11.0
+interval = 10.4
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("7_leech_pair"), ExtResource("8_bomber_pack")])
-start_time = 12.0
+start_time = 11.4
 times = 4
-interval = 12.0
+interval = 11.4
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("9_charger_pair"), ExtResource("10_orbiter_pair")])
-start_time = 20.0
+start_time = 19.0
 times = 4
-interval = 10.0
+interval = 9.5
 
 [sub_resource type="Resource" id="spawn_5"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("11_siege")])
-start_time = 40.0
+start_time = 37.9
 times = 1
 interval = 0.0
 

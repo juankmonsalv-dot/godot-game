@@ -128,6 +128,8 @@ func _test_floors() -> void:
 	var previous_stage: int = 1
 	var previous_health: float = 0.0
 	var multipliers_grow: bool = true
+	var lengths_grow: bool = true
+	var previous_length: float = 0.0
 	for n: int in range(1, FLOOR_COUNT + 1):
 		var path: String = "res://data/waves/floor_%02d.tres" % n
 		if not ResourceLoader.exists(path):
@@ -140,7 +142,11 @@ func _test_floors() -> void:
 		previous_health = wave.enemy_health_multiplier
 		var last: float = wave.get_last_spawn_time()
 		# Squads keep coming for most of the 60-90 s; the rest is cleanup.
-		lengths_ok = lengths_ok and last >= 45.0 and last <= 75.0
+		lengths_ok = lengths_ok and last >= 45.0 and last <= 80.0
+		# Regular floors get a little longer each time (boss floors last as long as the boss).
+		if not n in BOSS_FLOORS:
+			lengths_grow = lengths_grow and last > previous_length
+			previous_length = last
 		for spawn: WaveSpawn in wave.spawns:
 			lines_ok = lines_ok and spawn.has_squads()
 			if spawn.get_choices().size() > 1:
@@ -154,7 +160,8 @@ func _test_floors() -> void:
 	var last_wave: WaveData = load("res://data/waves/floor_%02d.tres" % FLOOR_COUNT)
 	_check(stages_ok and last_wave.stage == 3, "20 floors in 3 stages, in order")
 	_check(bosses_ok, "a boss closes each stage (floors 7, 14 and 20)")
-	_check(lengths_ok, "every floor keeps sending squads for 45-75 s")
+	_check(lengths_ok, "every floor keeps sending squads for 45-80 s")
+	_check(lengths_grow, "each regular floor sends squads a little longer than the previous one")
 	_check(lines_ok, "every floor line has squads to bring")
 	_check(random_lines >= 40, "floors pick between squads at random (%d random lines)" % random_lines)
 	_check(multipliers_grow, "enemies never get weaker from one floor to the next")
