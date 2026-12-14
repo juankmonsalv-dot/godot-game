@@ -31,7 +31,7 @@ extends Resource
 @export_range(0.0, 10.0) var loot_multiplier: float = 1.0
 ## Extra items in the item offer after the floor.
 @export_range(0, 5) var bonus_items: int = 0
-## ItemData.Rarity (0 common, 1 uncommon, 2 rare).
+## ItemData.Rarity (0 filler, 1 upgrade, 2 key, 3 legendary).
 @export_range(0, 3) var bonus_item_min_rarity: int = 0
 
 @export_group("Permanent")

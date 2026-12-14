@@ -24,7 +24,7 @@ extends Resource
 @export_range(0, 2) var card_min_rarity: int = 0
 ## Random items the player does not have yet, added at once.
 @export_range(0, 5) var items: int = 0
-## ItemData.Rarity (0 common, 1 uncommon, 2 rare).
+## ItemData.Rarity (0 filler, 1 upgrade, 2 key, 3 legendary).
 @export_range(0, 3) var item_min_rarity: int = 0
 
 @export_group("Lasting")

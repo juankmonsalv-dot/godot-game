@@ -166,7 +166,7 @@ func _test_bounty_contract_loot() -> void:
 	_check(reward != null and is_equal_approx(reward.loot_multiplier, 5.0), "contract: loot ×2.5 stacks with an event reward")
 	_director.call(&"resolve", _event("pirate_toll"), 2)
 	reward = _director.call(&"end_floor", null)
-	_check(reward != null and reward.bonus_items == 1 and reward.bonus_item_min_rarity == ItemData.Rarity.RARE,
+	_check(reward != null and reward.bonus_items == 1 and reward.bonus_item_min_rarity == ItemData.Rarity.KEY,
 			"captain duel: one extra rare item in the offer")
 
 
