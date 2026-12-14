@@ -1,13 +1,89 @@
 extends Node
-## Global game flow: screens, pause and quit.
+## Global game flow: screens, test mode and quit.
 ## Contract: docs/architecture/contracts.md
 
 signal screen_changed(screen_name: String)
 
+const SCREENS: Dictionary = {
+	"main_menu": "res://ui/menus/main_menu/main_menu.tscn",
+	"run": "res://levels/run/run.tscn",
+}
+## Screen name used while a test scene from the Test button is open.
+const TEST_SCREEN: String = "test"
+## What the Test button opens. Edit this resource to test something else.
+const TEST_CONFIG_PATH: String = "res://tests/test_launch/test_launch.tres"
+const DEBUG_PANEL_SCENE: PackedScene = preload("res://ui/debug/debug_panel.tscn")
+
 var current_screen: String = ""
+## True while a scene opened by the Test button is running.
+var is_test_mode: bool = false
+var test_config: TestLaunchConfig
+
+var _debug_panel: CanvasLayer
 
 
+func _ready() -> void:
+	test_config = load(TEST_CONFIG_PATH) as TestLaunchConfig
+	_detect_start_screen.call_deferred()
+
+
+## Goes to one of SCREENS ("main_menu", "run"). Leaves test mode.
 func change_screen(screen_name: String) -> void:
-	# Screens will be registered in the screen-flow issue.
+	var path: String = SCREENS.get(screen_name, "")
+	if path.is_empty():
+		push_error("Game: unknown screen '%s'" % screen_name)
+		return
+	_set_test_mode(false)
+	_go_to(path, screen_name)
+
+
+## Opens the scene in test_config with the debug panel on top. Returns false
+## (and opens nothing) when no scene is configured or the file is missing.
+func start_test() -> bool:
+	var path: String = get_test_scene_path()
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return false
+	_set_test_mode(true)
+	_go_to(path, TEST_SCREEN)
+	return true
+
+
+func get_test_scene_path() -> String:
+	if test_config == null:
+		return ""
+	return test_config.scene_path.strip_edges()
+
+
+func quit() -> void:
+	get_tree().quit()
+
+
+func _go_to(path: String, screen_name: String) -> void:
+	get_tree().paused = false
+	var error: Error = get_tree().change_scene_to_file(path)
+	if error != OK:
+		push_error("Game: could not open '%s' (%s)" % [path, error_string(error)])
+		return
 	current_screen = screen_name
 	screen_changed.emit(screen_name)
+
+
+func _set_test_mode(enabled: bool) -> void:
+	is_test_mode = enabled
+	if enabled and _debug_panel == null:
+		_debug_panel = DEBUG_PANEL_SCENE.instantiate() as CanvasLayer
+		add_child(_debug_panel)
+	elif not enabled and _debug_panel != null:
+		_debug_panel.queue_free()
+		_debug_panel = null
+
+
+## The project starts straight into its main scene: name it after the fact.
+func _detect_start_screen() -> void:
+	if not current_screen.is_empty() or get_tree().current_scene == null:
+		return
+	var path: String = get_tree().current_scene.scene_file_path
+	for screen_name: String in SCREENS:
+		if SCREENS[screen_name] == path:
+			current_screen = screen_name
+			return

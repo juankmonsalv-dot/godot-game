@@ -3,8 +3,24 @@
 Acuerdos entre piezas. Solo Arquitectura edita este archivo. Si una pieza necesita algo de otra, lo pide aquí.
 
 ## Autoload `Game` (`game/autoload/game.gd`)
-- `func change_screen(screen_name: String) -> void`: cambia a otra pantalla.
-- `signal screen_changed(screen_name: String)`: se emite después de cambiar.
+- `func change_screen(screen_name: String) -> void`: cambia a una pantalla de `Game.SCREENS` (`"main_menu"`, `"run"`). Quita la pausa y sale del modo Test.
+- `signal screen_changed(screen_name: String)`: se emite después de cambiar. `current_screen` dice dónde estamos (`"test"` en modo Test).
+- `func start_test() -> bool`: abre la escena de `test_config` con el panel de depuración encima (`is_test_mode = true`). Devuelve `false` si no hay escena configurada o no existe.
+- `test_config: TestLaunchConfig`, cargado de `game/tests/test_launch/test_launch.tres` (`scene_path`, `button_text`, `note`). Para probar otra cosa se edita ese recurso.
+- `func quit() -> void`.
+
+## Menú principal (`game/ui/menus/main_menu/main_menu.tscn`, escena principal)
+Jugar → `Game.change_screen("run")`; Opciones → `OptionsMenu`; Salir → `Game.quit()`; Test → `Game.start_test()` (si está vacío, aviso en pantalla).
+Estilo compartido: `game/ui/menus/neon_theme.tres` (variaciones `TestButton`, `DebugButton`, `DebugPanel`).
+
+## Autoload `Settings` (`game/autoload/settings.gd`)
+- `master_volume: float` (0 a 1), `fullscreen: bool`. Se cargan y aplican al arrancar desde `user://settings.cfg`.
+- `set_master_volume(value)`, `set_fullscreen(enabled)` → `signal settings_changed()`; `save_settings()`.
+- `OptionsMenu` (`game/ui/menus/options/options_menu.tscn`): `open()`, `close()` (guarda) → `signal closed()`. Funciona en pausa (sirve para un futuro menú de pausa).
+
+## Panel de depuración (`game/ui/debug/debug_panel.tscn`, `DebugPanel`)
+Solo en modo Test (lo crea `Game` como hijo suyo; sobrevive a recargar la escena). F1 lo oculta. Acciones: F2 +100 oro (`GameState.add_loot`), F3 pasar oleada (termina la oleada en curso y sigue la recompensa normal), F10 menú principal.
+Añadir una acción: una línea `add_action(texto, tecla, función)` en `_register_actions()`; la función devuelve el texto de estado.
 
 ## Autoload `GameState` (`game/autoload/game_state.gd`)
 Estado de la run en curso. Decisión: el dinero y los minerales viven aquí porque los leen el HUD, la recompensa y, más adelante, la tienda y la metaprogresión.
@@ -94,7 +110,7 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 - `ItemOffer`: `offer(items, center)` pone los objetos en fila en la arena (`bounds` los mantiene dentro), `clear()`, `is_open` → `signal item_chosen(item)` cuando la nave recoge uno; los demás desaparecen.
 - `ItemPickup` (`game/entities/items/`): `signal collected(pickup)`, `collect()`.
 
-## Partida (`game/levels/run/run.tscn`, escena principal)
+## Partida (`game/levels/run/run.tscn`, la abre «Jugar»)
 Orden de un piso: cartel «Piso N» (1,5 s) → `CardHand.start_floor()` + `WaveSpawner.start_wave()` → `wave_cleared` → `CardHand.end_floor()`, pausa y recompensa → `GameState.add_loot()` + `advance_floor()` → `ItemOffer.offer()` de 2 objetos (sin pausa) → la nave recoge uno → siguiente piso. Si no quedan objetos por ofrecer, se pasa directo al siguiente piso. Los pisos se repiten en bucle cuando se acaba la lista. Si la nave muere: pantalla de fin y Enter recarga la escena.
 Dinero por piso: 10 + 5 × piso; minerales: 2 + piso.
 Pisos de jefe (`WaveData.boss`): el cartel dice «Piso N / Jefe: nombre»; al vencerlo, dinero y minerales ×2 (`boss_loot_multiplier`) y la oferta trae 3 objetos, uno raro si queda alguno.
