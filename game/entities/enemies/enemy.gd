@@ -41,6 +41,8 @@ var is_marked: bool = false:
 
 var _target: Node2D
 var _projectiles: EnemyProjectilePool
+## Floor damage multiplier for contact hits and bullets (see get_scaled_damage).
+var _damage_scale: float = 1.0
 var _speed_scale: float = 1.0
 ## Speed from the floor, before temporary slows (set_speed_factor).
 var _base_speed_scale: float = 1.0
@@ -80,9 +82,10 @@ func _ready() -> void:
 
 ## Called by the spawner when taking the enemy out of the pool.
 ## `projectiles` is where it fires; without it it never shoots.
-## `health_scale` and `speed_scale` come from the floor (later stages are tougher).
+## `health_scale`, `speed_scale` and `damage_scale` come from the floor (later floors are tougher).
 func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
-		projectiles: EnemyProjectilePool = null, health_scale: float = 1.0, speed_scale: float = 1.0) -> void:
+		projectiles: EnemyProjectilePool = null, health_scale: float = 1.0, speed_scale: float = 1.0,
+		damage_scale: float = 1.0) -> void:
 	if data != enemy_data:
 		data = enemy_data
 		_shape.radius = data.radius
@@ -92,6 +95,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	shield = data.shield_max
 	_base_speed_scale = speed_scale
 	_speed_scale = speed_scale
+	_damage_scale = damage_scale
 	is_marked = false
 	_target = target
 	_projectiles = projectiles
@@ -283,9 +287,16 @@ func _fire() -> void:
 		_shoot(aim.rotated(t * spread), data.projectile_speed)
 
 
+## `base` damage times the floor multiplier, rounded; never below 1 if `base` hurts.
+func get_scaled_damage(base: int) -> int:
+	if base <= 0:
+		return 0
+	return maxi(1, roundi(float(base) * _damage_scale))
+
+
 func _shoot(direction: Vector2, speed: float) -> void:
 	_projectiles.fire(global_position + direction * data.radius, direction, speed,
-			data.projectile_damage, data.projectile_lifetime, data.projectile_color)
+			get_scaled_damage(data.projectile_damage), data.projectile_lifetime, data.projectile_color)
 
 
 ## DASH: approach, stop and mark the line, charge along it, drift a moment.
@@ -498,7 +509,7 @@ func _on_contact(other: Node2D) -> void:
 	if not is_active:
 		return
 	if other.has_method(&"take_damage"):
-		other.call(&"take_damage", data.contact_damage)
+		other.call(&"take_damage", get_scaled_damage(data.contact_damage))
 	_die(false)
 
 

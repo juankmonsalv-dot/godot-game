@@ -16,34 +16,34 @@
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_pack"), ExtResource("5_chaser_swarm")])
 start_time = 0.0
-times = 8
-interval = 9.4
+times = 3
+interval = 8.0
 
 [sub_resource type="Resource" id="spawn_2"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("6_spiral_turret_solo")])
-start_time = 7.0
-times = 3
-interval = 23.4
+start_time = 2.0
+times = 1
+interval = 20.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("7_blinker_ambush"), ExtResource("8_charger_pair")])
-start_time = 14.1
-times = 5
-interval = 12.9
+start_time = 4.1
+times = 2
+interval = 11.0
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("9_warden_medic"), ExtResource("10_medic_squad")])
-start_time = 23.4
-times = 3
-interval = 17.6
+start_time = 6.8
+times = 1
+interval = 15.0
 
 [sub_resource type="Resource" id="spawn_5"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("11_spiral_cross")])
-start_time = 58.6
+start_time = 17.0
 times = 1
 interval = 0.0
 
@@ -51,7 +51,8 @@ interval = 0.0
 script = ExtResource("1_wave")
 display_name = "Piso 12: Espiral"
 stage = 2
-enemy_health_multiplier = 1.4
+enemy_health_multiplier = 1.66
 enemy_speed_multiplier = 1.06
+enemy_damage_multiplier = 1.55
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4"), SubResource("spawn_5")])
 projectile_reserve = 160

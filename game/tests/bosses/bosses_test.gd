@@ -154,7 +154,7 @@ func _test_mother_leech_splits() -> void:
 	_check(_body_health_sum(boss) == boss.health, "the halves share the remaining health (%d = %d)" % [_body_health_sum(boss), boss.health])
 	_check(bodies.size() == 2 and bodies[0].radius < big_radius, "the halves are smaller")
 	for body: LeechBody in bodies:
-		body.take_damage(40)
+		body.take_damage(roundi(boss.max_health / 6.0))
 	await _frames(2)
 	bodies = boss.get_active_bodies()
 	_check(boss.phase == 2 and bodies.size() == 4, "at 33 %% every body splits again (bodies %d)" % bodies.size())

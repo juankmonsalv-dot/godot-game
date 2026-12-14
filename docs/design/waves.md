@@ -7,7 +7,7 @@ Cada piso es una oleada. Todo son datos (`.tres`): crear enemigos, escuadrones o
 2. **Escuadrón** (`game/data/squads/`, tipo `SquadData`): un grupo con nombre que siempre aparece junto, en el mismo punto. Es el catálogo de «qué es una oleada pequeña».
 3. **Piso** (`game/data/waves/`, tipo `WaveData`): una línea de tiempo de escuadrones. Cada línea (`WaveSpawn`) dice qué escuadrón, en qué segundo sale (`start_time`), cuántas veces (`times`) y cada cuánto (`interval`).
    - **Líneas al azar:** si la línea tiene `squad_options`, cada vez que sale elige uno de esos escuadrones al azar. Así el mismo piso nunca se juega igual dos veces. Casi todas las líneas de los 20 pisos son así.
-   - **Etapa y dificultad:** `stage` (1, 2 o 3) sale en el cartel del piso. `enemy_health_multiplier` y `enemy_speed_multiplier` endurecen a todos los enemigos normales del piso (los jefes no cambian).
+   - **Etapa y dificultad:** `stage` (1, 2 o 3) sale en el cartel del piso. `enemy_health_multiplier`, `enemy_damage_multiplier` y `enemy_speed_multiplier` endurecen a todos los enemigos normales del piso (los jefes no cambian).
    - `projectile_reserve`: balas enemigas creadas al empezar el piso, para que las espirales nunca creen nodos en plena pelea.
 
 ## Comportamientos
@@ -81,13 +81,13 @@ Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al te
 | `chaos` | Caos | 1 charger + 1 bomber + 1 blinker + 2 chaser |
 
 ## Los 20 pisos
-Cada piso normal manda escuadrones un poco más de tiempo que el anterior: de 45 s en el piso 1 a 78 s en el 19 (unos 2 s más por piso). Con la limpieza final dura de 60 a 90 s. Los pisos de jefe duran lo que tarde el jefe. Cada etapa presenta enemigos nuevos de uno en uno y luego los mezcla. «A / B» = la línea elige al azar.
+Cada piso normal manda escuadrones durante unos 13 a 18 s; con la limpieza final dura de 20 a 30 s. Los pisos de jefe duran lo que tarde el jefe (objetivo: 90 s o más). La dificultad no sube por duración sino por enemigos: cada piso sube la vida un 6 % y el daño un 5 % respecto al piso 1 (`enemy_health_multiplier`, `enemy_damage_multiplier`). El daño se redondea: un golpe de 1 pasa a 2 desde el piso 11. Cada etapa presenta enemigos nuevos de uno en uno y luego los mezcla. «A / B» = la línea elige al azar.
 
-| Etapa | Vida / velocidad | Pisos |
+| Etapa | Vida / daño / velocidad | Pisos |
 | --- | --- | --- |
-| 1 | ×1 / ×1 | 1 Primer contacto · 2 Fuego cruzado (bombarderos) · 3 Embestida (embestidores, torretas) · 4 Parpadeo (parpadeadores) · 5 Muralla (acorazados) · 6 Asedio (todo lo anterior) · **7 Jefe: Sanguijuela madre** |
-| 2 | ×1,4 / ×1,06 | 8 Mira láser (francotiradores) · 9 Campo minado (minadores) · 10 Reparadores · 11 Nodriza · 12 Espiral (torretas espiral) · 13 Tormenta (mezcla) · **14 Jefe: Fortaleza torreta** |
-| 3 | ×2 / ×1,12 | 15 Vanguardia · 16 Hangar · 17 Remolino · 18 Fuego total · 19 Última línea · **20 Jefe: Fortaleza reforzada** (6 torretas, 1330 de vida, fases más rápidas) |
+| 1 | ×1 → ×1,36 / ×1 → ×1,3 / ×1 | 1 Primer contacto · 2 Fuego cruzado (bombarderos) · 3 Embestida (embestidores, torretas) · 4 Parpadeo (parpadeadores) · 5 Muralla (acorazados) · 6 Asedio (todo lo anterior) · **7 Jefe: Sanguijuela madre** |
+| 2 | ×1,42 → ×1,78 / ×1,35 → ×1,65 / ×1,06 | 8 Mira láser (francotiradores) · 9 Campo minado (minadores) · 10 Reparadores · 11 Nodriza · 12 Espiral (torretas espiral) · 13 Tormenta (mezcla) · **14 Jefe: Fortaleza torreta** |
+| 3 | ×1,84 → ×2,14 / ×1,7 → ×1,95 / ×1,12 | 15 Vanguardia · 16 Hangar · 17 Remolino · 18 Fuego total · 19 Última línea · **20 Jefe: Fortaleza reforzada** (6 torretas, 1800 de vida, fases más rápidas) |
 
 El detalle de cada línea está en su `.tres`. En los pisos de jefe, vencerlo termina el piso aunque falten escuadrones. Reglas de jefes: `docs/design/bosses.md`. Tras el piso 20 la lista vuelve a empezar.
 
@@ -108,4 +108,4 @@ El detalle de cada línea está en su `.tres`. En los pisos de jefe, vencerlo te
 - Pruebas automáticas: `godot --headless --path game -s res://tests/gameplay/enemy_roster_test.gd`.
 
 ## Ritmo (decisión de Juan)
-Partidas de 20 a 30 minutos, unos 20 pisos en 3 etapas, oleadas de 60 a 90 segundos, un jefe al final de cada etapa. Falta un tercer jefe propio para el piso 20 (de momento, la Fortaleza reforzada). El balance está sin jugar a mano: los números son el punto de partida.
+Partidas de 20 a 30 minutos, unos 20 pisos en 3 etapas, un jefe al final de cada etapa. Pisos normales de 20 a 30 s y jefes de al menos 90 s (decisión del 2026-12-14). Un piso no tiene que durar más que el anterior: lo que sube es la vida y el daño de los enemigos. Falta un tercer jefe propio para el piso 20 (de momento, la Fortaleza reforzada). El balance está sin jugar a mano: los números son el punto de partida.

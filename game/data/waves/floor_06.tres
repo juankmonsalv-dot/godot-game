@@ -18,41 +18,42 @@
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_swarm"), ExtResource("5_chaser_pack")])
 start_time = 0.0
-times = 6
-interval = 11.1
+times = 2
+interval = 11.0
 
 [sub_resource type="Resource" id="spawn_2"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("6_siege"), ExtResource("7_charger_line")])
-start_time = 6.0
-times = 3
-interval = 20.1
+start_time = 1.9
+times = 1
+interval = 20.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("8_chaos"), ExtResource("9_blinker_trio")])
-start_time = 15.1
-times = 5
-interval = 10.1
+start_time = 4.6
+times = 2
+interval = 10.0
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("10_leech_nest"), ExtResource("11_warden_wall")])
-start_time = 25.1
-times = 2
-interval = 20.1
+start_time = 7.7
+times = 1
+interval = 20.0
 
 [sub_resource type="Resource" id="spawn_5"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("12_bomber_pack"), ExtResource("13_orbit_bombers")])
-start_time = 35.2
-times = 3
-interval = 10.1
+start_time = 10.8
+times = 1
+interval = 10.0
 
 [resource]
 script = ExtResource("1_wave")
 display_name = "Piso 6: Asedio"
 stage = 1
-enemy_health_multiplier = 1.0
+enemy_health_multiplier = 1.3
 enemy_speed_multiplier = 1.0
+enemy_damage_multiplier = 1.25
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4"), SubResource("spawn_5")])

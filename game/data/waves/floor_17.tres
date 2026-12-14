@@ -16,42 +16,43 @@
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_swarm")])
 start_time = 0.0
-times = 6
-interval = 14.8
+times = 2
+interval = 11.0
 
 [sub_resource type="Resource" id="spawn_2"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("5_spiral_cross")])
-start_time = 10.7
+start_time = 3.1
 times = 1
 interval = 0.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("6_charger_line"), ExtResource("7_chaos")])
-start_time = 16.1
-times = 6
-interval = 10.7
+start_time = 4.6
+times = 2
+interval = 8.0
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("8_medic_squad"), ExtResource("9_leech_nest")])
-start_time = 26.9
-times = 3
-interval = 20.1
+start_time = 7.6
+times = 1
+interval = 15.0
 
 [sub_resource type="Resource" id="spawn_5"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("10_carrier_fleet"), ExtResource("11_warden_wall")])
-start_time = 40.3
-times = 2
-interval = 26.9
+start_time = 11.5
+times = 1
+interval = 20.0
 
 [resource]
 script = ExtResource("1_wave")
 display_name = "Piso 17: Remolino"
 stage = 3
-enemy_health_multiplier = 2.0
+enemy_health_multiplier = 1.96
 enemy_speed_multiplier = 1.12
+enemy_damage_multiplier = 1.8
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4"), SubResource("spawn_5")])
 projectile_reserve = 160
