@@ -6,13 +6,14 @@ config_version=5
 [application]
 
 config/name="godot-game"
-run/main_scene="res://levels/run/run.tscn"
+run/main_scene="res://ui/menus/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.3")
 
 [autoload]
 
 Game="*res://autoload/game.gd"
 GameState="*res://autoload/game_state.gd"
+Settings="*res://autoload/settings.gd"
 
 [display]
 
