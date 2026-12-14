@@ -113,6 +113,7 @@ func _travel(motion: Vector2) -> bool:
 			break
 		var collider: Object = hit["collider"]
 		if _is_wall(collider):
+			NeonFx.hit(contact, NeonPalette.current().primary, _velocity)
 			if _bounces_left <= 0:
 				Sfx.play_at(&"hit_wall", contact)
 				queue_free()
@@ -175,6 +176,7 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 	if collider != null and collider.has_method(&"take_damage"):
 		collider.call(&"take_damage", _stats.damage_against(collider))
 		Sfx.play_at(&"hit", contact)
+	NeonFx.hit(contact, NeonPalette.current().accent, _velocity)
 	if _stats.chain_jumps > 0:
 		ChainLightning.strike(get_parent(), contact, rid, _stats)
 	if _stats.fragments > 0:

@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/menus/main_menu/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://ui/menus/neon_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://ui/menus/main_menu/neon_background.gd" id="3_bg"]
 [ext_resource type="PackedScene" path="res://ui/menus/options/options_menu.tscn" id="4_opts"]
+[ext_resource type="Script" path="res://systems/visual/neon_glow.gd" id="5_glow"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -128,3 +129,6 @@ vertical_alignment = 1
 [node name="OptionsMenu" parent="." instance=ExtResource("4_opts")]
 visible = false
 layout_mode = 1
+
+[node name="Glow" type="WorldEnvironment" parent="."]
+script = ExtResource("5_glow")

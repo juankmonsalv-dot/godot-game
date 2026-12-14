@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="NeonPalette" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://systems/visual/neon_palette.gd" id="1_palette"]
+[ext_resource type="Script" path="res://systems/visual/neon_stage_colors.gd" id="2_stage"]
+
+[sub_resource type="Resource" id="stage_1"]
+script = ExtResource("2_stage")
+name = "Cinturón exterior"
+grid = Color(0.15, 0.45, 1, 0.26)
+border = Color(0.2, 0.9, 1, 1)
+nebula_a = Color(0.05, 0.22, 0.5, 1)
+nebula_b = Color(0.35, 0.05, 0.5, 1)
+nebula_strength = 0.5
+star_tint = Color(0.75, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="stage_2"]
+script = ExtResource("2_stage")
+name = "Zona de guerra"
+grid = Color(0.75, 0.15, 0.9, 0.26)
+border = Color(1, 0.3, 0.85, 1)
+nebula_a = Color(0.5, 0.05, 0.4, 1)
+nebula_b = Color(0.15, 0.05, 0.5, 1)
+nebula_strength = 0.6
+star_tint = Color(1, 0.8, 0.95, 1)
+
+[sub_resource type="Resource" id="stage_3"]
+script = ExtResource("2_stage")
+name = "Núcleo"
+grid = Color(1, 0.35, 0.15, 0.26)
+border = Color(1, 0.55, 0.2, 1)
+nebula_a = Color(0.55, 0.12, 0.05, 1)
+nebula_b = Color(0.4, 0.02, 0.25, 1)
+nebula_strength = 0.65
+star_tint = Color(1, 0.85, 0.7, 1)
+
+[resource]
+script = ExtResource("1_palette")
+stages = Array[ExtResource("2_stage")]([SubResource("stage_1"), SubResource("stage_2"), SubResource("stage_3")])

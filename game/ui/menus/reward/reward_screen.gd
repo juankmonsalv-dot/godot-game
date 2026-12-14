@@ -45,6 +45,12 @@ func show_reward(pool: CardPool, money: int, minerals: int, rng: RandomNumberGen
 		if first == null:
 			first = view
 	show()
+	var animated: Array[Control] = []
+	for child: Node in _choices.get_children():
+		if not child.is_queued_for_deletion():
+			animated.append(child as Control)
+	animated.append(_skip_button)
+	NeonUi.stagger_in.call_deferred(animated, 0.09)
 	if first != null:
 		first.grab_focus()
 	else:

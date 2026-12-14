@@ -1,6 +1,7 @@
 class_name Arena
 extends Node2D
-## Square play area centered on the node: draws a neon grid and builds
+## Square play area centered on the node: a NeonGrid child draws the neon
+## grid and border (stage colors, ripples from explosions). It also builds
 ## invisible walls on the "world" layer (5) so the ship cannot leave it.
 ## Enemies are Area2D and fly over the walls, so they can spawn outside.
 ## Events can resize it (set_size), move it (set_center) or switch it off
@@ -12,14 +13,13 @@ signal bounds_changed(bounds: Rect2)
 @export var size: Vector2 = Vector2(2400.0, 2400.0)
 @export var grid_step: float = 80.0
 @export var wall_thickness: float = 64.0
-@export var grid_color: Color = Color(0.25, 0.4, 0.9, 0.25)
-@export var border_color: Color = Color(0.35, 0.85, 1.0, 0.9)
 
 const WORLD_LAYER: int = 1 << 4
 
 ## Four walls: top, bottom, left, right.
 var _walls: Array[StaticBody2D] = []
 var _is_active: bool = true
+var _grid := NeonGrid.new()
 
 
 func _ready() -> void:
@@ -32,6 +32,7 @@ func _ready() -> void:
 		body.add_child(collision)
 		add_child(body)
 		_walls.append(body)
+	add_child(_grid)
 	_layout_walls()
 
 
@@ -44,7 +45,6 @@ func get_bounds() -> Rect2:
 func set_size(new_size: Vector2) -> void:
 	size = new_size
 	_layout_walls()
-	queue_redraw()
 	bounds_changed.emit(get_bounds())
 
 
@@ -68,23 +68,11 @@ func is_active() -> bool:
 	return _is_active
 
 
-func _draw() -> void:
-	var half: Vector2 = size * 0.5
-	var x: float = -half.x
-	while x <= half.x:
-		draw_line(Vector2(x, -half.y), Vector2(x, half.y), grid_color, 2.0)
-		x += grid_step
-	var y: float = -half.y
-	while y <= half.y:
-		draw_line(Vector2(-half.x, y), Vector2(half.x, y), grid_color, 2.0)
-		y += grid_step
-	draw_rect(Rect2(-half, size), border_color, false, 4.0)
-
-
 func _layout_walls() -> void:
 	if _walls.is_empty():
 		return
 	var half: Vector2 = size * 0.5
+	_grid.set_area(Rect2(-half, size), grid_step)
 	var t: float = wall_thickness
 	_set_wall(_walls[0], Vector2(0.0, -half.y - t * 0.5), Vector2(size.x + t * 2.0, t))
 	_set_wall(_walls[1], Vector2(0.0, half.y + t * 0.5), Vector2(size.x + t * 2.0, t))

@@ -36,12 +36,14 @@ func set_card(new_card: CardData, key_hint: String = "", cost: int = -1) -> void
 		_type_label.text = ""
 		_description_label.text = ""
 		_stripe.color = Color(0.3, 0.3, 0.3)
+		_set_frame(Color(0.3, 0.3, 0.3))
 		return
 	_cost_label.text = str(card.cost if cost < 0 else cost)
 	_name_label.text = card.display_name
 	_type_label.text = TYPE_NAMES[card.card_type]
 	_description_label.text = card.description
 	_stripe.color = TYPE_COLORS[card.card_type]
+	_set_frame(TYPE_COLORS[card.card_type])
 
 
 ## Dims the card when there is not enough energy to play it.
@@ -55,3 +57,15 @@ func set_jammed(jammed: bool) -> void:
 		await ready
 	self_modulate = Color(1.0, 0.45, 0.3) if jammed else Color.WHITE
 	_type_label.text = "INTERFERENCIA" if jammed else (TYPE_NAMES[card.card_type] if card != null else "")
+
+
+## Neon frame in the card type's color (NeonUi); brighter on hover.
+func _set_frame(edge: Color) -> void:
+	var normal: StyleBoxFlat = NeonUi.card_style(edge)
+	var hover: StyleBoxFlat = NeonUi.card_style(edge.lightened(0.35))
+	hover.shadow_size = 16
+	add_theme_stylebox_override(&"normal", normal)
+	add_theme_stylebox_override(&"hover", hover)
+	add_theme_stylebox_override(&"pressed", hover)
+	add_theme_stylebox_override(&"focus", hover)
+	add_theme_stylebox_override(&"disabled", normal)
