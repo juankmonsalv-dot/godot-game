@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "El androide guarda los créditos y te entrega la caja con una reverencia."
+items = 1
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("choice")
+label = "Pagar 60 créditos"
+hint = "Te llevas el objeto."
+money_cost = 60
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1")])
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "«Eres duro de pelar.» Te lo deja en 30 créditos."
+money = -30
+items = 1
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="cond_4"]
+script = ExtResource("cond")
+id = &"offended_escort"
+display_name = "Escolta ofendida"
+description = "Los enemigos del siguiente piso hacen +30 % de daño."
+is_curse = true
+floors = 1
+enemy_damage_multiplier = 1.3
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_5"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "«¿Me tomas por chatarra?» Cierra la caja de golpe y transmite tu firma a su escolta."
+conditions = Array[ExtResource("cond")]([SubResource("cond_4")])
+
+[sub_resource type="Resource" id="choice_6"]
+script = ExtResource("choice")
+label = "Regatear"
+hint = "50 %: lo deja en 30 · 50 %: se ofende y avisa a su escolta (+30 % de daño enemigo en el siguiente piso)."
+min_money = 30
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_3"), SubResource("outcome_5")])
+
+[sub_resource type="Resource" id="cond_7"]
+script = ExtResource("cond")
+id = &"bounty_on_you"
+display_name = "Cazarrecompensas"
+description = "Los enemigos tienen +25 % de vida."
+is_curse = true
+floors = 2
+enemy_health_multiplier = 1.25
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_8"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Le arrebatas la caja y aceleras. Detrás de ti, el androide pone precio a tu cabeza."
+items = 1
+conditions = Array[ExtResource("cond")]([SubResource("cond_7")])
+
+[sub_resource type="Resource" id="choice_9"]
+script = ExtResource("choice")
+label = "Robárselo"
+hint = "Objeto gratis, pero 2 pisos con cazarrecompensas (+25 % de vida enemiga)."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_8")])
+
+[sub_resource type="Resource" id="outcome_10"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Sigues tu camino. El androide se despide con un guiño de neón."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_11"]
+script = ExtResource("choice")
+label = "Irse"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_10")])
+
+[resource]
+script = ExtResource("event")
+id = &"black_market"
+title = "Mercader del mercado negro"
+text = "Un carguero cubierto de luces violetas se acopla a tu casco. Su dueño, un androide de sonrisa pintada, abre una caja con un objeto que brilla en la penumbra.
+«Para ti, precio de amigo: 60 créditos.»"
+color = Color(0.75, 0.35, 1.0, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_2"), SubResource("choice_6"), SubResource("choice_9"), SubResource("choice_11")])
+min_floor = 2
+weight = 1.0

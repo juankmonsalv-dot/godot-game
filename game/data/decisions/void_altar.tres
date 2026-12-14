@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "El monolito absorbe parte de tu blindaje. A cambio, algo se materializa en tu bodega."
+items = 1
+item_min_rarity = 2
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("choice")
+label = "Ofrecer tu casco"
+hint = "−1 de casco máximo a cambio de un objeto raro."
+max_hull_cost = 1
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1")])
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Los créditos se desvanecen. Una nueva carta aparece en tu mazo."
+cards = 1
+card_min_rarity = 1
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_4"]
+script = ExtResource("choice")
+label = "Ofrecer 50 créditos"
+hint = "Una carta poco común o rara."
+money_cost = 50
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_3")])
+
+[sub_resource type="Resource" id="cond_5"]
+script = ExtResource("cond")
+id = &"void_wrath"
+display_name = "Ira del vacío"
+description = "Los enemigos se mueven +10 % más rápido."
+is_curse = true
+floors = 0
+enemy_speed_multiplier = 1.1
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_6"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Arrancas las gemas del anillo. La voz deja de susurrar... y empieza a gritar."
+money = 60
+conditions = Array[ExtResource("cond")]([SubResource("cond_5")])
+
+[sub_resource type="Resource" id="choice_7"]
+script = ExtResource("choice")
+label = "Profanarlo"
+hint = "+60 de dinero, pero los enemigos van +10 % más rápido el resto de la run."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_6")])
+
+[resource]
+script = ExtResource("event")
+id = &"void_altar"
+title = "Altar del vacío"
+text = "Un monolito negro flota entre las estrellas, rodeado de un anillo de luz violeta. Una voz susurra en todas las frecuencias:
+«Ofrece... y recibe.»"
+color = Color(0.6, 0.3, 1.0, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_2"), SubResource("choice_4"), SubResource("choice_7")])
+min_floor = 3
+weight = 1.0

@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="stat_1"]
+script = ExtResource("stat")
+stat = &"starting_energy"
+flat = 0.0
+percent = -1.0
+
+[sub_resource type="Resource" id="cond_2"]
+script = ExtResource("cond")
+id = &"energy_leech"
+display_name = "IA parásita"
+description = "Empiezas cada piso con 0 de energía."
+is_curse = true
+floors = 0
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([SubResource("stat_1")])
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "La IA se instala y te regala un programa de combate. Tus baterías ya no se sienten igual."
+cards = 1
+card_min_rarity = 1
+conditions = Array[ExtResource("cond")]([SubResource("cond_2")])
+
+[sub_resource type="Resource" id="choice_4"]
+script = ExtResource("choice")
+label = "Dejarla entrar"
+hint = "Una carta poco común o rara, pero empiezas cada piso con 0 de energía."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_3")])
+
+[sub_resource type="Resource" id="outcome_5"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Un broker de datos paga 30 créditos por la IA. Su último mensaje es un error 404."
+money = 30
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_6"]
+script = ExtResource("choice")
+label = "Vender su código"
+hint = "+30 de dinero."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_5")])
+
+[sub_resource type="Resource" id="outcome_7"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Cortas la conexión. Tu pantalla parpadea un segundo y vuelve a la normalidad."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_8"]
+script = ExtResource("choice")
+label = "Desconectarla"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_7")])
+
+[resource]
+script = ExtResource("event")
+id = &"rogue_ai"
+title = "IA renegada"
+text = "Tu ordenador de a bordo recibe un mensaje cifrado: una IA fugitiva pide asilo en tu sistema.
+«Puedo enseñarte trucos. Solo necesito un poco de espacio... y de energía.»"
+color = Color(0.3, 0.7, 1.0, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_4"), SubResource("choice_6"), SubResource("choice_8")])
+min_floor = 2
+weight = 1.0
