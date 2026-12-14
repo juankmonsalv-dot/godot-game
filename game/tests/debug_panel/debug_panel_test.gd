@@ -34,6 +34,9 @@ func _run() -> void:
 	var spawner: WaveSpawner = run.get_node("WaveSpawner")
 	var player: Player = run.get_node("Player")
 	await _until(func() -> bool: return spawner.is_running)
+	# No random decision screens in the way (they pause the game).
+	if tools.get_decisions() != null:
+		tools.get_decisions().set(&"chance", 0.0)
 
 	# Catalogs: everything under data/ by class.
 	for class_name_: StringName in [&"ItemData", &"CardData", &"EventData", &"EnemyData",
@@ -116,6 +119,12 @@ func _run() -> void:
 	tools.force_event(event)
 	_check(tools.get_events().forced_event == event, "event not pinned")
 	tools.force_event(null)
+	# Decision events (DecisionDirector), matched by class name.
+	var decisions: Array[Resource] = panel.catalog.get_all(&"DecisionEventData")
+	if not decisions.is_empty() and tools.get_decisions() != null:
+		tools.force_decision(decisions[0])
+		_check(tools.get_decisions().get(&"forced_event") == decisions[0], "decision not pinned")
+		tools.force_decision(null)
 
 	# A wave from the catalog.
 	var wave: WaveData = panel.catalog.get_all(&"WaveData")[0] as WaveData
