@@ -32,10 +32,10 @@ const DEFAULT_PATH: String = "res://data/visual/neon_palette.tres"
 
 @export_group("Glow")
 ## How much brighter than 1.0 palette.glow() makes a color.
-@export_range(1.0, 4.0) var glow_energy: float = 1.8
+@export_range(1.0, 4.0) var glow_energy: float = 2.2
 ## Bloom intensity and threshold for the NeonGlow environment.
-@export_range(0.0, 2.0) var glow_intensity: float = 0.9
-@export_range(0.0, 2.0) var glow_threshold: float = 0.75
+@export_range(0.0, 2.0) var glow_intensity: float = 1.3
+@export_range(0.0, 2.0) var glow_threshold: float = 0.6
 @export_range(0.0, 1.0) var glow_bloom: float = 0.05
 
 @export_group("Stages")

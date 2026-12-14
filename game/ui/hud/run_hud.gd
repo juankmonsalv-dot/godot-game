@@ -97,6 +97,11 @@ func show_item_toast(item: ItemData, doubled: bool = false) -> void:
 func _ready() -> void:
 	_event_panel.name = &"EventPanel"
 	add_child(_event_panel)
+	# Neon look from NeonPalette (outlined text, bars, card frames).
+	($Margin as Control).theme = NeonUi.hud_theme()
+	_banner_label.theme = NeonUi.hud_theme()
+	_banner_label.add_theme_color_override(&"font_color", NeonPalette.current().primary.lightened(0.4))
+	_banner_label.add_theme_constant_override(&"outline_size", 10)
 
 
 func _on_event_started(event: FloorEvent) -> void:
@@ -117,6 +122,7 @@ func _on_slot_jammed_changed(slot: int, jammed: bool) -> void:
 func show_banner(text: String) -> void:
 	_banner_label.text = text
 	_banner_label.show()
+	NeonUi.pop_in(_banner_label)
 
 
 func hide_banner() -> void:

@@ -38,6 +38,9 @@ const TRAIL_WIDTH: float = 6.0
 ## Ghosts flicker this long before turning solid again.
 const PHASE_WARN_TIME: float = 0.4
 const GUARD_FLASH_TIME: float = 0.15
+## White flash when hit: how long and how bright (above 1 = it glows).
+const HIT_FLASH_TIME: float = 0.07
+const HIT_FLASH_COLOR := Color(2.6, 2.6, 2.6)
 ## Launchers glow this long before dropping what they carry (missiles).
 const SPAWN_WARN_TIME: float = 0.6
 
@@ -117,6 +120,8 @@ var _trace_timer: float = 0.0
 var _trail_points: PackedVector2Array = PackedVector2Array()
 var _trail_times: PackedFloat32Array = PackedFloat32Array()
 var _well_id: int = -1
+## Seconds left of the white flash after a hit (NeonFx look).
+var _hit_flash: float = 0.0
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
@@ -233,9 +238,15 @@ func take_damage(raw_amount: float) -> void:
 		queue_redraw()
 	if amount <= 0:
 		return
+	NeonFx.damage_number(self, mini(amount, health))
 	health -= amount
 	if health <= 0:
 		_die(true)
+	elif _hit_flash <= 0.0:
+		_hit_flash = HIT_FLASH_TIME
+		modulate = HIT_FLASH_COLOR
+	else:
+		_hit_flash = HIT_FLASH_TIME
 
 
 ## Multiplies current and max health (at least 1). Floor effects use it right
@@ -294,6 +305,10 @@ func despawn() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _hit_flash > 0.0:
+		_hit_flash -= delta
+		if _hit_flash <= 0.0:
+			modulate = Color.WHITE
 	if not is_instance_valid(_target):
 		return
 	_age += delta
@@ -949,6 +964,8 @@ func _set_active(value: bool) -> void:
 		set_deferred(&"collision_layer", ENEMY_LAYER)
 		return
 	_is_ghost = false
+	_hit_flash = 0.0
+	modulate = Color.WHITE
 	if _partner != null:
 		_unlink()
 	_linkers.erase(self)

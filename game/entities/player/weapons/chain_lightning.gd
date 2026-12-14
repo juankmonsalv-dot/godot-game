@@ -103,4 +103,4 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var alpha: float = clampf(_fade_left / FADE_TIME, 0.0, 1.0)
 	draw_polyline(_points, Color(COLOR, 0.6 * alpha), 8.0)
-	draw_polyline(_points, Color(1.0, 1.0, 1.0, alpha), 3.0)
+	draw_polyline(_points, Color(2.0, 2.0, 2.0, alpha), 3.0)

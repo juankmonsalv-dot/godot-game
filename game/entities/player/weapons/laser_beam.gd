@@ -19,7 +19,7 @@ const MAX_TARGETS: int = 32
 ## Width of the beam (hit and drawing) for bullets of size 1.
 const BASE_WIDTH: float = 10.0
 const MAX_LENGTH: float = 1400.0
-const CORE_COLOR: Color = Color(1.0, 0.95, 0.85)
+const CORE_COLOR: Color = Color(2.2, 2.05, 1.85)
 const GLOW_COLOR: Color = Color(1.0, 0.3, 0.55, 0.45)
 const ARC_COLOR: Color = Color(0.75, 0.95, 1.0, 1.0)
 const ARC_GLOW_COLOR: Color = Color(0.3, 0.7, 1.0, 0.35)

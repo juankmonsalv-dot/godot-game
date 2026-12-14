@@ -26,7 +26,8 @@ func _ready() -> void:
 	env.set_glow_level(0, 0.0)
 	env.set_glow_level(1, 1.0)
 	env.set_glow_level(2, 1.0)
-	env.set_glow_level(3, 0.6)
-	env.set_glow_level(4, 0.3)
+	env.set_glow_level(3, 0.8)
+	env.set_glow_level(4, 0.5)
+	env.set_glow_level(5, 0.2)
 	environment = env
 	RenderingServer.set_default_clear_color(palette.background)

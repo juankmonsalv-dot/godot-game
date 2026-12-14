@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -43,6 +43,9 @@
 [ext_resource type="Resource" path="res://data/decisions/decision_pool.tres" id="23_decision_pool"]
 [ext_resource type="PackedScene" path="res://ui/menus/decision/decision_screen.tscn" id="24_decision_screen"]
 [ext_resource type="PackedScene" path="res://ui/hud/condition_list.tscn" id="25_condition_list"]
+[ext_resource type="Script" path="res://systems/visual/neon_fx.gd" id="26_fx"]
+[ext_resource type="Script" path="res://systems/visual/neon_glow.gd" id="27_glow"]
+[ext_resource type="Script" path="res://systems/visual/space_background.gd" id="28_background"]
 [node name="Run" type="Node2D"]
 script = ExtResource("1_run")
 floors = Array[ExtResource("2_wave")]([ExtResource("f01"), ExtResource("f02"), ExtResource("f03"), ExtResource("f04"), ExtResource("f05"), ExtResource("f06"), ExtResource("f07"), ExtResource("f08"), ExtResource("f09"), ExtResource("f10"), ExtResource("f11"), ExtResource("f12"), ExtResource("f13"), ExtResource("f14"), ExtResource("f15"), ExtResource("f16"), ExtResource("f17"), ExtResource("f18"), ExtResource("f19"), ExtResource("f20")])
@@ -73,6 +76,19 @@ projectile_parent = NodePath("../Projectiles")
 [node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("20_camera")
 target = NodePath("../Player")
+
+[node name="Fx" type="Node2D" parent="." node_paths=PackedStringArray("player", "spawner", "camera")]
+script = ExtResource("26_fx")
+player = NodePath("../Player")
+spawner = NodePath("../WaveSpawner")
+camera = NodePath("../Camera")
+
+[node name="Glow" type="WorldEnvironment" parent="."]
+script = ExtResource("27_glow")
+
+[node name="Background" type="CanvasLayer" parent="." node_paths=PackedStringArray("spawner")]
+script = ExtResource("28_background")
+spawner = NodePath("../WaveSpawner")
 
 [node name="CardHand" type="Node" parent="."]
 script = ExtResource("10_hand")

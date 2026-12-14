@@ -16,6 +16,8 @@ const FRICTION: float = 6.0
 ## Pieces start to blink this many seconds before they vanish.
 const BLINK_TIME: float = 2.0
 const COLOR := Color(1.0, 0.82, 0.25)
+## Above 1 so the pieces bloom under NeonGlow.
+const GLOW_ENERGY: float = 1.9
 
 ## Who collects the pieces (the ship).
 @export var target: Node2D
@@ -142,4 +144,7 @@ func _draw() -> void:
 		if left < BLINK_TIME and not magnet and fmod(left, 0.25) < 0.1:
 			color.a = 0.25
 		var p: Vector2 = to_local(_positions[i])
+		# Soft halo, then the bright (HDR, it blooms) diamond.
+		draw_circle(p, s * 2.2, Color(color.r, color.g, color.b, color.a * 0.18))
+		color = Color(color.r * GLOW_ENERGY, color.g * GLOW_ENERGY, color.b * GLOW_ENERGY, color.a)
 		draw_colored_polygon(PackedVector2Array([p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0), p + Vector2(0, -s)]), color)
