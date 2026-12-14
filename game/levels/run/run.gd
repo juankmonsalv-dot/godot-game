@@ -7,6 +7,8 @@ extends Node2D
 ## Enemies killed by the ship sometimes drop scrap (money) to pick up.
 ## Items can multiply floor rewards and give extra items after a boss
 ## (ItemInventory.money_multiplier, minerals_multiplier, boss_bonus_items).
+## Some floors bring an event (EventDirector): hazards, objectives, encounters.
+## A successful event adds its EventReward to the floor's loot and item offer.
 
 const SPAWN_MARGIN: float = 48.0
 
@@ -23,6 +25,8 @@ const SPAWN_MARGIN: float = 48.0
 var _rng := RandomNumberGenerator.new()
 var _is_game_over: bool = false
 var _beat_boss: bool = false
+## Bonus earned by this floor's event (null = none or failed).
+var _event_reward: EventReward
 
 @onready var _arena: Arena = $Arena
 @onready var _player: Player = $Player
@@ -33,6 +37,7 @@ var _beat_boss: bool = false
 @onready var _inventory: ItemInventory = $ItemInventory
 @onready var _item_offer: ItemOffer = $ItemOffer
 @onready var _scrap: ScrapField = $ScrapField
+@onready var _events: EventDirector = $EventDirector
 
 
 func _ready() -> void:
@@ -49,7 +54,25 @@ func _ready() -> void:
 	_reward_screen.reward_claimed.connect(_on_reward_claimed)
 	_hud.bind(_player, _card_hand, _spawner)
 	_hud.bind_items(_inventory)
+	_bind_events()
+	_hud.bind_events(_events)
 	_start_floor()
+
+
+func _bind_events() -> void:
+	var context: EventContext = _events.context
+	context.player = _player
+	context.spawner = _spawner
+	context.card_hand = _card_hand
+	context.inventory = _inventory
+	context.item_pool = item_pool
+	context.reward_pool = reward_pool
+	context.scrap_field = _scrap
+	context.hud = _hud
+	context.arena = _arena
+	context.arena_bounds = _arena.get_bounds()
+	context.camera = get_viewport().get_camera_2d()
+	context.screen_size = get_viewport_rect().size
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -63,16 +86,18 @@ func _start_floor() -> void:
 		push_error("Run: no floors assigned")
 		return
 	var wave: WaveData = _get_floor_wave()
+	var event: EventData = _events.choose_event(wave, GameState.floor_number)
 	var title: String = "Etapa %d · Piso %d" % [wave.stage, GameState.floor_number]
 	if wave.has_boss():
-		_hud.show_banner("%s\nJefe: %s" % [title, wave.boss.display_name])
-	else:
-		_hud.show_banner(title)
+		title = "%s\nJefe: %s" % [title, wave.boss.display_name]
+	if event != null:
+		title = "%s\nEvento: %s" % [title, event.display_name]
+	_hud.show_banner(title)
 	await get_tree().create_timer(floor_start_delay).timeout
 	if _is_game_over:
 		return
 	_card_hand.start_floor()
-	_spawner.start_wave(wave, _player)
+	_events.start_floor(wave, event)
 
 
 func _get_floor_wave() -> WaveData:
@@ -86,14 +111,30 @@ func _on_wave_started(_wave: WaveData) -> void:
 func _on_wave_cleared(_wave: WaveData) -> void:
 	if _is_game_over:
 		return
+	_event_reward = _events.end_floor()
 	_card_hand.end_floor()
 	var floor_number: int = GameState.floor_number
 	_beat_boss = _get_floor_wave().has_boss()
-	var multiplier: int = boss_loot_multiplier if _beat_boss else 1
+	var multiplier: float = float(boss_loot_multiplier if _beat_boss else 1)
+	var extra_money: int = 0
+	var extra_minerals: int = 0
+	if _event_reward != null:
+		multiplier *= _event_reward.loot_multiplier
+		extra_money = _event_reward.money
+		extra_minerals = _event_reward.minerals
+		_grant_bonus_cards(_event_reward.bonus_cards)
 	get_tree().paused = true
-	var money: int = roundi(float((10 + 5 * floor_number) * multiplier) * _inventory.money_multiplier)
-	var minerals: int = roundi(float((2 + floor_number) * multiplier) * _inventory.minerals_multiplier)
+	var money: int = roundi(float(10 + 5 * floor_number) * multiplier * _inventory.money_multiplier) + extra_money
+	var minerals: int = roundi(float(2 + floor_number) * multiplier * _inventory.minerals_multiplier) + extra_minerals
 	_reward_screen.show_reward(reward_pool, money, minerals, _rng)
+
+
+## Event reward: random cards from the reward pool, straight into the deck.
+func _grant_bonus_cards(count: int) -> void:
+	if reward_pool == null or count <= 0:
+		return
+	for card: CardData in reward_pool.pick_random(count, _rng):
+		_card_hand.add_card_to_collection(card)
 
 
 func _on_reward_claimed(card: CardData, money: int, minerals: int) -> void:
@@ -119,8 +160,18 @@ func _offer_items() -> bool:
 		choices = item_pool.pick_random(1, _rng, owned, ItemData.Rarity.RARE)
 		for item: ItemData in choices:
 			owned.append(item.id)
+	if _event_reward != null and _event_reward.bonus_items > 0:
+		# Event reward: extra items of at least the reward's rarity when possible.
+		var bonus: Array[ItemData] = item_pool.pick_random(
+				_event_reward.bonus_items, _rng, owned, _event_reward.bonus_item_min_rarity)
+		for item: ItemData in bonus:
+			owned.append(item.id)
+		choices.append_array(bonus)
 	var count: int = items_per_offer + (1 if _beat_boss else 0) - choices.size()
-	choices.append_array(item_pool.pick_random(count, _rng, owned))
+	if _event_reward != null:
+		count += _event_reward.bonus_items
+	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned))
+	_event_reward = null
 	if choices.is_empty():
 		return false
 	_hud.show_banner("Recompensa del jefe: recoge un objeto" if _beat_boss else "Recoge un objeto")
@@ -148,6 +199,7 @@ func _on_item_chosen(item: ItemData) -> void:
 
 func _on_player_died() -> void:
 	_is_game_over = true
+	_events.stop()
 	_spawner.stop_wave()
 	_item_offer.clear()
 	_scrap.clear()

@@ -46,3 +46,11 @@ func set_card(new_card: CardData, key_hint: String = "") -> void:
 ## Dims the card when there is not enough energy to play it.
 func set_playable(playable: bool) -> void:
 	modulate.a = 1.0 if playable else 0.45
+
+
+## Solar storm: the card cannot be played for a while. Shown over the card.
+func set_jammed(jammed: bool) -> void:
+	if not is_node_ready():
+		await ready
+	self_modulate = Color(1.0, 0.45, 0.3) if jammed else Color.WHITE
+	_type_label.text = "INTERFERENCIA" if jammed else (TYPE_NAMES[card.card_type] if card != null else "")

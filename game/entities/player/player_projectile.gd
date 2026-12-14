@@ -22,6 +22,8 @@ const FRAGMENT_SPEED_RATIO: float = 0.8
 const FRAGMENT_LIFETIME: float = 0.3
 const FRAGMENT_SIZE: float = 0.6
 const SCENE_PATH: String = "res://entities/player/player_projectile.tscn"
+## How strongly gravity wells bend the bullet (drift added per second).
+const GRAVITY_BEND: float = 2.0
 
 ## Loaded on the first fragment (a script cannot preload its own scene).
 static var _scene: PackedScene
@@ -79,6 +81,12 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if GravityField.well_count > 0:
+		_velocity += GravityField.pull_at(global_position) * (GRAVITY_BEND * delta)
+		rotation = _velocity.angle()
+		if GravityField.is_swallowed(global_position):
+			queue_free()
+			return
 	if _homing_rate > 0.0:
 		_steer(delta)
 	if not _travel(_velocity * delta):

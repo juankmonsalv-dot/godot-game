@@ -7,8 +7,10 @@ extends Node
 signal hand_changed(hand: Array[CardData])
 signal energy_changed(energy: float, max_energy: float)
 signal card_played(card: CardData, slot: int)
-## reason: &"empty_slot", &"no_energy", &"no_target"
+## reason: &"empty_slot", &"no_energy", &"no_target", &"jammed"
 signal card_rejected(slot: int, reason: StringName)
+## A slot was jammed (solar storm) or works again. Jammed slots cannot be played.
+signal slot_jammed_changed(slot: int, jammed: bool)
 
 const SLOT_ACTIONS: Array[StringName] = [&"card_1", &"card_2", &"card_3"]
 
@@ -32,6 +34,8 @@ var deck: Deck
 var _rng := RandomNumberGenerator.new()
 var _buffs: StatBuffs
 var _target: Node
+## Seconds left jammed, per slot (0 = works).
+var _jammed_left: PackedFloat32Array = PackedFloat32Array()
 
 
 func _ready() -> void:
@@ -65,7 +69,27 @@ func start_floor() -> void:
 ## Removes floor-long buffs and stops energy regen. Call it when the wave is cleared.
 func end_floor() -> void:
 	_buffs.clear()
+	for slot: int in _jammed_left.size():
+		if _jammed_left[slot] > 0.0:
+			_jammed_left[slot] = 0.0
+			slot_jammed_changed.emit(slot, false)
 	set_process(false)
+
+
+## The slot cannot be played for `seconds` (longest wins). Ends with the floor.
+func jam_slot(slot: int, seconds: float) -> void:
+	if slot < 0 or slot >= hand_size or seconds <= 0.0:
+		return
+	if _jammed_left.size() < hand_size:
+		_jammed_left.resize(hand_size)
+	var was_jammed: bool = _jammed_left[slot] > 0.0
+	_jammed_left[slot] = maxf(_jammed_left[slot], seconds)
+	if not was_jammed:
+		slot_jammed_changed.emit(slot, true)
+
+
+func is_slot_jammed(slot: int) -> bool:
+	return slot >= 0 and slot < _jammed_left.size() and _jammed_left[slot] > 0.0
 
 
 func add_card_to_collection(card: CardData) -> void:
@@ -79,6 +103,9 @@ func add_card_to_collection(card: CardData) -> void:
 func play_slot(slot: int) -> bool:
 	if slot < 0 or slot >= hand.size() or hand[slot] == null:
 		card_rejected.emit(slot, &"empty_slot")
+		return false
+	if is_slot_jammed(slot):
+		card_rejected.emit(slot, &"jammed")
 		return false
 	var card: CardData = hand[slot]
 	if energy < float(card.cost):
@@ -108,6 +135,12 @@ func get_buffs() -> StatBuffs:
 
 
 func _process(delta: float) -> void:
+	for slot: int in _jammed_left.size():
+		if _jammed_left[slot] > 0.0:
+			_jammed_left[slot] -= delta
+			if _jammed_left[slot] <= 0.0:
+				_jammed_left[slot] = 0.0
+				slot_jammed_changed.emit(slot, false)
 	if energy < max_energy and seconds_per_energy > 0.0:
 		_set_energy(minf(energy + delta / seconds_per_energy, max_energy))
 

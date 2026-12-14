@@ -106,6 +106,16 @@ func take_damage(amount: int) -> void:
 		_invulnerable_left = invulnerability_time
 
 
+## Destroys the ship at once, skipping shields and damage filters
+## (swallowed by a black hole).
+func kill() -> void:
+	if is_dead:
+		return
+	hp = 0
+	hp_changed.emit(hp, max_hp)
+	_die()
+
+
 func heal(amount: int) -> void:
 	if is_dead or amount <= 0:
 		return
@@ -178,6 +188,15 @@ func is_shot_charged() -> bool:
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN)
 	velocity = velocity.move_toward(direction * move_speed, acceleration * delta)
+	if GravityField.well_count > 0:
+		# Gravity wells drag the ship without changing its own velocity.
+		var drift: Vector2 = GravityField.pull_at(global_position)
+		velocity += drift
+		move_and_slide()
+		velocity -= drift
+		if GravityField.is_swallowed(global_position):
+			kill()
+		return
 	move_and_slide()
 
 

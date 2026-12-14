@@ -11,6 +11,9 @@ extends Node2D
 ## minions count too, and defeating it ends the floor.
 ## Items tune every floor through the factors below (slows, extra squads,
 ## slower enemy bullets) and listen to enemy_spawned.
+## Floor events (EventDirector) can loop the timeline or skip it
+## (TimelineMode), hold wave_cleared until they are done (hold_clear) and end
+## the wave themselves (finish_wave). Extra enemies: spawn_enemy_at().
 
 signal wave_started(wave: WaveData)
 signal squad_spawned(squad: SquadData, position: Vector2)
@@ -28,6 +31,11 @@ const GOLDEN_ANGLE: float = 2.39996323
 ## Most enemies created ahead when a floor starts (late floors grow the pool).
 const MAX_ENEMY_RESERVE: int = 200
 
+## ONCE: the wave's timeline as written. LOOP: starts over when the last squad
+## is out (survive events; never with a boss). NONE: no squads and no boss,
+## the floor event spawns what it needs.
+enum TimelineMode { ONCE, LOOP, NONE }
+
 ## Enemies created up front so the first wave does not stutter.
 @export var prewarm_count: int = 64
 ## Play area in global coordinates. When set, squads appear inside it
@@ -41,6 +49,10 @@ var alive_count: int = 0
 var is_running: bool = false
 ## The boss on the field, if any.
 var current_boss: Boss
+var timeline_mode: TimelineMode = TimelineMode.ONCE
+## While true, an empty field does not emit wave_cleared (a floor event ends
+## the floor with finish_wave()). The EventDirector sets it per floor.
+var hold_clear: bool = false
 
 @export_group("Item effects")
 ## Extra speed factor for regular enemies (EMP slows them). Changing it also
@@ -86,16 +98,17 @@ func _ready() -> void:
 	set_process(false)
 
 
-func start_wave(wave: WaveData, target: Node2D) -> void:
+func start_wave(wave: WaveData, target: Node2D, mode: TimelineMode = TimelineMode.ONCE) -> void:
 	stop_wave()
 	current_wave = wave
+	timeline_mode = mode
 	_target = target
 	_elapsed = 0.0
 	_spawned_times.resize(wave.spawns.size())
 	_spawned_times.fill(0)
-	_pending_squads = wave.get_total_squads()
+	_pending_squads = wave.get_total_squads() if mode != TimelineMode.NONE else 0
 	alive_count = 0
-	_boss_pending = wave.has_boss()
+	_boss_pending = wave.has_boss() and mode == TimelineMode.ONCE
 	var reserve: int = wave.projectile_reserve
 	if _boss_pending:
 		reserve = maxi(reserve, wave.boss.projectile_reserve)
@@ -108,6 +121,36 @@ func start_wave(wave: WaveData, target: Node2D) -> void:
 	set_process(true)
 	wave_started.emit(wave)
 	_process(0.0)
+
+
+## Ends the wave now: removes enemies (no enemy_died), the boss and the
+## squads still to come, then emits wave_cleared. Floor events use it.
+func finish_wave() -> void:
+	if not is_running:
+		return
+	hold_clear = false
+	_pending_squads = 0
+	_boss_pending = false
+	if current_boss != null:
+		current_boss.queue_free()
+		current_boss = null
+	_despawn_enemies()
+	alive_count = 0
+	set_process(false)
+	_check_cleared()
+
+
+## One enemy of the current wave at `spawn_position` (floor multipliers and
+## item factors apply; it counts towards alive_count). For floor events.
+func spawn_enemy_at(enemy_data: EnemyData, spawn_position: Vector2) -> void:
+	if is_running and enemy_data != null:
+		_spawn_enemy(enemy_data, _clamp_to_bounds(spawn_position))
+
+
+## A whole squad on the ring around the target, as the timeline does.
+func spawn_squad(squad: SquadData) -> void:
+	if is_running and squad != null:
+		_spawn_squad(squad)
 
 
 ## Removes every active enemy and enemy bullet without emitting enemy_died.
@@ -156,6 +199,8 @@ func get_projectile_count() -> int:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	var spawns: Array[WaveSpawn] = current_wave.spawns
+	if timeline_mode == TimelineMode.NONE:
+		spawns = []
 	for i: int in spawns.size():
 		var spawn: WaveSpawn = spawns[i]
 		# Cheap checks first: has_squads() builds an array, keep it off most frames.
@@ -176,6 +221,12 @@ func _process(delta: float) -> void:
 		_boss_pending = false
 		_spawn_boss(current_wave.boss)
 	if _pending_squads <= 0 and not _boss_pending:
+		if timeline_mode == TimelineMode.LOOP and current_wave.get_total_squads() > 0:
+			# Survive: the timeline starts over right after its last squad.
+			_elapsed = 0.0
+			_spawned_times.fill(0)
+			_pending_squads = current_wave.get_total_squads()
+			return
 		set_process(false)
 		_check_cleared()
 
@@ -347,7 +398,8 @@ func _despawn_enemies() -> void:
 
 
 func _check_cleared() -> void:
-	if is_running and _pending_squads <= 0 and not _boss_pending and alive_count <= 0:
+	if is_running and _pending_squads <= 0 and not _boss_pending and alive_count <= 0 \
+			and not hold_clear:
 		is_running = false
 		_projectiles.clear()
 		wave_cleared.emit(current_wave)

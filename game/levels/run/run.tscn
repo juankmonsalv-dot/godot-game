@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -34,6 +34,8 @@
 [ext_resource type="Script" path="res://systems/items/item_inventory.gd" id="15_inventory"]
 [ext_resource type="Script" path="res://systems/items/item_offer.gd" id="16_offer"]
 [ext_resource type="Script" path="res://entities/scrap/scrap_field.gd" id="17_scrap"]
+[ext_resource type="Script" path="res://systems/events/event_director.gd" id="18_events"]
+[ext_resource type="Resource" path="res://data/events/event_pool.tres" id="19_event_pool"]
 
 [node name="Run" type="Node2D"]
 script = ExtResource("1_run")
@@ -49,6 +51,10 @@ script = ExtResource("16_offer")
 
 [node name="ScrapField" type="Node2D" parent="."]
 script = ExtResource("17_scrap")
+
+[node name="EventDirector" type="Node2D" parent="."]
+script = ExtResource("18_events")
+event_pool = ExtResource("19_event_pool")
 
 [node name="Projectiles" type="Node2D" parent="."]
 

@@ -164,6 +164,13 @@ func heal(amount: int) -> void:
 		health = mini(max_health, health + amount)
 
 
+## Destroyed by the environment (black hole, meteor): counts as a death,
+## not as a kill by the player (no scrap, no split, no death burst).
+func destroy() -> void:
+	if is_active:
+		_die(false)
+
+
 ## Removes the enemy silently (no died signal). Used when a wave is aborted.
 func despawn() -> void:
 	_set_active(false)
@@ -185,6 +192,11 @@ func _physics_process(delta: float) -> void:
 			_dash(delta)
 		EnemyData.Behavior.BLINK:
 			_blink(delta)
+	if GravityField.well_count > 0:
+		global_position += GravityField.pull_at(global_position) * delta
+		if GravityField.is_swallowed(global_position):
+			destroy()
+			return
 	_update_abilities(delta)
 
 

@@ -19,6 +19,10 @@ extends Resource
 ## Enemy bullets created when the floor starts, so dense patterns (spiral
 ## turrets) never create nodes mid-fight. A boss can ask for more.
 @export_range(0, 1000) var projectile_reserve: int = 0
+## Floor event fixed to this floor (empty = the EventDirector may pick one).
+@export var event: EventData
+## False = never a random event on this floor (tutorial floors, set pieces).
+@export var allow_random_event: bool = true
 ## Squads appear on a ring around the target between these distances (pixels).
 @export var spawn_radius_min: float = 450.0
 @export var spawn_radius_max: float = 600.0
