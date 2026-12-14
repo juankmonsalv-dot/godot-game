@@ -37,6 +37,7 @@ func _start() -> void:
 	_test_every_choice_resolves()
 	await _test_screen_flow()
 	await _test_condition_list_toggle()
+	await _test_illustrations()
 	print("Decision events: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -256,6 +257,8 @@ func _test_screen_flow() -> void:
 	flow.call()
 	await process_frame
 	_check(screen.visible and paused, "screen: shown and the game paused")
+	var art: Node = screen.get_node(^"%Art")
+	_check(art.get_child_count() == 1 and art.get_child(0).scene_file_path.ends_with("pirate_toll_illustration.tscn"), "screen: shows the event's illustration")
 	screen.choose(0)
 	await process_frame
 	_check(_money() == 60, "screen: the choice is applied")
@@ -263,6 +266,7 @@ func _test_screen_flow() -> void:
 	screen.close()
 	await process_frame
 	_check(done[0] and not screen.visible and not paused, "screen: closes and unpauses")
+	_check(art.get_child_count() == 0 or art.get_child(0).is_queued_for_deletion(), "screen: illustration removed on close")
 	_director.set(&"forced_event", null)
 	_director.set(&"chance", 0.0)
 	_check(_director.call(&"choose_event", 5) == null, "director: chance 0 never shows an event")
@@ -282,3 +286,37 @@ func _test_condition_list_toggle() -> void:
 	line = box.get_child(box.get_child_count() - 2) as Label
 	_check(line != null and line.text.contains("botín ×2,5 · 1 piso"), "list: Tab shows the details")
 	list.toggle_details()
+
+
+## Every event has its own illustration; it builds, animates and reacts
+## without errors. An event without one gets the generic placeholder.
+func _test_illustrations() -> void:
+	var pool: DecisionPool = load(POOL_PATH) as DecisionPool
+	var all_ok: bool = true
+	var holder := Node2D.new()
+	root.add_child(holder)
+	for event: DecisionEventData in pool.events:
+		var illustration := event.illustration.instantiate() as DecisionIllustration if event.illustration != null else null
+		if illustration == null:
+			all_ok = false
+			push_error("no illustration for " + String(event.id))
+			continue
+		illustration.setup(event, Rect2(0, 0, 840, 900), Vector2(1600, 900))
+		holder.add_child(illustration)
+		illustration.react(0)
+	_check(all_ok, "every event has a DecisionIllustration")
+	for i: int in 3:
+		await process_frame
+	var animated: bool = true
+	for child: Node in holder.get_children():
+		animated = animated and (child as DecisionIllustration).time > 0.0
+	_check(animated, "illustrations animate")
+	holder.queue_free()
+	var screen: DecisionScreen = _run.get_node(^"DecisionScreen")
+	var plain := DecisionEventData.new()
+	plain.choices = [DecisionChoice.new()]
+	screen.open(plain, 0, 5)
+	var art: Node = screen.get_node(^"%Art")
+	_check(art.get_child(art.get_child_count() - 1).scene_file_path.ends_with("generic_illustration.tscn"), "event without illustration: generic placeholder")
+	screen.close()
+	await process_frame

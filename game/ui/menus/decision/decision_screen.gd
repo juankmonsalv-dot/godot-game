@@ -1,7 +1,8 @@
 class_name DecisionScreen
 extends CanvasLayer
-## Full-screen panel of a decision event: title, text and one button per
-## choice (keys 1-4 too). After the choice it shows what happened and a
+## Full-screen decision event: an animated illustration of the event on the
+## left (DecisionEventData.illustration, or a generic one) and, on the right, a
+## panel with title, text and one button per choice (keys 1-4 too). After the choice it shows what happened and a
 ## Continue button. Runs while the game is paused. Knows nothing of the rules:
 ## the DecisionDirector opens it and applies the choice.
 
@@ -9,12 +10,19 @@ signal choice_made(index: int)
 signal closed()
 
 const CHOICE_KEYS: Array[Key] = [KEY_1, KEY_2, KEY_3, KEY_4]
-const PANEL_WIDTH: float = 760.0
+const PANEL_WIDTH: float = 700.0
+## Space kept for the panel on the right; the illustration gets the rest.
+const PANEL_SPACE: float = 800.0
+const GENERIC_ILLUSTRATION: PackedScene = preload("res://ui/menus/decision/illustrations/generic/generic_illustration.tscn")
 
 var is_open: bool = false
 var _choosing: bool = false
 var _buttons: Array[Button] = []
+var _event: DecisionEventData
+var _illustration: DecisionIllustration
 
+@onready var _art: Node2D = %Art
+@onready var _center: CenterContainer = %Center
 @onready var _panel: PanelContainer = %Panel
 @onready var _title: Label = %TitleLabel
 @onready var _text: Label = %TextLabel
@@ -26,10 +34,16 @@ var _buttons: Array[Button] = []
 func _ready() -> void:
 	hide()
 	_continue.pressed.connect(_on_continue_pressed)
+	_center.offset_left = -PANEL_SPACE
+	_text.custom_minimum_size.x = PANEL_WIDTH - 56.0
+	_result.custom_minimum_size.x = PANEL_WIDTH - 56.0
+	get_viewport().size_changed.connect(_on_viewport_resized)
 
 
 ## Shows the event. `money` and `max_hull` decide which choices are disabled.
 func open(event: DecisionEventData, money: int, max_hull: int) -> void:
+	_event = event
+	_show_illustration()
 	_title.text = event.title
 	_title.add_theme_color_override(&"font_color", event.color)
 	_text.text = event.text
@@ -73,6 +87,7 @@ func close() -> void:
 	is_open = false
 	_choosing = false
 	hide()
+	_clear_illustration()
 	closed.emit()
 
 
@@ -81,6 +96,8 @@ func choose(index: int) -> void:
 	if not _choosing or index < 0 or index >= _buttons.size() or _buttons[index].disabled:
 		return
 	_choosing = false
+	if _illustration != null:
+		_illustration.react(index)
 	choice_made.emit(index)
 
 
@@ -99,6 +116,33 @@ func _on_choice_pressed(index: int) -> void:
 
 func _on_continue_pressed() -> void:
 	close()
+
+
+## The event's own illustration, or the generic one.
+func _show_illustration() -> void:
+	_clear_illustration()
+	var scene: PackedScene = _event.illustration if _event != null and _event.illustration != null else GENERIC_ILLUSTRATION
+	var node: Node = scene.instantiate()
+	_illustration = node as DecisionIllustration
+	if _illustration == null:
+		push_warning("Decision illustration must extend DecisionIllustration: %s" % scene.resource_path)
+		node.free()
+		_illustration = GENERIC_ILLUSTRATION.instantiate() as DecisionIllustration
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var art_area := Rect2(0.0, 0.0, maxf(viewport_size.x - PANEL_SPACE + 40.0, viewport_size.x * 0.4), viewport_size.y)
+	_illustration.setup(_event, art_area, viewport_size)
+	_art.add_child(_illustration)
+
+
+func _clear_illustration() -> void:
+	if _illustration != null:
+		_illustration.queue_free()
+		_illustration = null
+
+
+func _on_viewport_resized() -> void:
+	if is_open:
+		_show_illustration()
 
 
 ## Button with the choice name and, below it, the hint in a smaller font.
@@ -146,7 +190,7 @@ func _make_label(text: String, size: int, color: Color) -> Label:
 
 func _set_frame_color(color: Color) -> void:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.02, 0.03, 0.08, 0.96)
+	style.bg_color = Color(0.02, 0.03, 0.08, 0.9)
 	style.border_color = color
 	style.set_border_width_all(2)
 	style.set_corner_radius_all(8)
