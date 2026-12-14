@@ -10,6 +10,8 @@ extends Node2D
 ## Some floors bring an event (EventDirector): hazards, objectives, encounters.
 ## A successful event adds its EventReward to the floor's loot and item offer.
 ## Items can change events: more of them, more money, money when one fails.
+## Some floors open with a decision event (DecisionDirector): a text with
+## choices whose consequences change the run and the next floors.
 
 const SPAWN_MARGIN: float = 48.0
 
@@ -50,6 +52,8 @@ var _base_event_chance: float = 0.0
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _events: EventDirector = $EventDirector
 @onready var _camera: RunCamera = $Camera
+@onready var _decisions: DecisionDirector = $DecisionDirector
+@onready var _condition_list: ConditionList = $ConditionList
 
 
 func _ready() -> void:
@@ -71,6 +75,7 @@ func _ready() -> void:
 	_hud.bind_items(_inventory)
 	_bind_events()
 	_hud.bind_events(_events)
+	_condition_list.bind(_decisions)
 	_start_floor()
 
 
@@ -111,7 +116,10 @@ func _start_floor() -> void:
 	if floors.is_empty():
 		push_error("Run: no floors assigned")
 		return
-	var wave: WaveData = _get_floor_wave()
+	await _decisions.run_before_floor(GameState.floor_number)
+	if _is_game_over:
+		return
+	var wave: WaveData = _decisions.apply_to_wave(_get_floor_wave())
 	_events.event_chance = clampf(_base_event_chance + _inventory.event_chance_bonus, 0.0, 1.0)
 	var event: EventData = _events.choose_event(wave, GameState.floor_number)
 	_floor_event = event
@@ -140,7 +148,7 @@ func _on_wave_started(_wave: WaveData) -> void:
 func _on_wave_cleared(_wave: WaveData) -> void:
 	if _is_game_over:
 		return
-	_event_reward = _events.end_floor()
+	_event_reward = _decisions.end_floor(_events.end_floor())
 	_card_hand.end_floor()
 	var floor_number: int = GameState.floor_number
 	_beat_boss = _get_floor_wave().has_boss()

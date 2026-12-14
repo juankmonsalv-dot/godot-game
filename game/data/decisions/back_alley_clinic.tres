@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Soldaduras limpias. Tu nave queda como nueva."
+full_repair = true
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("choice")
+label = "Reparar el casco (30 créditos)"
+hint = "Casco al máximo."
+money_cost = 30
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1")])
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("outcome")
+weight = 65.0
+text = "El implante encaja. Tu casco aguanta un golpe más."
+hull = 1
+max_hull = 1
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="outcome_4"]
+script = ExtResource("outcome")
+weight = 35.0
+text = "Chispas. El implante se quema y te deja un boquete."
+hull = -1
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_5"]
+script = ExtResource("choice")
+label = "Implante barato (40 créditos)"
+hint = "65 %: +1 de casco máximo · 35 %: falla y pierdes 1 de casco."
+money_cost = 40
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_3"), SubResource("outcome_4")])
+
+[sub_resource type="Resource" id="outcome_6"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "«Tú te lo pierdes», dice mientras apaga el letrero."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_7"]
+script = ExtResource("choice")
+label = "Irse"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_6")])
+
+[resource]
+script = ExtResource("event")
+id = &"back_alley_clinic"
+title = "Clínica clandestina"
+text = "En un muelle sin registro, una médica con ojos de implante ofrece arreglos rápidos.
+«Sin preguntas, sin garantías.»"
+color = Color(0.3, 1.0, 0.6, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_2"), SubResource("choice_5"), SubResource("choice_7")])
+min_floor = 2
+weight = 1.0

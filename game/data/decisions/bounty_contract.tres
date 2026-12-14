@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="cond_1"]
+script = ExtResource("cond")
+id = &"guild_contract"
+display_name = "Contrato del Gremio"
+description = "+40 % de vida y +20 % de daño enemigos, botín ×2,5."
+is_curse = false
+floors = 1
+enemy_health_multiplier = 1.4
+enemy_damage_multiplier = 1.2
+loot_multiplier = 2.5
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Firmas con tu huella. El Gremio marca el objetivo en tu radar."
+conditions = Array[ExtResource("cond")]([SubResource("cond_1")])
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("choice")
+label = "Aceptar el contrato"
+hint = "Siguiente piso: enemigos con +40 % de vida y +20 % de daño. Botín ×2,5."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_2")])
+
+[sub_resource type="Resource" id="outcome_4"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Borras el mensaje. Hoy no te apetece trabajar para nadie."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_5"]
+script = ExtResource("choice")
+label = "Rechazarlo"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_4")])
+
+[resource]
+script = ExtResource("event")
+id = &"bounty_contract"
+title = "Contrato de cazarrecompensas"
+text = "Un holograma con el sello del Gremio parpadea en tu cabina:
+«Se busca escuadra hostil en el próximo sector. Pago doble y medio a quien la limpie.»"
+color = Color(1.0, 0.8, 0.2, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_3"), SubResource("choice_5")])
+min_floor = 3
+weight = 1.0

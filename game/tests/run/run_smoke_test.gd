@@ -33,6 +33,8 @@ func _process(_delta: float) -> bool:
 	# Plain floors only: random events (a storm jamming slot 0, a black hole)
 	# would make this flow flaky. tests/events/ covers them.
 	(run.get_node("EventDirector") as EventDirector).event_chance = 0.0
+	# Decision events wait for a choice: tests/decisions/ covers them.
+	run.get_node("DecisionDirector").set(&"chance", 0.0)
 	if _frames % 4 == 0 and spawner.is_running:
 		for child: Node in spawner.get_children():
 			var enemy: Enemy = child as Enemy

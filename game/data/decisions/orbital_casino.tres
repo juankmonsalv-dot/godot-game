@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("outcome")
+weight = 45.0
+text = "¡Tres estrellas! La máquina escupe 50 créditos."
+money = 50
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("outcome")
+weight = 55.0
+text = "Las luces parpadean y se apagan. La casa gana."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("choice")
+label = "Apostar 20 créditos"
+hint = "45 %: ganas 50."
+money_cost = 20
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1"), SubResource("outcome_2")])
+
+[sub_resource type="Resource" id="outcome_4"]
+script = ExtResource("outcome")
+weight = 40.0
+text = "La ruleta se detiene en tu número. ¡Doble!"
+money_fraction = 1.0
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="outcome_5"]
+script = ExtResource("outcome")
+weight = 60.0
+text = "La bola rebota una vez más... y cae en el cero. Lo pierdes todo."
+money_fraction = -1.0
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_6"]
+script = ExtResource("choice")
+label = "Doble o nada"
+hint = "Apuestas todo tu dinero. 40 %: lo duplicas · 60 %: lo pierdes todo."
+min_money = 1
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_4"), SubResource("outcome_5")])
+
+[sub_resource type="Resource" id="outcome_7"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "El crupier encoge los hombros. «Vuelve cuando te sientas con suerte.»"
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_8"]
+script = ExtResource("choice")
+label = "Irse"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_7")])
+
+[resource]
+script = ExtResource("event")
+id = &"orbital_casino"
+title = "Casino orbital"
+text = "Un anillo de luces rosas gira alrededor de un asteroide hueco. Un crupier robótico baraja fichas de plasma.
+«La casa siempre... bueno, casi siempre gana.»"
+color = Color(1.0, 0.4, 0.75, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_3"), SubResource("choice_6"), SubResource("choice_8")])
+min_floor = 2
+weight = 1.0
