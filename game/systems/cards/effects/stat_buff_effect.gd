@@ -13,3 +13,7 @@ extends CardEffect
 
 func apply(target: Node, buffs: StatBuffs) -> void:
 	buffs.add_buff(target, stat, flat, percent, duration)
+
+
+func get_duration() -> float:
+	return duration if duration > 0.0 else -1.0

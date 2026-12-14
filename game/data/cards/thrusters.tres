@@ -20,3 +20,5 @@ cost = 0
 card_type = 2
 rarity = 0
 effects = Array[ExtResource("1_uaeic")]([SubResource("Resource_v88nl")])
+uses = 3
+cooldown = 4.0

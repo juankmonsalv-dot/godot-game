@@ -132,8 +132,7 @@ func give_card(card: CardData, to_hand: bool) -> String:
 		return "No hay mano de cartas en esta escena"
 	hand.add_card_to_collection(card)
 	if to_hand and not hand.hand.is_empty():
-		hand.hand[0] = card
-		hand.hand_changed.emit(hand.hand)
+		hand.set_slot_card(0, card)
 		return "%s en la mano (Q) y en el mazo" % DebugCatalog.get_label(card)
 	return "%s añadida al mazo" % DebugCatalog.get_label(card)
 

@@ -20,3 +20,5 @@ cost = 1
 card_type = 0
 rarity = 0
 effects = Array[ExtResource("1_173qg")]([SubResource("Resource_uu23b")])
+uses = 2
+cooldown = 6.0

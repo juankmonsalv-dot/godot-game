@@ -41,7 +41,16 @@ func _process(_delta: float) -> bool:
 			if enemy != null and enemy.is_active:
 				enemy.take_damage(999)
 		hand.energy = hand.max_energy
-		if not hand.play_slot(0):
+		hand.draw_delay = 0.0
+		# Multi-use cards can be cooling down: any slot will do, unless all wait.
+		var played: bool = false
+		var waiting: bool = false
+		for slot: int in hand.hand_size:
+			if hand.play_slot(slot):
+				played = true
+				break
+			waiting = waiting or hand.get_slot_state(slot) == CardHand.SlotState.COOLDOWN
+		if not played and not waiting:
 			return _fail("could not play a card")
 	if reward.visible and _frames % 10 == 0:
 		if not paused:

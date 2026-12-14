@@ -1300,6 +1300,54 @@ def sfx_card_thrusters() -> np.ndarray:
     return mix(card_whoosh(), jet * 0.7, rumble)
 
 
+def sfx_card_ammo_belt() -> np.ndarray:
+    total = int(0.55 * SR)
+    out = card_whoosh()
+    clack = bandpass(noise(int(0.02 * SR)), 2000, 7000) * 0.6
+    for i in range(4):
+        out = mix(out, at(clack * (0.6 + 0.1 * i), 0.06 + 0.07 * i, total))
+    return mix(out, at(zap(1400, 900, 0.06, square, 0.3, 0.4) * 0.3, 0.34, total))
+
+
+def sfx_card_emergency_boost() -> np.ndarray:
+    n = int(0.45 * SR)
+    jet = lowpass_sweep(noise(n), exp_sweep(800, 9000, n)) * env_adsr(n, 0.01, 0.05, 0.7, 0.2)
+    kick = sine(exp_sweep(140, 50, int(0.15 * SR))) * env_exp(int(0.15 * SR), 0.1)
+    return mix(card_whoosh(), jet * 0.6, at(kick * 0.7, 0.0, n))
+
+
+def sfx_card_field_repairs() -> np.ndarray:
+    n = int(0.5 * SR)
+    weld = highpass(noise(n), 3000) * (rng.uniform(0, 1, n) > 0.85) * env_adsr(n, 0.01, 0.1, 0.5, 0.2) * 0.4
+    up = chime([midi_hz(m) for m in (76, 79, 83)], 0.25, 0.05, sine, 0.2) * 0.5
+    return mix(card_whoosh(), weld, at(up, 0.1, int(0.8 * SR)))
+
+
+def sfx_card_focus_lens() -> np.ndarray:
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    tone = sine(exp_sweep(600, 1800, n)) * (0.8 + 0.2 * np.sin(2 * np.pi * 18 * t))
+    tone = tone * env_adsr(n, 0.25, 0.05, 0.6, 0.25) * 0.35
+    ping = chime([midi_hz(91)], 0.3, 0.0, sine, 0.3) * 0.4
+    return mix(card_whoosh(), tone, at(ping, 0.3, int(0.8 * SR)))
+
+
+def sfx_card_overdrive() -> np.ndarray:
+    n = int(0.8 * SR)
+    t = np.arange(n) / SR
+    roar = saw(exp_sweep(110, 880, n)) * (0.7 + 0.3 * np.sin(2 * np.pi * sweep(10, 30, n) * t))
+    roar = lowpass(roar, 4000) * env_adsr(n, 0.35, 0.05, 0.8, 0.2) * 0.4
+    hum = sine(exp_sweep(70, 140, n)) * env_adsr(n, 0.3, 0.05, 0.8, 0.2) * 0.5
+    return mix(card_whoosh(), roar, hum, at(sfx_chain_zap() * 0.3, 0.5, int(0.9 * SR)))
+
+
+def sfx_card_ready() -> np.ndarray:
+    # A card's cooldown ended: short soft double blip.
+    total = int(0.18 * SR)
+    blip = chime([midi_hz(84)], 0.08, 0.0, sine, 0.08) * 0.35
+    return mix(at(blip, 0.0, total), at(chime([midi_hz(91)], 0.08, 0.0, sine, 0.08) * 0.3, 0.06, total))
+
+
 def sfx_card_jam() -> np.ndarray:
     n = int(0.35 * SR)
     static = bitcrush(bandpass(noise(n), 800, 5000), 4, 6) * env_adsr(n, 0.01, 0.05, 0.7, 0.15)
@@ -1665,6 +1713,12 @@ EXTRA_SOUNDS = [
     ("card_play_plasma_core", sfx_card_plasma_core, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_rapid_fire", sfx_card_rapid_fire, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_thrusters", sfx_card_thrusters, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_ammo_belt", sfx_card_ammo_belt, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_emergency_boost", sfx_card_emergency_boost, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_field_repairs", sfx_card_field_repairs, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_focus_lens", sfx_card_focus_lens, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_overdrive", sfx_card_overdrive, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_ready", sfx_card_ready, "sfx", "UI", -12.0, 0.05, 3, 0.05, False),
     ("card_jam", sfx_card_jam, "sfx", "SFX", -9.0, 0.0, 1, 0.2, False),
     # Items by rarity (1 relleno, 2 mejora, 3 clave, 4 legendario)
     ("item_pickup_r1", sfx_item_r1, "sfx", "SFX", -8.0, 0.03, 1, 0.1, False),

@@ -65,6 +65,7 @@ func _setup(cards: Array[CardData] = []) -> Setup:
 	s.hand = CardHand.new()
 	s.hand.auto_start = false
 	s.hand.rng_seed = 3
+	s.hand.draw_delay = 0.0  # these tests play the same slot several times in a row
 	s.hand.collection = cards
 	s.world.add_child(s.hand)
 	s.inventory = ItemInventory.new()

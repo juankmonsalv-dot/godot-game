@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="1_eff"]
+[ext_resource type="Script" path="res://systems/cards/effects/heal_effect.gd" id="2_heal"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="9_card"]
+
+[sub_resource type="Resource" id="Resource_field_repairs_0"]
+script = ExtResource("2_heal")
+amount = 1
+
+[resource]
+script = ExtResource("9_card")
+id = &"field_repairs"
+display_name = "Reparación de campo"
+description = "Reparas 1 punto de casco."
+cost = 1
+card_type = 1
+rarity = 1
+effects = Array[ExtResource("1_eff")]([SubResource("Resource_field_repairs_0")])
+uses = 2
+cooldown = 12.0

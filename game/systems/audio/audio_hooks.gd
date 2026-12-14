@@ -257,6 +257,7 @@ func _hook_card_hand(hand: CardHand) -> void:
 	hand.slot_jammed_changed.connect(_on_slot_jammed)
 	hand.energy_changed.connect(_on_energy_changed.bind(hand))
 	hand.hand_changed.connect(_on_hand_changed.bind(hand))
+	hand.slot_ready.connect(_on_card_ready)
 
 
 func _on_card_played(card: CardData, _slot: int) -> void:
@@ -286,6 +287,11 @@ func _on_hand_changed(hand_cards: Array[CardData], hand: CardHand) -> void:
 	_hand_size[key] = count
 	if count > before:
 		_play(&"card_draw")
+
+
+## A multi-use card finished its cooldown and can be played again.
+func _on_card_ready(_slot: int) -> void:
+	_play(&"card_ready")
 
 
 func _on_slot_jammed(_slot: int, jammed: bool) -> void:
