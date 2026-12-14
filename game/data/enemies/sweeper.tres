@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"sweeper"
+behavior = 2
+look = 3
+max_health = 5
+speed = 80.0
+contact_damage = 1
+radius = 17.0
+color = Color(1, 0.2, 0.45, 1)
+preferred_distance = 380.0
+distance_tolerance = 80.0
+strafe_speed = 40.0
+fire_range = 650.0
+fire_interval = 4.5
+fire_windup = 1.0
+projectile_damage = 1
+projectile_color = Color(1, 0.35, 0.55, 1)
+aim_line = true
+beam_duration = 2.2
+beam_length = 620.0
+beam_width = 10.0
+beam_sweep_degrees = 45.0

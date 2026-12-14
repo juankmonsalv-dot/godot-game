@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"magnet"
+behavior = 2
+look = 15
+max_health = 6
+speed = 60.0
+contact_damage = 1
+radius = 18.0
+color = Color(0.6, 0.35, 1, 1)
+preferred_distance = 320.0
+distance_tolerance = 80.0
+strafe_speed = 30.0
+fire_range = 0.0
+pull_strength = 22000.0
+pull_max = 90.0

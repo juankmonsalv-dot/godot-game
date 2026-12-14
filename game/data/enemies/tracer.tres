@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"tracer"
+behavior = 5
+look = 14
+max_health = 2
+speed = 240.0
+contact_damage = 1
+radius = 11.0
+color = Color(0.2, 0.9, 1, 1)
+trail_duration = 2.6
+trail_damage = 1
+trace_turn_interval = 1.1

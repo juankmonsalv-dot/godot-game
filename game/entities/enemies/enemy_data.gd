@@ -8,6 +8,7 @@ enum Behavior {
 	RANGED,  ## Keeps its distance, strafes and shoots at the target.
 	DASH,    ## Closes in, stops to mark a line, then charges along it.
 	BLINK,   ## Drifts closer and teleports next to the target (warned on the floor).
+	TRACE,   ## Runs in straight lines and turns 90° towards the target (tracers).
 }
 
 ## Placeholder art, independent of the behavior.
@@ -21,6 +22,13 @@ enum Look {
 	MINE,     ## Spiky star that pulses.
 	CARRIER,  ## Big octagon with a hangar.
 	MEDIC,    ## Cross.
+	LINKER,   ## Pentagon with a bright node.
+	PHASER,   ## Hollow diamond (ghost).
+	BULWARK,  ## Heavy wedge behind a frontal shield.
+	POD,      ## Square launcher with two tubes.
+	MISSILE,  ## Thin elongated dart.
+	TRACER,   ## Thin chevron.
+	MAGNET,   ## Ring with a dark core.
 }
 
 @export var id: StringName = &"enemy"
@@ -37,6 +45,12 @@ enum Look {
 @export_range(0.0, 200.0) var weave_amplitude: float = 0.0
 ## Sways per second.
 @export_range(0.0, 10.0) var weave_frequency: float = 2.0
+
+@export_group("Steering")
+## Most it can turn per second (radians) while chasing or tracing. 0 = turns
+## instantly. Low values make it dodgeable with a sharp sidestep (missiles)
+## or let the player get behind it (bulwarks).
+@export_range(0.0, 20.0) var turn_rate: float = 0.0
 
 @export_group("Orbit")
 ## Angular speed in radians per second (ORBIT only).
@@ -92,6 +106,50 @@ enum Look {
 ## It appears this far from the target (pixels).
 @export_range(0.0, 2000.0) var blink_distance: float = 160.0
 
+@export_group("Beam")
+## Seconds a continuous laser lasts instead of firing bullets (RANGED only;
+## sweepers). The windup draws where it starts. 0 = bullets.
+@export_range(0.0, 10.0) var beam_duration: float = 0.0
+@export_range(0.0, 3000.0) var beam_length: float = 600.0
+## Hit width (pixels). Damage per touch is projectile_damage.
+@export_range(1.0, 64.0) var beam_width: float = 10.0
+## How fast the beam turns while it is on (degrees per second).
+@export_range(0.0, 360.0) var beam_sweep_degrees: float = 40.0
+
+@export_group("Link")
+## Links to the nearest free enemy of the same type within this distance
+## with a laser fence that hurts the ship. 0 = no link.
+@export_range(0.0, 2000.0) var link_range: float = 0.0
+## Linked partners push apart until they are this far (so the fence is long).
+@export_range(0.0, 2000.0) var link_spacing: float = 220.0
+@export_range(0, 100) var link_damage: int = 1
+
+@export_group("Phase")
+## Seconds solid, then seconds as a ghost (no damage taken, no contact,
+## bullets pass through). 0 = never phases.
+@export_range(0.0, 30.0) var phase_solid_time: float = 0.0
+@export_range(0.0, 30.0) var phase_ghost_time: float = 0.0
+## Speed multiplier while it is a ghost.
+@export_range(0.0, 5.0) var phase_ghost_speed: float = 1.5
+
+@export_group("Front guard")
+## Damage is blocked while the ship is within this angle of its front
+## (half angle in degrees; bulwarks). 0 = no guard.
+@export_range(0.0, 180.0) var guard_degrees: float = 0.0
+
+@export_group("Trail")
+## Seconds each piece of its neon trail stays and hurts the ship. 0 = no trail.
+@export_range(0.0, 20.0) var trail_duration: float = 0.0
+@export_range(0, 100) var trail_damage: int = 1
+## TRACE: seconds between 90° turns towards the target.
+@export_range(0.1, 10.0) var trace_turn_interval: float = 1.2
+
+@export_group("Pull")
+## Pulls the ship, bullets and other enemies like a small gravity well:
+## pull speed = pull_strength / distance, capped at pull_max. 0 = no pull.
+@export_range(0.0, 1000000.0) var pull_strength: float = 0.0
+@export_range(0.0, 1000.0) var pull_max: float = 120.0
+
 @export_group("Shield")
 ## Shield points absorb damage before health. 0 = no shield.
 @export_range(0, 1000) var shield_max: int = 0
@@ -145,3 +203,23 @@ func spawns_enemies() -> bool:
 
 func heals() -> bool:
 	return heal_amount > 0 and heal_radius > 0.0
+
+
+func has_beam() -> bool:
+	return beam_duration > 0.0 and beam_length > 0.0
+
+
+func phases() -> bool:
+	return phase_solid_time > 0.0 and phase_ghost_time > 0.0
+
+
+func links() -> bool:
+	return link_range > 0.0
+
+
+func pulls() -> bool:
+	return pull_strength > 0.0
+
+
+func leaves_trail() -> bool:
+	return trail_duration > 0.0

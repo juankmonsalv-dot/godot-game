@@ -262,7 +262,8 @@ func _spawn_squad(squad: SquadData) -> void:
 			# Sunflower layout: even spacing for any squad size.
 			var radius: float = squad.spread * sqrt((float(index) + 0.5) / float(total))
 			var offset: Vector2 = Vector2.from_angle(float(index) * GOLDEN_ANGLE) * radius
-			_spawn_enemy(member.enemy, _clamp_to_bounds(center + offset))
+			var affix: EnemyAffix = member.affix if member.affix != null else current_wave.roll_affix(_rng)
+			_spawn_enemy(member.enemy, _clamp_to_bounds(center + offset), affix)
 			index += 1
 	squad_spawned.emit(squad, center)
 
@@ -283,12 +284,12 @@ func _spawn_boss(boss_data: BossData) -> void:
 	boss_spawned.emit(boss)
 
 
-func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2) -> void:
+func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAffix = null) -> void:
 	var enemy: Enemy = _pool.pop_back() if not _pool.is_empty() else _create_enemy()
 	enemy.move_bounds = spawn_bounds
 	enemy.activate(enemy_data, _target, spawn_position, _projectiles,
 			current_wave.enemy_health_multiplier, current_wave.enemy_speed_multiplier,
-			current_wave.enemy_damage_multiplier)
+			current_wave.enemy_damage_multiplier, affix)
 	if enemy_speed_factor != 1.0:
 		enemy.set_speed_factor(enemy_speed_factor)
 	if first_shot_delay_factor != 1.0:

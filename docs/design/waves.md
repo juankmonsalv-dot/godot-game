@@ -16,6 +16,8 @@ Cada piso es una oleada. Todo son datos (`.tres`): crear enemigos, escuadrones o
 - `RANGED`: se queda a `preferred_distance` (± `distance_tolerance`) moviéndose de lado y dispara cada `fire_interval` s si la nave está a menos de `fire_range`; antes brilla `fire_windup` s. `burst_count` y `burst_spread_degrees` hacen abanicos. Con `fire_range` = 0 no dispara (nodriza, reparador). Con `aim_line` fija la dirección al empezar a brillar, dibuja la línea y dispara por ella (francotirador). Con `ring_pattern` dispara en todas direcciones y gira `spin_degrees_per_shot` cada vez (espiral). Nunca sale de la arena.
 - `DASH`: se acerca; a menos de `dash_range` se para, marca una franja `dash_windup` s y embiste a `dash_speed` durante `dash_distance` px (se para en la pared). Luego se recupera `dash_recover` s.
 - `BLINK`: se acerca despacio; cada `blink_interval` s marca un punto a `blink_distance` de la nave, se queda quieto brillando `blink_windup` s y aparece allí.
+- `TRACE`: corre en línea recta por los ejes y cada `trace_turn_interval` s (o al tocar la pared) gira 90° hacia el lado de la nave.
+- **Giro limitado** (`turn_rate`, rad/s, sirve con `CHASE`): no puede girar más rápido que eso. Un quiebre a tiempo lo esquiva (misiles) o te deja ponerte a su espalda (bastión).
 
 ## Habilidades (sirven con cualquier comportamiento)
 - **División** (`split_into`, `split_count`): al morir por un disparo aparecen hijos donde murió. Si muere chocando, no.
@@ -24,6 +26,25 @@ Cada piso es una oleada. Todo son datos (`.tres`): crear enemigos, escuadrones o
 - **Curar** (`heal_amount`, `heal_interval`, `heal_radius`): cura a los demás enemigos cercanos, nunca por encima de su vida inicial. Se ve un anillo verde.
 - **Estallido** (`death_burst_count`, `death_burst_speed`): al morir por un disparo suelta un anillo de balas. Si choca contigo, no.
 - **Vida limitada** (`lifetime`): desaparece solo (no cuenta como baja). Parpadea los últimos 2 s.
+- **Láser** (`beam_duration`, `beam_length`, `beam_width`, `beam_sweep_degrees`, con `RANGED` + `aim_line`): en vez de balas, tras marcar la línea enciende un haz que gira hacia donde fuiste. Se queda quieto mientras dispara.
+- **Valla** (`link_range`, `link_spacing`, `link_damage`): se une con otro del mismo tipo cercano con un láser que daña al cruzarlo; se separan hasta `link_spacing`. Matar a uno rompe la valla.
+- **Fase** (`phase_solid_time`, `phase_ghost_time`, `phase_ghost_speed`): alterna entre sólido y fantasma. De fantasma las balas lo atraviesan y no choca; parpadea antes de volver a ser sólido.
+- **Escudo frontal** (`guard_degrees`): bloquea todo daño mientras la nave está dentro de ese ángulo de su frente. Se combina con `turn_rate` bajo.
+- **Estela** (`trail_duration`, `trail_damage`): deja una línea de neón que daña durante esos segundos. Al matarlo, su estela desaparece.
+- **Atracción** (`pull_strength`, `pull_max`): un pozo de gravedad pequeño que atrae nave, balas y enemigos. Nunca traga nada.
+
+## Variantes (`game/data/enemies/affixes/`, tipo `EnemyAffix`)
+El mismo enemigo, mejorado. Se reconocen por un contorno de color.
+| Archivo | Nombre | Efecto |
+| --- | --- | --- |
+| `overcharged` | Sobrecargado | ×1,6 velocidad, dispara ×1,4 más seguido; chispas amarillas |
+| `kamikaze` | Kamikaze | Ignora su comportamiento: se lanza contra la nave acelerando hasta ×2,6 con giro limitado (un quiebre tarde lo hace pasar de largo). +1 de daño al chocar y estalla en 8 balas al chocar o al morir |
+| `titan` | Titán | ×1,7 tamaño, ×3 vida, ×0,7 velocidad, +1 daño al chocar y 6 balas extra al morir |
+
+- Fija: `SquadMember.affix` (toda la línea del escuadrón sale así).
+- Al azar: `WaveData.affix_chance` (0 a 1, por enemigo) + `WaveData.affixes` (de cuáles elige). Por defecto 0.
+- En los pisos (decisión de Juan, 2026-12-14): pisos 4-6 un 4-5 % (Sobrecargado o Kamikaze), 8-13 del 7 al 10 % y 15-19 del 12 al 15 % (también Titán). Pisos 1-3 y de jefe, sin variantes al azar.
+- Los escuadrones nuevos entran como opciones extra de líneas que ya existían (mismos tiempos): kamikazes desde el piso 3, sobrecargados en el 4, fantasmas y trazadores en el 5, imán en el 6, bastiones en el 8, barredores en el 9, misiles en el 11, vallas en el 12, titán en el 15.
 
 ## Enemigos
 | Archivo | Nombre | Comportamiento | Vida | Cómo se juega |
@@ -44,6 +65,14 @@ Cada piso es una oleada. Todo son datos (`.tres`): crear enemigos, escuadrones o
 | `carrier` | Nodriza | `RANGED` sin disparar | 14 | Suelta 3 perseguidores cada 4 s (máx. 15) |
 | `medic` | Reparador | `RANGED` sin disparar a 330 px | 3 | Cura 2 a los enemigos a menos de 240 px cada 2,5 s |
 | `spiral_turret` | Torreta espiral | `RANGED` quieta, `ring_pattern` | 8 | 3 balas cada 0,3 s girando: esquiva por los huecos |
+| `sweeper` | Barredor | `RANGED` a 380 px, láser | 5 | Marca la línea 1 s y barre con un láser 2,2 s girando 45°/s hacia ti: sal del haz o rodéalo |
+| `linker` | Enlazador | `ORBIT` lento, valla | 3 | En pareja, unidos por un láser que daña: no cruces, rompe uno |
+| `phaser` | Fantasma de fase | `CHASE` serpenteando | 3 | 1,8 s sólido, 1,6 s fantasma (más rápido e intocable): dispara a tiempo |
+| `bulwark` | Bastión | `CHASE` lento, giro 1 rad/s | 9 | Escudo frontal de 130°: rodéalo y pégale por detrás |
+| `missile_pod` | Lanzamisiles | `RANGED` sin disparar a 480 px | 5 | Cada 3,6 s lanza 2 misiles (los tubos brillan antes) |
+| `missile` | Misil | `CHASE` a 270 px/s, giro 2,2 rad/s | 1 | Teledirigido pero torpe: quiebra en el último momento. Se apaga a los 4,5 s |
+| `tracer` | Trazador | `TRACE` a 240 px/s | 2 | Deja una estela de neón de 2,6 s que daña: te va cerrando el espacio |
+| `magnet` | Imán | `RANGED` sin disparar a 320 px | 6 | Atrae la nave (hasta 90 px/s) y curva las balas: mátalo primero |
 
 Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al terminar la oleada o al morir la nave.
 
@@ -79,6 +108,19 @@ Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al te
 | `spiral_turret_solo` | Espiral | 1 spiral_turret + 3 chaser |
 | `spiral_cross` | Doble espiral | 2 spiral_turret (separadas) |
 | `chaos` | Caos | 1 charger + 1 bomber + 1 blinker + 2 chaser |
+| `sweeper_pair` | Barredores | 2 sweeper |
+| `sweeper_cover` | Barredor con escolta | 1 sweeper + 4 chaser |
+| `linker_fence` | Vallas | 4 linker (2 parejas) |
+| `phaser_pack` | Fantasmas | 4 phaser |
+| `bulwark_line` | Línea de bastiones | 2 bulwark + 2 sniper |
+| `missile_battery` | Batería | 2 missile_pod |
+| `tracer_trio` | Trazadores | 3 tracer |
+| `magnet_trap` | Trampa magnética | 1 magnet + 3 bomber |
+| `phantom_mix` | Fantasmas y trazadores | 2 phaser + 2 tracer |
+| `overcharged_pack` | Sobrecargados | 6 chaser Sobrecargados |
+| `kamikaze_wing` | Kamikazes | 5 chaser Kamikaze |
+| `titan_charger` | Titán embestidor | 1 charger Titán + 3 chaser Sobrecargados |
+| `overcharged_snipers` | Francotiradores sobrecargados | 3 sniper Sobrecargados |
 
 ## Los 20 pisos
 Cada piso normal manda escuadrones durante unos 13 a 18 s; con la limpieza final dura de 20 a 30 s. Los pisos de jefe duran lo que tarde el jefe (objetivo: 90 s o más). La dificultad no sube por duración sino por enemigos: cada piso sube la vida un 6 % y el daño un 5 % respecto al piso 1 (`enemy_health_multiplier`, `enemy_damage_multiplier`). El daño se redondea: un golpe de 1 pasa a 2 desde el piso 11. Cada etapa presenta enemigos nuevos de uno en uno y luego los mezcla. «A / B» = la línea elige al azar.
@@ -103,9 +145,9 @@ El detalle de cada línea está en su `.tres`. En los pisos de jefe, vencerlo te
 - **Enemigo nuevo:** duplica el `.tres` más parecido de `game/data/enemies/` (tabla de arriba) y cambia sus valores. Se pueden combinar habilidades: p. ej. un acorazado que se divide o un parpadeador que estalla.
 
 ## Probar
-- `game/tests/enemy_sandbox/enemy_sandbox.tscn` (F6): teclas 1-0 llaman a cada enemigo nuevo junto a la nave (Mayús + número = 3), C limpia, H repara.
+- `game/tests/enemy_sandbox/enemy_sandbox.tscn` (F6): teclas 1-0 llaman a un enemigo de la página (Mayús + número = 3), Tab cambia de página (empieza en la de los más nuevos), V elige variante (normal, Sobrecargado, Kamikaze, Titán), C limpia, H repara.
 - `game/tests/wave_test/wave_test.tscn` (F6): los 20 pisos; N / B saltan al piso siguiente / anterior.
-- Pruebas automáticas: `godot --headless --path game -s res://tests/gameplay/enemy_roster_test.gd`.
+- Pruebas automáticas: `godot --headless --path game -s res://tests/gameplay/enemy_roster_test.gd` y `res://tests/gameplay/enemy_variants_test.gd` (enemigos nuevos, variantes y carga de ~200).
 
 ## Ritmo (decisión de Juan)
 Partidas de 20 a 30 minutos, unos 20 pisos en 3 etapas, un jefe al final de cada etapa. Pisos normales de 20 a 30 s y jefes de al menos 90 s (decisión del 2026-12-14). Un piso no tiene que durar más que el anterior: lo que sube es la vida y el daño de los enemigos. Falta un tercer jefe propio para el piso 20 (de momento, la Fortaleza reforzada). El balance está sin jugar a mano: los números son el punto de partida.

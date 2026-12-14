@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
@@ -11,6 +11,11 @@
 [ext_resource type="Resource" path="res://data/squads/warden_medic.tres" id="9_warden_medic"]
 [ext_resource type="Resource" path="res://data/squads/medic_squad.tres" id="10_medic_squad"]
 [ext_resource type="Resource" path="res://data/squads/spiral_cross.tres" id="11_spiral_cross"]
+[ext_resource type="Resource" path="res://data/squads/linker_fence.tres" id="n_linker_fence"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a_kamikaze"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a_titan"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="5_affix"]
 
 [sub_resource type="Resource" id="spawn_1"]
 script = ExtResource("2_spawn")
@@ -28,7 +33,7 @@ interval = 20.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("7_blinker_ambush"), ExtResource("8_charger_pair")])
+squad_options = Array[ExtResource("3_squad")]([ExtResource("7_blinker_ambush"), ExtResource("8_charger_pair"), ExtResource("n_linker_fence")])
 start_time = 4.1
 times = 2
 interval = 11.0
@@ -56,3 +61,5 @@ enemy_speed_multiplier = 1.06
 enemy_damage_multiplier = 1.55
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4"), SubResource("spawn_5")])
 projectile_reserve = 160
+affix_chance = 0.09
+affixes = Array[ExtResource("5_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/enemies/missile.tres" id="2_spawn"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"missile_pod"
+behavior = 2
+look = 12
+max_health = 5
+speed = 70.0
+contact_damage = 1
+radius = 18.0
+color = Color(1, 0.5, 0.15, 1)
+preferred_distance = 480.0
+distance_tolerance = 80.0
+strafe_speed = 35.0
+fire_range = 0.0
+projectile_color = Color(1, 0.85, 0.3, 1)
+spawn_enemy = ExtResource("2_spawn")
+spawn_interval = 3.6
+spawn_count = 2

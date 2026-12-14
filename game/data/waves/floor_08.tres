@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
@@ -10,6 +10,12 @@
 [ext_resource type="Resource" path="res://data/squads/blinker_trio.tres" id="8_blinker_trio"]
 [ext_resource type="Resource" path="res://data/squads/warden_wall.tres" id="9_warden_wall"]
 [ext_resource type="Resource" path="res://data/squads/bomber_escort.tres" id="10_bomber_escort"]
+[ext_resource type="Resource" path="res://data/squads/tracer_trio.tres" id="n_tracer_trio"]
+[ext_resource type="Resource" path="res://data/squads/bulwark_line.tres" id="n_bulwark_line"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a_kamikaze"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a_titan"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="5_affix"]
 
 [sub_resource type="Resource" id="spawn_1"]
 script = ExtResource("2_spawn")
@@ -27,14 +33,14 @@ interval = 22.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("7_charger_pair"), ExtResource("8_blinker_trio")])
+squad_options = Array[ExtResource("3_squad")]([ExtResource("7_charger_pair"), ExtResource("8_blinker_trio"), ExtResource("n_tracer_trio")])
 start_time = 4.2
 times = 2
 interval = 11.0
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("9_warden_wall"), ExtResource("10_bomber_escort")])
+squad_options = Array[ExtResource("3_squad")]([ExtResource("9_warden_wall"), ExtResource("10_bomber_escort"), ExtResource("n_bulwark_line")])
 start_time = 7.5
 times = 1
 interval = 15.0
@@ -47,3 +53,5 @@ enemy_health_multiplier = 1.42
 enemy_speed_multiplier = 1.06
 enemy_damage_multiplier = 1.35
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4")])
+affix_chance = 0.07
+affixes = Array[ExtResource("5_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])
