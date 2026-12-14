@@ -13,7 +13,7 @@ Tamaño objetivo de cada pool: **R1 36 · R2 24 · R3 14 · R4 8** (82 objetos).
 
 ## Escala de los números
 
-Stats base de la nave: 5 de vida, 1 de daño, 4 disparos/s, 320 px/s de movimiento. Con estos números, "+0,5 de daño" ya es +50 %, así que el relleno usa pasos pequeños:
+Los stats base los define **el tipo de nave** de la run (Juan: habrá varias naves). Los números de abajo están calibrados contra la nave básica actual (5 de vida, 1 de daño, 4 disparos/s, 320 px/s). Con ella, "+0,5 de daño" ya es +50 %, así que el relleno usa pasos pequeños. Cuando haya naves con stats muy distintos, revisar si conviene pasar algunos rellenos de valor fijo a porcentaje para que valgan parecido en todas.
 
 - Daño: R1 da +0,15 a +0,25; R2 +0,5. **Requiere que el daño sea decimal** (hoy `damage` es `int`). Ver "Notas para implementar".
 - Velocidad de ataque: R1 +0,2 a +0,3 disparos/s (≈ +5-8 %).
