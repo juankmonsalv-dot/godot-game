@@ -1,7 +1,9 @@
+class_name ShipDesigns
 extends RefCounted
-## Ship designs for the style comparison, in units of the ship radius, facing
-## right (+x). Every style draws the same designs, so the comparison is only
-## about how they are rendered. "legacy" is today's flat placeholder.
+## Every ship design (player, enemies, bosses) in units of the ship radius,
+## facing right (+x). ShipArt draws them in the neon vector style; the style
+## comparison scene (tests/ship_styles) also draws them in other styles.
+## "legacy" is the old flat placeholder, kept for that comparison.
 ##   hull: main outline · parts: extra solid pieces (barrels, pods, tail)
 ##   panels: open lines inside · cores: glowing points [pos, size]
 ##   engines: exhaust points · shield: frontal arc in degrees (0 = none)
@@ -20,6 +22,12 @@ const BOSS_IDS: Array[StringName] = [&"mother_leech", &"fortress", &"fortress_el
 ## Mirrors EnemyData.Look, for the legacy placeholders.
 enum Look { DART, DIAMOND, BLOB, TURRET, RAM, BOMB, MINE, CARRIER, MEDIC, LINKER, PHASER, BULWARK, POD, MISSILE, TRACER, MAGNET }
 
+## Design per EnemyData.Look, in enum order.
+const LOOK_FALLBACK: Array[StringName] = [
+	&"chaser", &"blinker", &"leech", &"turret", &"charger", &"bomber", &"mine", &"carrier",
+	&"medic", &"linker", &"phaser", &"bulwark", &"missile_pod", &"missile", &"tracer", &"magnet",
+]
+
 static var _shapes: Dictionary = {}
 
 
@@ -27,6 +35,20 @@ static func get_shape(id: StringName) -> Dictionary:
 	if _shapes.is_empty():
 		_build()
 	return _shapes[id]
+
+
+static func has_design(id: StringName) -> bool:
+	if _shapes.is_empty():
+		_build()
+	return _shapes.has(id)
+
+
+## Design for an enemy: its own (by EnemyData.id) or, for enemies added later
+## without one, the closest design for its look.
+static func for_enemy(id: StringName, look: int) -> StringName:
+	if has_design(id):
+		return id
+	return LOOK_FALLBACK[clampi(look, 0, LOOK_FALLBACK.size() - 1)]
 
 
 ## All solid polygons (hull first, then parts), already scaled.

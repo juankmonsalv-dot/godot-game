@@ -29,7 +29,7 @@ const STYLE_NOTES: Array[String] = [
 	"Masa casi negra con luz de borde cian/magenta y 'ojos' brillantes. Destaca mucho contra las balas.",
 ]
 
-const Shapes := preload("res://tests/ship_styles/ship_shapes.gd")
+const Shapes := preload("res://entities/ship_art/ship_designs.gd")
 
 ## Ships of the overview and the big row of a single style.
 const SHOWCASE: Array[StringName] = [&"player", &"chaser", &"sniper", &"bulwark", &"fortress"]

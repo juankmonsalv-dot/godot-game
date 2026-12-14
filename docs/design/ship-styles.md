@@ -1,6 +1,8 @@
 # Estilos de arte para las naves (propuesta)
 
-Estado: **por elegir** (Juan). Hasta que elija, el juego sigue con las formas planas actuales.
+Estado: **elegido A · Vector neón** (Juan, 2026-12-14). Ya aplicado en el juego: jugador, los 24 enemigos,
+variantes y los jefes. Código: `game/entities/ship_art/` (`ShipDesigns` = formas, `ShipArt` = dibujo neón
+cacheado, `ShipBody` = nodo para el jugador). Con HDR (NeonGlow) las líneas brillan; sin HDR se ven con su color.
 
 Escena para verlo: `game/tests/ship_styles/ship_styles.tscn` (F6).
 Teclas: `0` todos lado a lado · `1-5` un estilo con 200 enemigos a escala real · `C` catálogo del estilo
@@ -26,6 +28,7 @@ Costes medidos con `--bench` en un CPU de software (llvmpipe), solo como compara
 - **Fantasma**: morro bifurcado, pensada para teletransporte.
 - **Lancero**: aguja larga con anillo, pensada para láser.
 
-## Siguiente paso
-Cuando Juan elija estilo (o mezcla), un hilo de Gameplay pasa el dibujo elegido a `enemy.gd`, el jugador y los
-jefes, reutilizando los diseños de `ship_shapes.gd`.
+## Cómo añadir una nave nueva
+Añade su diseño en `ShipDesigns._build()` con el mismo `id` que su `EnemyData`. Si no tiene diseño propio,
+usa el de su `look` (`ShipDesigns.LOOK_FALLBACK`). Las clases futuras del jugador ya tienen diseño
+(`interceptor`, `gunship`, `phantom`, `lancer`): basta con `ShipBody.design`.

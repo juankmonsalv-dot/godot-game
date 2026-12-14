@@ -4,7 +4,7 @@ extends Node2D
 
 enum Style { LEGACY, NEON, PIXEL, LOW_POLY, SILHOUETTE }
 
-const Shapes := preload("res://tests/ship_styles/ship_shapes.gd")
+const Shapes := preload("res://entities/ship_art/ship_designs.gd")
 
 ## Same numbers as NeonPalette (glow_energy) and NeonGlow on the visual branch.
 const GLOW_ENERGY: float = 1.8
