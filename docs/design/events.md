@@ -21,9 +21,23 @@ Los tres duran todo el piso y se superan sobreviviendo: el piso acaba como siemp
 
 Decisiones mías, por confirmar con Juan: las cifras de arriba, que los meteoros no dañen a enemigos, que el efecto del rayo sea al azar (mitad y mitad) y que el agujero negro mate al instante aunque tengas escudo.
 
+## Objetivos y encuentros
+
+| Evento | Desde el piso | Cómo acaba el piso | Extra si sale bien | Cómo se juega |
+| --- | --- | --- | --- | --- |
+| Defender el núcleo | 3 | Al limpiar la oleada | +15 dinero, +1 objeto en la oferta | Una estación en el centro de la arena (30 + 2 × piso de vida). Los enemigos van a por ella, no a por ti; sus choques y balas le quitan vida. Si cae no mueres: el evento falla, los enemigos se vuelven contra ti y el piso sigue normal. Flecha en el borde si no la ves. |
+| Recolección | 2 | Al llegar a la cuota o a los 60 s | +8 minerales, +1 objeto | Cristales que flotan a 260-750 px de la nave (hasta 6 a la vez, uno cada 1,6 s, duran 9 s y parpadean antes de apagarse). Hay que atrapar 8 (+1 cada 4 pisos) en 60 s mientras los escuadrones del piso no paran de llegar. Si se acaba el tiempo, falla. |
+| Sobrevivir | 3 | A los 60 s | Dinero y minerales ×1,5, +1 objeto | Los escuadrones del piso vuelven a empezar sin fin. No hace falta limpiar: aguanta 60 s. A los 30 s, cada escuadrón tiene un 30 % de venir doble. Al acabar desaparecen los enemigos que queden. |
+| Mercader errante | 3 | Al cruzar la puerta «Seguir viaje» | Nada (la tienda es el premio) | Sin enemigos. El mercader entra desde el borde y pone 3 objetos a la venta: comunes 25, poco comunes 40, raros 65 (+2 por piso). Vuela hacia uno para comprarlo; si no te alcanza, te lo dice. Se va a los 45 s. Si le disparas: dos avisos y al tercero se ofende, cierra la tienda, se va y sus escoltas (2 perseguidores y 1 orbitador) te atacan. Las balas teledirigidas, los drones y la cadena nunca lo eligen como objetivo. |
+| Nave en apuros | 2 | Al limpiar la oleada | 1 carta o 1 objeto (al azar, el HUD dice cuál) | Una nave aliada dañada aparece a 600 px o más. Quédate a menos de 230 px para cargar el remolque (12 s; si te alejas baja despacio) mientras la oleada ataca. Los enemigos y sus balas también la dañan. Falla si la destruyen o si limpias la oleada antes de rescatarla. |
+| Portal inestable | 4 | Al limpiar la grieta o la oleada normal | Dinero y minerales ×2, +1 objeto raro | El piso empieza tranquilo con un portal cerca que colapsa a los 12 s. Si entras: la pantalla se tiñe de morado y llega la oleada del piso con enemigos con ×1,6 de vida, ×1,15 de velocidad y 50 % de escuadrones dobles. Si lo ignoras, oleada normal sin extra. |
+
+Decisiones mías, por confirmar con Juan: todas las cifras; que el mercader no quite la recompensa normal del piso; que la recompensa de la nave en apuros se decida al azar al aparecer; y que limpiar la oleada antes del rescate cuente como fallo.
+
 ## Probar
 - Escena `game/tests/events_sandbox/events_sandbox.tscn` (F6): la partida real con un evento en cada piso. F1 meteoros, F2 tormenta solar, F3 agujero negro, F4 sin evento, F5 limpia la oleada (para ver la recompensa), H repara.
 - Prueba automática: `godot --headless --path game -s res://tests/events/events_test.gd`.
+- Objetivos y encuentros: escena `game/tests/objective_events_sandbox/objective_events_sandbox.tscn` (F6). 1 núcleo, 2 recolección, 3 sobrevivir, 4 mercader, 5 nave en apuros, 6 portal, 0 sin evento, F5 limpia la oleada, H repara, M +100 de dinero. Prueba automática: `godot --headless --path game -s res://tests/events/objective_events_test.gd`.
 
 ## Cambios de cámara y espacio
 Duran todo el piso y acaban con la oleada, como los peligros. Aparecen al azar con el mismo peso que los demás.

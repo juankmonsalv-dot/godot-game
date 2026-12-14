@@ -76,6 +76,11 @@ func get_tempo() -> float:
 	return data.get_tempo(phase)
 
 
+## New target (events can point the boss somewhere else).
+func set_target(target: Node2D) -> void:
+	_target = target
+
+
 func get_target() -> Node2D:
 	return _target if is_instance_valid(_target) else null
 

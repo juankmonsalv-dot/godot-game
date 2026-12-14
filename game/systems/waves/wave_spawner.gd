@@ -140,6 +140,22 @@ func finish_wave() -> void:
 	_check_cleared()
 
 
+## Points every enemy in play at a new target, and the ones still to come.
+## Events use it: enemies go for the core instead of the ship.
+func set_target(target: Node2D) -> void:
+	_target = target
+	for enemy: Enemy in get_active_enemies():
+		enemy.set_target(target)
+	if is_instance_valid(current_boss):
+		current_boss.set_target(target)
+
+
+## True once every squad of the timeline (and the boss) has appeared.
+## With hold_clear, an event checks this plus alive_count to see the field empty.
+func is_timeline_done() -> bool:
+	return is_running and _pending_squads <= 0 and not _boss_pending
+
+
 ## One enemy of the current wave at `spawn_position` (floor multipliers and
 ## item factors apply; it counts towards alive_count). For floor events.
 func spawn_enemy_at(enemy_data: EnemyData, spawn_position: Vector2) -> void:
