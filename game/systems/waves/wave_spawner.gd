@@ -199,6 +199,8 @@ func get_projectile_count() -> int:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	var spawns: Array[WaveSpawn] = current_wave.spawns
+	if timeline_mode == TimelineMode.NONE:
+		spawns = []
 	for i: int in spawns.size():
 		var spawn: WaveSpawn = spawns[i]
 		# Cheap checks first: has_squads() builds an array, keep it off most frames.

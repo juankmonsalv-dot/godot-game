@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://systems/events/hazards/black_hole/black_hole.tscn" id="2_scene"]
+[ext_resource type="Script" path="res://systems/events/event_reward.gd" id="3_reward"]
+
+[sub_resource type="Resource" id="Resource_reward"]
+script = ExtResource("3_reward")
+money = 25
+minerals = 4
+
+[resource]
+script = ExtResource("1_data")
+id = &"black_hole"
+display_name = "Agujero negro"
+description = "Te atrae a ti, a las balas y a los enemigos. Si te traga, se acabó."
+category = 0
+scene = ExtResource("2_scene")
+reward = SubResource("Resource_reward")
+color = Color(0.75, 0.4, 1, 1)
+min_floor = 5
