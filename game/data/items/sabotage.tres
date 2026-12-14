@@ -15,7 +15,6 @@ script = ExtResource("1_item")
 id = &"sabotage"
 display_name = "Sabotaje"
 description = "Los enemigos que disparan tardan el doble en hacer su primer disparo."
-rarity = 0
 color = Color(0.95, 0.6, 0.3, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

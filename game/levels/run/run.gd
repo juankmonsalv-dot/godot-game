@@ -187,24 +187,26 @@ func _offer_items() -> bool:
 	# The floor already advanced: use the stage of the floor that comes next.
 	var stage: int = _get_floor_wave().stage
 	if _beat_boss and _inventory.boss_bonus_items > 0:
-		_grant_bonus_items(_inventory.boss_bonus_items, owned, stage)
+		_grant_bonus_items(_inventory.boss_bonus_items, owned)
 		owned = _inventory.get_owned_ids()
 	if _beat_boss:
-		# Boss reward: one rare item (if any is left) plus the usual choice.
-		choices = item_pool.pick_random(1, _rng, owned, ItemData.Rarity.RARE, stage)
+		# Boss reward: one key/legendary item (if any is left) plus the usual choice.
+		choices = item_pool.pick_boss(1, _rng, owned)
 		for item: ItemData in choices:
 			owned.append(item.id)
 	if _event_reward != null and _event_reward.bonus_items > 0:
 		# Event reward: extra items of at least the reward's rarity when possible.
 		var bonus: Array[ItemData] = item_pool.pick_random(
-				_event_reward.bonus_items, _rng, owned, _event_reward.bonus_item_min_rarity, stage)
+				_event_reward.bonus_items, _rng, owned, _event_reward.bonus_item_min_rarity, stage,
+				_legendaries_left(choices))
 		for item: ItemData in bonus:
 			owned.append(item.id)
 		choices.append_array(bonus)
 	var count: int = items_per_offer + (1 if _beat_boss else 0) - choices.size()
 	if _event_reward != null:
 		count += _event_reward.bonus_items
-	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned, ItemData.Rarity.COMMON, stage))
+	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned, ItemData.Rarity.FILLER,
+			stage, _legendaries_left(choices)))
 	_event_reward = null
 	if choices.is_empty():
 		return false
@@ -213,9 +215,17 @@ func _offer_items() -> bool:
 	return true
 
 
-## Boss loot items: free random items, added straight to the inventory.
-func _grant_bonus_items(count: int, owned: Array[StringName], stage: int) -> void:
-	for item: ItemData in item_pool.pick_random(count, _rng, owned, ItemData.Rarity.COMMON, stage):
+## At most one legendary per item offer: 1 if `choices` has none yet, else 0.
+func _legendaries_left(choices: Array[ItemData]) -> int:
+	for item: ItemData in choices:
+		if item.rarity == ItemData.Rarity.LEGENDARY:
+			return 0
+	return 1
+
+
+## Boss loot items: free key/legendary items, added straight to the inventory.
+func _grant_bonus_items(count: int, owned: Array[StringName]) -> void:
+	for item: ItemData in item_pool.pick_boss(count, _rng, owned, count):
 		_inventory.add_item(item)
 		_hud.show_item_toast(item)
 

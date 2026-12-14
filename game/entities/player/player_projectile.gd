@@ -43,7 +43,7 @@ var _seek: PhysicsShapeQueryParameters2D
 
 
 ## Plain bullet: straight, no pierce, size 1.
-func setup(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float) -> void:
+func setup(start_position: Vector2, direction: Vector2, speed: float, damage: float, lifetime: float) -> void:
 	var stats := ProjectileStats.new()
 	stats.speed = speed
 	stats.damage = damage
@@ -182,7 +182,7 @@ func _spawn_fragments(origin: Vector2, source: RID) -> void:
 	if _scene == null:
 		_scene = load(SCENE_PATH)
 	var shard := ProjectileStats.new()
-	shard.damage = maxi(1, roundi(_stats.damage * _stats.fragment_damage_ratio))
+	shard.damage = maxf(1.0, _stats.damage * _stats.fragment_damage_ratio)
 	shard.speed = _stats.speed * FRAGMENT_SPEED_RATIO
 	shard.lifetime = FRAGMENT_LIFETIME
 	shard.size = FRAGMENT_SIZE

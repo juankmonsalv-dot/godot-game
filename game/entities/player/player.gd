@@ -34,7 +34,7 @@ const ACTION_SHOOT: StringName = &"shoot"
 		hp_changed.emit(hp, max_hp)
 @export var move_speed: float = 320.0
 @export var acceleration: float = 2400.0
-@export var damage: int = 1
+@export var damage: float = 1.0
 ## Shots per second while the shoot button is held.
 @export var attack_speed: float = 4.0
 @export var projectile_speed: float = 900.0
@@ -145,7 +145,7 @@ func get_projectile_stats() -> ProjectileStats:
 		modifier.apply_flat(stats)
 	for modifier: ProjectileModifier in projectile_modifiers:
 		modifier.apply_multipliers(stats)
-	stats.damage = maxi(1, stats.damage)
+	stats.damage = maxf(0.1, stats.damage)
 	stats.count = maxi(1, stats.count)
 	stats.pierce = maxi(0, stats.pierce)
 	stats.fragments = maxi(0, stats.fragments)
@@ -221,7 +221,7 @@ func _update_shooting(delta: float) -> void:
 func _shoot() -> void:
 	var stats: ProjectileStats = get_projectile_stats()
 	if is_shot_charged():
-		stats.damage = maxi(1, roundi(stats.damage * stats.charge_damage_multiplier))
+		stats.damage = stats.damage * stats.charge_damage_multiplier
 		stats.size *= CHARGED_SIZE_MULTIPLIER
 	_idle_time = 0.0
 	var parent: Node = projectile_parent if projectile_parent else get_tree().current_scene

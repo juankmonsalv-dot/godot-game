@@ -50,6 +50,8 @@ var affix: EnemyAffix
 var health: int = 0
 ## Health when it appeared (after the floor's health multiplier).
 var max_health: int = 0
+## Fraction of decimal damage not removed yet (see _whole_damage).
+var _damage_carry: float = 0.0
 var shield: int = 0
 var is_active: bool = false
 ## Enemies that are not CHASE or ORBIT stay inside this rect (global
@@ -151,6 +153,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_contact_damage = maxi(0, _contact_damage + affix.contact_damage_bonus)
 	max_health = maxi(1, ceili(float(data.max_health) * health_scale * affix_health))
 	health = max_health
+	_damage_carry = 0.0
 	shield = data.shield_max
 	_fire_interval = data.fire_interval / affix_fire_rate
 	_base_speed_scale = speed_scale * affix_speed
@@ -211,12 +214,15 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_well_id = GravityField.add_well(global_position, data.pull_strength, data.pull_max, 0.0)
 
 
-func take_damage(amount: int) -> void:
-	if not is_active or amount <= 0 or _is_ghost:
+func take_damage(raw_amount: float) -> void:
+	if not is_active or raw_amount <= 0.0 or _is_ghost:
 		return
 	if data.guard_degrees > 0.0 and _is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
 		queue_redraw()
+		return
+	var amount: int = _whole_damage(raw_amount)
+	if amount <= 0:
 		return
 	if data.shield_max > 0:
 		var absorbed: int = mini(shield, amount)
@@ -949,3 +955,12 @@ func _set_active(value: bool) -> void:
 	if _well_id >= 0:
 		GravityField.remove_well(_well_id)
 		_well_id = -1
+
+
+## Player damage can be decimal (1.25): health stays whole and the fraction
+## carries over to the next hit, so 4 hits of 1.25 remove exactly 5.
+func _whole_damage(raw_amount: float) -> int:
+	_damage_carry += raw_amount
+	var whole: int = floori(_damage_carry + 0.0001)
+	_damage_carry -= float(whole)
+	return whole

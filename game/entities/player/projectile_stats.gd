@@ -7,7 +7,7 @@ extends RefCounted
 ## Hit radius of a bullet with size 1.0.
 const BASE_RADIUS: float = 3.0
 
-var damage: int = 1
+var damage: float = 1.0
 var speed: float = 900.0
 ## Seconds before the bullet disappears (range = speed * lifetime).
 var lifetime: float = 1.2

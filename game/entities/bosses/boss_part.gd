@@ -23,6 +23,8 @@ var is_active: bool = false
 var shielded: bool = false
 ## Own health when the boss tracks one per part (turrets, leech bodies).
 var health: int = 0
+## Fraction of decimal damage not removed yet (see _whole_damage).
+var _damage_carry: float = 0.0
 var color: Color = Color.WHITE
 
 var _flash_left: float = 0.0
@@ -44,12 +46,15 @@ func _init() -> void:
 	set_physics_process(false)
 
 
-func take_damage(amount: int) -> void:
+func take_damage(raw_amount: float) -> void:
 	if not is_active:
 		return
 	_flash_left = FLASH_TIME
 	queue_redraw()
-	if not shielded and amount > 0:
+	if shielded or raw_amount <= 0.0:
+		return
+	var amount: int = _whole_damage(raw_amount)
+	if amount > 0:
 		hit.emit(self, amount)
 
 
@@ -85,3 +90,12 @@ func _on_body_entered(body: Node2D) -> void:
 func _on_body_exited(body: Node2D) -> void:
 	if body == _touching:
 		_touching = null
+
+
+## Player damage can be decimal (1.25): health stays whole and the fraction
+## carries over to the next hit, so 4 hits of 1.25 remove exactly 5.
+func _whole_damage(raw_amount: float) -> int:
+	_damage_carry += raw_amount
+	var whole: int = floori(_damage_carry + 0.0001)
+	_damage_carry -= float(whole)
+	return whole

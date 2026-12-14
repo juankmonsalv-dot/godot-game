@@ -5,7 +5,7 @@ extends Resource
 ## then multiplies, so the order in which modifiers were gained never matters.
 
 @export_group("Added")
-@export var damage_flat: int = 0
+@export var damage_flat: float = 0.0
 ## Extra enemies each bullet goes through.
 @export var extra_pierce: int = 0
 ## Extra bullets per shot.
@@ -49,7 +49,7 @@ func apply_flat(stats: ProjectileStats) -> void:
 
 
 func apply_multipliers(stats: ProjectileStats) -> void:
-	stats.damage = roundi(stats.damage * damage_multiplier)
+	stats.damage *= damage_multiplier
 	stats.speed *= speed_multiplier
 	stats.lifetime *= lifetime_multiplier
 	stats.size *= size_multiplier
