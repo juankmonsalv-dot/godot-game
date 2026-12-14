@@ -123,10 +123,10 @@ func _test_data() -> void:
 func _test_rare_items() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var rare: Array[ItemData] = ITEM_POOL.pick_random(10, rng, [], ItemData.Rarity.RARE)
+	var rare: Array[ItemData] = ITEM_POOL.pick_random(10, rng, [], ItemData.Rarity.KEY)
 	var only_rare: bool = not rare.is_empty()
 	for item: ItemData in rare:
-		only_rare = only_rare and item.rarity == ItemData.Rarity.RARE
+		only_rare = only_rare and item.rarity == ItemData.Rarity.KEY
 	_check(only_rare, "boss reward can ask for rare items only (%d found)" % rare.size())
 
 

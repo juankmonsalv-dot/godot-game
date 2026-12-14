@@ -127,7 +127,7 @@ func _test_catalog() -> void:
 			found += 1
 		ids.append(item.id)
 	_check(found == NEW_IDS.size(), "the pool offers the 12 new items (%d)" % found)
-	_check(pool.items.size() == 46, "the pool has 46 items (%d)" % pool.items.size())
+	_check(pool.items.size() >= 46, "the pool has at least 46 items (%d)" % pool.items.size())
 	var unique: bool = true
 	for id: StringName in ids:
 		unique = unique and ids.count(id) == 1

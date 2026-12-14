@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="Proj_1"]
+script = ExtResource("3_proj")
+crit_chance = 0.1
+
+[resource]
+script = ExtResource("1_item")
+id = &"crit_module"
+display_name = "Módulo crítico"
+description = "10 % de probabilidad de golpe crítico (×2 de daño)."
+rarity = 1
+color = Color(1.0, 0.3, 0.3, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("Proj_1")])
+effects = Array[ExtResource("4_effect")]([])

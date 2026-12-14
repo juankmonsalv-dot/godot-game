@@ -67,8 +67,8 @@ func leave(exit_point: Vector2) -> void:
 	state = State.LEAVING
 
 
-func take_damage(amount: int) -> void:
-	if amount <= 0 or is_offended or state == State.GONE or _grace_left > 0.0:
+func take_damage(amount: float) -> void:
+	if amount <= 0.0 or is_offended or state == State.GONE or _grace_left > 0.0:
 		return
 	_grace_left = HIT_GRACE
 	_flash = FLASH_TIME

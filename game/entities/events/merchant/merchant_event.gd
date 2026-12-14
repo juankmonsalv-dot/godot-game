@@ -11,8 +11,8 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 const SHOP_PICKUP_SCENE: PackedScene = preload("res://entities/events/merchant/shop_pickup.tscn")
 
 @export var items_for_sale: int = 3
-## Price by rarity (COMMON, UNCOMMON, RARE), plus price_per_floor × floor.
-@export var prices: PackedInt32Array = PackedInt32Array([25, 40, 65])
+## Price by rarity (FILLER, UPGRADE, KEY, LEGENDARY), plus price_per_floor × floor.
+@export var prices: PackedInt32Array = PackedInt32Array([30, 60, 120, 220])
 @export var price_per_floor: int = 2
 ## Seconds the merchant stays before leaving on its own.
 @export var stay_time: float = 45.0
@@ -80,7 +80,8 @@ func _open_shop() -> void:
 	var owned: Array[StringName] = []
 	if context.inventory != null:
 		owned = context.inventory.get_owned_ids()
-	var items: Array[ItemData] = context.item_pool.pick_random(items_for_sale, context.rng, owned)
+	var items: Array[ItemData] = context.item_pool.pick_random(items_for_sale, context.rng, owned,
+			ItemData.Rarity.FILLER, context.wave.stage if context.wave != null else 0)
 	var spacing: float = 260.0
 	var start: Vector2 = merchant.global_position + Vector2(-spacing * float(items.size() - 1) * 0.5, 130.0)
 	for i: int in items.size():

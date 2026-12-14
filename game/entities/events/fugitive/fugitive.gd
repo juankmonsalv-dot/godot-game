@@ -33,6 +33,8 @@ const JUMP_TIME: float = 0.6
 @export var color: Color = Color(1.0, 0.85, 0.2)
 
 var health: int = 0
+## Fraction of decimal damage not removed yet (see _whole_damage).
+var _damage_carry: float = 0.0
 var time_left: float = 0.0
 var is_running: bool = false
 ## Play area it must stay in (global). Empty = no limit.
@@ -75,10 +77,10 @@ func start(target: Node2D, start_position: Vector2, play_bounds: Rect2) -> void:
 	health_changed.emit(health, max_health)
 
 
-func take_damage(amount: int) -> void:
-	if not is_running or amount <= 0:
+func take_damage(raw_amount: float) -> void:
+	if not is_running or raw_amount <= 0.0:
 		return
-	health = maxi(0, health - amount)
+	health = maxi(0, health - _whole_damage(raw_amount))
 	_flash_left = HIT_FLASH_TIME
 	health_changed.emit(health, max_health)
 	if health == 0:
@@ -179,3 +181,12 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, r * 1.8, -PI * 0.5, -PI * 0.5 + TAU * clampf(time_left / escape_time, 0.0, 1.0),
 			32, Color(color, 0.5), 2.0)
 	draw_set_transform(Vector2.ZERO)
+
+
+## Player damage can be decimal (1.25): health stays whole and the fraction
+## carries over to the next hit, so 4 hits of 1.25 remove exactly 5.
+func _whole_damage(raw_amount: float) -> int:
+	_damage_carry += raw_amount
+	var whole: int = floori(_damage_carry + 0.0001)
+	_damage_carry -= float(whole)
+	return whole
