@@ -17,7 +17,6 @@ id = &"phase_drive"
 display_name = "Fase"
 description = "Después de recibir daño eres intangible durante 1 s (en vez de 0,5 s)."
 rarity = 0
-max_stacks = 2
 color = Color(0.7, 0.7, 1.0, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([SubResource("StatModifier_1")])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

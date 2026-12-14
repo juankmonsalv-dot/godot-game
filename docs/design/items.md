@@ -79,11 +79,13 @@ Estos objetos tienen lógica propia (no solo cambian stats o balas): usan `ItemD
 - La nave tiene `damage_filters` (`func(amount) -> int`) que `take_damage` aplica antes de restar vida, y la señal `damage_blocked(amount)`. `CardHand` tiene `add_energy(amount)`.
 - Prueba manual: `game/tests/defense_sandbox/defense_sandbox.tscn` (F6). Prueba automática: `tests/items/defense_items_test.gd`.
 
-## Objetos acumulables (issue #34)
-- Los objetos ya no son únicos por run: puedes recoger el mismo varias veces y cada copia se aplica otra vez (dos «Gatillo fino» = +25 % y luego otro +25 %).
-- `ItemData.max_stacks` pone un tope (0 = sin tope). Tope 1: láser continuo, misiles en órbita, carga, disparo trasero, última chispa, imán de chatarra, arranque en caliente, cañón de cristal, eco, pacto de sangre, cazarrecompensas, miedo, modo frenesí y apuesta. Fase: tope 2.
-- Las ofertas (fin de piso, jefe, evento y mercader) excluyen solo los objetos que llegaron a su tope (`ItemInventory.get_maxed_ids()`); en una misma oferta no se repite un objeto.
-- El HUD muestra los repetidos una vez con su cuenta: «Gatillo fino ×2».
+## Sinergias entre objetos
+- Cada objeto se tiene una sola vez por run (no se repite en las ofertas). Lo que se «apila» son sus efectos: los objetos se combinan entre sí.
+- Láser continuo + Doble cañón / Prisma divisor / Disparo trasero: un rayo por cada bala de la ráfaga.
+- Láser + Rebote (issue #34): el rayo se refleja en las paredes tantas veces como rebotarían las balas.
+- Láser + Cadena eléctrica con 2 o más rayos (issue #34): arcos eléctricos unen las puntas de los rayos (y cierran la figura con 3 o más) y queman lo que los cruza con el daño de la cadena. Además, cada rayo sigue soltando su arco desde el enemigo más cercano.
+- Descarga + Pacto de sangre: la onda usa el coste original de la carta, así que no pierde fuerza.
+- Fundición + Imán de chatarra / Cazarrecompensas / Apuesta: más chatarra = más energía para las cartas.
 
 ## Objetos nuevos: cartas, chatarra, jefes y eventos (issue #34)
 

@@ -15,7 +15,6 @@ id = &"hot_start"
 display_name = "Arranque en caliente"
 description = "Empiezas cada piso con la energía llena."
 rarity = 0
-max_stacks = 1
 color = Color(1.0, 0.55, 0.3, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

@@ -182,11 +182,11 @@ func _on_reward_claimed(card: CardData, money: int, minerals: int) -> void:
 func _offer_items() -> bool:
 	if item_pool == null or items_per_offer <= 0:
 		return false
-	var owned: Array[StringName] = _inventory.get_maxed_ids()
+	var owned: Array[StringName] = _inventory.get_owned_ids()
 	var choices: Array[ItemData] = []
 	if _beat_boss and _inventory.boss_bonus_items > 0:
 		_grant_bonus_items(_inventory.boss_bonus_items, owned)
-		owned = _inventory.get_maxed_ids()
+		owned = _inventory.get_owned_ids()
 	if _beat_boss:
 		# Boss reward: one rare item (if any is left) plus the usual choice.
 		choices = item_pool.pick_random(1, _rng, owned, ItemData.Rarity.RARE)

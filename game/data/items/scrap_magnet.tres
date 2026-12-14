@@ -15,7 +15,6 @@ id = &"scrap_magnet"
 display_name = "Imán de chatarra"
 description = "La chatarra que sueltan los enemigos vuela sola hacia ti."
 rarity = 0
-max_stacks = 1
 color = Color(1.0, 0.8, 0.3, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

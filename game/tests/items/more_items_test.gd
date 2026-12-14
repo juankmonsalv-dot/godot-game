@@ -1,6 +1,6 @@
 extends SceneTree
 ## Automatic checks for the issue #34 items (cards, scrap, bosses, events,
-## defense) and stackable items.
+## defense). Items are unique per run.
 ## Run: godot --headless --path game -s res://tests/items/more_items_test.gd
 ## Exits with code 1 if any check fails.
 
@@ -30,7 +30,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_test_catalog()
-	_test_stacking()
+	_test_unique_items()
 	_test_card_items()
 	await _test_scrap_items()
 	_test_boss_items()
@@ -134,28 +134,17 @@ func _test_catalog() -> void:
 	_check(unique, "every item id is unique")
 
 
-func _test_stacking() -> void:
+func _test_unique_items() -> void:
 	var s: Setup = _setup()
-	var hair: ItemData = _item("hair_trigger")
-	var speed: float = s.player.attack_speed
-	s.inventory.add_item(hair)
-	s.inventory.add_item(hair)
-	_check(s.inventory.count_item(&"hair_trigger") == 2, "items stack: two copies held")
-	_check(is_equal_approx(s.player.attack_speed, speed * 1.25 * 1.25), "each copy applies again")
-	_check(s.inventory.get_owned_ids() == [&"hair_trigger"], "owned ids list each item once")
-	_check(s.inventory.get_maxed_ids().is_empty(), "an item without max_stacks is never maxed")
-	s.inventory.add_item(_item("glass_cannon"))
-	_check(s.inventory.get_maxed_ids() == [&"glass_cannon"], "max_stacks 1: maxed after one copy")
+	s.inventory.add_item(_item("hair_trigger"))
 	var pool: ItemPool = load(ITEMS_DIR + "item_pool.tres") as ItemPool
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	var offered_maxed: bool = false
-	var offered_stack: bool = false
+	var repeated: bool = false
 	for i: int in 200:
-		for item: ItemData in pool.pick_random(3, rng, s.inventory.get_maxed_ids()):
-			offered_maxed = offered_maxed or item.id == &"glass_cannon"
-			offered_stack = offered_stack or item.id == &"hair_trigger"
-	_check(not offered_maxed and offered_stack, "offers skip maxed items but repeat stackable ones")
+		for item: ItemData in pool.pick_random(3, rng, s.inventory.get_owned_ids()):
+			repeated = repeated or item.id == &"hair_trigger"
+	_check(not repeated, "an item the ship has is never offered again")
 	_teardown(s)
 
 

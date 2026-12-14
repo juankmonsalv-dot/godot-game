@@ -11,7 +11,6 @@ id = &"beam_emitter"
 display_name = "Láser continuo"
 description = "Cambias las balas por un rayo que quema a todos los enemigos que toca mientras disparas. Atraviesa enemigos, se para en las paredes."
 rarity = 2
-max_stacks = 1
 color = Color(1.0, 0.3, 0.55, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

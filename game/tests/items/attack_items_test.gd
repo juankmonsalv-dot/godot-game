@@ -16,6 +16,7 @@ const CAPACITOR: ItemData = preload("res://data/items/capacitor.tres")
 const ARC_COIL: ItemData = preload("res://data/items/arc_coil.tres")
 const BEAM_EMITTER: ItemData = preload("res://data/items/beam_emitter.tres")
 const ORBIT_MISSILES: ItemData = preload("res://data/items/orbit_missiles.tres")
+const SPLIT_PRISM: ItemData = preload("res://data/items/split_prism.tres")
 
 var _failures: int = 0
 
@@ -30,6 +31,7 @@ func _run() -> void:
 	await _test_charge()
 	await _test_chain()
 	await _test_laser()
+	await _test_laser_synergies()
 	await _test_drones()
 	await _test_crowd_timing()
 	print("Attack items: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
@@ -229,6 +231,49 @@ func _test_laser() -> void:
 	_check(not beyond_wall.get_meta(&"killed"), "the beam stops at the wall")
 	_check(beam != null and not beam.is_firing(), "releasing the button turns the beam off")
 	world.free()
+
+
+## Laser + Rebote reflects off walls; laser + split shot + electric arc links
+## the beam tips with arcs that burn what crosses them.
+func _test_laser_synergies() -> void:
+	var world: Node2D = _new_world()
+	var arena := Arena.new()
+	arena.size = Vector2(1000.0, 600.0)
+	world.add_child(arena)
+	var player: Player = _add_player(world, [BEAM_EMITTER, RICOCHET])
+	await _frames(1)
+	var beam: LaserBeam = _find_beam(player)
+	Input.action_press(&"shoot")
+	await _frames(2)
+	_check(beam != null and beam._beams.size() >= 4, "Láser + Rebote: the beam reflects off the wall (%d segments)" % (beam._beams.size() / 2))
+	Input.action_release(&"shoot")
+	await _frames(1)
+	world.free()
+
+	world = _new_world()
+	player = _add_player(world, [BEAM_EMITTER, SPLIT_PRISM, ARC_COIL])
+	await _frames(1)
+	beam = _find_beam(player)
+	Input.action_press(&"shoot")
+	await _frames(2)
+	var has_arcs: bool = beam != null and beam._arcs.size() >= 2
+	_check(has_arcs, "Láser + Prisma + Cadena: arcs link the beam tips")
+	if has_arcs:
+		# An enemy on the arc between two tips, off every beam.
+		var between: Enemy = _add_enemy(world, beam._arcs[0].lerp(beam._arcs[1], 0.5))
+		# Ticks come attack_speed times per second: wait for a few.
+		await _frames(40)
+		_check(between.get_meta(&"killed"), "the arc burns an enemy between two beams")
+	Input.action_release(&"shoot")
+	await _frames(1)
+	world.free()
+
+
+func _find_beam(player: Player) -> LaserBeam:
+	for child: Node in player.get_children():
+		if child is LaserBeam:
+			return child
+	return null
 
 
 func _test_drones() -> void:

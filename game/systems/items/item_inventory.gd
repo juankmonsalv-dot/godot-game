@@ -47,36 +47,8 @@ func has_item(id: StringName) -> bool:
 	return false
 
 
-## The first copy held of the item, or null.
-func get_item(id: StringName) -> ItemData:
-	for item: ItemData in items:
-		if item.id == id:
-			return item
-	return null
-
-
-## Copies of the item the player holds.
-func count_item(id: StringName) -> int:
-	var count: int = 0
-	for item: ItemData in items:
-		if item.id == id:
-			count += 1
-	return count
-
-
-## Ids that cannot be offered again: items at their max_stacks.
-func get_maxed_ids() -> Array[StringName]:
-	var ids: Array[StringName] = []
-	for item: ItemData in items:
-		if item.max_stacks > 0 and not ids.has(item.id) and count_item(item.id) >= item.max_stacks:
-			ids.append(item.id)
-	return ids
-
-
-## Every id held at least once (no repeats).
 func get_owned_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []
 	for item: ItemData in items:
-		if not ids.has(item.id):
-			ids.append(item.id)
+		ids.append(item.id)
 	return ids

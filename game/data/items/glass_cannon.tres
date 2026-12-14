@@ -20,7 +20,6 @@ id = &"glass_cannon"
 display_name = "Cañón de cristal"
 description = "Tus balas hacen el doble de daño, pero pierdes la mitad de tu vida máxima."
 rarity = 2
-max_stacks = 1
 color = Color(0.75, 0.95, 1.0, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([SubResource("StatModifier_1")])
 projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("ProjectileModifier_1")])

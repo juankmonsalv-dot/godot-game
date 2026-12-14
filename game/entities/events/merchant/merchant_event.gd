@@ -79,7 +79,7 @@ func _open_shop() -> void:
 		return
 	var owned: Array[StringName] = []
 	if context.inventory != null:
-		owned = context.inventory.get_maxed_ids()
+		owned = context.inventory.get_owned_ids()
 	var items: Array[ItemData] = context.item_pool.pick_random(items_for_sale, context.rng, owned)
 	var spacing: float = 260.0
 	var start: Vector2 = merchant.global_position + Vector2(-spacing * float(items.size() - 1) * 0.5, 130.0)

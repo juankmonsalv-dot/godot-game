@@ -135,12 +135,9 @@ func _on_stats_changed() -> void:
 
 
 func _on_items_changed() -> void:
-	# Stacked items show once with their count: "Gatillo fino ×2".
 	var names: PackedStringArray = PackedStringArray()
-	for id: StringName in _inventory.get_owned_ids():
-		var count: int = _inventory.count_item(id)
-		var item: ItemData = _inventory.get_item(id)
-		names.append(item.display_name if count == 1 else "%s ×%d" % [item.display_name, count])
+	for item: ItemData in _inventory.items:
+		names.append(item.display_name)
 	_items_label.text = "Objetos: " + ", ".join(names) if not names.is_empty() else ""
 
 
