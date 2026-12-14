@@ -24,3 +24,26 @@ Decisiones mías, por confirmar con Juan: las cifras de arriba, que los meteoros
 ## Probar
 - Escena `game/tests/events_sandbox/events_sandbox.tscn` (F6): la partida real con un evento en cada piso. F1 meteoros, F2 tormenta solar, F3 agujero negro, F4 sin evento, F5 limpia la oleada (para ver la recompensa), H repara.
 - Prueba automática: `godot --headless --path game -s res://tests/events/events_test.gd`.
+
+## Cambios de cámara y espacio
+Duran todo el piso y acaban con la oleada, como los peligros. Aparecen al azar con el mismo peso que los demás.
+
+| Evento | Desde el piso | Extra | Cómo se juega |
+| --- | --- | --- | --- |
+| Persecución | 3 | +20 dinero, +2 minerales | La arena desaparece y la pantalla avanza sola a 150 px/s en una dirección al azar (derecha, izquierda, arriba o abajo). La nave se mueve libre dentro de la pantalla, pero el borde de atrás la empuja y no puede adelantarse. Los escuadrones aparecen por delante; las torretas y los que embisten se quedan dentro de la pantalla. Al acabar, la arena vuelve centrada donde esté la nave. |
+| Campo de asteroides | 2 | +10 dinero, +2 minerales | Unas 23 rocas fijas (4 por millón de px², de 40 a 110 px de radio) repartidas por la arena, con un hueco de 320 px alrededor de la nave al empezar. Paran todas las balas: las tuyas, las enemigas, el láser y los rebotes. La nave choca con ellas. Los enemigos pasan por encima (igual que con las paredes de la arena). |
+| Tormenta de iones | 4 | +25 dinero, +3 minerales | Todo se oscurece menos un círculo de 260 px alrededor de la nave, que a veces parpadea y se encoge. Las balas enemigas brillan por encima de la oscuridad, y donde un enemigo dispara se ilumina un momento. El HUD dice «Radar sin señal». |
+
+## Objetivos
+| Evento | Desde el piso | Extra | Cómo se juega |
+| --- | --- | --- | --- |
+| Cazar al fugitivo | 3 | +40 dinero, +6 minerales, +1 objeto | La arena crece a 4000 × 4000 para ese piso. Una nave dorada aparece a 1100 px y huye (255 px/s; la tuya va a 320). Si te acercas a menos de 330 px, acelera a 560 px/s durante 0,7 s (cada 2,6 s). Si la pierdes de vista (más de 1100 px), se relaja y deriva. Tiene 25 de vida y 35 s para saltar; un anillo alrededor y el HUD marcan el tiempo. Una flecha en el borde de la pantalla dice dónde está. Si la destruyes suelta 10 de chatarra y ganas el extra; si salta, no. La oleada sigue normal y el piso acaba al limpiarla. |
+
+Decisiones mías, por confirmar con Juan: las cifras de arriba, que la persecución no tenga paredes (la pantalla es la pared), que los enemigos atraviesen las rocas y que el fugitivo no dispare.
+
+## Cámara
+La cámara ya no es hija de la nave (`RunCamera`): la sigue con suavizado y se adelanta un poco hacia donde apunta el ratón (20 % de la distancia, máximo 220 px), así se ve más de lo que tienes delante.
+
+## Probar cámara y exploración
+- Escena `game/tests/exploration_sandbox/exploration_sandbox.tscn` (F6): la partida real con 50 de casco y un evento en cada piso. 1 persecución, 2 asteroides, 3 tormenta de iones, 4 fugitivo (reinicia la partida).
+- Prueba automática: `godot --headless --path game -s res://tests/events/exploration_events_test.gd`.
