@@ -1,0 +1,198 @@
+extends SceneTree
+## Audio: buses, sound bank, voice limits, volumes from Settings, music and
+## the hooks inside a real run (shots, floor start, enemy deaths).
+## Exits with code 1 if something breaks.
+## Run: godot --headless --path game -s res://tests/audio/audio_test.gd
+
+const MAX_FRAMES: int = 4000
+
+var _frames: int = 0
+var _step: int = 0
+var _wait: int = 0
+var _audio: Node
+
+
+func _initialize() -> void:
+	Engine.time_scale = 4.0
+
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	if _frames > MAX_FRAMES:
+		return _fail("timed out at step %d" % _step)
+	if _wait > 0:
+		_wait -= 1
+		return false
+	match _step:
+		0:
+			_audio = root.get_node_or_null(^"Audio")
+			if _audio == null:
+				return _fail("no Audio autoload")
+			var error: String = _check_static()
+			if not error.is_empty():
+				return _fail(error)
+			change_scene_to_file("res://levels/run/run.tscn")
+			_wait = 10
+		1:
+			var scene: Node = current_scene
+			if scene == null or scene.name != "Run":
+				return false
+			Input.action_press(&"shoot")
+			_wait = 120
+		2:
+			Input.action_release(&"shoot")
+			var counts: Dictionary = _audio.get(&"play_counts")
+			for id: StringName in [&"shot", &"floor_start"]:
+				if int(counts.get(id, 0)) == 0:
+					return _fail("'%s' never played in a run" % id)
+			if not String(_audio.get(&"current_music")).begins_with("music_stage"):
+				return _fail("run did not start stage music (%s)" % _audio.get(&"current_music"))
+			var spawner: WaveSpawner = current_scene.find_child("WaveSpawner", true, false) as WaveSpawner
+			if spawner == null:
+				return _fail("no WaveSpawner in run")
+			if spawner.get_active_enemies().is_empty():
+				return false  # Wait for the first squad.
+			spawner.damage_all_enemies(9999, false, true)
+			_wait = 5
+		3:
+			var counts: Dictionary = _audio.get(&"play_counts")
+			var deaths: int = 0
+			for id: StringName in counts:
+				if String(id).begins_with("enemy_death"):
+					deaths += int(counts[id])
+			if deaths == 0:
+				return _fail("enemy deaths made no sound")
+			if int(_audio.call(&"get_active_voice_count")) > int(_audio.call(&"get_voice_capacity")):
+				return _fail("more voices than the pool")
+			print("audio_test: OK (%d plays, %d dropped, %d stolen)" % [_sum(counts), _audio.get(&"dropped_count"), _audio.get(&"stolen_count")])
+			quit(0)
+			return true
+	_step += 1
+	return false
+
+
+func _check_static() -> String:
+	for bus_name: String in ["Music", "SFX", "UI"]:
+		if AudioServer.get_bus_index(bus_name) < 0:
+			return "missing bus %s" % bus_name
+	var bank: SoundBank = _audio.get(&"bank")
+	if bank == null or bank.sounds.size() < 40:
+		return "sound bank missing or too small"
+	var ids: Dictionary = {}
+	for sound: SoundData in bank.sounds:
+		if sound.streams.is_empty():
+			return "sound '%s' has no files" % sound.id
+		for stream: AudioStream in sound.streams:
+			if stream == null:
+				return "sound '%s' has a missing file" % sound.id
+		if ids.has(sound.id):
+			return "sound id '%s' repeated" % sound.id
+		ids[sound.id] = true
+		if not [&"Music", &"SFX", &"UI"].has(sound.bus):
+			return "sound '%s' on unknown bus %s" % [sound.id, sound.bus]
+	for needed: StringName in [&"shot", &"laser_loop", &"chain_zap", &"drone_shot", &"hit", &"enemy_death",
+			&"boss_roar", &"card_play", &"item_pickup", &"ui_click", &"music_menu", &"music_stage1",
+			&"music_stage2", &"music_stage3", &"music_boss"]:
+		if not ids.has(needed):
+			return "bank lacks '%s'" % needed
+	# Every enemy, boss, card, event and decision has its own sound.
+	var coverage: Array[String] = [
+		"res://data/enemies|enemy_death_", "res://data/bosses|boss_roar_", "res://data/bosses|boss_death_",
+		"res://data/events|event_start_", "res://data/decisions|decision_open_",
+	]
+	for entry: String in coverage:
+		var parts: PackedStringArray = entry.split("|")
+		for id: StringName in _ids_in(parts[0]):
+			if not ids.has(StringName(parts[1] + id)):
+				return "bank lacks '%s%s'" % [parts[1], id]
+	for card_id: StringName in _ids_in("res://data/cards"):
+		if not ids.has(StringName("card_play_" + card_id)):
+			return "bank lacks 'card_play_%s'" % card_id
+	for rarity: int in range(1, 5):
+		if not ids.has(StringName("item_pickup_r%d" % rarity)):
+			return "bank lacks 'item_pickup_r%d'" % rarity
+	# Per-sound voice limit: never more than max_voices copies at once.
+	var probe := SoundData.new()
+	probe.id = &"test_probe"
+	probe.streams = [bank.sounds[0].streams[0]]
+	probe.max_voices = 3
+	probe.min_interval = 0.0
+	probe.positional = true
+	_audio.call(&"register_sound", probe)
+	for i: int in 50:
+		_audio.call(&"play_at", &"test_probe", Vector2(i, 0))
+	var same: int = 0
+	for child: Node in _audio.get_children():
+		if child is AudioStreamPlayer2D and child.playing and child.stream == probe.streams[0]:
+			same += 1
+	if same > 3:
+		return "max_voices ignored (%d copies)" % same
+	# Flood: 2000 plays of every effect in one frame never exceed the pool.
+	for i: int in 2000:
+		var sound: SoundData = bank.sounds[i % bank.sounds.size()]
+		if not sound.loop:
+			_audio.call(&"play_at", sound.id, Vector2(i, i))
+	if int(_audio.call(&"get_active_voice_count")) > int(_audio.call(&"get_voice_capacity")):
+		return "voice pool overflow"
+	if int(_audio.get(&"dropped_count")) == 0:
+		return "min_interval never dropped a flooded sound"
+	_audio.call(&"stop_effects")
+	# Resolve variants.
+	if _audio.call(&"resolve", &"enemy_death", &"no_such_enemy") != &"enemy_death":
+		return "resolve should fall back to the base id"
+	# Settings volumes reach the buses.
+	var settings: Node = root.get_node(^"Settings")
+	settings.call(&"set_music_volume", 0.5)
+	settings.call(&"set_sfx_volume", 0.25)
+	if absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")) - linear_to_db(0.5)) > 0.01:
+		return "music volume not applied"
+	if absf(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("UI")) - linear_to_db(0.25)) > 0.01:
+		return "effects volume not applied to UI"
+	settings.call(&"set_music_volume", 0.0)
+	if not AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")):
+		return "music at 0 is not muted"
+	settings.call(&"load_settings")
+	settings.call(&"apply_volumes")
+	# Music and loops.
+	_audio.call(&"play_music", &"music_stage2", 0.0)
+	if _audio.get(&"current_music") != &"music_stage2":
+		return "play_music did not switch"
+	_audio.call(&"stop_music", 0.0)
+	var owner := Node.new()
+	_audio.call(&"start_loop", &"laser_loop", owner)
+	if not _audio.call(&"is_loop_playing", owner):
+		return "loop did not start"
+	_audio.call(&"stop_loop", owner, 0.0)
+	if int(_audio.call(&"get_loop_count")) != 0:
+		return "loop did not stop"
+	owner.free()
+	return ""
+
+
+## Ids of the resources in a folder that have one (pools and lists have none).
+func _ids_in(folder: String) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for file: String in DirAccess.get_files_at(folder):
+		if not file.ends_with(".tres"):
+			continue
+		var resource: Resource = load(folder.path_join(file))
+		if resource == null or not (&"id" in resource):
+			continue
+		var id: StringName = resource.get(&"id")
+		if id != &"" and not result.has(id):
+			result.append(id)
+	return result
+
+
+func _sum(counts: Dictionary) -> int:
+	var total: int = 0
+	for id: StringName in counts:
+		total += int(counts[id])
+	return total
+
+
+func _fail(message: String) -> bool:
+	push_error("audio_test: " + message)
+	print("audio_test: FAIL " + message)
+	quit(1)
+	return true
