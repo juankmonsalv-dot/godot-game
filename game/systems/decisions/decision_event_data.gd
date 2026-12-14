@@ -10,6 +10,9 @@ extends Resource
 ## Title and frame color (neon).
 @export var color: Color = Color(1.0, 0.3, 0.9)
 @export var choices: Array[DecisionChoice] = []
+## Animated scene shown behind the text (root extends DecisionIllustration,
+## see ui/menus/decision/illustrations/). Empty: a generic placeholder.
+@export var illustration: PackedScene
 
 @export_group("When it appears")
 ## Floor about to start (the event shows right before it).

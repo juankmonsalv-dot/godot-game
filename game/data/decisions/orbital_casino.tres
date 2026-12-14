@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="DecisionEventData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
 [ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
 [ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
 [ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
 [ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/orbital_casino/orbital_casino_illustration.tscn" id="art"]
 
 [sub_resource type="Resource" id="outcome_1"]
 script = ExtResource("outcome")
@@ -67,5 +68,6 @@ text = "Un anillo de luces rosas gira alrededor de un asteroide hueco. Un crupie
 «La casa siempre... bueno, casi siempre gana.»"
 color = Color(1.0, 0.4, 0.75, 1)
 choices = Array[ExtResource("choice")]([SubResource("choice_3"), SubResource("choice_6"), SubResource("choice_8")])
+illustration = ExtResource("art")
 min_floor = 2
 weight = 1.0

@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="DecisionEventData" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
 [ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
 [ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
 [ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
 [ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/rogue_ai/rogue_ai_illustration.tscn" id="art"]
 
 [sub_resource type="Resource" id="stat_1"]
 script = ExtResource("stat")
@@ -69,5 +70,6 @@ text = "Tu ordenador de a bordo recibe un mensaje cifrado: una IA fugitiva pide 
 «Puedo enseñarte trucos. Solo necesito un poco de espacio... y de energía.»"
 color = Color(0.3, 0.7, 1.0, 1)
 choices = Array[ExtResource("choice")]([SubResource("choice_4"), SubResource("choice_6"), SubResource("choice_8")])
+illustration = ExtResource("art")
 min_floor = 2
 weight = 1.0
