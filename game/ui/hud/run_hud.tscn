@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/run_hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://ui/cards/card_view.tscn" id="2_card"]
 [ext_resource type="PackedScene" path="res://ui/hud/boss_bar.tscn" id="3_boss_bar"]
+[ext_resource type="Script" path="res://ui/hud/item_strip.gd" id="4_item_strip"]
+[ext_resource type="Script" path="res://ui/hud/item_badge.gd" id="5_item_badge"]
 
 [node name="RunHud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -31,16 +33,13 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
 
-[node name="ItemsLabel" type="RichTextLabel" parent="Margin/Layout"]
+[node name="ItemStrip" type="Control" parent="Margin/Layout"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(900, 0)
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 mouse_filter = 2
-theme_override_font_sizes/normal_font_size = 15
-bbcode_enabled = true
-fit_content = true
-scroll_active = false
+script = ExtResource("4_item_strip")
 
 [node name="HelpLabel" type="Label" parent="Margin/Layout"]
 layout_mode = 2
@@ -125,6 +124,20 @@ theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="ItemToastIcon" type="Control" parent="ItemToast"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -32.0
+offset_top = -84.0
+offset_right = 32.0
+offset_bottom = -20.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("5_item_badge")
+icon_size = 22.0
 
 [node name="GameOver" type="ColorRect" parent="."]
 unique_name_in_owner = true

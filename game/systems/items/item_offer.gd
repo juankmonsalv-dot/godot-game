@@ -1,14 +1,15 @@
 class_name ItemOffer
 extends Node2D
 ## Places a row of item pickups in the arena. The ship flies into one to take
-## it; the others vanish. Spawned pickups are children of this node.
+## it; the others switch off and vanish. Spawned pickups are children of this
+## node (leaving ones finish their animation, then free themselves).
 
 signal item_chosen(item: ItemData)
 
 const PICKUP_SCENE: PackedScene = preload("res://entities/items/item_pickup.tscn")
 
 ## Distance between neighbouring pickups.
-@export var spacing: float = 180.0
+@export var spacing: float = 240.0
 ## Where the row appears, relative to the position passed to offer().
 @export var offset: Vector2 = Vector2(0.0, -260.0)
 ## Pickups are kept inside this rectangle (global coordinates). Empty = anywhere.
@@ -36,16 +37,16 @@ func get_pickups() -> Array[ItemPickup]:
 	var pickups: Array[ItemPickup] = []
 	for child: Node in get_children():
 		var pickup: ItemPickup = child as ItemPickup
-		if pickup != null and not pickup.is_queued_for_deletion():
+		if pickup != null and not pickup.is_queued_for_deletion() and not pickup.is_leaving():
 			pickups.append(pickup)
 	return pickups
 
 
-## Removes every pickup without choosing.
+## Removes every pickup without choosing (they switch off and vanish).
 func clear() -> void:
 	is_open = false
 	for pickup: ItemPickup in get_pickups():
-		pickup.queue_free()
+		pickup.dismiss()
 
 
 func _on_collected(pickup: ItemPickup) -> void:
