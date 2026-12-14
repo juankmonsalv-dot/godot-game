@@ -72,6 +72,7 @@ func apply_damage(amount: int) -> void:
 			return
 	health = maxi(0, health - amount)
 	health_changed.emit(health, max_health)
+	NeonFx.damage_number(self, amount)
 	var new_phase: int = data.get_phase_for(health, max_health)
 	while phase < new_phase and health > 0:
 		phase += 1

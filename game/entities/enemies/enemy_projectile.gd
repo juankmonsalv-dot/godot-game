@@ -74,8 +74,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, RADIUS, _color)
-	draw_circle(Vector2.ZERO, RADIUS * 0.45, Color.WHITE)
+	# Halo, bright body and a white-hot core (values above 1 bloom).
+	draw_circle(Vector2.ZERO, RADIUS * 2.0, Color(_color, 0.22))
+	draw_circle(Vector2.ZERO, RADIUS, Color(_color.r * 1.8, _color.g * 1.8, _color.b * 1.8))
+	draw_circle(Vector2.ZERO, RADIUS * 0.45, Color(2.0, 2.0, 2.0))
 
 
 func _set_active(value: bool) -> void:
