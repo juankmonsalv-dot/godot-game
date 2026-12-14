@@ -30,6 +30,8 @@ var is_running: bool = false
 var succeeded: bool = false
 ## Seconds since begin().
 var elapsed: float = 0.0
+## Last line sent with set_status() (the HUD shows it when the event starts).
+var status_text: String = ""
 
 
 ## Called by the director. Do not override: use _on_event_start().
@@ -65,6 +67,7 @@ func abort() -> void:
 
 
 func set_status(text: String) -> void:
+	status_text = text
 	status_changed.emit(text)
 
 

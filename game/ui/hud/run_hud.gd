@@ -57,7 +57,7 @@ func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
 
 ## Floor events: name and goal on the top right, status line, result.
 func bind_events(director: EventDirector) -> void:
-	director.event_started.connect(func(event: FloorEvent) -> void: _event_panel.show_event(event.data))
+	director.event_started.connect(_on_event_started)
 	director.event_status_changed.connect(_event_panel.set_status)
 	director.event_finished.connect(_on_event_finished)
 
@@ -93,6 +93,11 @@ func show_item_toast(item: ItemData) -> void:
 func _ready() -> void:
 	_event_panel.name = &"EventPanel"
 	add_child(_event_panel)
+
+
+func _on_event_started(event: FloorEvent) -> void:
+	_event_panel.show_event(event.data)
+	_event_panel.set_status(event.status_text)
 
 
 func _on_event_finished(_event_data: EventData, success: bool) -> void:

@@ -106,10 +106,6 @@ func start_wave(wave: WaveData, target: Node2D, mode: TimelineMode = TimelineMod
 	_elapsed = 0.0
 	_spawned_times.resize(wave.spawns.size())
 	_spawned_times.fill(0)
-	if mode == TimelineMode.NONE:
-		# Mark every squad as already out, so _process never spawns them.
-		for i: int in wave.spawns.size():
-			_spawned_times[i] = wave.spawns[i].times
 	_pending_squads = wave.get_total_squads() if mode != TimelineMode.NONE else 0
 	alive_count = 0
 	_boss_pending = wave.has_boss() and mode == TimelineMode.ONCE
@@ -219,6 +215,8 @@ func get_projectile_count() -> int:
 func _process(delta: float) -> void:
 	_elapsed += delta
 	var spawns: Array[WaveSpawn] = current_wave.spawns
+	if timeline_mode == TimelineMode.NONE:
+		spawns = []
 	for i: int in spawns.size():
 		var spawn: WaveSpawn = spawns[i]
 		# Cheap checks first: has_squads() builds an array, keep it off most frames.

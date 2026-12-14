@@ -10,7 +10,8 @@ var inventory: ItemInventory
 var item_pool: ItemPool
 var reward_pool: CardPool
 var scrap_field: ScrapField
-var hud: RunHud
+## RunHud (typed loosely: scripts run by tests compile before the autoloads exist).
+var hud: CanvasLayer
 var arena: Arena
 ## Play area in global coordinates.
 var arena_bounds: Rect2 = Rect2()
