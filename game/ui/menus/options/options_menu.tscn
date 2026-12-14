@@ -53,7 +53,7 @@ theme_override_constants/separation = 16
 [node name="VolumeLabel" type="Label" parent="Center/Panel/Layout/VolumeRow"]
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
-text = "Volumen"
+text = "General"
 
 [node name="VolumeSlider" type="HSlider" parent="Center/Panel/Layout/VolumeRow"]
 unique_name_in_owner = true
@@ -69,6 +69,56 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 text = "80%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="Center/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="MusicLabel" type="Label" parent="Center/Panel/Layout/MusicRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "Música"
+
+[node name="MusicSlider" type="HSlider" parent="Center/Panel/Layout/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 70.0
+
+[node name="MusicValue" type="Label" parent="Center/Panel/Layout/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "70%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="Center/Panel/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SfxLabel" type="Label" parent="Center/Panel/Layout/SfxRow"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+text = "Efectos"
+
+[node name="SfxSlider" type="HSlider" parent="Center/Panel/Layout/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+step = 5.0
+value = 90.0
+
+[node name="SfxValue" type="Label" parent="Center/Panel/Layout/SfxRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "90%"
 horizontal_alignment = 2
 
 [node name="FullscreenCheck" type="CheckButton" parent="Center/Panel/Layout"]

@@ -220,6 +220,7 @@ func take_damage(raw_amount: float) -> void:
 	if data.guard_degrees > 0.0 and _is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
 		queue_redraw()
+		Sfx.play_at(&"hit_guard", global_position)
 		return
 	var amount: int = _whole_damage(raw_amount)
 	if amount <= 0:
@@ -393,6 +394,7 @@ func _update_fire(delta: float) -> void:
 func _fire() -> void:
 	if data.has_beam():
 		_beam_left = data.beam_duration
+		Sfx.play_variant_at(&"enemy_beam", data.id, global_position)
 		_beam_angle = _aim.angle()
 		# Sweeps towards where the target went while the line was showing.
 		var to_target: Vector2 = global_position.direction_to(_target.global_position)
@@ -401,6 +403,7 @@ func _fire() -> void:
 		queue_redraw()
 		return
 	var count: int = data.burst_count
+	Sfx.play_variant_at(&"enemy_shot", data.id, global_position)
 	if data.ring_pattern:
 		for i: int in count:
 			_shoot(Vector2.from_angle(_spin_angle + TAU * float(i) / float(count)), data.projectile_speed)

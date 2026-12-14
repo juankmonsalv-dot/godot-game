@@ -1,0 +1,673 @@
+[gd_resource type="Resource" script_class="SoundBank" load_steps=107 format=3]
+
+[ext_resource type="Script" path="res://systems/audio/sound_bank.gd" id="bank_script"]
+[ext_resource type="Script" path="res://systems/audio/sound_data.gd" id="data_script"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot.wav" id="s0"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_charged.wav" id="s1"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/drone_shot.wav" id="s2"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/fragment.wav" id="s3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/chain_zap.wav" id="s4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/ricochet.wav" id="s5"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/loops/laser_loop.ogg" id="s6"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/laser_hit.wav" id="s7"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/hit.wav" id="s8"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/hit_guard.wav" id="s9"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/hit_wall.wav" id="s10"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_shot.wav" id="s11"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_beam.wav" id="s12"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_1.wav" id="s13"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_2.wav" id="s14"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_3.wav" id="s15"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_big.wav" id="s16"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_warp.wav" id="s17"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/boss_roar.wav" id="s18"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/boss_phase.wav" id="s19"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/boss_hit.wav" id="s20"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/boss_warn.wav" id="s21"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/boss_death.wav" id="s22"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/player_hurt.wav" id="s23"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/player_death.wav" id="s24"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shield_block.wav" id="s25"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/heal.wav" id="s26"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_play.wav" id="s27"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_reject.wav" id="s28"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/item_pickup.wav" id="s29"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/scrap_pickup.wav" id="s30"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/floor_start.wav" id="s31"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/wave_clear.wav" id="s32"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/reward_claim.wav" id="s33"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_alarm.wav" id="s34"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_success.wav" id="s35"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_fail.wav" id="s36"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/meteor_crack.wav" id="s37"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/merchant_arrive.wav" id="s38"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/portal.wav" id="s39"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/crystal.wav" id="s40"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open.wav" id="s41"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/loops/black_hole_loop.ogg" id="s42"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/loops/ion_storm_loop.ogg" id="s43"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/ui_hover.wav" id="s44"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/ui_click.wav" id="s45"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/ui_back.wav" id="s46"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/pause.wav" id="s47"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_menu.ogg" id="s48"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage1.ogg" id="s49"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage2.ogg" id="s50"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage3.ogg" id="s51"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss.ogg" id="s52"]
+
+[sub_resource type="Resource" id="d0"]
+script = ExtResource("data_script")
+id = &"shot"
+streams = Array[AudioStream]([ExtResource("s0")])
+bus = &"SFX"
+volume_db = -9.0
+pitch_jitter = 0.06
+max_voices = 4
+min_interval = 0.035
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d1"]
+script = ExtResource("data_script")
+id = &"shot_charged"
+streams = Array[AudioStream]([ExtResource("s1")])
+bus = &"SFX"
+volume_db = -5.0
+pitch_jitter = 0.04
+max_voices = 2
+min_interval = 0.05
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d2"]
+script = ExtResource("data_script")
+id = &"drone_shot"
+streams = Array[AudioStream]([ExtResource("s2")])
+bus = &"SFX"
+volume_db = -13.0
+pitch_jitter = 0.08
+max_voices = 3
+min_interval = 0.06
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d3"]
+script = ExtResource("data_script")
+id = &"fragment"
+streams = Array[AudioStream]([ExtResource("s3")])
+bus = &"SFX"
+volume_db = -16.0
+pitch_jitter = 0.1
+max_voices = 3
+min_interval = 0.05
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d4"]
+script = ExtResource("data_script")
+id = &"chain_zap"
+streams = Array[AudioStream]([ExtResource("s4")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.1
+max_voices = 3
+min_interval = 0.06
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d5"]
+script = ExtResource("data_script")
+id = &"ricochet"
+streams = Array[AudioStream]([ExtResource("s5")])
+bus = &"SFX"
+volume_db = -15.0
+pitch_jitter = 0.12
+max_voices = 3
+min_interval = 0.05
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d6"]
+script = ExtResource("data_script")
+id = &"laser_loop"
+streams = Array[AudioStream]([ExtResource("s6")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d7"]
+script = ExtResource("data_script")
+id = &"laser_hit"
+streams = Array[AudioStream]([ExtResource("s7")])
+bus = &"SFX"
+volume_db = -16.0
+pitch_jitter = 0.15
+max_voices = 2
+min_interval = 0.07
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d8"]
+script = ExtResource("data_script")
+id = &"hit"
+streams = Array[AudioStream]([ExtResource("s8")])
+bus = &"SFX"
+volume_db = -13.0
+pitch_jitter = 0.12
+max_voices = 5
+min_interval = 0.025
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d9"]
+script = ExtResource("data_script")
+id = &"hit_guard"
+streams = Array[AudioStream]([ExtResource("s9")])
+bus = &"SFX"
+volume_db = -14.0
+pitch_jitter = 0.06
+max_voices = 2
+min_interval = 0.06
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d10"]
+script = ExtResource("data_script")
+id = &"hit_wall"
+streams = Array[AudioStream]([ExtResource("s10")])
+bus = &"SFX"
+volume_db = -22.0
+pitch_jitter = 0.15
+max_voices = 2
+min_interval = 0.06
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d11"]
+script = ExtResource("data_script")
+id = &"enemy_shot"
+streams = Array[AudioStream]([ExtResource("s11")])
+bus = &"SFX"
+volume_db = -17.0
+pitch_jitter = 0.1
+max_voices = 4
+min_interval = 0.05
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d12"]
+script = ExtResource("data_script")
+id = &"enemy_beam"
+streams = Array[AudioStream]([ExtResource("s12")])
+bus = &"SFX"
+volume_db = -12.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.15
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d13"]
+script = ExtResource("data_script")
+id = &"enemy_death"
+streams = Array[AudioStream]([ExtResource("s13"), ExtResource("s14"), ExtResource("s15")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.08
+max_voices = 6
+min_interval = 0.03
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d14"]
+script = ExtResource("data_script")
+id = &"enemy_death_big"
+streams = Array[AudioStream]([ExtResource("s16")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d15"]
+script = ExtResource("data_script")
+id = &"enemy_warp"
+streams = Array[AudioStream]([ExtResource("s17")])
+bus = &"SFX"
+volume_db = -18.0
+pitch_jitter = 0.1
+max_voices = 2
+min_interval = 0.2
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d16"]
+script = ExtResource("data_script")
+id = &"boss_roar"
+streams = Array[AudioStream]([ExtResource("s18")])
+bus = &"SFX"
+volume_db = -3.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d17"]
+script = ExtResource("data_script")
+id = &"boss_phase"
+streams = Array[AudioStream]([ExtResource("s19")])
+bus = &"SFX"
+volume_db = -4.0
+pitch_jitter = 0.03
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d18"]
+script = ExtResource("data_script")
+id = &"boss_hit"
+streams = Array[AudioStream]([ExtResource("s20")])
+bus = &"SFX"
+volume_db = -14.0
+pitch_jitter = 0.08
+max_voices = 3
+min_interval = 0.05
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d19"]
+script = ExtResource("data_script")
+id = &"boss_warn"
+streams = Array[AudioStream]([ExtResource("s21")])
+bus = &"SFX"
+volume_db = -12.0
+pitch_jitter = 0.0
+max_voices = 2
+min_interval = 0.12
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d20"]
+script = ExtResource("data_script")
+id = &"boss_death"
+streams = Array[AudioStream]([ExtResource("s22")])
+bus = &"SFX"
+volume_db = -2.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 1.0
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d21"]
+script = ExtResource("data_script")
+id = &"player_hurt"
+streams = Array[AudioStream]([ExtResource("s23")])
+bus = &"SFX"
+volume_db = -5.0
+pitch_jitter = 0.04
+max_voices = 1
+min_interval = 0.1
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d22"]
+script = ExtResource("data_script")
+id = &"player_death"
+streams = Array[AudioStream]([ExtResource("s24")])
+bus = &"SFX"
+volume_db = -3.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 1.0
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d23"]
+script = ExtResource("data_script")
+id = &"shield_block"
+streams = Array[AudioStream]([ExtResource("s25")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_jitter = 0.05
+max_voices = 1
+min_interval = 0.1
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d24"]
+script = ExtResource("data_script")
+id = &"heal"
+streams = Array[AudioStream]([ExtResource("s26")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.2
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d25"]
+script = ExtResource("data_script")
+id = &"card_play"
+streams = Array[AudioStream]([ExtResource("s27")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.04
+max_voices = 2
+min_interval = 0.05
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d26"]
+script = ExtResource("data_script")
+id = &"card_reject"
+streams = Array[AudioStream]([ExtResource("s28")])
+bus = &"UI"
+volume_db = -9.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.1
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d27"]
+script = ExtResource("data_script")
+id = &"item_pickup"
+streams = Array[AudioStream]([ExtResource("s29")])
+bus = &"SFX"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.1
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d28"]
+script = ExtResource("data_script")
+id = &"scrap_pickup"
+streams = Array[AudioStream]([ExtResource("s30")])
+bus = &"SFX"
+volume_db = -16.0
+pitch_jitter = 0.12
+max_voices = 3
+min_interval = 0.04
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d29"]
+script = ExtResource("data_script")
+id = &"floor_start"
+streams = Array[AudioStream]([ExtResource("s31")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d30"]
+script = ExtResource("data_script")
+id = &"wave_clear"
+streams = Array[AudioStream]([ExtResource("s32")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d31"]
+script = ExtResource("data_script")
+id = &"reward_claim"
+streams = Array[AudioStream]([ExtResource("s33")])
+bus = &"UI"
+volume_db = -8.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.2
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d32"]
+script = ExtResource("data_script")
+id = &"event_alarm"
+streams = Array[AudioStream]([ExtResource("s34")])
+bus = &"SFX"
+volume_db = -9.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 1.0
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d33"]
+script = ExtResource("data_script")
+id = &"event_success"
+streams = Array[AudioStream]([ExtResource("s35")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d34"]
+script = ExtResource("data_script")
+id = &"event_fail"
+streams = Array[AudioStream]([ExtResource("s36")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d35"]
+script = ExtResource("data_script")
+id = &"meteor_crack"
+streams = Array[AudioStream]([ExtResource("s37")])
+bus = &"SFX"
+volume_db = -12.0
+pitch_jitter = 0.12
+max_voices = 3
+min_interval = 0.06
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d36"]
+script = ExtResource("data_script")
+id = &"merchant_arrive"
+streams = Array[AudioStream]([ExtResource("s38")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 1.0
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d37"]
+script = ExtResource("data_script")
+id = &"portal"
+streams = Array[AudioStream]([ExtResource("s39")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d38"]
+script = ExtResource("data_script")
+id = &"crystal"
+streams = Array[AudioStream]([ExtResource("s40")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.08
+max_voices = 2
+min_interval = 0.06
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d39"]
+script = ExtResource("data_script")
+id = &"decision_open"
+streams = Array[AudioStream]([ExtResource("s41")])
+bus = &"UI"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d40"]
+script = ExtResource("data_script")
+id = &"black_hole_loop"
+streams = Array[AudioStream]([ExtResource("s42")])
+bus = &"SFX"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d41"]
+script = ExtResource("data_script")
+id = &"ion_storm_loop"
+streams = Array[AudioStream]([ExtResource("s43")])
+bus = &"SFX"
+volume_db = -14.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d42"]
+script = ExtResource("data_script")
+id = &"ui_hover"
+streams = Array[AudioStream]([ExtResource("s44")])
+bus = &"UI"
+volume_db = -18.0
+pitch_jitter = 0.04
+max_voices = 2
+min_interval = 0.03
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d43"]
+script = ExtResource("data_script")
+id = &"ui_click"
+streams = Array[AudioStream]([ExtResource("s45")])
+bus = &"UI"
+volume_db = -10.0
+pitch_jitter = 0.0
+max_voices = 2
+min_interval = 0.03
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d44"]
+script = ExtResource("data_script")
+id = &"ui_back"
+streams = Array[AudioStream]([ExtResource("s46")])
+bus = &"UI"
+volume_db = -10.0
+pitch_jitter = 0.0
+max_voices = 2
+min_interval = 0.03
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d45"]
+script = ExtResource("data_script")
+id = &"pause"
+streams = Array[AudioStream]([ExtResource("s47")])
+bus = &"UI"
+volume_db = -10.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.05
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d46"]
+script = ExtResource("data_script")
+id = &"music_menu"
+streams = Array[AudioStream]([ExtResource("s48")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d47"]
+script = ExtResource("data_script")
+id = &"music_stage1"
+streams = Array[AudioStream]([ExtResource("s49")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d48"]
+script = ExtResource("data_script")
+id = &"music_stage2"
+streams = Array[AudioStream]([ExtResource("s50")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d49"]
+script = ExtResource("data_script")
+id = &"music_stage3"
+streams = Array[AudioStream]([ExtResource("s51")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d50"]
+script = ExtResource("data_script")
+id = &"music_boss"
+streams = Array[AudioStream]([ExtResource("s52")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[resource]
+script = ExtResource("bank_script")
+sounds = Array[ExtResource("data_script")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3"), SubResource("d4"), SubResource("d5"), SubResource("d6"), SubResource("d7"), SubResource("d8"), SubResource("d9"), SubResource("d10"), SubResource("d11"), SubResource("d12"), SubResource("d13"), SubResource("d14"), SubResource("d15"), SubResource("d16"), SubResource("d17"), SubResource("d18"), SubResource("d19"), SubResource("d20"), SubResource("d21"), SubResource("d22"), SubResource("d23"), SubResource("d24"), SubResource("d25"), SubResource("d26"), SubResource("d27"), SubResource("d28"), SubResource("d29"), SubResource("d30"), SubResource("d31"), SubResource("d32"), SubResource("d33"), SubResource("d34"), SubResource("d35"), SubResource("d36"), SubResource("d37"), SubResource("d38"), SubResource("d39"), SubResource("d40"), SubResource("d41"), SubResource("d42"), SubResource("d43"), SubResource("d44"), SubResource("d45"), SubResource("d46"), SubResource("d47"), SubResource("d48"), SubResource("d49"), SubResource("d50")])
