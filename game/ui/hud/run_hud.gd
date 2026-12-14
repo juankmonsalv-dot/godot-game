@@ -121,7 +121,7 @@ func hide_banner() -> void:
 
 func show_game_over(floor_number: int) -> void:
 	_banner_label.hide()
-	_game_over_label.text = "Nave destruida en el piso %d\nDinero %d · Minerales %d\n\nPulsa Enter para reintentar" % [
+	_game_over_label.text = "Nave destruida en el piso %d\nDinero %d · Minerales %d\n\nPulsa Enter para volver al menú" % [
 		floor_number, GameState.money, GameState.minerals,
 	]
 	_game_over.show()

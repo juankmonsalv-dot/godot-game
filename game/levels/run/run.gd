@@ -37,6 +37,7 @@ var _event_reward: EventReward
 @onready var _inventory: ItemInventory = $ItemInventory
 @onready var _item_offer: ItemOffer = $ItemOffer
 @onready var _scrap: ScrapField = $ScrapField
+@onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _events: EventDirector = $EventDirector
 @onready var _camera: RunCamera = $Camera
 
@@ -86,9 +87,11 @@ func _apply_arena_bounds(bounds: Rect2) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _is_game_over and event.is_action_pressed(&"ui_accept"):
+	if not _is_game_over:
+		return
+	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		get_tree().reload_current_scene()
+		Game.change_screen("main_menu")
 
 
 func _start_floor() -> void:
@@ -209,6 +212,8 @@ func _on_item_chosen(item: ItemData) -> void:
 
 func _on_player_died() -> void:
 	_is_game_over = true
+	_pause_menu.close()
+	_pause_menu.enabled = false
 	_events.stop()
 	_spawner.stop_wave()
 	_item_offer.clear()
