@@ -38,13 +38,14 @@ var _event_reward: EventReward
 @onready var _item_offer: ItemOffer = $ItemOffer
 @onready var _scrap: ScrapField = $ScrapField
 @onready var _events: EventDirector = $EventDirector
+@onready var _camera: RunCamera = $Camera
 
 
 func _ready() -> void:
 	_rng.randomize()
 	GameState.reset()
-	_spawner.spawn_bounds = _arena.get_bounds().grow(-SPAWN_MARGIN)
-	_item_offer.bounds = _arena.get_bounds().grow(-SPAWN_MARGIN * 2.0)
+	_apply_arena_bounds(_arena.get_bounds())
+	_arena.bounds_changed.connect(_apply_arena_bounds)
 	_item_offer.item_chosen.connect(_on_item_chosen)
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.wave_cleared.connect(_on_wave_cleared)
@@ -71,8 +72,17 @@ func _bind_events() -> void:
 	context.hud = _hud
 	context.arena = _arena
 	context.arena_bounds = _arena.get_bounds()
-	context.camera = get_viewport().get_camera_2d()
+	context.camera = _camera
 	context.screen_size = get_viewport_rect().size
+
+
+## Events can move or resize the arena (the chase, the hunt): squads and the
+## item offer follow it.
+func _apply_arena_bounds(bounds: Rect2) -> void:
+	_spawner.spawn_bounds = bounds.grow(-SPAWN_MARGIN)
+	_item_offer.bounds = bounds.grow(-SPAWN_MARGIN * 2.0)
+	if _events != null:
+		_events.context.arena_bounds = bounds
 
 
 func _unhandled_input(event: InputEvent) -> void:
