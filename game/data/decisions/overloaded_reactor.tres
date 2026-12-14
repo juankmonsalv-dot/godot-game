@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="DecisionEventData" load_steps=18 format=3]
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
 [ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
 [ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
 [ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
 [ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/overloaded_reactor/overloaded_reactor_illustration.tscn" id="art"]
 
 [sub_resource type="Resource" id="stat_1"]
 script = ExtResource("stat")
@@ -99,5 +100,6 @@ title = "Reactor sobrecargado"
 text = "Las alarmas suenan: tu reactor late a un ritmo imposible. Los indicadores marcan una potencia que nunca habías visto. Podrías aprovecharla... o liberarla."
 color = Color(0.2, 1.0, 0.9, 1)
 choices = Array[ExtResource("choice")]([SubResource("choice_5"), SubResource("choice_10"), SubResource("choice_12")])
+illustration = ExtResource("art")
 min_floor = 2
 weight = 1.0
