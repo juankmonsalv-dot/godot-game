@@ -30,8 +30,9 @@ Todo el sonido pasa por aquí. Diseño y lista de sonidos: `docs/design/audio.md
 - Ganchos: `AudioHooks` (`game/systems/audio/audio_hooks.gd`, hijo de `Audio`) escucha `SceneTree.node_added` y conecta las señales de las piezas que conoce (nave, `WaveSpawner`, jefes, cartas, objetos, chatarra, eventos, decisiones, menús, botones). Una pieza nueva con sonido se añade allí; solo lo que no tiene señal lleva una línea `Sfx.play_at(...)` en su script (balas, láser, drones, disparos y movimientos enemigos, avisos de jefe).
 - `OptionsMenu` (`game/ui/menus/options/options_menu.tscn`): `open()`, `close()` (guarda) → `signal closed()`. Funciona en pausa (sirve para un futuro menú de pausa).
 
-## Panel de depuración (`game/ui/debug/debug_panel.tscn`, `DebugPanel`)
-Solo en modo Test (lo crea `Game` como hijo suyo; sobrevive a recargar la escena). F1 lo oculta. Acciones: F2 +100 oro (`GameState.add_loot`), F3 pasar oleada (`WaveSpawner.finish_wave()`; sigue la recompensa normal), F10 menú principal.
+## Panel de depuración (`game/ui/debug/`, `DebugPanel`)
+Solo en modo Test (lo crea `Game` como hijo suyo; sobrevive a recargar la escena). Es opcional: `Game` lo carga solo si `res://ui/debug/debug_panel.tscn` existe, y ningún otro archivo del juego lo usa. Quitarlo = borrar `game/ui/debug/` y `game/tests/debug_panel/`.
+F1 lo oculta. Pestañas General (F2 oro, F3 pasar oleada, F4 invencible, F5 reparar, F6 energía, F7 matar a todos, F8 velocidad, F9 hitboxes, F11 estadísticas, F10 menú), Objetos, Cartas, Eventos, Enemigos y Pisos. Las listas se leen de `game/data/` por clase. Detalle en `game/ui/debug/README.md`.
 Añadir una acción: una línea `add_action(texto, tecla, función)` en `_register_actions()`; la función devuelve el texto de estado.
 
 ## Autoload `GameState` (`game/autoload/game_state.gd`)

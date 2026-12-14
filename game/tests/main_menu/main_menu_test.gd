@@ -61,14 +61,18 @@ func _process(_delta: float) -> bool:
 		3:
 			if scene.name != "Run" or not game.get("is_test_mode"):
 				return _fail("Test did not open the run in test mode (%s)" % scene.name)
-			var panel: DebugPanel = game.get_node_or_null("DebugPanel")
-			if panel == null:
-				return _fail("no debug panel in test mode")
-			var money: int = root.get_node("GameState").get("money")
-			_press_debug(panel, "oro")
-			if root.get_node("GameState").get("money") != money + DebugPanel.GOLD_AMOUNT:
-				return _fail("add gold did not add money")
 			var spawner: WaveSpawner = scene.get_node("WaveSpawner")
+			# The debug panel is optional (ui/debug/ can be deleted).
+			var panel: Node = game.get_node_or_null("DebugPanel")
+			if panel == null:
+				if ResourceLoader.exists("res://ui/debug/debug_panel.tscn"):
+					return _fail("no debug panel in test mode")
+				_step = 4
+				return false
+			var money: int = root.get_node("GameState").get("money")
+			_press_debug(panel, "+100 oro")
+			if root.get_node("GameState").get("money") != money + 100:
+				return _fail("add gold did not add money")
 			if not spawner.is_running:
 				_wait = 10
 				return false
@@ -102,7 +106,7 @@ func _press(scene: Node, button_name: String) -> void:
 	(scene.find_child(button_name, true, false) as Button).pressed.emit()
 
 
-func _press_debug(panel: DebugPanel, text_part: String) -> void:
+func _press_debug(panel: Node, text_part: String) -> void:
 	for child: Node in panel.find_child("Actions", true, false).get_children():
 		var button: Button = child as Button
 		if button != null and button.text.contains(text_part):
