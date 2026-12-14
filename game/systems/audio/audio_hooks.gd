@@ -64,7 +64,10 @@ func _on_node_added(node: Node) -> void:
 	# Bullets are the most common node by far: leave early.
 	if node is PlayerProjectile:
 		return
-	if node is Player:
+	if node is Enemy:
+		(node as Enemy).heal_requested.connect(_on_enemy_heal)
+		(node as Enemy).spawn_requested.connect(_on_enemy_spawn)
+	elif node is Player:
 		_hook_player(node)
 	elif node is WaveSpawner:
 		_hook_spawner(node)
@@ -185,6 +188,14 @@ func _on_enemy_died(enemy_data: EnemyData, position: Vector2, killed_by_player: 
 	else:
 		pitch = 1.0  # Own sound: already tuned.
 	_audio.call(&"play_at", id, position, 0.0 if killed_by_player else -4.0, pitch)
+
+
+func _on_enemy_heal(_source: Enemy, center: Vector2, _radius: float, _amount: int) -> void:
+	_audio.call(&"play_at", &"enemy_heal", center)
+
+
+func _on_enemy_spawn(_enemy_data: EnemyData, _count: int, center: Vector2) -> void:
+	_audio.call(&"play_at", &"enemy_spawn", center)
 
 
 func _on_squad_spawned(_squad: SquadData, position: Vector2) -> void:

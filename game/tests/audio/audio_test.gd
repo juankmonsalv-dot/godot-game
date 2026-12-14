@@ -95,6 +95,22 @@ func _check_static() -> String:
 			&"music_stage2", &"music_stage3", &"music_boss"]:
 		if not ids.has(needed):
 			return "bank lacks '%s'" % needed
+	# Every enemy, boss, card, event and decision has its own sound.
+	var coverage: Array[String] = [
+		"res://data/enemies|enemy_death_", "res://data/bosses|boss_roar_", "res://data/bosses|boss_death_",
+		"res://data/events|event_start_", "res://data/decisions|decision_open_",
+	]
+	for entry: String in coverage:
+		var parts: PackedStringArray = entry.split("|")
+		for id: StringName in _ids_in(parts[0]):
+			if not ids.has(StringName(parts[1] + id)):
+				return "bank lacks '%s%s'" % [parts[1], id]
+	for card_id: StringName in _ids_in("res://data/cards"):
+		if not ids.has(StringName("card_play_" + card_id)):
+			return "bank lacks 'card_play_%s'" % card_id
+	for rarity: int in range(1, 5):
+		if not ids.has(StringName("item_pickup_r%d" % rarity)):
+			return "bank lacks 'item_pickup_r%d'" % rarity
 	# Per-sound voice limit: never more than max_voices copies at once.
 	var probe := SoundData.new()
 	probe.id = &"test_probe"
@@ -151,6 +167,21 @@ func _check_static() -> String:
 		return "loop did not stop"
 	owner.free()
 	return ""
+
+
+## Ids of the resources in a folder that have one (pools and lists have none).
+func _ids_in(folder: String) -> Array[StringName]:
+	var result: Array[StringName] = []
+	for file: String in DirAccess.get_files_at(folder):
+		if not file.ends_with(".tres"):
+			continue
+		var resource: Resource = load(folder.path_join(file))
+		if resource == null or not (&"id" in resource):
+			continue
+		var id: StringName = resource.get(&"id")
+		if id != &"" and not result.has(id):
+			result.append(id)
+	return result
 
 
 func _sum(counts: Dictionary) -> int:

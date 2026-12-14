@@ -524,6 +524,7 @@ func _dash(delta: float) -> void:
 				rotation = _aim.angle()
 				_dash_state = DashState.WINDUP
 				_dash_timer = data.dash_windup
+				Sfx.play_at(&"enemy_dash_windup", global_position)
 				queue_redraw()
 		DashState.WINDUP:
 			_dash_timer -= delta
@@ -531,6 +532,7 @@ func _dash(delta: float) -> void:
 			if _dash_timer <= 0.0:
 				_dash_state = DashState.DASH
 				_dash_left = data.dash_distance
+				Sfx.play_at(&"enemy_dash", global_position)
 				queue_redraw()
 		DashState.DASH:
 			var step: float = minf(data.dash_speed * _speed_scale * delta, _dash_left)
@@ -556,6 +558,7 @@ func _blink(delta: float) -> void:
 	if _is_blink_marked:
 		if _blink_timer <= 0.0:
 			global_position = _blink_destination
+			Sfx.play_at(&"enemy_blink", global_position)
 			rotation = global_position.direction_to(_target.global_position).angle()
 			_is_blink_marked = false
 			_blink_timer = data.blink_interval
