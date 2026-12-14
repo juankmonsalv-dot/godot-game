@@ -30,6 +30,9 @@ func _process(_delta: float) -> bool:
 	var player: Player = run.get_node("Player")
 	var item_offer: ItemOffer = run.get_node("ItemOffer")
 	var inventory: ItemInventory = run.get_node("ItemInventory")
+	# Plain floors only: random events (a storm jamming slot 0, a black hole)
+	# would make this flow flaky. tests/events/ covers them.
+	(run.get_node("EventDirector") as EventDirector).event_chance = 0.0
 	if _frames % 4 == 0 and spawner.is_running:
 		for child: Node in spawner.get_children():
 			var enemy: Enemy = child as Enemy

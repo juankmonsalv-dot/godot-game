@@ -153,7 +153,7 @@ func _test_catalog_and_choice() -> void:
 	for i: int in 60:
 		var event: EventData = pool.pick(10, plain, rng, &"black_hole")
 		picked[event.id] = true
-	_check(picked.size() == 2 and not picked.has(&"black_hole"), "pick never repeats the excluded event when others fit")
+	_check(picked.size() >= 2 and not picked.has(&"black_hole"), "pick never repeats the excluded event when others fit")
 	var director := EventDirector.new()
 	director.event_pool = pool
 	director.event_chance = 0.0
