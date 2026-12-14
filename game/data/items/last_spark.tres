@@ -16,6 +16,7 @@ id = &"last_spark"
 display_name = "Última chispa"
 description = "Una vez por run, sobrevives a un golpe mortal con 1 de vida."
 rarity = 2
+max_stacks = 1
 color = Color(1.0, 0.85, 0.3, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

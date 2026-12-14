@@ -14,6 +14,7 @@ id = &"rear_guard"
 display_name = "Disparo trasero"
 description = "Cada bala sale también hacia atrás."
 rarity = 0
+max_stacks = 1
 color = Color(0.9, 0.6, 1.0, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("ProjectileModifier_1")])

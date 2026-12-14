@@ -78,3 +78,35 @@ Estos objetos tienen lógica propia (no solo cambian stats o balas): usan `ItemD
 - Efectos de `game/systems/items/effects/`: `EnergyShieldEffect`, `LastSparkEffect`, `FloorHealEffect`, `CardHandStatEffect` (cambia una propiedad de `CardHand` con un `StatModifier`), `CardEchoEffect`, `KillEnergyEffect`.
 - La nave tiene `damage_filters` (`func(amount) -> int`) que `take_damage` aplica antes de restar vida, y la señal `damage_blocked(amount)`. `CardHand` tiene `add_energy(amount)`.
 - Prueba manual: `game/tests/defense_sandbox/defense_sandbox.tscn` (F6). Prueba automática: `tests/items/defense_items_test.gd`.
+
+## Objetos acumulables (issue #34)
+- Los objetos ya no son únicos por run: puedes recoger el mismo varias veces y cada copia se aplica otra vez (dos «Gatillo fino» = +25 % y luego otro +25 %).
+- `ItemData.max_stacks` pone un tope (0 = sin tope). Tope 1: láser continuo, misiles en órbita, carga, disparo trasero, última chispa, imán de chatarra, arranque en caliente, cañón de cristal, eco, pacto de sangre, cazarrecompensas, miedo, modo frenesí y apuesta. Fase: tope 2.
+- Las ofertas (fin de piso, jefe, evento, mercader y hangar) excluyen solo los objetos que llegaron a su tope (`ItemInventory.get_maxed_ids()`); en una misma oferta no se repite un objeto.
+- El HUD muestra los repetidos una vez con su cuenta: «Gatillo fino ×2».
+
+## Objetos nuevos: cartas, chatarra, jefes y eventos (issue #34)
+
+| Objeto | id | Rareza | Efecto |
+| --- | --- | --- | --- |
+| Célula rápida | `quick_cell` | Común | La energía se recarga un 25 % más rápido (3 s → 2,4 s por punto) |
+| Descarga | `discharge` | Poco común | Cada carta jugada suelta una onda (radio 210) que hace 1 + coste de la carta de daño |
+| Arranque en caliente | `hot_start` | Común | Cada piso empieza con la energía llena |
+| Pacto de sangre | `blood_pact` | Raro | Las cartas cuestan 1 menos (mínimo 0); −1 de vida máxima |
+| Fundición | `foundry` | Poco común | Cada 5 piezas de chatarra recogidas: +1 de energía |
+| Blindaje de chatarra | `scrap_plating` | Común | Cada 20 piezas de chatarra recogidas: reparas 1 |
+| Matagigantes | `giant_slayer` | Poco común | Los jefes reciben ×1,5 de daño (las fracciones se acumulan entre golpes) |
+| Trofeo | `trophy` | Poco común | Al vencer a un jefe: +1 de vida máxima y reparación total |
+| Radar de largo alcance | `long_range_radar` | Común | +25 puntos de probabilidad de evento por piso; si el evento sale bien, el dinero del piso ×1,5 |
+| Seguro | `insurance` | Común | Si fallas un evento, cobras 30 de dinero igualmente |
+| Onda de rechazo | `repulse_wave` | Poco común | Al recibir daño: borras las balas enemigas en radio 240 y haces 1 de daño a los enemigos cercanos |
+| Postquemador | `afterburner` | Común | +20 % de velocidad de movimiento |
+
+- Ganchos: `CardHand.cost_discount`, `start_with_full_energy` y `get_card_cost()` (el HUD muestra el coste rebajado); `ScrapField.pieces_collected(count)`; `Boss.damage_taken_multiplier`; `EnemyProjectilePool.clear_in_radius()`; `ItemInventory.event_chance_bonus`, `event_money_multiplier`, `failed_event_money` (los lee `run.gd`); `Shockwave.blast()` para ondas de daño.
+- Prueba automática: `tests/items/more_items_test.gd`.
+
+## Hangar antes de cada jefe (issue #34)
+- Antes de un piso con jefe (7, 14 y 20) se abre el hangar, con el juego en pausa: 3 cartas y 3 objetos (poco comunes o mejores; si no quedan, se rellena con comunes). Eliges 1 carta para el mazo y 1 objeto; «Al combate» empieza el piso del jefe.
+- Va después de la recompensa normal del piso anterior (carta + objeto en la arena), que no cambia.
+- Escena: `game/ui/menus/hangar/hangar_screen.tscn` (`HangarScreen.choices_made(card, item)`); los objetos se muestran con `game/ui/items/item_view.tscn`.
+- Prueba automática: `tests/run/hangar_run_test.gd` (run real con los pisos 6 y 7).

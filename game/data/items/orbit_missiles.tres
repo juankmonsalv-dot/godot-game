@@ -11,6 +11,7 @@ id = &"orbit_missiles"
 display_name = "Misiles en órbita"
 description = "2 drones giran a tu alrededor y disparan misiles teledirigidos solos, con la mitad de tu daño."
 rarity = 2
+max_stacks = 1
 color = Color(0.6, 1.0, 0.5, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

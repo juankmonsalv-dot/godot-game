@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemPool" load_steps=37 format=3]
+[gd_resource type="Resource" script_class="ItemPool" load_steps=49 format=3]
 
 [ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://systems/items/item_pool.gd" id="2_pool"]
@@ -36,7 +36,19 @@
 [ext_resource type="Resource" path="res://data/items/extra_battery.tres" id="d5_extra_battery"]
 [ext_resource type="Resource" path="res://data/items/echo.tres" id="d6_echo"]
 [ext_resource type="Resource" path="res://data/items/recycler.tres" id="d7_recycler"]
+[ext_resource type="Resource" path="res://data/items/quick_cell.tres" id="n01_quick_cell"]
+[ext_resource type="Resource" path="res://data/items/discharge.tres" id="n02_discharge"]
+[ext_resource type="Resource" path="res://data/items/hot_start.tres" id="n03_hot_start"]
+[ext_resource type="Resource" path="res://data/items/blood_pact.tres" id="n04_blood_pact"]
+[ext_resource type="Resource" path="res://data/items/foundry.tres" id="n05_foundry"]
+[ext_resource type="Resource" path="res://data/items/scrap_plating.tres" id="n06_scrap_plating"]
+[ext_resource type="Resource" path="res://data/items/giant_slayer.tres" id="n07_giant_slayer"]
+[ext_resource type="Resource" path="res://data/items/trophy.tres" id="n08_trophy"]
+[ext_resource type="Resource" path="res://data/items/long_range_radar.tres" id="n09_long_range_radar"]
+[ext_resource type="Resource" path="res://data/items/insurance.tres" id="n10_insurance"]
+[ext_resource type="Resource" path="res://data/items/repulse_wave.tres" id="n11_repulse_wave"]
+[ext_resource type="Resource" path="res://data/items/afterburner.tres" id="n12_afterburner"]
 
 [resource]
 script = ExtResource("2_pool")
-items = Array[ExtResource("1_item")]([ExtResource("3_tungsten_tip"), ExtResource("4_rail_coil"), ExtResource("5_hair_trigger"), ExtResource("6_seeker_chip"), ExtResource("7_heavy_caliber"), ExtResource("8_split_prism"), ExtResource("9_shrapnel_core"), ExtResource("d1_energy_shield"), ExtResource("d2_nanobots"), ExtResource("d3_phase_drive"), ExtResource("d4_last_spark"), ExtResource("d5_extra_battery"), ExtResource("d6_echo"), ExtResource("d7_recycler"), ExtResource("10_twin_barrel"), ExtResource("11_rear_guard"), ExtResource("12_ricochet"), ExtResource("13_capacitor"), ExtResource("14_arc_coil"), ExtResource("15_beam_emitter"), ExtResource("16_orbit_missiles"), ExtResource("e01_scrap_magnet"), ExtResource("e02_mining_contract"), ExtResource("e03_compound_interest"), ExtResource("e04_boss_loot"), ExtResource("e05_emp_pulse"), ExtResource("e06_radiation"), ExtResource("e07_fear"), ExtResource("e08_inverted_gravity"), ExtResource("e09_sabotage"), ExtResource("e10_glass_cannon"), ExtResource("e11_frenzy"), ExtResource("e12_gamble"), ExtResource("e13_bounty_hunter")])
+items = Array[ExtResource("1_item")]([ExtResource("3_tungsten_tip"), ExtResource("4_rail_coil"), ExtResource("5_hair_trigger"), ExtResource("6_seeker_chip"), ExtResource("7_heavy_caliber"), ExtResource("8_split_prism"), ExtResource("9_shrapnel_core"), ExtResource("d1_energy_shield"), ExtResource("d2_nanobots"), ExtResource("d3_phase_drive"), ExtResource("d4_last_spark"), ExtResource("d5_extra_battery"), ExtResource("d6_echo"), ExtResource("d7_recycler"), ExtResource("10_twin_barrel"), ExtResource("11_rear_guard"), ExtResource("12_ricochet"), ExtResource("13_capacitor"), ExtResource("14_arc_coil"), ExtResource("15_beam_emitter"), ExtResource("16_orbit_missiles"), ExtResource("e01_scrap_magnet"), ExtResource("e02_mining_contract"), ExtResource("e03_compound_interest"), ExtResource("e04_boss_loot"), ExtResource("e05_emp_pulse"), ExtResource("e06_radiation"), ExtResource("e07_fear"), ExtResource("e08_inverted_gravity"), ExtResource("e09_sabotage"), ExtResource("e10_glass_cannon"), ExtResource("e11_frenzy"), ExtResource("e12_gamble"), ExtResource("e13_bounty_hunter"), ExtResource("n01_quick_cell"), ExtResource("n02_discharge"), ExtResource("n03_hot_start"), ExtResource("n04_blood_pact"), ExtResource("n05_foundry"), ExtResource("n06_scrap_plating"), ExtResource("n07_giant_slayer"), ExtResource("n08_trophy"), ExtResource("n09_long_range_radar"), ExtResource("n10_insurance"), ExtResource("n11_repulse_wave"), ExtResource("n12_afterburner")])

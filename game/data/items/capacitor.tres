@@ -15,6 +15,7 @@ id = &"capacitor"
 display_name = "Carga"
 description = "Tras 1,5 s sin disparar, la siguiente ráfaga hace ×5 de daño y sale más grande."
 rarity = 1
+max_stacks = 1
 color = Color(1.0, 0.85, 0.3, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("ProjectileModifier_1")])

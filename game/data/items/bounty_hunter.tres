@@ -15,6 +15,7 @@ id = &"bounty_hunter"
 display_name = "Cazarrecompensas"
 description = "En cada piso, un enemigo al azar va marcado en dorado; si lo destruyes suelta 10 piezas de chatarra."
 rarity = 0
+max_stacks = 1
 color = Color(1.0, 0.85, 0.2, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

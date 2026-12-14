@@ -135,9 +135,12 @@ func _on_stats_changed() -> void:
 
 
 func _on_items_changed() -> void:
+	# Stacked items show once with their count: "Gatillo fino ×2".
 	var names: PackedStringArray = PackedStringArray()
-	for item: ItemData in _inventory.items:
-		names.append(item.display_name)
+	for id: StringName in _inventory.get_owned_ids():
+		var count: int = _inventory.count_item(id)
+		var item: ItemData = _inventory.get_item(id)
+		names.append(item.display_name if count == 1 else "%s ×%d" % [item.display_name, count])
 	_items_label.text = "Objetos: " + ", ".join(names) if not names.is_empty() else ""
 
 
@@ -149,7 +152,8 @@ func _on_hand_changed(hand: Array[CardData]) -> void:
 	var views: Array[Node] = _hand_box.get_children()
 	for slot: int in views.size():
 		var view: CardView = views[slot]
-		view.set_card(hand[slot] if slot < hand.size() else null, KEY_HINTS[slot])
+		var card: CardData = hand[slot] if slot < hand.size() else null
+		view.set_card(card, KEY_HINTS[slot], _card_hand.get_card_cost(card))
 		if _card_hand.is_slot_jammed(slot):
 			view.set_jammed(true)
 	_on_energy_changed(_card_hand.energy, _card_hand.max_energy)
@@ -162,4 +166,4 @@ func _on_energy_changed(energy: float, max_energy: float) -> void:
 	var views: Array[Node] = _hand_box.get_children()
 	for slot: int in views.size():
 		var view: CardView = views[slot]
-		view.set_playable(view.card != null and energy >= float(view.card.cost))
+		view.set_playable(view.card != null and energy >= float(_card_hand.get_card_cost(view.card)))

@@ -22,6 +22,7 @@ id = &"gamble"
 display_name = "Apuesta"
 description = "Los pisos traen un 50 % más de enemigos, pero el dinero de la recompensa y de la chatarra se duplica."
 rarity = 1
+max_stacks = 1
 color = Color(0.95, 0.3, 0.55, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

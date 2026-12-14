@@ -20,6 +20,10 @@ const SLOT_ACTIONS: Array[StringName] = [&"card_1", &"card_2", &"card_3"]
 ## Seconds to refill 1 energy point.
 @export var seconds_per_energy: float = 3.0
 @export var starting_energy: float = 1.0
+## Items: every card costs this much less (never below 0). Pacto de sangre.
+@export var cost_discount: int = 0
+## Items: each floor starts with full energy instead of starting_energy.
+@export var start_with_full_energy: bool = false
 ## Fixed seed for repeatable runs. 0 = random.
 @export var rng_seed: int = 0
 ## Draw the first hand on _ready. The run turns it off and calls start_floor() itself.
@@ -61,7 +65,7 @@ func start_floor() -> void:
 	hand.resize(hand_size)
 	for slot: int in hand_size:
 		hand[slot] = deck.draw()
-	_set_energy(starting_energy)
+	_set_energy(max_energy if start_with_full_energy else minf(starting_energy, max_energy))
 	set_process(true)
 	hand_changed.emit(hand)
 
@@ -108,14 +112,15 @@ func play_slot(slot: int) -> bool:
 		card_rejected.emit(slot, &"jammed")
 		return false
 	var card: CardData = hand[slot]
-	if energy < float(card.cost):
+	var cost: int = get_card_cost(card)
+	if energy < float(cost):
 		card_rejected.emit(slot, &"no_energy")
 		return false
 	var target: Node = _get_target()
 	if target == null:
 		card_rejected.emit(slot, &"no_target")
 		return false
-	_set_energy(energy - float(card.cost))
+	_set_energy(energy - float(cost))
 	card.play(target, _buffs)
 	deck.discard(card)
 	hand[slot] = deck.draw()
@@ -128,6 +133,11 @@ func play_slot(slot: int) -> bool:
 ## Also re-sends energy_changed, so call add_energy(0.0) after changing max_energy.
 func add_energy(amount: float) -> void:
 	_set_energy(clampf(energy + amount, 0.0, max_energy))
+
+
+## What the card costs right now (base cost minus item discounts).
+func get_card_cost(card: CardData) -> int:
+	return maxi(0, card.cost - cost_discount) if card != null else 0
 
 
 func get_buffs() -> StatBuffs:

@@ -58,6 +58,20 @@ func clear() -> void:
 			projectile.expire()
 
 
+## Removes the bullets in flight within `radius` of `center` (global).
+## Returns how many were removed. Items use it (Onda de rechazo).
+func clear_in_radius(center: Vector2, radius: float) -> int:
+	var radius_squared: float = radius * radius
+	var removed: int = 0
+	for child: Node in get_children():
+		var projectile: EnemyProjectile = child as EnemyProjectile
+		if projectile != null and projectile.is_active \
+				and projectile.global_position.distance_squared_to(center) <= radius_squared:
+			projectile.expire()
+			removed += 1
+	return removed
+
+
 func _create() -> EnemyProjectile:
 	var projectile: EnemyProjectile = PROJECTILE_SCENE.instantiate() as EnemyProjectile
 	add_child(projectile)

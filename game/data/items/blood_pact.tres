@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://systems/items/effects/card_hand_stat_effect.gd" id="5_fx"]
+
+[sub_resource type="Resource" id="StatModifier_1"]
+script = ExtResource("2_stat")
+stat = &"max_hp"
+flat = -1.0
+
+[sub_resource type="Resource" id="FxStat_1"]
+script = ExtResource("2_stat")
+stat = &"cost_discount"
+flat = 1.0
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("5_fx")
+modifier = SubResource("FxStat_1")
+
+[resource]
+script = ExtResource("1_item")
+id = &"blood_pact"
+display_name = "Pacto de sangre"
+description = "Las cartas cuestan 1 de energía menos, pero pierdes 1 de vida máxima."
+rarity = 2
+max_stacks = 1
+color = Color(0.85, 0.1, 0.25, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([SubResource("StatModifier_1")])
+projectile_modifiers = Array[ExtResource("3_proj")]([])
+effects = Array[ExtResource("4_effect")]([SubResource("Effect_1")])

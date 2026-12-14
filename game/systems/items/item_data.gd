@@ -9,6 +9,9 @@ enum Rarity { COMMON, UNCOMMON, RARE }
 @export var display_name: String = ""
 @export_multiline var description: String = ""
 @export var rarity: Rarity = Rarity.COMMON
+## How many copies a run can hold. Items stack: each copy applies again.
+## 0 = no limit; 1 for items that make no sense twice (the laser, a bool...).
+@export_range(0, 10) var max_stacks: int = 0
 ## Placeholder art: the pickup and the HUD use this color.
 @export var color: Color = Color(0.4, 1.0, 0.8)
 @export var stat_modifiers: Array[StatModifier] = []

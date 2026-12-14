@@ -1,0 +1,76 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/menus/hangar/hangar_screen.gd" id="1_hangar"]
+[ext_resource type="Theme" path="res://ui/menus/neon_theme.tres" id="2_theme"]
+
+[node name="HangarScreen" type="CanvasLayer"]
+process_mode = 3
+layer = 10
+script = ExtResource("1_hangar")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.0, 0.05, 0.92)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Layout" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="Center/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.95, 1)
+theme_override_font_sizes/font_size = 32
+text = "Hangar"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="Center/Layout"]
+layout_mode = 2
+modulate = Color(1, 1, 1, 0.75)
+theme_override_font_sizes/font_size = 16
+text = "Prepara tu nave antes del jefe"
+horizontal_alignment = 1
+
+[node name="CardsLabel" type="Label" parent="Center/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Elige una carta para tu mazo"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Center/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ItemsLabel" type="Label" parent="Center/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.3, 1)
+theme_override_font_sizes/font_size = 18
+text = "Elige un objeto"
+horizontal_alignment = 1
+
+[node name="Items" type="HBoxContainer" parent="Center/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ConfirmButton" type="Button" parent="Center/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme = ExtResource("2_theme")
+theme_override_font_sizes/font_size = 22
+disabled = true
+text = "Elige una carta y un objeto"
