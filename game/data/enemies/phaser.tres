@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"phaser"
+behavior = 0
+look = 10
+max_health = 3
+speed = 115.0
+contact_damage = 1
+radius = 14.0
+color = Color(0.55, 1, 0.85, 1)
+weave_amplitude = 30.0
+weave_frequency = 1.2
+phase_solid_time = 1.8
+phase_ghost_time = 1.6
+phase_ghost_speed = 1.6

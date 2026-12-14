@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
@@ -12,39 +12,49 @@
 [ext_resource type="Resource" path="res://data/squads/orbit_bombers.tres" id="10_orbit_bombers"]
 [ext_resource type="Resource" path="res://data/squads/siege.tres" id="11_siege"]
 [ext_resource type="Resource" path="res://data/squads/sniper_pair.tres" id="12_sniper_pair"]
+[ext_resource type="Resource" path="res://data/squads/missile_battery.tres" id="n_missile_battery"]
+[ext_resource type="Resource" path="res://data/squads/tracer_trio.tres" id="n_tracer_trio"]
+[ext_resource type="Resource" path="res://data/squads/bulwark_line.tres" id="n_bulwark_line"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a_kamikaze"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a_titan"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="5_affix"]
 
 [sub_resource type="Resource" id="spawn_1"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_escort"), ExtResource("5_chaser_pack")])
 start_time = 0.0
-times = 10
+times = 3
 interval = 7.0
 
 [sub_resource type="Resource" id="spawn_2"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("6_mine_field"), ExtResource("7_carrier_solo")])
-start_time = 6.0
-times = 3
+start_time = 2.0
+times = 1
 interval = 20.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("8_blinker_ambush"), ExtResource("9_bomber_escort"), ExtResource("10_orbit_bombers")])
-start_time = 10.0
-times = 6
+squad_options = Array[ExtResource("3_squad")]([ExtResource("8_blinker_ambush"), ExtResource("9_bomber_escort"), ExtResource("10_orbit_bombers"), ExtResource("n_missile_battery"), ExtResource("n_tracer_trio")])
+start_time = 3.3
+times = 2
 interval = 9.0
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("11_siege"), ExtResource("12_sniper_pair")])
-start_time = 20.0
-times = 3
+squad_options = Array[ExtResource("3_squad")]([ExtResource("11_siege"), ExtResource("12_sniper_pair"), ExtResource("n_bulwark_line")])
+start_time = 6.7
+times = 1
 interval = 15.0
 
 [resource]
 script = ExtResource("1_wave")
 display_name = "Piso 16: Hangar"
 stage = 3
-enemy_health_multiplier = 2.0
+enemy_health_multiplier = 1.9
 enemy_speed_multiplier = 1.12
+enemy_damage_multiplier = 1.75
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4")])
+affix_chance = 0.12
+affixes = Array[ExtResource("5_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])

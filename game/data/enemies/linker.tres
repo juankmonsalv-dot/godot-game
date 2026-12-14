@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"linker"
+behavior = 1
+look = 9
+max_health = 3
+speed = 150.0
+contact_damage = 1
+radius = 13.0
+color = Color(0.75, 0.4, 1, 1)
+orbit_angular_speed = 0.7
+orbit_close_in_speed = 10.0
+link_range = 520.0
+link_spacing = 260.0
+link_damage = 1

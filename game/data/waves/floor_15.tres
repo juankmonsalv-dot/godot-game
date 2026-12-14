@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
@@ -11,40 +11,49 @@
 [ext_resource type="Resource" path="res://data/squads/spiral_turret_solo.tres" id="9_spiral_turret_solo"]
 [ext_resource type="Resource" path="res://data/squads/warden_medic.tres" id="10_warden_medic"]
 [ext_resource type="Resource" path="res://data/squads/leech_medic.tres" id="11_leech_medic"]
+[ext_resource type="Resource" path="res://data/squads/titan_charger.tres" id="n_titan_charger"]
+[ext_resource type="Resource" path="res://data/squads/overcharged_snipers.tres" id="n_overcharged_snipers"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a_kamikaze"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a_titan"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="5_affix"]
 
 [sub_resource type="Resource" id="spawn_1"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_swarm"), ExtResource("5_chaser_pack")])
 start_time = 0.0
-times = 9
+times = 3
 interval = 7.0
 
 [sub_resource type="Resource" id="spawn_2"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("6_chaos"), ExtResource("7_charger_line")])
-start_time = 4.0
-times = 7
+squad_options = Array[ExtResource("3_squad")]([ExtResource("6_chaos"), ExtResource("7_charger_line"), ExtResource("n_titan_charger")])
+start_time = 1.5
+times = 3
 interval = 8.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("8_sniper_nest"), ExtResource("9_spiral_turret_solo")])
-start_time = 10.0
-times = 3
+squad_options = Array[ExtResource("3_squad")]([ExtResource("8_sniper_nest"), ExtResource("9_spiral_turret_solo"), ExtResource("n_overcharged_snipers")])
+start_time = 3.8
+times = 1
 interval = 18.0
 
 [sub_resource type="Resource" id="spawn_4"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("10_warden_medic"), ExtResource("11_leech_medic")])
-start_time = 18.0
-times = 3
+start_time = 6.8
+times = 1
 interval = 15.0
 
 [resource]
 script = ExtResource("1_wave")
 display_name = "Piso 15: Vanguardia"
 stage = 3
-enemy_health_multiplier = 2.0
+enemy_health_multiplier = 1.84
 enemy_speed_multiplier = 1.12
+enemy_damage_multiplier = 1.7
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4")])
 projectile_reserve = 160
+affix_chance = 0.12
+affixes = Array[ExtResource("5_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])

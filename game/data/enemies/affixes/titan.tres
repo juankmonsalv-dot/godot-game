@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyAffix" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="1_affix"]
+
+[resource]
+script = ExtResource("1_affix")
+id = &"titan"
+display_name = "Titán"
+aura_color = Color(1, 0.6, 1, 1)
+health_multiplier = 3.0
+speed_multiplier = 0.7
+size_multiplier = 1.7
+contact_damage_bonus = 1
+death_burst_bonus = 6

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SquadData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/squad_data.gd" id="1_squad"]
+[ext_resource type="Script" path="res://systems/waves/squad_member.gd" id="2_member"]
+[ext_resource type="Resource" path="res://data/enemies/phaser.tres" id="e_phaser"]
+[ext_resource type="Resource" path="res://data/enemies/tracer.tres" id="e_tracer"]
+
+[sub_resource type="Resource" id="member_1"]
+script = ExtResource("2_member")
+enemy = ExtResource("e_phaser")
+count = 2
+
+[sub_resource type="Resource" id="member_2"]
+script = ExtResource("2_member")
+enemy = ExtResource("e_tracer")
+count = 2
+
+[resource]
+script = ExtResource("1_squad")
+id = &"phantom_mix"
+display_name = "Fantasmas y trazadores: 2 + 2"
+members = Array[ExtResource("2_member")]([SubResource("member_1"), SubResource("member_2")])
+spread = 100.0
