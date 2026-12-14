@@ -183,7 +183,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	_kamikaze_time = 0.0
 	_hazard_cooldown = 0.0
 	_beam_left = 0.0
-	_beam_sign = 1.0 if randf() < 0.5 else -1.0
+	_beam_sign = 1.0
 	_partner = null
 	_link_search = 0.0
 	_phase_timer = randf_range(0.3, 1.0) * data.phase_solid_time
@@ -388,6 +388,9 @@ func _fire() -> void:
 	if data.has_beam():
 		_beam_left = data.beam_duration
 		_beam_angle = _aim.angle()
+		# Sweeps towards where the target went while the line was showing.
+		var to_target: Vector2 = global_position.direction_to(_target.global_position)
+		_beam_sign = 1.0 if _aim.angle_to(to_target) >= 0.0 else -1.0
 		rotation = _beam_angle
 		queue_redraw()
 		return
@@ -428,7 +431,6 @@ func _update_beam(delta: float) -> void:
 	queue_redraw()
 	if _beam_left <= 0.0:
 		_beam_left = 0.0
-		_beam_sign = -_beam_sign  # Next sweep goes the other way.
 		_fire_cooldown = _fire_interval
 
 
@@ -690,11 +692,17 @@ func _update_trail() -> void:
 	if old > 0:
 		_trail_points = _trail_points.slice(old)
 		_trail_times = _trail_times.slice(old)
+	queue_redraw()
+	if _hazard_cooldown > 0.0:
+		return
+	# The whole trail is behind it: a target further than its length is safe.
+	var reach: float = data.speed * _speed_scale * data.trail_duration + TRAIL_WIDTH + TARGET_RADIUS
+	if global_position.distance_squared_to(_target.global_position) > reach * reach:
+		return
 	# The newest segments are right behind the body: skip them, contact covers it.
 	for i: int in _trail_points.size() - 2:
 		if _hurt_if_near_segment(_trail_points[i], _trail_points[i + 1], TRAIL_WIDTH * 0.5, data.trail_damage):
 			break
-	queue_redraw()
 
 
 func _lay_trail_point() -> void:
