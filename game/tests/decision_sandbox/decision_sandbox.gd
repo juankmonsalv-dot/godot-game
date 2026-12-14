@@ -51,15 +51,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if (_run.get_node(^"DecisionScreen") as DecisionScreen).is_open:
 		return
 	var index: int = KEYS.find(key)
-	var event: DecisionEventData
+	var decision: DecisionEventData
 	if key == KEY_G:
-		event = _make_plain_event()
+		decision = _make_plain_event()
 	elif index >= 0 and index < _pool.events.size():
-		event = _pool.events[index]
-	if event == null:
+		decision = _pool.events[index]
+	if decision == null:
 		return
 	get_viewport().set_input_as_handled()
-	_director.forced_event = event
+	_director.forced_event = decision
 	await _director.run_before_floor(maxi(2, GameState.floor_number))
 	_director.forced_event = null
 
