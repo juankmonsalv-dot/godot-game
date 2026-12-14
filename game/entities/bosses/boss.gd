@@ -24,12 +24,16 @@ var is_fighting: bool = false
 var is_defeated: bool = false
 ## Arena rect (global) the boss and its parts stay inside.
 var move_bounds: Rect2 = Rect2()
+## Items: every hit on the boss is multiplied by this (Matagigantes = 1.5).
+## Fractions carry over between hits, so ×1.5 on 1-damage bullets alternates 1 and 2.
+var damage_taken_multiplier: float = 1.0
 
 var _target: Node2D
 var _projectiles: EnemyProjectilePool
 var _intro_left: float = 0.0
 var _death_left: float = 0.0
 var _telegraph: AttackTelegraph
+var _damage_carry: float = 0.0
 
 
 ## Called by the spawner before the boss enters the tree.
@@ -60,6 +64,12 @@ func start(spawn_position: Vector2) -> void:
 func apply_damage(amount: int) -> void:
 	if not is_fighting or amount <= 0:
 		return
+	if damage_taken_multiplier != 1.0:
+		_damage_carry += float(amount) * damage_taken_multiplier
+		amount = int(_damage_carry)
+		_damage_carry -= float(amount)
+		if amount <= 0:
+			return
 	health = maxi(0, health - amount)
 	health_changed.emit(health, max_health)
 	var new_phase: int = data.get_phase_for(health, max_health)

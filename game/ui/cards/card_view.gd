@@ -23,7 +23,8 @@ var card: CardData
 
 
 ## key_hint is shown in the corner (Q, E, R). Pass "" to hide it.
-func set_card(new_card: CardData, key_hint: String = "") -> void:
+## cost: what the card costs now (items can lower it); -1 = its base cost.
+func set_card(new_card: CardData, key_hint: String = "", cost: int = -1) -> void:
 	card = new_card
 	if not is_node_ready():
 		await ready
@@ -36,7 +37,7 @@ func set_card(new_card: CardData, key_hint: String = "") -> void:
 		_description_label.text = ""
 		_stripe.color = Color(0.3, 0.3, 0.3)
 		return
-	_cost_label.text = str(card.cost)
+	_cost_label.text = str(card.cost if cost < 0 else cost)
 	_name_label.text = card.display_name
 	_type_label.text = TYPE_NAMES[card.card_type]
 	_description_label.text = card.description

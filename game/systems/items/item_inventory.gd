@@ -17,6 +17,11 @@ var money_multiplier: float = 1.0
 var minerals_multiplier: float = 1.0
 ## Extra random items given for free after beating a boss.
 var boss_bonus_items: int = 0
+## Events (run.gd reads them): added to the chance of a random event per floor,
+## money multiplier when an event succeeds, money paid when one fails.
+var event_chance_bonus: float = 0.0
+var event_money_multiplier: float = 1.0
+var failed_event_money: int = 0
 
 var items: Array[ItemData] = []
 

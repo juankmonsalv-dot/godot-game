@@ -9,6 +9,7 @@ extends Node2D
 ## (ItemInventory.money_multiplier, minerals_multiplier, boss_bonus_items).
 ## Some floors bring an event (EventDirector): hazards, objectives, encounters.
 ## A successful event adds its EventReward to the floor's loot and item offer.
+## Items can change events: more of them, more money, money when one fails.
 
 const SPAWN_MARGIN: float = 48.0
 
@@ -27,6 +28,11 @@ var _is_game_over: bool = false
 var _beat_boss: bool = false
 ## Bonus earned by this floor's event (null = none or failed).
 var _event_reward: EventReward
+## This floor's event (null = none) and whether it succeeded.
+var _floor_event: EventData
+var _event_succeeded: bool = false
+## Chance of a random event before items add to it.
+var _base_event_chance: float = 0.0
 
 @onready var _arena: Arena = $Arena
 @onready var _player: Player = $Player
@@ -54,6 +60,8 @@ func _ready() -> void:
 	_scrap.target = _player
 	_player.died.connect(_on_player_died)
 	_reward_screen.reward_claimed.connect(_on_reward_claimed)
+	_base_event_chance = _events.event_chance
+	_events.event_finished.connect(_on_event_finished)
 	_hud.bind(_player, _card_hand, _spawner)
 	_hud.bind_items(_inventory)
 	_bind_events()
@@ -99,7 +107,10 @@ func _start_floor() -> void:
 		push_error("Run: no floors assigned")
 		return
 	var wave: WaveData = _get_floor_wave()
+	_events.event_chance = clampf(_base_event_chance + _inventory.event_chance_bonus, 0.0, 1.0)
 	var event: EventData = _events.choose_event(wave, GameState.floor_number)
+	_floor_event = event
+	_event_succeeded = false
 	var title: String = "Etapa %d · Piso %d" % [wave.stage, GameState.floor_number]
 	if wave.has_boss():
 		title = "%s\nJefe: %s" % [title, wave.boss.display_name]
@@ -131,13 +142,21 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 	var multiplier: float = float(boss_loot_multiplier if _beat_boss else 1)
 	var extra_money: int = 0
 	var extra_minerals: int = 0
+	var event_money_factor: float = 1.0
 	if _event_reward != null:
 		multiplier *= _event_reward.loot_multiplier
 		extra_money = _event_reward.money
 		extra_minerals = _event_reward.minerals
 		_grant_bonus_cards(_event_reward.bonus_cards)
+	if _floor_event != null:
+		if _event_succeeded:
+			event_money_factor = _inventory.event_money_multiplier
+		else:
+			extra_money += _inventory.failed_event_money
+	_floor_event = null
 	get_tree().paused = true
-	var money: int = roundi(float(10 + 5 * floor_number) * multiplier * _inventory.money_multiplier) + extra_money
+	var money: int = roundi((float(10 + 5 * floor_number) * multiplier * _inventory.money_multiplier
+			+ float(extra_money)) * event_money_factor)
 	var minerals: int = roundi(float(2 + floor_number) * multiplier * _inventory.minerals_multiplier) + extra_minerals
 	_reward_screen.show_reward(reward_pool, money, minerals, _rng)
 
@@ -197,6 +216,10 @@ func _grant_bonus_items(count: int, owned: Array[StringName]) -> void:
 	for item: ItemData in item_pool.pick_random(count, _rng, owned):
 		_inventory.add_item(item)
 		_hud.show_item_toast(item)
+
+
+func _on_event_finished(_event_data: EventData, success: bool) -> void:
+	_event_succeeded = success
 
 
 func _on_enemy_died(_enemy_data: EnemyData, death_position: Vector2, killed_by_player: bool) -> void:
