@@ -14,7 +14,6 @@ script = ExtResource("1_item")
 id = &"rail_coil"
 display_name = "Bobina de riel"
 description = "Balas un 50 % más rápidas y con un 25 % más de alcance."
-rarity = 0
 color = Color(0.3, 0.9, 1.0, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])
 projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("ProjectileModifier_1")])

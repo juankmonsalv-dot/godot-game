@@ -20,7 +20,6 @@ script = ExtResource("1_item")
 id = &"mining_contract"
 display_name = "Contrato minero"
 description = "+50 % de minerales en cada recompensa, pero −1 de vida máxima."
-rarity = 0
 color = Color(0.6, 0.9, 0.95, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([SubResource("StatModifier_1")])
 projectile_modifiers = Array[ExtResource("3_proj")]([])

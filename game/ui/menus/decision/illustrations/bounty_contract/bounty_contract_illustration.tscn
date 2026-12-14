@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/menus/decision/illustrations/bounty_contract/bounty_contract_illustration.gd" id="1_script"]
+
+[node name="BountyContractIllustration" type="Node2D"]
+script = ExtResource("1_script")

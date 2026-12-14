@@ -25,6 +25,8 @@ const HURT_COLOR := Color(1.0, 0.35, 0.3)
 @export var drain_rate: float = 0.25
 
 var health: int = 0
+## Fraction of decimal damage not removed yet (see _whole_damage).
+var _damage_carry: float = 0.0
 var progress: float = 0.0
 var is_finished: bool = false
 var is_linked: bool = false
@@ -53,10 +55,10 @@ func start(rescuer: Node2D) -> void:
 	is_finished = false
 
 
-func take_damage(amount: int) -> void:
-	if is_finished or amount <= 0:
+func take_damage(raw_amount: float) -> void:
+	if is_finished or raw_amount <= 0.0:
 		return
-	health = maxi(0, health - amount)
+	health = maxi(0, health - _whole_damage(raw_amount))
 	_flash = FLASH_TIME
 	health_changed.emit(health, max_health)
 	if health <= 0:
@@ -118,3 +120,12 @@ func _draw() -> void:
 	var ratio: float = float(health) / float(maxi(1, max_health))
 	draw_rect(Rect2(-width * 0.5, -r - 30.0, width, 5.0), Color(0, 0, 0, 0.6))
 	draw_rect(Rect2(-width * 0.5, -r - 30.0, width * ratio, 5.0), COLOR)
+
+
+## Player damage can be decimal (1.25): health stays whole and the fraction
+## carries over to the next hit, so 4 hits of 1.25 remove exactly 5.
+func _whole_damage(raw_amount: float) -> int:
+	_damage_carry += raw_amount
+	var whole: int = floori(_damage_carry + 0.0001)
+	_damage_carry -= float(whole)
+	return whole

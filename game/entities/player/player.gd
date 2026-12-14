@@ -13,6 +13,8 @@ signal damage_blocked(amount: int)
 
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_projectile.tscn")
 const MIN_ATTACK_SPEED: float = 0.1
+## Inercia counts the ship as moving above this speed (px/s, squared).
+const MOVING_SPEED_SQUARED: float = 40.0 * 40.0
 ## Spread used when a shot has several bullets but no modifier sets one.
 const DEFAULT_SPREAD_DEGREES: float = 8.0
 ## Side distance between parallel barrels.
@@ -34,13 +36,15 @@ const ACTION_SHOOT: StringName = &"shoot"
 		hp_changed.emit(hp, max_hp)
 @export var move_speed: float = 320.0
 @export var acceleration: float = 2400.0
-@export var damage: int = 1
+@export var damage: float = 1.0
 ## Shots per second while the shoot button is held.
 @export var attack_speed: float = 4.0
 @export var projectile_speed: float = 900.0
 @export var projectile_lifetime: float = 1.2
 ## Seconds without taking damage after a hit.
 @export var invulnerability_time: float = 0.5
+## Extra attack speed while the ship moves: 0.15 = +15 % (Inercia).
+@export var moving_attack_speed_bonus: float = 0.0
 
 @export_group("Nodes")
 ## Where projectiles are spawned. Empty = the current scene root.
@@ -62,6 +66,8 @@ var _invulnerable_left: float = 0.0
 var _idle_time: float = 0.0
 ## Sum of every modifier's charge_time, kept up to date by add/remove.
 var _charge_time: float = 0.0
+## Ship's own bullet speed when the run starts (Balas cinéticas compare to it).
+var _base_projectile_speed: float = 0.0
 
 @onready var _muzzle: Marker2D = $Muzzle
 @onready var _body: Node2D = $Body
@@ -69,6 +75,7 @@ var _charge_time: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"player")
+	_base_projectile_speed = projectile_speed
 	hp = max_hp
 	hp_changed.emit(hp, max_hp)
 
@@ -145,7 +152,10 @@ func get_projectile_stats() -> ProjectileStats:
 		modifier.apply_flat(stats)
 	for modifier: ProjectileModifier in projectile_modifiers:
 		modifier.apply_multipliers(stats)
-	stats.damage = maxi(1, stats.damage)
+	if stats.kinetic_ratio > 0.0 and _base_projectile_speed > 0.0:
+		var extra_speed: float = maxf(0.0, stats.speed / _base_projectile_speed - 1.0)
+		stats.damage *= 1.0 + stats.kinetic_ratio * extra_speed
+	stats.damage = maxf(0.1, stats.damage)
 	stats.count = maxi(1, stats.count)
 	stats.pierce = maxi(0, stats.pierce)
 	stats.fragments = maxi(0, stats.fragments)
@@ -209,7 +219,10 @@ func _update_shooting(delta: float) -> void:
 		return
 	# Leftover time carries over, so the real fire rate matches attack_speed
 	# exactly even when it does not divide the frame rate.
-	var interval: float = 1.0 / maxf(attack_speed, MIN_ATTACK_SPEED)
+	var rate: float = attack_speed
+	if moving_attack_speed_bonus != 0.0 and velocity.length_squared() > MOVING_SPEED_SQUARED:
+		rate *= 1.0 + moving_attack_speed_bonus
+	var interval: float = 1.0 / maxf(rate, MIN_ATTACK_SPEED)
 	# After a long frame (hitch) fire at most one catch-up shot, not a burst.
 	_fire_cooldown = maxf(_fire_cooldown, -interval)
 	while _fire_cooldown <= 0.0:
@@ -221,13 +234,17 @@ func _update_shooting(delta: float) -> void:
 func _shoot() -> void:
 	var stats: ProjectileStats = get_projectile_stats()
 	if is_shot_charged():
-		stats.damage = maxi(1, roundi(stats.damage * stats.charge_damage_multiplier))
+		stats.damage = stats.damage * stats.charge_damage_multiplier
 		stats.size *= CHARGED_SIZE_MULTIPLIER
 	_idle_time = 0.0
 	var parent: Node = projectile_parent if projectile_parent else get_tree().current_scene
+	var wobble: float = deg_to_rad(stats.inaccuracy_degrees)
 	for shot: Transform2D in get_volley(stats):
+		var direction: Vector2 = shot.x
+		if wobble > 0.0:
+			direction = direction.rotated(randf_range(-wobble, wobble))
 		var projectile: PlayerProjectile = PROJECTILE_SCENE.instantiate() as PlayerProjectile
-		projectile.setup_with_stats(shot.origin, shot.x, stats)
+		projectile.setup_with_stats(shot.origin, direction, stats)
 		parent.add_child(projectile)
 	shot_fired.emit()
 

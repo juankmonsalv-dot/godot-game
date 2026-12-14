@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="affix"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a_kamikaze"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a_titan"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/pirate_toll/pirate_toll_illustration.tscn" id="art"]
+
+[sub_resource type="Resource" id="cond_1"]
+script = ExtResource("cond")
+id = &"safe_passage"
+display_name = "Ruta tranquila"
+description = "−20 % de vida enemiga."
+is_curse = false
+floors = 1
+enemy_health_multiplier = 0.8
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Cobran y se apartan. Incluso te pasan una ruta con menos patrullas."
+conditions = Array[ExtResource("cond")]([SubResource("cond_1")])
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("choice")
+label = "Pagar 40 créditos"
+hint = "Te marcan una ruta tranquila: −20 % de vida enemiga en el siguiente piso."
+money_cost = 40
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_2")])
+
+[sub_resource type="Resource" id="cond_4"]
+script = ExtResource("cond")
+id = &"pirate_grudge"
+display_name = "Rencor pirata"
+description = "+30 % de daño enemigo, +50 % de botín."
+is_curse = true
+floors = 1
+enemy_damage_multiplier = 1.3
+loot_multiplier = 1.5
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_5"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "«Como quieras.» Los cazas se alejan... y llaman a sus amigos."
+conditions = Array[ExtResource("cond")]([SubResource("cond_4")])
+
+[sub_resource type="Resource" id="choice_6"]
+script = ExtResource("choice")
+label = "Negarte"
+hint = "Siguiente piso: +30 % de daño enemigo, pero +50 % de botín."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_5")])
+
+[sub_resource type="Resource" id="cond_7"]
+script = ExtResource("cond")
+id = &"captain_duel"
+display_name = "Duelo con el capitán"
+description = "Muchos enemigos élite; al ganar, un objeto raro extra."
+is_curse = false
+floors = 1
+affix_chance_bonus = 0.6
+bonus_items = 1
+bonus_item_min_rarity = 2
+affixes = Array[ExtResource("affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_8"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "El capitán acepta el duelo entre carcajadas. Su tripulación de élite te espera en el siguiente sector."
+conditions = Array[ExtResource("cond")]([SubResource("cond_7")])
+
+[sub_resource type="Resource" id="choice_9"]
+script = ExtResource("choice")
+label = "Desafiar al capitán"
+hint = "Siguiente piso lleno de enemigos élite; al ganar, un objeto raro extra."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_8")])
+
+[resource]
+script = ExtResource("event")
+id = &"pirate_toll"
+title = "Peaje pirata"
+text = "Tres cazas con calaveras holográficas te cierran el paso.
+«Este sector es nuestro. 40 créditos y te dejamos pasar... o lo pagas de otra forma.»"
+color = Color(1.0, 0.3, 0.3, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_3"), SubResource("choice_6"), SubResource("choice_9")])
+illustration = ExtResource("art")
+min_floor = 2
+weight = 1.0

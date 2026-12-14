@@ -193,7 +193,7 @@ func _test_echo() -> void:
 	var s: Setup = _setup(cards)
 	s.inventory.add_item(ECHO)
 	s.hand.start_floor()
-	var base: int = s.player.damage
+	var base: float = s.player.damage
 	for i: int in 3:
 		s.hand.play_slot(0)
 	_check(s.player.damage == base + 4, "3 cards played = 4 effects (damage %d -> %d)" % [base, s.player.damage])

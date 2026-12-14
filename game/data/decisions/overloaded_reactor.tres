@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/overloaded_reactor/overloaded_reactor_illustration.tscn" id="art"]
+
+[sub_resource type="Resource" id="stat_1"]
+script = ExtResource("stat")
+stat = &"move_speed"
+flat = 0.0
+percent = 0.15
+
+[sub_resource type="Resource" id="stat_2"]
+script = ExtResource("stat")
+stat = &"attack_speed"
+flat = 0.0
+percent = 0.2
+
+[sub_resource type="Resource" id="cond_3"]
+script = ExtResource("cond")
+id = &"overdrive"
+display_name = "Motores sobrecargados"
+description = "+15 % de velocidad y +20 % de cadencia."
+is_curse = false
+floors = 0
+ship_modifiers = Array[ExtResource("stat")]([SubResource("stat_1"), SubResource("stat_2")])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_4"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Desvías la energía a los motores. La nave vibra como nunca."
+conditions = Array[ExtResource("cond")]([SubResource("cond_3")])
+
+[sub_resource type="Resource" id="choice_5"]
+script = ExtResource("choice")
+label = "Sobrecargar los motores"
+hint = "+15 % de velocidad y +20 % de cadencia, pero −1 de casco máximo."
+max_hull_cost = 1
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_4")])
+
+[sub_resource type="Resource" id="stat_6"]
+script = ExtResource("stat")
+stat = &"max_energy"
+flat = 1.0
+percent = 0.0
+
+[sub_resource type="Resource" id="cond_7"]
+script = ExtResource("cond")
+id = &"expanded_battery"
+display_name = "Batería ampliada"
+description = "+1 de energía máxima."
+is_curse = false
+floors = 0
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([SubResource("stat_6")])
+
+[sub_resource type="Resource" id="cond_8"]
+script = ExtResource("cond")
+id = &"radiation_trail"
+display_name = "Rastro de radiación"
+description = "Enemigos +20 % más rápidos."
+is_curse = true
+floors = 1
+enemy_speed_multiplier = 1.2
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_9"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Expulsas el exceso en una nube brillante. Tus baterías crecen... y la nube atrae compañía."
+conditions = Array[ExtResource("cond")]([SubResource("cond_7"), SubResource("cond_8")])
+
+[sub_resource type="Resource" id="choice_10"]
+script = ExtResource("choice")
+label = "Purgar el reactor"
+hint = "+1 de energía máxima para cartas, pero los enemigos van +20 % más rápido en el siguiente piso."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_9")])
+
+[sub_resource type="Resource" id="outcome_11"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Bajas la potencia poco a poco. Las alarmas callan."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_12"]
+script = ExtResource("choice")
+label = "Irse"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_11")])
+
+[resource]
+script = ExtResource("event")
+id = &"overloaded_reactor"
+title = "Reactor sobrecargado"
+text = "Las alarmas suenan: tu reactor late a un ritmo imposible. Los indicadores marcan una potencia que nunca habías visto. Podrías aprovecharla... o liberarla."
+color = Color(0.2, 1.0, 0.9, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_5"), SubResource("choice_10"), SubResource("choice_12")])
+illustration = ExtResource("art")
+min_floor = 2
+weight = 1.0

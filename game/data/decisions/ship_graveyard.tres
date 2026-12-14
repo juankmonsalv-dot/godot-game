@@ -1,0 +1,75 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/ship_graveyard/ship_graveyard_illustration.tscn" id="art"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Recoges placas y cables sueltos. Nadie se da cuenta."
+money = 30
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("choice")
+label = "Buscar chatarra"
+hint = "+30 de dinero."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1")])
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Encuentras un módulo intacto y sales sin hacer ruido."
+items = 1
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="cond_4"]
+script = ExtResource("cond")
+id = &"guardian_drones"
+display_name = "Drones guardianes"
+description = "Escuadrones extra."
+is_curse = true
+floors = 1
+extra_squad_chance = 0.6
+ship_modifiers = Array[ExtResource("stat")]([])
+hand_modifiers = Array[ExtResource("stat")]([])
+
+[sub_resource type="Resource" id="outcome_5"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Encuentras un módulo intacto... pero los drones despiertan y siguen tu rastro."
+items = 1
+conditions = Array[ExtResource("cond")]([SubResource("cond_4")])
+
+[sub_resource type="Resource" id="choice_6"]
+script = ExtResource("choice")
+label = "Rebuscar a fondo"
+hint = "Un objeto, pero 50 %: despiertas a los drones (escuadrones extra en el siguiente piso)."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_3"), SubResource("outcome_5")])
+
+[sub_resource type="Resource" id="outcome_7"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Mejor no despertar a nadie."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_8"]
+script = ExtResource("choice")
+label = "Irse"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_7")])
+
+[resource]
+script = ExtResource("event")
+id = &"ship_graveyard"
+title = "Desguace de naves"
+text = "Cientos de cascos destripados flotan en silencio. Entre ellos parpadean las luces rojas de drones guardianes en reposo."
+color = Color(1.0, 0.55, 0.2, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_2"), SubResource("choice_6"), SubResource("choice_8")])
+illustration = ExtResource("art")
+min_floor = 2
+weight = 1.0

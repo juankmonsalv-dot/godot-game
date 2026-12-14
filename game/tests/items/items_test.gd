@@ -102,8 +102,8 @@ func _test_pipeline_order() -> void:
 	a.add_projectile_modifier(double)
 	b.add_projectile_modifier(double)
 	b.add_projectile_modifier(add_one)
-	var damage_a: int = a.get_projectile_stats().damage
-	var damage_b: int = b.get_projectile_stats().damage
+	var damage_a: float = a.get_projectile_stats().damage
+	var damage_b: float = b.get_projectile_stats().damage
 	_check(damage_a == 4 and damage_b == 4, "flat first, then multipliers, in any order: (1 + 1) x 2 = %d / %d" % [damage_a, damage_b])
 	var bare: Player = PLAYER_SCENE.instantiate()
 	var plain: ProjectileStats = bare.get_projectile_stats()

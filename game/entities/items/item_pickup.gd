@@ -2,8 +2,9 @@ class_name ItemPickup
 extends Area2D
 ## An item lying in the arena. The ship takes it by flying into it.
 ## Collision: no layer, mask 1 (only notices the player). Bullets ignore it.
-## Placeholder art: a glowing hexagon in the item's color, with its name and
-## effect written below so the player can choose.
+## Placeholder art: a glowing hexagon in the item's color inside a ring in the
+## rarity's neon color, with one pip per rarity tier (1-4) above it. The name
+## is written in the rarity color, with the rarity and effect below it.
 
 signal collected(pickup: ItemPickup)
 
@@ -27,8 +28,8 @@ func _ready() -> void:
 		push_error("ItemPickup: no item assigned")
 		return
 	_name_label.text = item.display_name
-	_name_label.modulate = item.color
-	_description_label.text = item.description
+	_name_label.modulate = item.get_rarity_color()
+	_description_label.text = "%s · %s" % [item.get_rarity_label(), item.description]
 	body_entered.connect(_on_body_entered)
 
 
@@ -57,11 +58,22 @@ func _draw() -> void:
 	var points := PackedVector2Array()
 	for i: int in 7:
 		points.append(center + Vector2.from_angle(TAU * i / 6.0 + _time * 0.8) * RADIUS)
-	var glow: Color = item.color
+	var rarity_color: Color = item.get_rarity_color()
+	var glow: Color = rarity_color
 	glow.a = 0.18
-	draw_circle(center, RADIUS * 1.4, glow)
+	if item.rarity == ItemData.Rarity.LEGENDARY:
+		glow.a = 0.22 + 0.12 * sin(_time * 4.0)
+	draw_circle(center, RADIUS * 1.5, glow)
+	draw_arc(center, RADIUS * 1.25, 0.0, TAU, 32, rarity_color, 2.0, true)
 	draw_polyline(points, item.color, 3.0, true)
 	draw_circle(center, RADIUS * 0.35, item.color)
+	# One pip per tier: 1 common ... 4 legendary.
+	var pips: int = item.rarity + 1
+	var pip_y: float = center.y - RADIUS * 1.25 - 9.0
+	for i: int in pips:
+		var pip := Vector2((i - (pips - 1) * 0.5) * 11.0, pip_y)
+		draw_colored_polygon(PackedVector2Array([pip + Vector2(0, -4), pip + Vector2(4, 0),
+				pip + Vector2(0, 4), pip + Vector2(-4, 0)]), rarity_color)
 
 
 func _on_body_entered(body: Node2D) -> void:
