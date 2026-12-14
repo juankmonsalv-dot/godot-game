@@ -75,6 +75,7 @@ godot --headless --path game -s res://tests/items/items_test.gd
 godot --headless --path game -s res://tests/bosses/bosses_test.gd
 godot --headless --path game -s res://tests/events/events_test.gd
 godot --headless --path game -s res://tests/events/exploration_events_test.gd
+godot --headless --path game -s res://tests/audio/audio_test.gd
 ```
 Si se añadieron clases nuevas (`class_name`), corre antes `godot --headless --path game --import`.
 Las cinco terminan con código 0 si todo va bien. Pásalas antes de abrir un PR que toque nave, balas, objetos, enemigos, jefes, oleadas o la partida.

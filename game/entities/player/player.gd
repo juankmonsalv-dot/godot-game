@@ -233,7 +233,8 @@ func _update_shooting(delta: float) -> void:
 ## Fires one volley (see get_volley). A charged shot hits harder and is bigger.
 func _shoot() -> void:
 	var stats: ProjectileStats = get_projectile_stats()
-	if is_shot_charged():
+	var charged: bool = is_shot_charged()
+	if charged:
 		stats.damage = stats.damage * stats.charge_damage_multiplier
 		stats.size *= CHARGED_SIZE_MULTIPLIER
 	_idle_time = 0.0
@@ -246,6 +247,7 @@ func _shoot() -> void:
 		var projectile: PlayerProjectile = PROJECTILE_SCENE.instantiate() as PlayerProjectile
 		projectile.setup_with_stats(shot.origin, direction, stats)
 		parent.add_child(projectile)
+	Sfx.play(&"shot_charged" if charged else &"shot", 0.0, 1.0 / sqrt(maxf(stats.size, 0.25)))
 	shot_fired.emit()
 
 

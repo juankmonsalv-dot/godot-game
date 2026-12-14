@@ -135,6 +135,7 @@ func fire_bullet(from: Vector2, direction: Vector2, speed_multiplier: float = 1.
 	if _projectiles != null:
 		_projectiles.fire(from, direction, data.projectile_speed * speed_multiplier,
 				data.projectile_damage, data.projectile_lifetime, data.projectile_color)
+		Sfx.play_variant_at(&"boss_shot", data.id, from)
 
 
 ## Fires `count` bullets fanned over `spread_degrees` around `direction`.

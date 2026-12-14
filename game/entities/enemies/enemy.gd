@@ -225,6 +225,7 @@ func take_damage(raw_amount: float) -> void:
 	if data.guard_degrees > 0.0 and _is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
 		queue_redraw()
+		Sfx.play_at(&"hit_guard", global_position)
 		return
 	var amount: int = _whole_damage(raw_amount)
 	if amount <= 0:
@@ -408,6 +409,7 @@ func _update_fire(delta: float) -> void:
 func _fire() -> void:
 	if data.has_beam():
 		_beam_left = data.beam_duration
+		Sfx.play_variant_at(&"enemy_beam", data.id, global_position)
 		_beam_angle = _aim.angle()
 		# Sweeps towards where the target went while the line was showing.
 		var to_target: Vector2 = global_position.direction_to(_target.global_position)
@@ -416,6 +418,7 @@ func _fire() -> void:
 		queue_redraw()
 		return
 	var count: int = data.burst_count
+	Sfx.play_variant_at(&"enemy_shot", data.id, global_position)
 	if data.ring_pattern:
 		for i: int in count:
 			_shoot(Vector2.from_angle(_spin_angle + TAU * float(i) / float(count)), data.projectile_speed)
@@ -536,6 +539,7 @@ func _dash(delta: float) -> void:
 				rotation = _aim.angle()
 				_dash_state = DashState.WINDUP
 				_dash_timer = data.dash_windup
+				Sfx.play_at(&"enemy_dash_windup", global_position)
 				queue_redraw()
 		DashState.WINDUP:
 			_dash_timer -= delta
@@ -543,6 +547,7 @@ func _dash(delta: float) -> void:
 			if _dash_timer <= 0.0:
 				_dash_state = DashState.DASH
 				_dash_left = data.dash_distance
+				Sfx.play_at(&"enemy_dash", global_position)
 				queue_redraw()
 		DashState.DASH:
 			var step: float = minf(data.dash_speed * _speed_scale * delta, _dash_left)
@@ -568,6 +573,7 @@ func _blink(delta: float) -> void:
 	if _is_blink_marked:
 		if _blink_timer <= 0.0:
 			global_position = _blink_destination
+			Sfx.play_at(&"enemy_blink", global_position)
 			rotation = global_position.direction_to(_target.global_position).angle()
 			_is_blink_marked = false
 			_blink_timer = data.blink_interval
