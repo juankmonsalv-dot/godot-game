@@ -7,6 +7,8 @@ extends Node2D
 
 ## Money collected, after value_multiplier.
 signal collected(amount: int)
+## Pieces picked up this frame, before value_multiplier (items count pieces).
+signal pieces_collected(count: int)
 
 const COIN_SIZE: float = 5.0
 const SCATTER_SPEED: float = 160.0
@@ -118,6 +120,7 @@ func _remove(index: int) -> void:
 
 
 func _collect(pieces: int) -> void:
+	pieces_collected.emit(pieces)
 	# Fractions carry over so ×1.5 still pays the right amount over time.
 	_carry += float(pieces) * value_multiplier
 	var amount: int = int(_carry)

@@ -10,7 +10,7 @@
 script = ExtResource("cond")
 id = &"guild_contract"
 display_name = "Contrato del Gremio"
-description = "Enemigos con +40 % de vida y +20 % de daño; botín ×2,5."
+description = "+40 % de vida y +20 % de daño enemigos, botín ×2,5."
 is_curse = false
 floors = 1
 enemy_health_multiplier = 1.4

@@ -26,7 +26,7 @@ Una `RunCondition` dura `floors` pisos (0 = toda la run) y puede:
 - Cambiar la recompensa del piso: multiplicador de botín y objetos extra en la oferta.
 - Cambiar para siempre la nave (`ship_modifiers`) o la mano de cartas (`hand_modifiers`).
 
-Las condiciones activas se ven a la derecha de la pantalla: las maldiciones en rojo y el resto en cian.
+Las condiciones activas se ven a la derecha de la pantalla, con lo que hacen y los pisos que les quedan, por ejemplo "Escolta ofendida (+30 % de daño enemigo · 1 piso)". Las maldiciones van en rojo y el resto en cian.
 
 ## Los 10 eventos
 

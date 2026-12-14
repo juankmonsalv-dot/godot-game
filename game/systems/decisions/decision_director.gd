@@ -182,6 +182,18 @@ func add_condition(condition: RunCondition) -> void:
 	conditions_changed.emit(conditions)
 
 
+## What a condition does and how long, e.g. "+30 % de daño enemigo · 1 piso".
+## `left` = floors it has left (-1: use its full duration, 0: rest of the run).
+static func describe(condition: RunCondition, left: int = -1) -> String:
+	if left < 0:
+		left = condition.floors
+	var duration: String = "toda la run" if left <= 0 else ("1 piso" if left == 1 else "%d pisos" % left)
+	var detail: String = condition.description.trim_suffix(".")
+	if detail == "":
+		return duration
+	return "%s%s · %s" % [detail.substr(0, 1).to_lower(), detail.substr(1), duration]
+
+
 ## Floors left of the active condition `id`: -1 not active, 0 rest of the run.
 func get_floors_left(id: StringName) -> int:
 	for i: int in conditions.size():
@@ -242,9 +254,7 @@ func _apply_outcome(outcome: DecisionOutcome) -> PackedStringArray:
 			continue
 		add_condition(condition)
 		var line: String = "%s: %s" % ["Maldición" if condition.is_curse else "Efecto", condition.display_name]
-		if condition.description != "":
-			line += " (%s)" % condition.description.trim_suffix(".").to_lower()
-		lines.append(line)
+		lines.append("%s (%s)" % [line, describe(condition)])
 	return lines
 
 
