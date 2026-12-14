@@ -1,8 +1,11 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/run_hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://ui/cards/card_view.tscn" id="2_card"]
 [ext_resource type="PackedScene" path="res://ui/hud/boss_bar.tscn" id="3_boss_bar"]
+[ext_resource type="Script" path="res://ui/cards/card_hand_view.gd" id="4_hand_view"]
+[ext_resource type="Script" path="res://ui/cards/card_deck_pile.gd" id="5_deck_pile"]
+[ext_resource type="Script" path="res://ui/cards/active_card_effects.gd" id="6_active_effects"]
 
 [node name="RunHud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -53,14 +56,24 @@ layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
+[node name="ActiveEffects" type="Control" parent="Margin/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("6_active_effects")
+
 [node name="Bottom" type="HBoxContainer" parent="Margin/Layout"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="Hand" type="HBoxContainer" parent="Margin/Layout/Bottom"]
+[node name="Hand" type="HBoxContainer" parent="Margin/Layout/Bottom" node_paths=PackedStringArray("deck_pile", "active_effects")]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 10
+script = ExtResource("4_hand_view")
+deck_pile = NodePath("../Side/DeckPile")
+active_effects = NodePath("../../ActiveEffects")
 
 [node name="Slot1" parent="Margin/Layout/Bottom/Hand" instance=ExtResource("2_card")]
 layout_mode = 2
@@ -74,6 +87,12 @@ layout_mode = 2
 [node name="Side" type="VBoxContainer" parent="Margin/Layout/Bottom"]
 layout_mode = 2
 alignment = 2
+
+[node name="DeckPile" type="Control" parent="Margin/Layout/Bottom/Side"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("5_deck_pile")
 
 [node name="EnergyLabel" type="Label" parent="Margin/Layout/Bottom/Side"]
 layout_mode = 2
