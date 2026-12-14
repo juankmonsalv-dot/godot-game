@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyAffix" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="1_affix"]
+
+[resource]
+script = ExtResource("1_affix")
+id = &"overcharged"
+display_name = "Sobrecargado"
+aura_color = Color(1, 1, 0.35, 1)
+speed_multiplier = 1.6
+fire_rate_multiplier = 1.4
