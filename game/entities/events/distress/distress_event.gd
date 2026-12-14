@@ -68,7 +68,7 @@ func _on_destroyed() -> void:
 func _update_status() -> void:
 	if not is_running:
 		return
-	set_status("Remolque %d %% · Casco %d/%d · Premio: %s" % [
+	set_status("Remolque %d %% · Casco %d/%d\nPremio: %s" % [
 			roundi(ship.progress * 100.0), ship.health, ship.max_health,
 			"carta" if gives_card else "objeto"])
 

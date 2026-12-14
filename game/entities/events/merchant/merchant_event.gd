@@ -81,7 +81,7 @@ func _open_shop() -> void:
 	if context.inventory != null:
 		owned = context.inventory.get_owned_ids()
 	var items: Array[ItemData] = context.item_pool.pick_random(items_for_sale, context.rng, owned)
-	var spacing: float = 170.0
+	var spacing: float = 260.0
 	var start: Vector2 = merchant.global_position + Vector2(-spacing * float(items.size() - 1) * 0.5, 130.0)
 	for i: int in items.size():
 		var stand: ShopPickup = SHOP_PICKUP_SCENE.instantiate() as ShopPickup
@@ -113,8 +113,8 @@ func _on_bought(pickup: ItemPickup) -> void:
 		state.call(&"add_loot", -stand.price, 0)
 	if context.inventory != null:
 		context.inventory.add_item(stand.item)
-	if context.hud != null:
-		context.hud.show_item_toast(stand.item)
+	if context.hud != null and context.hud.has_method(&"show_item_toast"):
+		context.hud.call(&"show_item_toast", stand.item)
 	_stands.erase(stand)
 	stand.queue_free()
 	_say("¡Gracias por tu compra!", 2.5)
