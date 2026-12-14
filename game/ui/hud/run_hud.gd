@@ -18,7 +18,8 @@ var _event_panel := EventPanel.new()
 
 @onready var _stats_label: Label = %StatsLabel
 @onready var _enemies_label: Label = %EnemiesLabel
-@onready var _items_label: Label = %ItemsLabel
+## Item names, each in its rarity's neon color.
+@onready var _items_label: RichTextLabel = %ItemsLabel
 @onready var _item_toast: Label = %ItemToast
 @onready var _banner_label: Label = %BannerLabel
 @onready var _game_over: Control = %GameOver
@@ -79,8 +80,8 @@ func bind_items(inventory: ItemInventory) -> void:
 
 ## Shows the name and effect of a freshly taken item for a few seconds.
 func show_item_toast(item: ItemData) -> void:
-	_item_toast.text = "%s\n%s" % [item.display_name, item.description]
-	_item_toast.modulate = item.color
+	_item_toast.text = "%s\n%s · %s" % [item.display_name, item.get_rarity_label(), item.description]
+	_item_toast.modulate = item.get_rarity_color()
 	_item_toast.show()
 	if _toast_tween != null:
 		_toast_tween.kill()
@@ -137,7 +138,8 @@ func _on_stats_changed() -> void:
 func _on_items_changed() -> void:
 	var names: PackedStringArray = PackedStringArray()
 	for item: ItemData in _inventory.items:
-		names.append(item.display_name)
+		names.append("[color=#%s]%s[/color]" % [
+			item.get_rarity_color().to_html(false), item.display_name.replace("[", "[lb]")])
 	_items_label.text = "Objetos: " + ", ".join(names) if not names.is_empty() else ""
 
 

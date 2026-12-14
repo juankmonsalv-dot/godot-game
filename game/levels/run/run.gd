@@ -184,25 +184,27 @@ func _offer_items() -> bool:
 		return false
 	var owned: Array[StringName] = _inventory.get_owned_ids()
 	var choices: Array[ItemData] = []
+	# The floor already advanced: use the stage of the floor that comes next.
+	var stage: int = _get_floor_wave().stage
 	if _beat_boss and _inventory.boss_bonus_items > 0:
-		_grant_bonus_items(_inventory.boss_bonus_items, owned)
+		_grant_bonus_items(_inventory.boss_bonus_items, owned, stage)
 		owned = _inventory.get_owned_ids()
 	if _beat_boss:
 		# Boss reward: one rare item (if any is left) plus the usual choice.
-		choices = item_pool.pick_random(1, _rng, owned, ItemData.Rarity.RARE)
+		choices = item_pool.pick_random(1, _rng, owned, ItemData.Rarity.RARE, stage)
 		for item: ItemData in choices:
 			owned.append(item.id)
 	if _event_reward != null and _event_reward.bonus_items > 0:
 		# Event reward: extra items of at least the reward's rarity when possible.
 		var bonus: Array[ItemData] = item_pool.pick_random(
-				_event_reward.bonus_items, _rng, owned, _event_reward.bonus_item_min_rarity)
+				_event_reward.bonus_items, _rng, owned, _event_reward.bonus_item_min_rarity, stage)
 		for item: ItemData in bonus:
 			owned.append(item.id)
 		choices.append_array(bonus)
 	var count: int = items_per_offer + (1 if _beat_boss else 0) - choices.size()
 	if _event_reward != null:
 		count += _event_reward.bonus_items
-	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned))
+	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned, ItemData.Rarity.COMMON, stage))
 	_event_reward = null
 	if choices.is_empty():
 		return false
@@ -212,8 +214,8 @@ func _offer_items() -> bool:
 
 
 ## Boss loot items: free random items, added straight to the inventory.
-func _grant_bonus_items(count: int, owned: Array[StringName]) -> void:
-	for item: ItemData in item_pool.pick_random(count, _rng, owned):
+func _grant_bonus_items(count: int, owned: Array[StringName], stage: int) -> void:
+	for item: ItemData in item_pool.pick_random(count, _rng, owned, ItemData.Rarity.COMMON, stage):
 		_inventory.add_item(item)
 		_hud.show_item_toast(item)
 
