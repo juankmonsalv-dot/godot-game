@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="DecisionEventData" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
 [ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
 [ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
 [ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
 [ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="stat"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/drifting_pod/drifting_pod_illustration.tscn" id="art"]
 
 [sub_resource type="Resource" id="outcome_1"]
 script = ExtResource("outcome")
@@ -73,5 +74,6 @@ title = "Cápsula a la deriva"
 text = "Una cápsula de escape gira sin control, cubierta de escarcha. Su sello parpadea en verde. Algo se mueve adentro... o quizá solo es el reflejo de tus luces."
 color = Color(0.4, 0.9, 1.0, 1)
 choices = Array[ExtResource("choice")]([SubResource("choice_5"), SubResource("choice_7"), SubResource("choice_9")])
+illustration = ExtResource("art")
 min_floor = 2
 weight = 1.0

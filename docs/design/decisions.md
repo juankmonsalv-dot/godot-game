@@ -45,8 +45,30 @@ Las condiciones activas se ven a la derecha de la pantalla con los pisos que les
 
 Las cifras son una primera propuesta y no se han jugado a mano.
 
+## Ilustraciones
+
+Cada evento tiene de fondo una escena animada que lo representa, al estilo de Slay the Spire. La escena ocupa la parte izquierda de la pantalla, y el panel con el texto y las opciones queda a la derecha. Todo se dibuja por código en estilo neón vectorial (formas oscuras con bordes brillantes, shaders y partículas), sin arte hecho a mano.
+
+| Evento | Escena |
+|---|---|
+| Mercader del mercado negro | Un carguero violeta llega, se acopla con rayos tractores y abre la bodega. El androide de sonrisa pintada saluda desde la puerta, delante flota una caja abierta con el objeto brillando y alrededor flotan provisiones. |
+| Peaje pirata | Tres cazas rojos en formación con calaveras holográficas que parpadean. El líder te barre con un foco y proyecta "PEAJE: 40 ¢". |
+| Contrato de cazarrecompensas | Un holograma dorado del Gremio sale de un proyector: un cartel de "SE BUSCA" que gira, con el escuadrón objetivo bajo una mira y la recompensa ×2,5. |
+| Casino orbital | Un asteroide hueco con el letrero CASINO, un anillo de luces rosas que gira a su alrededor, fichas de plasma flotando y una tragaperras que gira (y se para en tres estrellas al elegir). |
+| Cápsula a la deriva | Una cápsula escarchada que gira despacio, con el sello verde parpadeando y una sombra que a veces se mueve detrás del cristal. |
+| Clínica clandestina | Un muelle con una cruz verde que parpadea, una lámpara de quirófano, dos brazos robóticos soltando chispas, la médica con el implante del ojo y un monitor cardíaco. |
+| Altar del vacío | Un monolito negro flotando delante de un vórtice (un pequeño agujero negro) que se traga el polvo, con un anillo de luz violeta y runas que se encienden. |
+| IA renegada | A través de la cabina, un ojo holográfico gigante que mira a su alrededor y parpadea, con lluvia de código y la consola escribiendo "SOLICITUD DE ASILO". |
+| Desguace de naves | Cascos destripados a varias profundidades y un crucero partido en dos con cables entre las mitades. Los drones guardianes duermen y a veces despiertan con un foco rojo. |
+| Reactor sobrecargado | Un núcleo que late demasiado rápido dentro de anillos de contención, arcos eléctricos, balizas de alarma, una banda de peligro y un indicador en rojo. |
+
+Al elegir una opción, la escena reacciona: destella el objeto, se paran los rodillos, estalla el núcleo, etc. Un evento sin ilustración propia muestra una genérica, una "señal desconocida" en un radar con un signo de interrogación.
+
+Los colores salen del color del evento (`DecisionEventData.color`) y de la paleta central (`game/data/visual/neon_palette.tres`) cuando existe.
+
 ## Para crear un evento nuevo
 
 1. Crea un `.tres` de `DecisionEventData` en `game/data/decisions/`: título, texto, color y opciones (`DecisionChoice` → `DecisionOutcome` → `RunCondition`).
 2. Añádelo a `game/data/decisions/decision_pool.tres`.
-3. Pruébalo en `game/tests/decision_sandbox/` (las teclas 1-9 y 0 abren los eventos de la lista).
+3. Ilustración (opcional): crea `game/ui/menus/decision/illustrations/<id>/<id>_illustration.tscn` con un `Node2D` cuyo script extienda `DecisionIllustration`. Dibuja en `_draw_scene()` alrededor de (0, 0), en una caja de 860×900, con los ayudantes `glow_line`, `neon_shape`, `glow_dot`, `light_cone`, `text` y `add_particles`. Después asígnala en el campo `illustration` del `.tres`. Si no la pones, se usa la genérica.
+4. Pruébalo en `game/tests/decision_sandbox/` (las teclas 1-9 y 0 abren los eventos de la lista y G abre uno sin ilustración).
