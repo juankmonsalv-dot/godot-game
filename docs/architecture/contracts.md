@@ -19,7 +19,7 @@ Estilo compartido: `game/ui/menus/neon_theme.tres` (variaciones `TestButton`, `D
 - `OptionsMenu` (`game/ui/menus/options/options_menu.tscn`): `open()`, `close()` (guarda) → `signal closed()`. Funciona en pausa (sirve para un futuro menú de pausa).
 
 ## Panel de depuración (`game/ui/debug/debug_panel.tscn`, `DebugPanel`)
-Solo en modo Test (lo crea `Game` como hijo suyo; sobrevive a recargar la escena). F1 lo oculta. Acciones: F2 +100 oro (`GameState.add_loot`), F3 pasar oleada (termina la oleada en curso y sigue la recompensa normal), F10 menú principal.
+Solo en modo Test (lo crea `Game` como hijo suyo; sobrevive a recargar la escena). F1 lo oculta. Acciones: F2 +100 oro (`GameState.add_loot`), F3 pasar oleada (`WaveSpawner.finish_wave()`; sigue la recompensa normal), F10 menú principal.
 Añadir una acción: una línea `add_action(texto, tecla, función)` en `_register_actions()`; la función devuelve el texto de estado.
 
 ## Autoload `GameState` (`game/autoload/game_state.gd`)
@@ -111,7 +111,8 @@ Tiene `func take_damage(amount: int) -> void`. Las balas y los choques solo usan
 - `ItemPickup` (`game/entities/items/`): `signal collected(pickup)`, `collect()`.
 
 ## Partida (`game/levels/run/run.tscn`, la abre «Jugar»)
-Orden de un piso: cartel «Piso N» (1,5 s) → `CardHand.start_floor()` + `WaveSpawner.start_wave()` → `wave_cleared` → `CardHand.end_floor()`, pausa y recompensa → `GameState.add_loot()` + `advance_floor()` → `ItemOffer.offer()` de 2 objetos (sin pausa) → la nave recoge uno → siguiente piso. Si no quedan objetos por ofrecer, se pasa directo al siguiente piso. Los pisos se repiten en bucle cuando se acaba la lista. Si la nave muere: pantalla de fin y Enter recarga la escena.
+Orden de un piso: cartel «Piso N» (1,5 s) → `CardHand.start_floor()` + `WaveSpawner.start_wave()` → `wave_cleared` → `CardHand.end_floor()`, pausa y recompensa → `GameState.add_loot()` + `advance_floor()` → `ItemOffer.offer()` de 2 objetos (sin pausa) → la nave recoge uno → siguiente piso. Si no quedan objetos por ofrecer, se pasa directo al siguiente piso. Los pisos se repiten en bucle cuando se acaba la lista. Si la nave muere: pantalla de fin y Enter (o Esc) vuelve al menú principal.
+Pausa: `PauseMenu` (`game/ui/menus/pause/pause_menu.tscn`, nodo `PauseMenu` en `run.tscn`). Esc la abre y la cierra: Continuar, Opciones, Menú principal. `open()`, `close()`, `is_open`, `enabled` (la partida la apaga al morir) → señales `opened()`, `closed()`. Al cerrar deja la pausa como la encontró (la recompensa también pausa).
 Dinero por piso: 10 + 5 × piso; minerales: 2 + piso.
 Pisos de jefe (`WaveData.boss`): el cartel dice «Piso N / Jefe: nombre»; al vencerlo, dinero y minerales ×2 (`boss_loot_multiplier`) y la oferta trae 3 objetos, uno raro si queda alguno.
 

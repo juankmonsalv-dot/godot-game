@@ -11,8 +11,6 @@ extends CanvasLayer
 
 const TOGGLE_KEY: Key = KEY_F1
 const GOLD_AMOUNT: int = 100
-## Lethal hit used to clear the field when skipping a wave.
-const SKIP_DAMAGE: int = 1000000
 
 var _shortcuts: Dictionary = {}  # Key -> Callable
 
@@ -74,16 +72,7 @@ func _skip_wave() -> String:
 		return "No hay WaveSpawner en esta escena"
 	if not spawner.is_running:
 		return "No hay oleada en curso"
-	if spawner.has_method(&"finish_wave"):
-		spawner.call(&"finish_wave")
-	else:
-		# Until WaveSpawner.finish_wave() exists: drop what is still to come,
-		# then kill what is on the field.
-		spawner.set(&"_pending_squads", 0)
-		spawner.set(&"_boss_pending", false)
-		spawner.set_process(false)
-		spawner.damage_all_enemies(SKIP_DAMAGE, true, true)
-		spawner.call(&"_check_cleared")
+	spawner.finish_wave()
 	return "Oleada terminada"
 
 
