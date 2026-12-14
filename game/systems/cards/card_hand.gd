@@ -33,6 +33,8 @@ const SLOT_ACTIONS: Array[StringName] = [&"card_1", &"card_2", &"card_3"]
 var collection: Array[CardData] = []
 var hand: Array[CardData] = []
 var energy: float = 0.0
+## Extra energy for the next floor only (Célula sobrecargada adds it on clear).
+var bonus_energy_next_floor: float = 0.0
 var deck: Deck
 
 var _rng := RandomNumberGenerator.new()
@@ -65,7 +67,9 @@ func start_floor() -> void:
 	hand.resize(hand_size)
 	for slot: int in hand_size:
 		hand[slot] = deck.draw()
-	_set_energy(max_energy if start_with_full_energy else minf(starting_energy, max_energy))
+	_set_energy(max_energy if start_with_full_energy
+			else minf(starting_energy + bonus_energy_next_floor, max_energy))
+	bonus_energy_next_floor = 0.0
 	set_process(true)
 	hand_changed.emit(hand)
 

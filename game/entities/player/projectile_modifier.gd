@@ -26,12 +26,21 @@ extends Resource
 @export var chain_jumps: int = 0
 ## Seconds without shooting that charge the next shot (several add up).
 @export var charge_time: float = 0.0
+## Chance (0-1) that a bullet hit is critical (Módulo crítico).
+@export var crit_chance: float = 0.0
+## Random deviation of each shot, ± degrees (Tormenta de plomo).
+@export var inaccuracy_degrees: float = 0.0
+## Bonus damage per unit of extra bullet speed over the ship's base speed:
+## 1.0 = +10 % damage for every +10 % speed (Balas cinéticas).
+@export var kinetic_ratio: float = 0.0
 
 @export_group("Multiplied")
 @export var damage_multiplier: float = 1.0
 @export var speed_multiplier: float = 1.0
 @export var lifetime_multiplier: float = 1.0
 @export var size_multiplier: float = 1.0
+## Damage against enemy variants (Overcharged, Kamikaze, Titan...).
+@export var affix_damage_multiplier: float = 1.0
 
 
 func apply_flat(stats: ProjectileStats) -> void:
@@ -46,6 +55,9 @@ func apply_flat(stats: ProjectileStats) -> void:
 	stats.bounces += bounces
 	stats.chain_jumps += chain_jumps
 	stats.charge_time += charge_time
+	stats.crit_chance += crit_chance
+	stats.inaccuracy_degrees += inaccuracy_degrees
+	stats.kinetic_ratio += kinetic_ratio
 
 
 func apply_multipliers(stats: ProjectileStats) -> void:
@@ -53,3 +65,4 @@ func apply_multipliers(stats: ProjectileStats) -> void:
 	stats.speed *= speed_multiplier
 	stats.lifetime *= lifetime_multiplier
 	stats.size *= size_multiplier
+	stats.affix_damage_multiplier *= affix_damage_multiplier

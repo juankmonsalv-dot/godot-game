@@ -171,7 +171,7 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 	if _homing_target == collider:
 		_homing_target = null
 	if collider != null and collider.has_method(&"take_damage"):
-		collider.call(&"take_damage", _stats.damage)
+		collider.call(&"take_damage", _stats.damage_against(collider))
 	if _stats.chain_jumps > 0:
 		ChainLightning.strike(get_parent(), contact, rid, _stats)
 	if _stats.fragments > 0:

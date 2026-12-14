@@ -75,12 +75,15 @@ func hide_event() -> void:
 func bind_items(inventory: ItemInventory) -> void:
 	_inventory = inventory
 	_inventory.item_added.connect(_on_items_changed.unbind(1))
+	_inventory.item_doubled.connect(_on_items_changed.unbind(1))
 	_on_items_changed()
 
 
 ## Shows the name and effect of a freshly taken item for a few seconds.
-func show_item_toast(item: ItemData) -> void:
-	_item_toast.text = "%s\n%s · %s" % [item.display_name, item.get_rarity_label(), item.description]
+## `doubled`: the Duplicador made it count twice.
+func show_item_toast(item: ItemData, doubled: bool = false) -> void:
+	_item_toast.text = "%s%s\n%s · %s" % [item.display_name, " ×2" if doubled else "",
+			item.get_rarity_label(), item.description]
 	_item_toast.modulate = item.get_rarity_color()
 	_item_toast.show()
 	if _toast_tween != null:
@@ -139,7 +142,8 @@ func _on_items_changed() -> void:
 	var names: PackedStringArray = PackedStringArray()
 	for item: ItemData in _inventory.items:
 		names.append("[color=#%s]%s[/color]" % [
-			item.get_rarity_color().to_html(false), item.display_name.replace("[", "[lb]")])
+			item.get_rarity_color().to_html(false), item.display_name.replace("[", "[lb]")
+			+ (" ×2" if _inventory.is_doubled(item.id) else "")])
 	_items_label.text = "Objetos: " + ", ".join(names) if not names.is_empty() else ""
 
 
