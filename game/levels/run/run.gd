@@ -9,7 +9,6 @@ extends Node2D
 ## (ItemInventory.money_multiplier, minerals_multiplier, boss_bonus_items).
 ## Some floors bring an event (EventDirector): hazards, objectives, encounters.
 ## A successful event adds its EventReward to the floor's loot and item offer.
-## Before each boss floor the hangar opens: 1 of 3 cards and 1 of 3 items.
 ## Items can change events: more of them, more money, money when one fails.
 
 const SPAWN_MARGIN: float = 48.0
@@ -34,8 +33,6 @@ var _floor_event: EventData
 var _event_succeeded: bool = false
 ## Chance of a random event before items add to it.
 var _base_event_chance: float = 0.0
-## Floor whose hangar was already shown (so it opens once per boss).
-var _hangar_floor: int = -1
 
 @onready var _arena: Arena = $Arena
 @onready var _player: Player = $Player
@@ -49,7 +46,6 @@ var _hangar_floor: int = -1
 @onready var _pause_menu: PauseMenu = $PauseMenu
 @onready var _events: EventDirector = $EventDirector
 @onready var _camera: RunCamera = $Camera
-@onready var _hangar: HangarScreen = $HangarScreen
 
 
 func _ready() -> void:
@@ -64,7 +60,6 @@ func _ready() -> void:
 	_scrap.target = _player
 	_player.died.connect(_on_player_died)
 	_reward_screen.reward_claimed.connect(_on_reward_claimed)
-	_hangar.choices_made.connect(_on_hangar_choices_made)
 	_base_event_chance = _events.event_chance
 	_events.event_finished.connect(_on_event_finished)
 	_hud.bind(_player, _card_hand, _spawner)
@@ -112,8 +107,6 @@ func _start_floor() -> void:
 		push_error("Run: no floors assigned")
 		return
 	var wave: WaveData = _get_floor_wave()
-	if wave.has_boss() and _hangar_floor != GameState.floor_number and _open_hangar(wave):
-		return
 	_events.event_chance = clampf(_base_event_chance + _inventory.event_chance_bonus, 0.0, 1.0)
 	var event: EventData = _events.choose_event(wave, GameState.floor_number)
 	_floor_event = event
@@ -223,30 +216,6 @@ func _grant_bonus_items(count: int, owned: Array[StringName]) -> void:
 	for item: ItemData in item_pool.pick_random(count, _rng, owned):
 		_inventory.add_item(item)
 		_hud.show_item_toast(item)
-
-
-## Pre-boss hangar. Returns false when there is nothing to choose.
-func _open_hangar(wave: WaveData) -> bool:
-	_hangar_floor = GameState.floor_number
-	var owned: Array[StringName] = _inventory.get_maxed_ids()
-	if reward_pool == null and item_pool == null:
-		return false
-	get_tree().paused = true
-	_hangar.open(wave.boss.display_name, reward_pool, item_pool, owned, _rng)
-	if not _hangar.visible:
-		get_tree().paused = false
-		return false
-	return true
-
-
-func _on_hangar_choices_made(card: CardData, item: ItemData) -> void:
-	get_tree().paused = false
-	if card != null:
-		_card_hand.add_card_to_collection(card)
-	if item != null:
-		_inventory.add_item(item)
-		_hud.show_item_toast(item)
-	_start_floor()
 
 
 func _on_event_finished(_event_data: EventData, success: bool) -> void:

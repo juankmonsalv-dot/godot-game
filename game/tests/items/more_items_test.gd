@@ -1,11 +1,10 @@
 extends SceneTree
 ## Automatic checks for the issue #34 items (cards, scrap, bosses, events,
-## defense), stackable items and the pre-boss hangar.
+## defense) and stackable items.
 ## Run: godot --headless --path game -s res://tests/items/more_items_test.gd
 ## Exits with code 1 if any check fails.
 
 const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
-const HANGAR_SCENE: PackedScene = preload("res://ui/menus/hangar/hangar_screen.tscn")
 const TURRET: EnemyData = preload("res://data/enemies/turret.tres")
 const FORTRESS: BossData = preload("res://data/bosses/fortress.tres")
 const ITEMS_DIR: String = "res://data/items/"
@@ -38,7 +37,6 @@ func _run() -> void:
 	await _test_discharge()
 	await _test_repulse_wave()
 	_test_event_items()
-	await _test_hangar()
 	print("More items: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -270,37 +268,3 @@ func _test_event_items() -> void:
 			and s.inventory.failed_event_money == 30, "Radar and Seguro set the event bonuses")
 	_teardown(s)
 
-
-func _test_hangar() -> void:
-	var hangar: HangarScreen = HANGAR_SCENE.instantiate()
-	root.add_child(hangar)
-	var cards: CardPool = load("res://data/cards/reward_pool.tres") as CardPool
-	var items: ItemPool = load(ITEMS_DIR + "item_pool.tres") as ItemPool
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 21
-	var chosen: Array = []
-	hangar.choices_made.connect(func(card: CardData, item: ItemData) -> void: chosen.append_array([card, item]))
-	hangar.open("Fortaleza", cards, items, [], rng)
-	await process_frame
-	var card_views: Array[Node] = hangar.get_node(^"%Cards").get_children()
-	var item_views: Array[Node] = hangar.get_node(^"%Items").get_children()
-	_check(hangar.visible and card_views.size() == 3 and item_views.size() == 3, "hangar shows 3 cards and 3 items")
-	var rare_enough: bool = true
-	for view: Node in item_views:
-		rare_enough = rare_enough and (view as ItemView).item.rarity >= ItemData.Rarity.UNCOMMON
-	_check(rare_enough, "hangar items are uncommon or better")
-	_check(not hangar.can_confirm(), "cannot leave without picking")
-	hangar.select(1, -1)
-	_check(not hangar.can_confirm(), "a card alone is not enough")
-	hangar.select(-1, 2)
-	hangar.confirm()
-	_check(not hangar.visible and chosen.size() == 2 and chosen[0] == (card_views[1] as CardView).card
-			and chosen[1] == (item_views[2] as ItemView).item, "confirm sends the picked card and item")
-	# Only commons left (everything else maxed): it still fills the row.
-	var commons_only: Array[StringName] = []
-	for item: ItemData in items.items:
-		if item.rarity != ItemData.Rarity.COMMON:
-			commons_only.append(item.id)
-	var picked: Array[ItemData] = hangar.pick_items(items, commons_only, rng)
-	_check(picked.size() == 3, "falls back to commons when no better item is left")
-	hangar.free()

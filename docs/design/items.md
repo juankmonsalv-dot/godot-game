@@ -82,7 +82,7 @@ Estos objetos tienen lógica propia (no solo cambian stats o balas): usan `ItemD
 ## Objetos acumulables (issue #34)
 - Los objetos ya no son únicos por run: puedes recoger el mismo varias veces y cada copia se aplica otra vez (dos «Gatillo fino» = +25 % y luego otro +25 %).
 - `ItemData.max_stacks` pone un tope (0 = sin tope). Tope 1: láser continuo, misiles en órbita, carga, disparo trasero, última chispa, imán de chatarra, arranque en caliente, cañón de cristal, eco, pacto de sangre, cazarrecompensas, miedo, modo frenesí y apuesta. Fase: tope 2.
-- Las ofertas (fin de piso, jefe, evento, mercader y hangar) excluyen solo los objetos que llegaron a su tope (`ItemInventory.get_maxed_ids()`); en una misma oferta no se repite un objeto.
+- Las ofertas (fin de piso, jefe, evento y mercader) excluyen solo los objetos que llegaron a su tope (`ItemInventory.get_maxed_ids()`); en una misma oferta no se repite un objeto.
 - El HUD muestra los repetidos una vez con su cuenta: «Gatillo fino ×2».
 
 ## Objetos nuevos: cartas, chatarra, jefes y eventos (issue #34)
@@ -105,8 +105,3 @@ Estos objetos tienen lógica propia (no solo cambian stats o balas): usan `ItemD
 - Ganchos: `CardHand.cost_discount`, `start_with_full_energy` y `get_card_cost()` (el HUD muestra el coste rebajado); `ScrapField.pieces_collected(count)`; `Boss.damage_taken_multiplier`; `EnemyProjectilePool.clear_in_radius()`; `ItemInventory.event_chance_bonus`, `event_money_multiplier`, `failed_event_money` (los lee `run.gd`); `Shockwave.blast()` para ondas de daño.
 - Prueba automática: `tests/items/more_items_test.gd`.
 
-## Hangar antes de cada jefe (issue #34)
-- Antes de un piso con jefe (7, 14 y 20) se abre el hangar, con el juego en pausa: 3 cartas y 3 objetos (poco comunes o mejores; si no quedan, se rellena con comunes). Eliges 1 carta para el mazo y 1 objeto; «Al combate» empieza el piso del jefe.
-- Va después de la recompensa normal del piso anterior (carta + objeto en la arena), que no cambia.
-- Escena: `game/ui/menus/hangar/hangar_screen.tscn` (`HangarScreen.choices_made(card, item)`); los objetos se muestran con `game/ui/items/item_view.tscn`.
-- Prueba automática: `tests/run/hangar_run_test.gd` (run real con los pisos 6 y 7).
