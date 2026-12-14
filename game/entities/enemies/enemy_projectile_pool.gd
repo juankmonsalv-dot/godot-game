@@ -11,6 +11,20 @@ const PROJECTILE_SCENE: PackedScene = preload("res://entities/enemies/enemy_proj
 var active_count: int = 0
 ## Every bullet flies this much faster (items can slow them, e.g. 0.8).
 var speed_factor: float = 1.0
+## When true, fire() remembers where the last RECENT_SHOT_SLOTS shots came
+## from (the ion storm lights up enemies as they shoot). Off by default.
+var track_recent_shots: bool = false:
+	set(value):
+		track_recent_shots = value
+		recent_shots.resize(RECENT_SHOT_SLOTS)
+		recent_shots.fill(Vector3(0.0, 0.0, -1000.0))
+## Recent shot origins: x, y and the time it was fired (seconds, see
+## Time.get_ticks_msec). Only filled while track_recent_shots is on.
+var recent_shots: PackedVector3Array = PackedVector3Array()
+
+const RECENT_SHOT_SLOTS: int = 16
+
+var _recent_index: int = 0
 
 var _free: Array[EnemyProjectile] = []
 
@@ -30,6 +44,9 @@ func reserve(count: int) -> void:
 func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color) -> void:
 	var projectile: EnemyProjectile = _free.pop_back() if not _free.is_empty() else _create()
 	active_count += 1
+	if track_recent_shots:
+		recent_shots[_recent_index] = Vector3(start_position.x, start_position.y, Time.get_ticks_msec() * 0.001)
+		_recent_index = (_recent_index + 1) % RECENT_SHOT_SLOTS
 	projectile.launch(start_position, direction, speed * speed_factor, damage, lifetime, color)
 
 

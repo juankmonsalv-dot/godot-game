@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/events/hunt/hunt_event.gd" id="1_event"]
+
+[node name="HuntEvent" type="Node2D"]
+script = ExtResource("1_event")
