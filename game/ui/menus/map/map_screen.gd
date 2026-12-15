@@ -9,8 +9,7 @@ extends CanvasLayer
 signal node_chosen(node: MapNode)
 
 const LEGEND_TYPES: Array[MapNode.Type] = [MapNode.Type.COMBAT, MapNode.Type.ELITE,
-		MapNode.Type.EVENT, MapNode.Type.DECISION, MapNode.Type.SHOP, MapNode.Type.WORKSHOP,
-		MapNode.Type.TREASURE, MapNode.Type.BOSS]
+		MapNode.Type.EVENT, MapNode.Type.DECISION, MapNode.Type.SHOP, MapNode.Type.BOSS]
 
 ## Hull shown in the header (optional; set by the run).
 @export var player: Player
