@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/borrowed_item_effect.gd" id="borrow"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="proj"]
+
+[sub_resource type="Resource" id="ProjectileModifier_heat_flare_0"]
+script = ExtResource("proj")
+homing_turn_rate = 240.0
+
+[sub_resource type="Resource" id="Resource_heat_flare_1"]
+script = ExtResource("borrow")
+projectile_modifiers = Array[ExtResource("proj")]([SubResource("ProjectileModifier_heat_flare_0")])
+duration = 6.0
+
+[resource]
+script = ExtResource("card")
+id = &"heat_flare"
+display_name = "Bengala térmica"
+description = "Durante 6 s tus balas giran hacia el enemigo más cercano (como el Chip buscador)."
+cost = 3
+card_type = 0
+rarity = 2
+effects = Array[ExtResource("eff")]([SubResource("Resource_heat_flare_1")])
+uses = 1
+cooldown = 0.0

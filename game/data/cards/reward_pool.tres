@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CardPool" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="CardPool" load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://systems/cards/card_data.gd" id="1_ad5rk"]
 [ext_resource type="Resource" path="res://data/cards/rapid_fire.tres" id="2_nxrmk"]
@@ -13,7 +13,18 @@
 [ext_resource type="Resource" path="res://data/cards/field_repairs.tres" id="12_field_repairs"]
 [ext_resource type="Resource" path="res://data/cards/focus_lens.tres" id="13_focus_lens"]
 [ext_resource type="Resource" path="res://data/cards/overdrive.tres" id="14_overdrive"]
+[ext_resource type="Resource" path="res://data/cards/maneuver.tres" id="15_maneuver"]
+[ext_resource type="Resource" path="res://data/cards/rail_coil.tres" id="16_rail_coil"]
+[ext_resource type="Resource" path="res://data/cards/heavy_slug.tres" id="17_heavy_slug"]
+[ext_resource type="Resource" path="res://data/cards/phase_shift.tres" id="18_phase_shift"]
+[ext_resource type="Resource" path="res://data/cards/ballast.tres" id="19_ballast"]
+[ext_resource type="Resource" path="res://data/cards/prism_burst.tres" id="20_prism_burst"]
+[ext_resource type="Resource" path="res://data/cards/borrowed_beam.tres" id="21_borrowed_beam"]
+[ext_resource type="Resource" path="res://data/cards/swarm.tres" id="22_swarm"]
+[ext_resource type="Resource" path="res://data/cards/emergency_shield.tres" id="23_emergency_shield"]
+[ext_resource type="Resource" path="res://data/cards/power_surge.tres" id="24_power_surge"]
+[ext_resource type="Resource" path="res://data/cards/heat_flare.tres" id="25_heat_flare"]
 
 [resource]
 script = ExtResource("8_bxd6x")
-cards = Array[ExtResource("1_ad5rk")]([ExtResource("2_nxrmk"), ExtResource("3_30o5j"), ExtResource("4_h855t"), ExtResource("5_err6o"), ExtResource("6_328yg"), ExtResource("7_fbheq"), ExtResource("10_ammo_belt"), ExtResource("11_emergency_boost"), ExtResource("12_field_repairs"), ExtResource("13_focus_lens"), ExtResource("14_overdrive")])
+cards = Array[ExtResource("1_ad5rk")]([ExtResource("2_nxrmk"), ExtResource("3_30o5j"), ExtResource("4_h855t"), ExtResource("5_err6o"), ExtResource("6_328yg"), ExtResource("7_fbheq"), ExtResource("10_ammo_belt"), ExtResource("11_emergency_boost"), ExtResource("12_field_repairs"), ExtResource("13_focus_lens"), ExtResource("14_overdrive"), ExtResource("15_maneuver"), ExtResource("16_rail_coil"), ExtResource("17_heavy_slug"), ExtResource("18_phase_shift"), ExtResource("19_ballast"), ExtResource("20_prism_burst"), ExtResource("21_borrowed_beam"), ExtResource("22_swarm"), ExtResource("23_emergency_shield"), ExtResource("24_power_surge"), ExtResource("25_heat_flare")])

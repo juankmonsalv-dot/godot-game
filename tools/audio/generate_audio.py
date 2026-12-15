@@ -1341,6 +1341,94 @@ def sfx_card_overdrive() -> np.ndarray:
     return mix(card_whoosh(), roar, hum, at(sfx_chain_zap() * 0.3, 0.5, int(0.9 * SR)))
 
 
+# Combat cards from items (issue #71).
+
+def sfx_card_maneuver() -> np.ndarray:
+    n = int(0.45 * SR)
+    jet = lowpass_sweep(noise(n), exp_sweep(600, 7000, n)) * env_adsr(n, 0.01, 0.08, 0.5, 0.2) * 0.5
+    swish = at(zap(500, 1600, 0.12, triangle, curve=0.5) * 0.3, 0.12, n)
+    return mix(card_whoosh(0.2), jet, swish, at(zap(500, 1600, 0.12, triangle, curve=0.5) * 0.25, 0.26, n))
+
+
+def sfx_card_rail_coil() -> np.ndarray:
+    n = int(0.8 * SR)
+    charge = saw(exp_sweep(200, 3200, n)) * env_adsr(n, 0.45, 0.02, 0.6, 0.1)
+    charge = lowpass(charge, 6000) * 0.3
+    crack = at(zap(4000, 300, 0.18, square, 0.3, 0.3) * 0.6, 0.48, n)
+    return mix(card_whoosh(), charge, crack)
+
+
+def sfx_card_heavy_slug() -> np.ndarray:
+    total = int(0.6 * SR)
+    m = int(0.35 * SR)
+    boom = sine(exp_sweep(120, 45, m)) * env_exp(m, 0.25)
+    clank = bandpass(noise(int(0.05 * SR)), 600, 3000) * 0.7
+    return mix(card_whoosh(), at(clank, 0.08, total), at(boom, 0.12, total))
+
+
+def sfx_card_phase_shift() -> np.ndarray:
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    shimmer = sine(exp_sweep(1200, 300, n)) * (0.5 + 0.5 * np.sin(2 * np.pi * 22 * t))
+    shimmer = echo(shimmer * env_adsr(n, 0.05, 0.1, 0.5, 0.3) * 0.4, 0.07, 0.4)
+    return mix(card_whoosh(), fit(shimmer, n))
+
+
+def sfx_card_ballast() -> np.ndarray:
+    total = int(0.7 * SR)
+    m = int(0.4 * SR)
+    thud = sine(exp_sweep(90, 40, m)) * env_exp(m, 0.3)
+    chain = bandpass(noise(int(0.25 * SR)), 1500, 6000) * (rng.uniform(0, 1, int(0.25 * SR)) > 0.7) * 0.3
+    return mix(card_whoosh(), at(chain, 0.05, total), at(thud, 0.2, total))
+
+
+def sfx_card_prism_burst() -> np.ndarray:
+    total = int(0.7 * SR)
+    out = card_whoosh()
+    for i, m in enumerate((79, 83, 86)):
+        out = mix(out, at(chime([midi_hz(m)], 0.25, 0.0, triangle, 0.2) * 0.35, 0.15 + 0.05 * i, total))
+    return mix(out, at(zap(2400, 1200, 0.1, square, 0.3, 0.4) * 0.25, 0.3, total))
+
+
+def sfx_card_borrowed_beam() -> np.ndarray:
+    n = int(0.8 * SR)
+    t = np.arange(n) / SR
+    beam = saw(np.full(n, 220.0)) * (0.6 + 0.4 * np.sin(2 * np.pi * 30 * t))
+    beam = lowpass_sweep(beam, exp_sweep(400, 6000, n)) * env_adsr(n, 0.3, 0.05, 0.8, 0.2) * 0.4
+    return mix(card_whoosh(), beam)
+
+
+def sfx_card_swarm() -> np.ndarray:
+    total = int(0.8 * SR)
+    out = card_whoosh()
+    for i in range(4):
+        out = mix(out, at(sfx_drone_shot() * 0.3, 0.2 + 0.1 * i, total))
+    return out
+
+
+def sfx_card_emergency_shield() -> np.ndarray:
+    total = int(0.8 * SR)
+    n = int(0.5 * SR)
+    hum = sine(exp_sweep(200, 600, n)) * env_adsr(n, 0.2, 0.05, 0.6, 0.2) * 0.4
+    ring = chime([midi_hz(m) for m in (76, 83)], 0.35, 0.05, sine, 0.3) * 0.4
+    return mix(card_whoosh(), at(hum, 0.05, total), at(ring, 0.35, total))
+
+
+def sfx_card_power_surge() -> np.ndarray:
+    total = int(0.8 * SR)
+    n = int(0.4 * SR)
+    buzz = square(exp_sweep(60, 180, n), 0.3) * env_adsr(n, 0.1, 0.05, 0.7, 0.2) * 0.3
+    return mix(card_whoosh(), at(lowpass(buzz, 2500), 0.05, total), at(sfx_chain_zap() * 0.5, 0.4, total))
+
+
+def sfx_card_heat_flare() -> np.ndarray:
+    n = int(0.7 * SR)
+    hiss = highpass(noise(n), 2000) * env_adsr(n, 0.02, 0.1, 0.6, 0.4) * 0.35
+    pop = at(zap(300, 1400, 0.08, square, 0.5, 0.5) * 0.4, 0.05, n)
+    beep = at(chime([midi_hz(88)], 0.12, 0.0, sine, 0.1) * 0.3, 0.35, n)
+    return mix(card_whoosh(), hiss, pop, beep)
+
+
 def sfx_card_ready() -> np.ndarray:
     # A card's cooldown ended: short soft double blip.
     total = int(0.18 * SR)
@@ -1735,6 +1823,17 @@ EXTRA_SOUNDS = [
     ("card_play_field_repairs", sfx_card_field_repairs, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_focus_lens", sfx_card_focus_lens, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_overdrive", sfx_card_overdrive, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_maneuver", sfx_card_maneuver, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_rail_coil", sfx_card_rail_coil, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_heavy_slug", sfx_card_heavy_slug, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_phase_shift", sfx_card_phase_shift, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_ballast", sfx_card_ballast, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_prism_burst", sfx_card_prism_burst, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_borrowed_beam", sfx_card_borrowed_beam, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_swarm", sfx_card_swarm, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_emergency_shield", sfx_card_emergency_shield, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_power_surge", sfx_card_power_surge, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_heat_flare", sfx_card_heat_flare, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_ready", sfx_card_ready, "sfx", "UI", -12.0, 0.05, 3, 0.05, False),
     ("card_jam", sfx_card_jam, "sfx", "SFX", -9.0, 0.0, 1, 0.2, False),
     # Items by rarity (1 relleno, 2 mejora, 3 clave, 4 legendario)
