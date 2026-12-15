@@ -27,6 +27,7 @@ var _label: Label
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_label = Label.new()
 	_label.add_theme_font_size_override(&"font_size", 18)
 	_label.add_theme_constant_override(&"outline_size", 5)
@@ -81,7 +82,12 @@ func _draw() -> void:
 		var start: float = spin + TAU * float(i) / 3.0
 		draw_arc(Vector2.ZERO, r * 0.75, start, start + 1.3, 16, Color(color, 0.55), 2.0, true)
 		draw_arc(Vector2.ZERO, r * 0.45, -start * 1.4, -start * 1.4 + 1.0, 12, Color(color, 0.4), 2.0, true)
-	draw_arc(Vector2.ZERO, r, 0.0, TAU, 56, palette.glow(color), 3.0 if is_armed else 1.5, true)
+	# Pixel art gate ring; a thin glowing edge inside it shows the destination colour.
+	draw_arc(Vector2.ZERO, r * 0.74, 0.0, TAU, 56, palette.glow(color), 3.0 if is_armed else 1.5, true)
+	if r > 1.0:
+		var ring: Dictionary = PixelDesigns.portal_ring()
+		PixelShipArt.get_custom("portal_ring", ring, radius * float(ring.span)) \
+				.draw_at(self, Vector2.ZERO, _time * 0.3, Color.WHITE, Vector2.ONE * _appear)
 	if node != null and node.quest_tag != &"":
 		var pulse: float = 0.5 + 0.5 * sin(_time * 4.0)
 		var ring: float = r + 10.0 + 4.0 * pulse

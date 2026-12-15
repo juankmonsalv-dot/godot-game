@@ -26,6 +26,7 @@ var _shapes: Array[CollisionShape2D] = []
 
 
 func _ready() -> void:
+	material = PixelRock.material(edge_color)
 	collision_layer = WORLD_LAYER
 	collision_mask = 0
 	z_index = -1
@@ -108,8 +109,6 @@ func _add_rock(center: Vector2, radius: float, rng: RandomNumberGenerator) -> vo
 
 
 func _draw() -> void:
-	for outline: PackedVector2Array in _outlines:
-		draw_colored_polygon(outline, fill_color)
-		var closed: PackedVector2Array = outline.duplicate()
-		closed.append(outline[0])
-		draw_polyline(closed, edge_color, 3.0)
+	# Pixel art rocks (PixelRock shader).
+	for i: int in _outlines.size():
+		PixelRock.draw_rock(self, _outlines[i], _centers[i], _radii[i])

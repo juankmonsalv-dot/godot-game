@@ -21,6 +21,7 @@ Juan decidió (15-12-2026) pasar todo el juego del neón vectorial a pixel art h
 - `PixelShipArt`: caché de texturas por diseño, tamaño y color de contorno. Las variantes (Sobrecargado, Kamikaze, Titán) llevan el contorno de su color. Motores y núcleos con estado (cargando, enlazado) se dibujan encima con brillo HDR.
 - Al empezar la partida se hornean todas las naves, una por fotograma (≈1 s en total en la nube, menos en un PC).
 - Galería: `game/tests/pixel_gallery/pixel_gallery.tscn` (todas las naves a escala de juego; espacio = girar, rueda = zoom).
+- Capturas por código: `run_capture.gd` (etapas y piezas de ruta), `boss_capture.gd` (jefes), `event_capture.gd` (eventos).
 
 ## Fondos por etapa (`PixelBackdrop`, `systems/visual/pixel_backdrop/`)
 Capas con paralaje, de lejos a cerca: nebulosa (shader), estrellas lejanas, cuerpo grande, estación, estrellas cercanas, rocas, polvo.
@@ -31,8 +32,15 @@ Las rocas y la estación van atenuadas para que nunca parezcan enemigos. La aren
 
 ## Fases
 1. **Base, naves y fondos** (issue #80, primer PR): escala, horneado, jugador, 24 enemigos y variantes, fondos de las 3 etapas, glow solo en HDR.
-2. **Jefes y piezas del mundo**: Sanguijuela madre y Fortaleza (128-256 px, diseño a mano), balas del jugador y enemigas en pixel, chatarra, balizas, portales, objetos del suelo, peligros de eventos.
-3. **Iconos e interfaz**: iconos de objetos a 32 px y fuente pixel para el HUD. Va después del lote de cartas y objetos (issues 71-75) para no pisarlo.
+2. **Jefes y piezas del mundo** (hecho, segundo PR):
+   - Sanguijuela madre (cuerpo y cola) y Fortaleza (base hexagonal y cañón de cada torreta y del núcleo) como sprites horneados con `PixelShipArt.get_custom`. Al golpearlos destellan en blanco y al cargar brillan (tinte por encima de 1).
+   - Balas: el rayo del jugador y el orbe enemigo son sprites teñidos por encima de 1, así siguen brillando.
+   - Chatarra (trozo de placa dorada), baliza (plataforma octogonal con lámpara) y portal (aro de metal con remolino).
+   - Rocas del campo de asteroides y meteoritos: shader `PixelRock` (sombreado con trama, cráteres, borde iluminado y contorno), sin texturas, para cualquier tamaño.
+   - Naves de eventos: fugitivo, mercader y nave en apuros (`PixelDesigns.simple_ship`).
+   - Siguen como efectos con brillo: avisos, rayos, tormentas, agujero negro, zonas de baliza.
+   - Los objetos del suelo (hologramas con icono) pasan a la fase 3 junto con los iconos.
+3. **Iconos e interfaz**: iconos de objetos a 32 px (también en los hologramas del suelo) y fuente pixel para el HUD. Va después del lote de cartas y objetos (issues 71-75) para no pisarlo.
 Las fases 2 y 3 pueden ir en hilos paralelos; cada una se junta en una rama de integración con un solo PR para Juan.
 
 ## Pendiente de probar jugando

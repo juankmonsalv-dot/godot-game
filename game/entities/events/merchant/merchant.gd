@@ -38,6 +38,7 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_to_group(NEUTRAL_GROUP)
 	collision_layer = ENEMY_LAYER
 	collision_mask = 0
@@ -118,10 +119,13 @@ func _draw() -> void:
 	var glow: Color = color
 	glow.a = 0.15
 	draw_circle(Vector2.ZERO, r * 1.6, glow)
-	# Wide cargo hull with a cockpit and two lanterns.
-	draw_colored_polygon(PackedVector2Array([Vector2(r, 0), Vector2(r * 0.4, r * 0.7), Vector2(-r, r * 0.7), Vector2(-r * 0.7, 0), Vector2(-r, -r * 0.7), Vector2(r * 0.4, -r * 0.7)]), color.darkened(0.45))
-	draw_polyline(PackedVector2Array([Vector2(r, 0), Vector2(r * 0.4, r * 0.7), Vector2(-r, r * 0.7), Vector2(-r * 0.7, 0), Vector2(-r, -r * 0.7), Vector2(r * 0.4, -r * 0.7), Vector2(r, 0)]), color, 3.0, true)
-	draw_circle(Vector2(r * 0.35, 0), r * 0.22, color)
+	# Wide cargo hull (pixel art) with a cockpit and two lanterns.
+	var ship: Dictionary = PixelDesigns.simple_ship(PackedVector2Array([Vector2(1.0, 0.0), Vector2(0.4, 0.7),
+			Vector2(-1.0, 0.7), Vector2(-0.7, 0.0), Vector2(-1.0, -0.7), Vector2(0.4, -0.7)]), color, [[Vector2(0.35, 0.0), 0.22]],
+			[PackedVector2Array([Vector2(-0.2, 0.55), Vector2(-0.8, 0.55), Vector2(-0.8, 0.85), Vector2(-0.2, 0.85)]),
+			PackedVector2Array([Vector2(-0.2, -0.55), Vector2(-0.8, -0.55), Vector2(-0.8, -0.85), Vector2(-0.2, -0.85)])])
+	PixelShipArt.get_custom("merchant|" + color.to_html(), ship, r * float(ship.span)) \
+			.draw_at(self, Vector2.ZERO, 0.0, Color(2.4, 2.4, 2.4) if _flash > 0.0 else Color.WHITE)
 	var lantern: float = 0.5 + 0.5 * sin(_time * 4.0)
 	draw_circle(Vector2(-r * 0.6, r * 0.7), 5.0, Color(1.0, 0.85, 0.3, lantern))
 	draw_circle(Vector2(-r * 0.6, -r * 0.7), 5.0, Color(1.0, 0.85, 0.3, 1.0 - lantern))

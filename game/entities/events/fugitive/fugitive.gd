@@ -51,6 +51,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	collision_layer = ENEMY_LAYER
 	collision_mask = 0
 	monitoring = false
@@ -170,9 +171,11 @@ func _draw() -> void:
 		draw_line(Vector2(-radius * (1.0 + t * 6.0), 0.0), Vector2(radius * 1.4, 0.0), body_color, radius * (1.0 - t))
 		return
 	var r: float = radius
-	draw_colored_polygon(PackedVector2Array([Vector2(r * 1.3, 0.0), Vector2(-r, -r * 0.8),
-			Vector2(-r * 0.4, 0.0), Vector2(-r, r * 0.8)]), body_color)
-	draw_circle(Vector2(-r * 0.9, 0.0), r * 0.35 if _sprint_left > 0.0 else r * 0.2, Color(1.0, 0.5, 0.1))
+	var ship: Dictionary = PixelDesigns.simple_ship(PackedVector2Array([Vector2(1.3, 0.0), Vector2(-1.0, -0.8),
+			Vector2(-0.4, 0.0), Vector2(-1.0, 0.8)]), color, [[Vector2(0.35, 0.0), 0.2]])
+	PixelShipArt.get_custom("fugitive|" + color.to_html(), ship, r * float(ship.span)) \
+			.draw_at(self, Vector2.ZERO, 0.0, Color(2.6, 2.6, 2.6) if _flash_left > 0.0 else Color.WHITE)
+	draw_circle(Vector2(-r * 0.9, 0.0), r * 0.35 if _sprint_left > 0.0 else r * 0.2, Color(2.0, 1.0, 0.2))
 	# Health bar and the escape countdown ring, drawn upright.
 	draw_set_transform(Vector2.ZERO, -rotation)
 	var ratio: float = float(health) / float(maxi(1, max_health))

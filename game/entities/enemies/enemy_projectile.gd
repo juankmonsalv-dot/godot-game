@@ -22,6 +22,7 @@ var _query := PhysicsRayQueryParameters2D.new()
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_query.collision_mask = HIT_MASK
 	_query.collide_with_areas = false
 	_query.collide_with_bodies = true
@@ -74,10 +75,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# Halo, bright body and a white-hot core (values above 1 bloom).
-	draw_circle(Vector2.ZERO, RADIUS * 2.0, Color(_color, 0.22))
-	draw_circle(Vector2.ZERO, RADIUS, Color(_color.r * 1.8, _color.g * 1.8, _color.b * 1.8))
-	draw_circle(Vector2.ZERO, RADIUS * 0.45, Color(2.0, 2.0, 2.0))
+	# Soft halo, then a pixel art orb tinted above 1 so it blooms.
+	draw_circle(Vector2.ZERO, RADIUS * 2.0, Color(_color, 0.18))
+	var orb: Dictionary = PixelDesigns.enemy_orb(_color)
+	PixelShipArt.get_custom("enemy_orb|" + _color.to_html(), orb, RADIUS * float(orb.span)) \
+			.draw_at(self, Vector2.ZERO, 0.0, Color(1.5, 1.5, 1.5))
 
 
 func _set_active(value: bool) -> void:

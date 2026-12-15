@@ -38,26 +38,50 @@ static func warm_up(tree: SceneTree) -> void:
 		await tree.process_frame
 
 
+## A sprite baked from any PixelDesigns-style design (boss parts, props), cached under `key`.
+## The texture covers `world_size` units; `vector` stays null (no cores or engines on top).
+static func get_custom(key: String, design: Dictionary, world_size: float, outline: Color = Color.TRANSPARENT) -> PixelShipArt:
+	var full_key: String = "custom|%s|%d|%s" % [key, roundi(world_size * 10.0), outline.to_html() if outline.a > 0.0 else ""]
+	var art: PixelShipArt = _cache.get(full_key)
+	if art == null:
+		art = PixelShipArt.new()
+		art._bake(design, PixelArt.texels(world_size), outline)
+		_cache[full_key] = art
+	return art
+
+
 ## Drops every baked texture (tests, or after editing designs).
 static func clear_cache() -> void:
 	_cache.clear()
 
 
 func _build(design_id: StringName, radius: float, outline: Color) -> void:
-	var design: Dictionary = PixelDesigns.get_design(design_id)
-	var texels: int = PixelArt.texels(PixelDesigns.world_size(design_id, radius))
+	_bake(PixelDesigns.get_design(design_id), PixelArt.texels(PixelDesigns.world_size(design_id, radius)), outline)
+	vector = ShipArt.get_art(design_id, radius)
+
+
+func _bake(design: Dictionary, texels: int, outline: Color) -> void:
 	var image: Image = PixelBaker.bake(design, texels, 0.0, outline)
 	texture = ImageTexture.create_from_image(image)
 	var size: float = image.get_width() * PixelArt.TEXEL
 	rect = Rect2(Vector2(-size, -size) * 0.5, Vector2(size, size))
-	vector = ShipArt.get_art(design_id, radius)
 
 
 ## Draws the ship on `canvas` (call from its _draw). `alpha` fades it; `core_color`, if not
 ## transparent, lights the cores in that colour (charging, hot, linked...).
 func draw(canvas: CanvasItem, alpha: float = 1.0, core_color: Color = Color.TRANSPARENT, engines: bool = true) -> void:
 	canvas.draw_texture_rect(texture, rect, false, Color(1.0, 1.0, 1.0, alpha))
+	if vector == null:
+		return
 	if core_color.a > 0.0:
 		vector.draw_cores(canvas, Color(core_color, core_color.a * alpha))
 	if engines:
 		vector.draw_engines(canvas, alpha * 0.8)
+
+
+## Draws the sprite at `offset`, turned by `angle` and scaled by `scale`, tinted by `tint`
+## (above 1 glows: hit flash, charging). Resets the canvas transform afterwards.
+func draw_at(canvas: CanvasItem, offset: Vector2, angle: float, tint: Color = Color.WHITE, scale: Vector2 = Vector2.ONE) -> void:
+	canvas.draw_set_transform(offset, angle, scale)
+	canvas.draw_texture_rect(texture, rect, false, tint)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

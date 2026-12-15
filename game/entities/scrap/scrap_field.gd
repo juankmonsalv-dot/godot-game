@@ -19,6 +19,9 @@ const COLOR := Color(1.0, 0.82, 0.25)
 ## Above 1 so the pieces bloom under NeonGlow.
 const GLOW_ENERGY: float = 1.9
 
+## Pixel art sprite shared by every chunk.
+var _chunk: PixelShipArt
+
 ## Who collects the pieces (the ship).
 @export var target: Node2D
 ## Chance that an enemy killed by the player drops one piece.
@@ -41,6 +44,8 @@ var _carry: float = 0.0
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_chunk = PixelShipArt.get_custom("scrap_chunk", PixelDesigns.scrap_chunk(COLOR), 12.0)
 	_rng.randomize()
 	set_process(false)
 
@@ -144,7 +149,7 @@ func _draw() -> void:
 		if left < BLINK_TIME and not magnet and fmod(left, 0.25) < 0.1:
 			color.a = 0.25
 		var p: Vector2 = to_local(_positions[i])
-		# Soft halo, then the bright (HDR, it blooms) diamond.
+		# Soft halo, then the pixel art chunk tinted above 1 (it blooms a little).
 		draw_circle(p, s * 2.2, Color(color.r, color.g, color.b, color.a * 0.18))
-		color = Color(color.r * GLOW_ENERGY, color.g * GLOW_ENERGY, color.b * GLOW_ENERGY, color.a)
-		draw_colored_polygon(PackedVector2Array([p + Vector2(s, 0), p + Vector2(0, s), p + Vector2(-s, 0), p + Vector2(0, -s)]), color)
+		var glow: float = 1.0 + (GLOW_ENERGY - 1.0) * 0.4
+		_chunk.draw_at(self, p, float(i % 4) * PI * 0.5, Color(glow, glow, glow, color.a))
