@@ -140,6 +140,7 @@ func _apply_look(look: Dictionary, set_nebula: bool = true) -> void:
 	if set_nebula:
 		_blend_nebula(1.0, look)
 	var body: Dictionary = _look.body
+	_body_material.set_shader_parameter(&"cracks", 0.0)
 	for key: String in body:
 		if key != "anchor":
 			_body_material.set_shader_parameter(key, body[key])
