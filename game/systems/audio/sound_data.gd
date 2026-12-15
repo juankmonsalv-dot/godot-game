@@ -1,7 +1,7 @@
 class_name SoundData
 extends Resource
 ## One sound of the SoundBank: its id, the files it picks from at random and
-## how the Audio autoload plays it. Contract: docs/architecture/contracts.md
+## how the Audio autoload plays it. Contract: docs/architecture/contracts/audio.md
 
 @export var id: StringName = &""
 ## Variants: each play picks one at random.

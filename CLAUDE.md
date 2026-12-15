@@ -12,9 +12,18 @@
 - Nada se hace sin un issue. Un issue = un hilo = una rama = un PR.
 - Rama: `issue-<número>-<descripcion-corta>`, creada desde `main` actualizado.
 - Toca **solo** los archivos que permite tu issue. Si necesitas otro, pídelo en el issue.
-- `game/project.godot`, `game/autoload/` y `docs/architecture/contracts.md` son de **Arquitectura**.
-- Las piezas se comunican por señales y autoloads descritos en `docs/architecture/contracts.md`.
+- `game/project.godot`, `game/autoload/` y `docs/architecture/contracts/` son de **Arquitectura**.
+- Las piezas se comunican por señales y autoloads descritos en `docs/architecture/contracts/` (lee el `README.md` y solo los archivos de tu sistema).
 - Cada PR dice cómo probarlo (escena a abrir, tecla a pulsar, qué debe pasar).
+
+## Ahorro de contexto
+Cada turno relee todo lo que ya está en el contexto, así que lo que entra pronto se paga muchas veces.
+- Junta comandos independientes en una sola llamada.
+- Archivos de más de ~300 líneas: `grep -n` primero y lee solo el rango que necesitas. No releas un archivo recién editado.
+- Pruebas y builds con salida corta (solo fallos y resumen); re-ejecuta solo las que fallaron.
+- Capturas solo las finales, a escala 1 y recortadas; no abras GIFs para verificar.
+- Hilo corto: si el issue pasa de ~60-80 turnos, pártelo y deja una nota de relevo en el issue.
+- Para integrar ramas usa `git merge` + pruebas y `git diff --stat`; lee diffs solo si hay conflicto o fallo.
 
 ## Estructura de `game/`
 - Se agrupa **por pieza**: escena (`.tscn`), script (`.gd`) y recursos de una pieza viven juntos.

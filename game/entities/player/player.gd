@@ -23,7 +23,7 @@ const BARREL_SPACING: float = 14.0
 const CHARGED_SIZE_MULTIPLIER: float = 1.8
 ## Body opacity while intangible.
 const INTANGIBLE_ALPHA: float = 0.35
-# Input actions are defined in project.godot (see docs/architecture/contracts.md).
+# Input actions are defined in project.godot (see docs/architecture/contracts/core.md).
 const ACTION_UP: StringName = &"move_up"
 const ACTION_DOWN: StringName = &"move_down"
 const ACTION_LEFT: StringName = &"move_left"
