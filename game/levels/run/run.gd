@@ -15,6 +15,8 @@ extends Node2D
 ## Route map (RunMap): before every floor the player picks the next node of the
 ## stage's map: wave, elite wave, event, decision, shop, and the boss at the
 ## end. Decision and shop nodes have no wave (no card reward or item offer).
+## Workshop nodes (repair the hull or upgrade a card) and treasure nodes (a
+## free item to fly into) have no wave either.
 ## Without a RunMap node the run plays the old way (floor after floor, random
 ## events and decisions).
 
@@ -40,6 +42,12 @@ const SPAWN_MARGIN: float = 48.0
 @export var elite_affixes: Array[EnemyAffix] = []
 ## Extra loot of an elite node (added like an event reward).
 @export var elite_reward: EventReward
+## Workshop node rules (repair amount, card upgrade).
+@export var workshop: Workshop = preload("res://data/map/workshop.tres")
+## Treasure node: free items laid in the arena (the player takes one).
+@export_range(1, 3) var treasure_items: int = 1
+## Lowest rarity of a treasure item (falls back to any when none is left).
+@export var treasure_min_rarity: ItemData.Rarity = ItemData.Rarity.UPGRADE
 
 var _rng := RandomNumberGenerator.new()
 var _is_game_over: bool = false
@@ -58,6 +66,8 @@ var _base_event_chance: float = 0.0
 ## Map node being played (null = no map).
 var _node: MapNode
 var _last_node_event_id: StringName = &""
+## Created the first time a workshop node is played.
+var _workshop_screen: WorkshopScreen
 
 @onready var _arena: Arena = $Arena
 @onready var _player: Player = $Player
@@ -167,6 +177,13 @@ func _start_floor() -> void:
 			event = _pick_node_event(wave)
 		MapNode.Type.ELITE:
 			wave = _make_elite(wave)
+		MapNode.Type.WORKSHOP:
+			await _run_workshop()
+			_finish_peaceful_floor()
+			return
+		MapNode.Type.TREASURE:
+			_open_treasure()
+			return
 	if type == MapNode.Type.EVENT and event == null:
 		type = MapNode.Type.COMBAT  # Nothing fits this floor: a plain wave.
 	# Shops have no enemies: conditions (harder next floor, more loot) wait for a real wave.
@@ -221,6 +238,44 @@ func _make_elite(wave: WaveData) -> WaveData:
 		if elite.affixes.is_empty():
 			elite.affixes = elite_affixes.duplicate()
 	return elite
+
+
+## Workshop node: the game pauses while the player repairs or upgrades a card.
+func _run_workshop() -> void:
+	if workshop == null:
+		return
+	if _workshop_screen == null:
+		_workshop_screen = WorkshopScreen.new()
+		_workshop_screen.name = "WorkshopScreen"
+		add_child(_workshop_screen)
+	var was_paused: bool = get_tree().paused
+	get_tree().paused = true
+	_workshop_screen.open(workshop, _player, _card_hand)
+	await _workshop_screen.finished
+	get_tree().paused = was_paused
+	if not _is_game_over and _workshop_screen.last_message != "":
+		_hud.show_banner(_workshop_screen.last_message)
+
+
+## Treasure node: no wave, the floor is done at once and a free item waits in
+## the arena. Picking it starts the next floor (_on_item_chosen).
+func _open_treasure() -> void:
+	GameState.advance_floor()
+	if item_pool == null:
+		_start_floor()
+		return
+	var owned: Array[StringName] = _inventory.get_owned_ids()
+	var stage: int = _get_floor_wave().stage
+	var choices: Array[ItemData] = item_pool.pick_random(treasure_items, _rng, owned,
+			treasure_min_rarity, stage)
+	if choices.is_empty():
+		choices = item_pool.pick_random(treasure_items, _rng, owned, ItemData.Rarity.FILLER, stage)
+	if choices.is_empty():
+		_start_floor()
+		return
+	_hud.show_banner("Tesoro: recoge tu objeto gratis" if choices.size() == 1
+			else "Tesoro: recoge un objeto gratis")
+	_item_offer.offer(choices, _player.global_position)
 
 
 ## Decision and shop nodes: no reward screen or item offer, straight to the map.

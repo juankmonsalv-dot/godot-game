@@ -23,6 +23,8 @@ const TYPE_COLORS: Dictionary = {
 	MapNode.Type.DECISION: Color(1.0, 0.3, 0.9),
 	MapNode.Type.SHOP: Color(1.0, 0.85, 0.3),
 	MapNode.Type.BOSS: Color(1.0, 0.2, 0.3),
+	MapNode.Type.WORKSHOP: Color(0.35, 1.0, 0.5),
+	MapNode.Type.TREASURE: Color(0.55, 0.6, 1.0),
 }
 
 var map: RunMapData
@@ -260,6 +262,20 @@ static func draw_icon(canvas: CanvasItem, type: MapNode.Type, c: Vector2, s: flo
 			_draw_glyph(canvas, "?", c, s, color)
 		MapNode.Type.SHOP:
 			_draw_glyph(canvas, "$", c, s, color)
+		MapNode.Type.WORKSHOP:
+			# Wrench: ring head with a notch, long handle.
+			var head: Vector2 = c + Vector2(-s * 0.42, -s * 0.42)
+			canvas.draw_arc(head, s * 0.42, PI * 0.5, PI * 2.0, 20, color, 2.5, true)
+			canvas.draw_line(head + Vector2(s * 0.22, s * 0.22), c + Vector2(s * 0.85, s * 0.85), color, 3.0, true)
+			canvas.draw_circle(c + Vector2(s * 0.85, s * 0.85), 2.5, color)
+		MapNode.Type.TREASURE:
+			# Chest: box with a domed lid and a lock.
+			var body := PackedVector2Array([c + Vector2(-s, -s * 0.05), c + Vector2(s, -s * 0.05),
+					c + Vector2(s, s * 0.75), c + Vector2(-s, s * 0.75), c + Vector2(-s, -s * 0.05)])
+			canvas.draw_polyline(body, color, 2.0, true)
+			canvas.draw_arc(c + Vector2(0.0, -s * 0.05), s, PI, TAU, 20, color, 2.0, true)
+			canvas.draw_line(c + Vector2(-s, s * 0.25), c + Vector2(s, s * 0.25), color, 1.5, true)
+			canvas.draw_rect(Rect2(c + Vector2(-s * 0.18, s * 0.05), Vector2(s * 0.36, s * 0.4)), color)
 		MapNode.Type.BOSS:
 			# Horned crest with an eye.
 			var crest := PackedVector2Array([

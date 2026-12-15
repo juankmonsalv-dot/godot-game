@@ -12,6 +12,9 @@ extends Resource
 ## and nodes reachable from the same node try not to repeat a type (so every
 ## fork is a real choice). Finally the map gets at least `min_shops` shops and
 ## `min_elites` elites when some node can take them.
+## Fixed rows (set before the weighted types, every node of the row): the row
+## right before the boss is a workshop (repair or upgrade a card before the
+## fight) and the row at `treasure_row_fraction` of the stage is a treasure.
 
 ## Grid width. The boss sits in the middle column.
 @export_range(2, 9) var columns: int = 5
@@ -27,9 +30,16 @@ extends Resource
 @export_range(0, 10) var special_min_row: int = 2
 @export_range(0, 5) var min_shops: int = 1
 @export_range(0, 5) var min_elites: int = 1
+## Every node of the row right before the boss is a workshop.
+@export var workshop_before_boss: bool = true
+## Treasure row as a fraction of the walked rows (0.5 = middle of the stage).
+## Negative = no treasure row. Never row 0 nor the workshop row.
+@export_range(-1.0, 1.0) var treasure_row_fraction: float = 0.5
 
 ## Types that never repeat on two consecutive nodes of a path.
 const NO_REPEAT: Array[MapNode.Type] = [MapNode.Type.ELITE, MapNode.Type.SHOP, MapNode.Type.DECISION]
+## Types only placed by the fixed-row rules (never picked by weight).
+const FIXED_TYPES: Array[MapNode.Type] = [MapNode.Type.WORKSHOP, MapNode.Type.TREASURE]
 
 
 ## The map of a stage whose floors are `waves` (the last one should have the
@@ -118,11 +128,43 @@ func _touch(nodes: Dictionary, map: RunMapData, row: int, column: int) -> MapNod
 
 func _assign_types(map: RunMapData, rng: RandomNumberGenerator) -> void:
 	var last_walked: int = map.get_row_count() - 2
+	var fixed_rows: Dictionary = {}
+	var workshop_row: int = get_workshop_row(map.get_row_count())
+	if workshop_row >= 0:
+		fixed_rows[workshop_row] = MapNode.Type.WORKSHOP
+	var treasure_row: int = get_treasure_row(map.get_row_count())
+	if treasure_row >= 0:
+		fixed_rows[treasure_row] = MapNode.Type.TREASURE
+	for r: int in fixed_rows:
+		for node: MapNode in map.get_row(r):
+			node.type = fixed_rows[r]
 	for r: int in range(1, last_walked + 1):
+		if fixed_rows.has(r):
+			continue
 		for node: MapNode in map.get_row(r):
 			node.type = _pick_type(node, last_walked, rng)
 	_guarantee(map, MapNode.Type.SHOP, min_shops, last_walked, rng)
 	_guarantee(map, MapNode.Type.ELITE, min_elites, last_walked, rng)
+
+
+## Row of the workshops in a stage of `row_count` rows (boss included), or -1.
+## Needs at least 3 rows so row 0 stays a plain wave.
+func get_workshop_row(row_count: int) -> int:
+	if not workshop_before_boss or row_count < 3:
+		return -1
+	return row_count - 2
+
+
+## Row of the treasures, or -1 (disabled, or the stage is too short to keep it
+## off row 0 and off the workshop row).
+func get_treasure_row(row_count: int) -> int:
+	if treasure_row_fraction < 0.0 or row_count < 3:
+		return -1
+	var last_walked: int = row_count - 2
+	var row: int = clampi(int(float(last_walked) * treasure_row_fraction + 0.5), 1, last_walked)
+	if row == get_workshop_row(row_count):
+		row -= 1
+	return row if row >= 1 else -1
 
 
 func _pick_type(node: MapNode, last_walked: int, rng: RandomNumberGenerator) -> MapNode.Type:

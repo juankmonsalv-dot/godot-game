@@ -4,7 +4,7 @@ extends RefCounted
 ## there. Rows go from the stage's first floor (row 0) to its boss (last row).
 ## `next` are the nodes of the following row reachable from this one.
 
-enum Type { COMBAT, ELITE, EVENT, DECISION, SHOP, BOSS }
+enum Type { COMBAT, ELITE, EVENT, DECISION, SHOP, BOSS, WORKSHOP, TREASURE }
 
 const NAMES: Dictionary = {
 	Type.COMBAT: "Oleada",
@@ -13,6 +13,8 @@ const NAMES: Dictionary = {
 	Type.DECISION: "Decisión",
 	Type.SHOP: "Mercader",
 	Type.BOSS: "Jefe",
+	Type.WORKSHOP: "Taller",
+	Type.TREASURE: "Tesoro",
 }
 const DESCRIPTIONS: Dictionary = {
 	Type.COMBAT: "Enemigos del piso. Recompensa: carta, dinero y un objeto.",
@@ -21,6 +23,8 @@ const DESCRIPTIONS: Dictionary = {
 	Type.DECISION: "Sin combate: una situación con decisiones y consecuencias.",
 	Type.SHOP: "Sin combate: compra objetos con tu dinero.",
 	Type.BOSS: "El jefe de la etapa. Todos los caminos llevan aquí.",
+	Type.WORKSHOP: "Sin combate: repara el casco o mejora una carta de tu mazo.",
+	Type.TREASURE: "Sin combate: un objeto gratis te espera.",
 }
 
 var type: Type = Type.COMBAT
@@ -54,7 +58,8 @@ func is_connected_to(other: MapNode) -> bool:
 
 ## True for nodes without a wave (no card reward, no item offer).
 func is_peaceful() -> bool:
-	return type == Type.DECISION or type == Type.SHOP
+	return type == Type.DECISION or type == Type.SHOP or type == Type.WORKSHOP \
+			or type == Type.TREASURE
 
 
 func get_display_name() -> String:
