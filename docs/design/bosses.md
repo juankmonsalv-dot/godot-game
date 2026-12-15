@@ -38,7 +38,7 @@ Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
 ## Crear o ajustar un jefe
 - **Ajustar:** abre el `.tres` de `game/data/bosses/` en el inspector y cambia valores.
 - **Piso de jefe:** en un `WaveData` (`game/data/waves/`), rellena `boss` y `boss_start_time`. Los escuadrones de `spawns` siguen funcionando como en cualquier piso.
-- **Jefe nuevo:** necesita código (Gameplay): un script que extienda `Boss`, sus piezas (`BossPart`) y sus datos (extienden `BossData`). Ver `docs/architecture/contracts.md`.
+- **Jefe nuevo:** necesita código (Gameplay): un script que extienda `Boss`, sus piezas (`BossPart`) y sus datos (extienden `BossData`). Ver `docs/architecture/contracts/waves.md`.
 
 ## Cómo probarlos
 - `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Fortaleza reforzada, K = quitar 10 % al jefe, H = reparar la nave.

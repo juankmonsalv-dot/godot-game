@@ -1,6 +1,6 @@
 extends Node
 ## Player options: volumes (master, music, effects) and fullscreen. Applied at startup and saved
-## to user://settings.cfg. Contract: docs/architecture/contracts.md
+## to user://settings.cfg. Contract: docs/architecture/contracts/core.md
 
 signal settings_changed()
 

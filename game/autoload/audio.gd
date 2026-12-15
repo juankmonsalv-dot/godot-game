@@ -5,7 +5,7 @@ extends Node
 ## Gameplay code calls Sfx.play()/Sfx.play_at() (works from class_name scripts);
 ## most sounds are wired by signals in AudioHooks (game/systems/audio/), so
 ## the rest of the game does not need to know about audio.
-## Contract: docs/architecture/contracts.md
+## Contract: docs/architecture/contracts/audio.md
 
 signal music_changed(track_id: StringName)
 

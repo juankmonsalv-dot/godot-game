@@ -1,6 +1,6 @@
 extends Node
 ## Global run state: floor, money and minerals.
-## Contract: docs/architecture/contracts.md
+## Contract: docs/architecture/contracts/core.md
 
 signal state_reset()
 signal floor_changed(floor_number: int)

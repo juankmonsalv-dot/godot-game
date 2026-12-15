@@ -1,6 +1,6 @@
 extends Node
 ## Global game flow: screens, test mode and quit.
-## Contract: docs/architecture/contracts.md
+## Contract: docs/architecture/contracts/core.md
 
 signal screen_changed(screen_name: String)
 
