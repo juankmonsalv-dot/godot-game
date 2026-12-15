@@ -110,15 +110,7 @@ func choose_portal(nodes: Array[MapNode]) -> MapNode:
 		_add_indicator(portal, portal.get_color(), "Portal")
 	is_choosing = true
 	if hud != null and hud.has_method(&"show_banner"):
-		var known: int = 0
-		for portal: RoutePortal in portals:
-			if portal.revealed:
-				known += 1
-		var hint: String = "Salta por un portal" if nodes.size() == 1 else "Elige un portal y salta"
-		if run_map != null and run_map.void_eye:
-			hint += "\nOjo del vacío: los portales sin descifrar llevan a élites"
-		elif known < nodes.size() and nodes.size() > 1:
-			hint += "\nCaptura señales en combate para saber a dónde llevan"
+		var hint: String = "Salta por un portal" if nodes.size() == 1 else "Elige un portal"
 		hud.call(&"show_banner", hint)
 	var chosen: MapNode = await portal_entered
 	if hud != null and hud.has_method(&"hide_banner"):
