@@ -46,6 +46,11 @@ var is_armed: bool = false
 ## False while the ship is still inside the gate since it opened: it must
 ## leave the gate once before it can jump (it never forces a jump).
 var is_clear: bool = false
+## Only the gate, no caption or mark and never entered: the exit of the
+## tunnel when the ship arrives in the next arena (RouteDirector travel).
+var decorative: bool = false
+## Starts fully open instead of growing (the gate the ship is diving into).
+var start_open: bool = false
 
 var _time: float = 0.0
 var _appear: float = 0.0
@@ -76,6 +81,12 @@ func _ready() -> void:
 	_tunnel.modulate = Color(0.7, 0.7, 0.7)
 	_frame = _add_layer(wall_angle, _draw_frame)
 	_mark = _add_layer(0.0, _draw_mark)
+	if start_open:
+		_appear = 1.0
+		for layer: Node2D in [_base, _tunnel, _frame, _mark]:
+			layer.scale = Vector2.ONE
+	if decorative:
+		return
 	_label = Label.new()
 	_label.add_theme_font_size_override(&"font_size", 18)
 	_label.add_theme_constant_override(&"outline_size", 5)
@@ -117,7 +128,7 @@ func _process(delta: float) -> void:
 		for layer: Node2D in [_base, _tunnel, _frame, _mark]:
 			layer.scale = Vector2.ONE * _ease(_appear)
 	is_armed = _time >= ARM_DELAY
-	if not _used and is_instance_valid(target):
+	if not _used and not decorative and is_instance_valid(target):
 		var inside: bool = target.global_position.distance_to(global_position) <= radius
 		if not inside:
 			is_clear = true
@@ -270,6 +281,8 @@ func _draw_frame(canvas: Node2D) -> void:
 
 
 func _draw_mark(canvas: Node2D) -> void:
+	if decorative:
+		return
 	var color: Color = _color()
 	var palette: NeonPalette = NeonPalette.current()
 	var at: Vector2 = inward * radius * FLATTEN * 0.15

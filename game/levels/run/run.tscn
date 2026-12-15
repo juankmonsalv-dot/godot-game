@@ -152,12 +152,13 @@ hud = NodePath("../RunHud")
 [node name="MapScreen" parent="." node_paths=PackedStringArray("player") instance=ExtResource("31_map_screen")]
 player = NodePath("../Player")
 
-[node name="RouteDirector" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "hud", "run_map")]
+[node name="RouteDirector" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "hud", "run_map", "backdrop")]
 script = ExtResource("38_route")
 player = NodePath("../Player")
 arena = NodePath("../Arena")
 hud = NodePath("../RunHud")
 run_map = NodePath("../RunMap")
+backdrop = NodePath("../Background")
 
 [node name="RunMap" type="Node" parent="." node_paths=PackedStringArray("screen", "portals")]
 script = ExtResource("29_map")

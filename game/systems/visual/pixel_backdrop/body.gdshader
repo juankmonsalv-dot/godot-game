@@ -11,6 +11,7 @@ uniform vec3 mid : source_color = vec3(0.2, 0.18, 0.5);
 uniform vec3 light : source_color = vec3(0.6, 0.65, 1.0);
 uniform vec3 band : source_color = vec3(0.3, 0.25, 0.6);
 uniform vec3 rim : source_color = vec3(0.4, 0.9, 1.0);
+uniform float fade = 1.0;  // 0-1: the backdrop fades it out while the ship jumps between arenas
 uniform float ring = 0.0;  // 0 = no ring, else ring outer radius / radius
 uniform float ring_tilt = -0.35;
 uniform vec2 light_dir = vec2(-0.6, -0.55);
@@ -80,5 +81,5 @@ void fragment() {
 			else if (corona + dither * 0.5 > 0.05) result = vec4(mix(rim, dark, 0.75), 1.0);
 		}
 	}
-	COLOR = vec4(srgb_to_linear(result.rgb), result.a);
+	COLOR = vec4(srgb_to_linear(result.rgb), result.a * fade);
 }
