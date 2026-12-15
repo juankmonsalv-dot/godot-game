@@ -195,18 +195,15 @@ func _test_run_flow() -> void:
 	_check(int(state.get(&"floor_number")) == 3 and screen.is_open, "after the decision the map opens for floor 3")
 	_check(not spawner.is_running, "the decision node had no wave")
 
-	# Shop node: the merchant, no enemies; leaving through its gate ends the floor.
+	# Shop node: the shop screen, no enemies; leaving it ends the floor.
 	var shop := _force_type(screen, MapNode.Type.SHOP)
 	screen.choose(shop)
-	var events: EventDirector = run.get_node("EventDirector")
-	await _wait_for(func() -> bool: return events.current_data != null, 3.0)
-	_check(events.current_data != null and events.current_data.id == &"merchant", "a shop node brings the merchant")
-	var event_node: Node = events.current_event
-	await _wait_for(func() -> bool: return event_node.get(&"exit_gate") != null and (event_node.get(&"exit_gate") as Node2D).visible, 4.0)
-	var gate: Node2D = event_node.get(&"exit_gate")
-	var player: Player = run.get_node("Player")
-	player.global_position = gate.global_position
-	await _wait_for(func() -> bool: return screen.is_open, 6.0)
+	var shop_screen: ShopScreen = run.get_node("ShopScreen")
+	await _wait_for(func() -> bool: return shop_screen.is_open, 3.0)
+	_check(shop_screen.is_open and paused, "a shop node opens the shop screen (paused)")
+	_check(not spawner.is_running, "the shop node has no wave")
+	(run.get_node("Shop") as Shop).leave()
+	await _wait_for(func() -> bool: return screen.is_open, 4.0)
 	_check(int(state.get(&"floor_number")) == 4 and screen.is_open, "leaving the shop opens the map for floor 4 (no reward screen)")
 
 	# Elite node: harder wave, extra loot.

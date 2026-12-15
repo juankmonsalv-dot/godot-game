@@ -1,4 +1,4 @@
-[gd_scene load_steps=56 format=3]
+[gd_scene load_steps=59 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -55,6 +55,9 @@
 [ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="35_titan"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="36_kamikaze"]
 [ext_resource type="Script" path="res://systems/events/event_reward.gd" id="37_reward"]
+[ext_resource type="Script" path="res://systems/shop/shop.gd" id="38_shop"]
+[ext_resource type="Resource" path="res://data/shop/shop_config.tres" id="39_shop_config"]
+[ext_resource type="PackedScene" path="res://ui/menus/shop/shop_screen.tscn" id="40_shop_screen"]
 
 [sub_resource type="Resource" id="elite_reward"]
 script = ExtResource("37_reward")
@@ -150,3 +153,16 @@ player = NodePath("../Player")
 script = ExtResource("29_map")
 generator = ExtResource("30_map_generator")
 screen = NodePath("../MapScreen")
+
+[node name="ShopScreen" parent="." instance=ExtResource("40_shop_screen")]
+
+[node name="Shop" type="Node" parent="." node_paths=PackedStringArray("screen", "player", "card_hand", "inventory", "hud")]
+script = ExtResource("38_shop")
+config = ExtResource("39_shop_config")
+screen = NodePath("../ShopScreen")
+player = NodePath("../Player")
+card_hand = NodePath("../CardHand")
+inventory = NodePath("../ItemInventory")
+item_pool = ExtResource("14_items")
+card_pool = ExtResource("6_pool")
+hud = NodePath("../RunHud")
