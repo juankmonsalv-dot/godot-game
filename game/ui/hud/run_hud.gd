@@ -28,6 +28,7 @@ var _event_panel := EventPanel.new()
 @onready var _hand_view: CardHandView = %Hand
 @onready var _energy_bar: ProgressBar = %EnergyBar
 @onready var _boss_bar: BossBar = %BossBar
+var _minimap := Minimap.new()
 
 
 func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
@@ -97,7 +98,18 @@ func show_item_toast(item: ItemData, doubled: bool = false) -> void:
 	_toast_tween.tween_callback(_item_toast.hide)
 
 
+## Radar of the top right corner (enemies, portals, ship).
+func bind_minimap(arena: Arena, route: RouteDirector) -> void:
+	_minimap.bind(_player, _spawner, arena, route)
+
+
+func set_elite_floor(is_elite: bool) -> void:
+	_minimap.elite_floor = is_elite
+
+
 func _ready() -> void:
+	_minimap.name = &"Minimap"
+	add_child(_minimap)
 	_event_panel.name = &"EventPanel"
 	add_child(_event_panel)
 	# Neon look from NeonPalette (outlined text, bars, card frames).
@@ -133,16 +145,15 @@ func get_banner_text() -> String:
 
 func show_game_over(floor_number: int) -> void:
 	_banner_label.hide()
-	_game_over_label.text = "Nave destruida en el piso %d\nDinero %d · Minerales %d\n\nPulsa Enter para volver al menú" % [
+	_game_over_label.text = "Nave destruida · Piso %d\n$%d · Min %d\n\nEnter: menú" % [
 		floor_number, GameState.money, GameState.minerals,
 	]
 	_game_over.show()
 
 
 func _on_stats_changed() -> void:
-	_stats_label.text = "Casco %d/%d   ·   Piso %d   ·   Dinero %d   ·   Minerales %d   ·   Mazo %d cartas" % [
+	_stats_label.text = "Casco %d/%d · Piso %d · $%d · Min %d" % [
 		_player.hp, _player.max_hp, GameState.floor_number, GameState.money, GameState.minerals,
-		_card_hand.collection.size(),
 	]
 
 
@@ -154,7 +165,7 @@ func _on_items_changed() -> void:
 
 
 func _on_enemies_changed() -> void:
-	_enemies_label.text = "Enemigos: %d" % _spawner.alive_count if _spawner.is_running else ""
+	_enemies_label.text = "Enemigos %d" % _spawner.alive_count if _spawner.is_running else ""
 
 
 func _on_energy_changed(energy: float, max_energy: float) -> void:

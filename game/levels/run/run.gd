@@ -108,6 +108,7 @@ func _ready() -> void:
 	_events.event_finished.connect(_on_event_finished)
 	_hud.bind(_player, _card_hand, _spawner)
 	_hud.bind_items(_inventory)
+	_hud.bind_minimap(_arena, _route)
 	_bind_events()
 	_hud.bind_events(_events)
 	_condition_list.bind(_decisions)
@@ -206,13 +207,14 @@ func _start_floor() -> void:
 		_node.type = type
 	_floor_event = event
 	_event_succeeded = false
+	_hud.set_elite_floor(type == MapNode.Type.ELITE)
 	var title: String = "Etapa %d · Piso %d" % [wave.stage, GameState.floor_number]
 	if _node != null and (type == MapNode.Type.ELITE or type == MapNode.Type.SHOP):
 		title = "%s\n%s" % [title, _node.get_display_name()]
 	if wave.has_boss():
-		title = "%s\nJefe: %s" % [title, wave.boss.display_name]
+		title = "%s · Jefe: %s" % [title, wave.boss.display_name]
 	if event != null and type != MapNode.Type.SHOP:
-		title = "%s\nEvento: %s" % [title, event.display_name]
+		title = "%s · %s" % [title, event.display_name]
 	_hud.show_banner(title)
 	await get_tree().create_timer(floor_start_delay).timeout
 	if _is_game_over:
@@ -288,7 +290,7 @@ func _open_treasure() -> void:
 	if choices.is_empty():
 		_start_floor()
 		return
-	_hud.show_banner("Tesoro: recoge tu objeto gratis" if choices.size() == 1
+	_hud.show_banner("Tesoro: recoge el objeto" if choices.size() == 1
 			else "Tesoro: recoge un objeto gratis")
 	_item_offer.offer(choices, _player.global_position)
 
@@ -417,7 +419,7 @@ func _offer_items() -> bool:
 	_event_reward = null
 	if choices.is_empty():
 		return false
-	_hud.show_banner("Recompensa del jefe: recoge un objeto" if _beat_boss else "Recoge un objeto")
+	_hud.show_banner("Jefe: recoge un objeto" if _beat_boss else "Recoge un objeto")
 	_item_offer.offer(choices, _player.global_position)
 	return true
 
@@ -458,7 +460,7 @@ func _on_item_chosen(item: ItemData) -> void:
 	if not _pending_duplicate.is_empty():
 		# Duplicador: the next pick chooses which owned item counts twice.
 		_choosing_duplicate = true
-		_hud.show_banner("Duplicador: recoge el objeto que quieres duplicar")
+		_hud.show_banner("Duplicador: elige objeto")
 		_item_offer.offer(_pending_duplicate, _player.global_position)
 		_pending_duplicate = []
 		return
