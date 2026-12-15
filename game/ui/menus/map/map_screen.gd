@@ -49,7 +49,7 @@ func preview(map: RunMapData, available: Array[MapNode]) -> void:
 	open(map, available)
 	_view.interactive = false
 	_view.focused = null
-	_info_name.text = "Carta estelar"
+	_info_name.text = "Mapa estelar"
 	_info_text.text = "Ves toda la etapa. Los nodos que laten son los portales del próximo piso.\nM o Esc para cerrar."
 
 

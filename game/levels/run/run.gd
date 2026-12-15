@@ -272,6 +272,8 @@ func _run_workshop() -> void:
 ## Treasure node: no wave, the floor is done at once and a free item waits in
 ## the arena. Picking it starts the next floor (_on_item_chosen).
 func _open_treasure() -> void:
+	if _map != null and _node != null:
+		_map.floor_finished.emit(_node, true)
 	GameState.advance_floor()
 	if item_pool == null:
 		_start_floor()

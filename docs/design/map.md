@@ -5,7 +5,7 @@ Cada etapa tiene un mapa de ruta **oculto** (nodos por piso que convergen en el 
 - **Balizas**: unos segundos después de empezar una oleada aparece una baliza por cada lugar al que se puede saltar desde este piso. Si la nave se queda dentro de su anillo 3 s (sin dejar de pelear), la señal se descifra y ese lugar queda revelado. Fuera del anillo el progreso baja poco a poco. Al terminar la oleada, las balizas que no capturaste se pierden.
 - **Portales**: al terminar el piso (después de la recompensa y el objeto, o al cerrar una decisión, la tienda o el taller) se abre un portal por cada lugar siguiente, en abanico delante de la nave. Los revelados muestran su icono y nombre; los demás dicen "Desconocido". Se vuela dentro de uno para ir. El portal del jefe siempre se conoce.
 - El primer piso de cada etapa se elige solo (todos son oleadas).
-- **Carta estelar** (objeto de rareza 4, también premio de la cadena de misiones): revela todos los lugares y con **M** se ve el mapa completo de la etapa (pausa; M o Esc cierra).
+- **Mapa estelar** (objeto de rareza 4, también premio de la cadena de misiones): revela todos los lugares y con **M** se ve el mapa completo de la etapa (pausa; M o Esc cierra).
 - Las misiones pueden marcar un portal (anillo blanco y texto de la misión).
 
 ## Etapas y filas
@@ -43,7 +43,7 @@ Están en `game/data/map/map_generator.tres` (se cambian sin tocar código):
 - Los nodos a los que se llega desde el mismo nodo intentan ser de tipos distintos, para que cada bifurcación sea una elección real.
 - Cada mapa tiene al menos 1 mercader, 1 élite y 1 taller (el taller, preferiblemente en la fila antes del jefe).
 
-## Pantalla del mapa (solo con la Carta estelar)
+## Pantalla del mapa (solo con la Mapa estelar)
 
 - De abajo (primer piso) a arriba (jefe). El camino recorrido se ve encendido; los nodos del próximo piso laten; los que quedaron atrás se apagan.
 - Pasar el ratón por un nodo muestra qué es. Arriba a la derecha: dinero y casco. Leyenda con todos los tipos.
