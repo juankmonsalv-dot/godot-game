@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://systems/items/effects/route_effect.gd" id="5_route"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("5_route")
+stage_reveals = 1
+
+[resource]
+script = ExtResource("1_item")
+id = &"probe"
+display_name = "Sonda"
+description = "Al empezar cada etapa, uno de los primeros portales muestra a dónde lleva."
+rarity = 0
+color = Color(0.5, 0.85, 1.0, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([])
+effects = Array[ExtResource("4_effect")]([SubResource("Effect_1")])

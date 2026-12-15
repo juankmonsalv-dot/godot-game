@@ -159,7 +159,7 @@ func _spawn_beacons(timer: SceneTreeTimer) -> void:
 		var beacon: RouteBeacon = BEACON_SCRIPT.new() as RouteBeacon
 		beacon.node = node
 		beacon.target = player
-		beacon.capture_time = capture_time
+		beacon.capture_time = capture_time / maxf(0.1, run_map.beacon_speed if run_map != null else 1.0)
 		beacon.global_position = _free_spot(bounds, taken)
 		taken.append(beacon.global_position)
 		beacon.name = "Beacon%d" % beacons.size()

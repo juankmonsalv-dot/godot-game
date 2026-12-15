@@ -16,7 +16,7 @@ const NEW_IDS: Array[String] = ["sharp_rounds", "light_mag", "fine_powder", "lon
 		"kinetic_rounds", "momentum", "hunter_scope", "overclocked_cell", "overcharge_core",
 		"volatile_rounds", "duplicator", "lead_storm"]
 ## Target pool sizes per tier (filler, upgrade, key, legendary). +1 legendary: the star map (quests).
-const POOL_SIZES: Array[int] = [36, 24, 14, 9]
+const POOL_SIZES: Array[int] = [40, 27, 14, 9]
 
 var _failures: int = 0
 
@@ -146,7 +146,7 @@ func _test_catalog() -> void:
 	var sizes: Array[int] = []
 	for tier: int in ItemData.Rarity.size():
 		sizes.append(pool.get_items_of_rarity(tier).size())
-	_check(sizes == POOL_SIZES, "pool sizes per tier are 36/24/14/9 (%s)" % [sizes])
+	_check(sizes == POOL_SIZES, "pool sizes per tier are 40/27/14/9 (%s)" % [sizes])
 	_check(_item("beam_emitter").rarity == ItemData.Rarity.LEGENDARY
 			and _item("twin_barrel").rarity == ItemData.Rarity.KEY
 			and _item("heavy_caliber").rarity == ItemData.Rarity.UPGRADE

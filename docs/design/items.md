@@ -131,3 +131,21 @@ La lista y los números están en `docs/design/item_rarity.md`. Así funciona en
 - `DuplicatorEffect` (Duplicador): al recogerlo aparecen hasta 4 de tus objetos (los de mayor rareza primero) y el que recoges cuenta doble (sale "×2" en el HUD). Un objeto se duplica una sola vez y el Duplicador no se duplica a sí mismo.
 
 Prueba: `godot --headless --path game -s res://tests/items/rarity_items_test.gd`.
+
+## Objetos de ruta y tienda (issue #74)
+
+Cambian la ruta (balizas, portales, mapa de la etapa), la tienda y el botín de Tesoro y Élite. Todos usan `RouteEffect` (`systems/items/effects/route_effect.gd`): la parte de ruta va a cada `RunMap` (grupo `run_map`) y la de tienda/botín al `ItemInventory`, que leen `Shop` y `run.gd`. Cifras de partida, sin jugar.
+
+| Objeto | Rareza | Efecto |
+|---|---|---|
+| Baliza afinada (`tuned_beacon`) | Relleno | Capturas las señales un 30 % más rápido (`RunMap.beacon_speed`). |
+| Sonda (`probe`) | Relleno | Al empezar cada etapa, uno de los primeros portales ya muestra a dónde lleva. |
+| Diezmo (`tithe`) | Relleno | +20 % de dinero (premios de piso y chatarra); todos los precios de la tienda +10 %. |
+| Ganzúa (`lockpick`) | Relleno | Los Tesoros dejan elegir entre 2 objetos. |
+| Brújula de mercader (`merchant_compass`) | Mejora | Entre los portales siempre hay uno a Mercader o Taller, y se ve cuál es. Si no lo hay, un lugar se convierte (primero una oleada normal, una élite como último recurso; Taller si vienes de un Mercader). |
+| Ruta élite (`elite_route`) | Mejora | +1 Oleada élite en cada mapa de etapa (en la actual, más allá de los portales que ya ves) y los élites dan 1 objeto más para elegir. |
+| Socio del mercader (`merchant_partner`) | Mejora | Una vez por etapa, un objeto de la tienda cuesta 0 $ (sale "GRATIS · Socio"). Si no lo compras, espera a la siguiente tienda de la etapa. |
+
+Los dos malditos del lote (Ojo del vacío, Ecos del abismo) llegan sobre el mecanismo de malditos del issue #73.
+
+Prueba: `godot --headless --path game -s res://tests/items/route_items_test.gd`.

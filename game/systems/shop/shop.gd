@@ -34,6 +34,11 @@ var repairs_done: int = 0
 ## Removals in this visit, and in the whole run (the price grows with the latter).
 var removals_here: int = 0
 var removals_total: int = 0
+## Stage of this visit. Socio del mercader: one item of the stock is free
+## (index, -1 = none); free_items_used counts them per stage.
+var stage: int = 1
+var free_item_index: int = -1
+var free_items_used: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 
 
@@ -58,8 +63,10 @@ func visit(floor_number_now: int, stage: int) -> void:
 
 
 ## Fills the shelves: cards from the card pool, one item per rarity slot.
-func stock(floor_number_now: int, stage: int) -> void:
+func stock(floor_number_now: int, stage_now: int) -> void:
 	floor_number = floor_number_now
+	stage = stage_now
+	free_item_index = -1
 	repairs_done = 0
 	removals_here = 0
 	cards.clear()
@@ -88,6 +95,9 @@ func stock(floor_number_now: int, stage: int) -> void:
 	items_sold.clear()
 	items_sold.resize(items.size())
 	items_sold.fill(false)
+	if inventory != null and not items.is_empty() \
+			and int(free_items_used.get(stage, 0)) < inventory.free_shop_items_per_stage:
+		free_item_index = rng.randi_range(0, items.size() - 1)
 
 
 func leave() -> void:
@@ -105,19 +115,35 @@ func get_money() -> int:
 
 
 func get_card_price(index: int) -> int:
-	return config.get_card_price(cards[index], floor_number) if index >= 0 and index < cards.size() else 0
+	return _scaled(config.get_card_price(cards[index], floor_number)) if index >= 0 and index < cards.size() else 0
 
 
 func get_item_price(index: int) -> int:
-	return config.get_item_price(items[index], floor_number) if index >= 0 and index < items.size() else 0
+	if index < 0 or index >= items.size() or is_free_item(index):
+		return 0
+	return _scaled(config.get_item_price(items[index], floor_number))
+
+
+## Socio del mercader: this item costs nothing (once per stage).
+func is_free_item(index: int) -> bool:
+	return index >= 0 and index == free_item_index
 
 
 func get_repair_price() -> int:
-	return config.get_repair_price(repairs_done, floor_number)
+	return _scaled(config.get_repair_price(repairs_done, floor_number))
 
 
 func get_removal_price() -> int:
-	return config.get_removal_price(removals_total, floor_number)
+	return _scaled(config.get_removal_price(removals_total, floor_number))
+
+
+## Items can make the shop dearer or cheaper (Diezmo).
+func get_price_multiplier() -> float:
+	return inventory.shop_price_multiplier if inventory != null else 1.0
+
+
+func _scaled(price: int) -> int:
+	return roundi(float(price) * get_price_multiplier())
 
 
 func get_deck() -> Array[CardData]:
@@ -177,6 +203,9 @@ func buy_item(index: int) -> bool:
 	var price: int = get_item_price(index)
 	_spend(price)
 	items_sold[index] = true
+	if is_free_item(index):
+		free_items_used[stage] = int(free_items_used.get(stage, 0)) + 1
+		free_item_index = -1
 	var item: ItemData = items[index]
 	inventory.add_item(item)
 	if hud != null and hud.has_method(&"show_item_toast"):

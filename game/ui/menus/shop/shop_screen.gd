@@ -88,6 +88,9 @@ func refresh() -> void:
 	for i: int in _item_tiles.size():
 		var reason: String = shop.item_block_reason(i)
 		_set_price(_item_prices[i], shop.get_item_price(i), reason, shop.items_sold[i], "VENDIDO")
+		if shop.is_free_item(i) and not shop.items_sold[i]:
+			_item_prices[i].text = "GRATIS · Socio"
+			_item_prices[i].add_theme_color_override(&"font_color", NeonPalette.current().heal)
 		_item_tiles[i].set_sold(shop.items_sold[i])
 		_item_tiles[i].modulate.a = 1.0 if reason == "" or shop.items_sold[i] else 0.6
 	var repair_reason: String = shop.repair_block_reason()

@@ -528,6 +528,68 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.dot(-0.66, 0.45, 0.08).dot(-0.12, 0.05, 0.08).dot(0.18, 0.38, 0.08)
 			s.star(0.58, -0.36, 0.26, 0.11)
 			s.dot(-0.6, -0.5, 0.04).dot(0.05, -0.45, 0.04).dot(0.72, 0.55, 0.04)
+		# --- route and shop (issue #74) ------------------------------------------
+		&"tuned_beacon":
+			# Route beacon mast with a tuning dial and signal arcs.
+			s.solid([-0.5, 0.95, 0.5, 0.95, 0.22, 0.6, -0.22, 0.6])
+			s.rect(0.0, 0.05, 0.14, 1.1)
+			s.dot(0.0, -0.6, 0.13)
+			s.arc(0.0, -0.6, 0.35, -150.0, -30.0).arc(0.0, -0.6, 0.6, -145.0, -35.0)
+			s.disc(0.45, 0.25, 0.2, 12)
+			s.detail([0.45, 0.25, 0.55, 0.1])
+		&"probe":
+			# Little survey probe: body, two solar wings, a dish looking ahead.
+			s.solid([-0.25, -0.3, 0.25, -0.3, 0.32, 0.25, -0.32, 0.25])
+			s.solid([-0.95, -0.2, -0.4, -0.2, -0.4, 0.15, -0.95, 0.15])
+			s.solid([0.4, -0.2, 0.95, -0.2, 0.95, 0.15, 0.4, 0.15])
+			s.detail([-0.77, -0.2, -0.77, 0.15]).detail([-0.58, -0.2, -0.58, 0.15])
+			s.detail([0.58, -0.2, 0.58, 0.15]).detail([0.77, -0.2, 0.77, 0.15])
+			s.arc(0.0, -0.45, 0.28, 200.0, 340.0)
+			s.line([0.0, -0.3, 0.0, -0.62]).dot(0.0, -0.75, 0.07)
+			s.bright([-0.12, 0.25, 0.12, 0.25, 0.0, 0.7])
+		&"tithe":
+			# Coin stack with a slice taken off the top coin.
+			s.rect(0.0, 0.7, 1.3, 0.24).rect(0.0, 0.42, 1.3, 0.24).rect(0.0, 0.14, 1.3, 0.24)
+			var coin: Array = []
+			for i: int in 17:
+				var angle: float = deg_to_rad(lerpf(-60.0, 240.0, i / 16.0))
+				coin.append_array([cos(angle) * 0.5, -0.4 + sin(angle) * 0.5])
+			coin.append_array([0.0, -0.4])
+			s.solid(coin)
+			s.bright([0.08, -0.48, 0.35, -0.95, 0.55, -0.72])
+			s.detail_ring(0.0, -0.4, 0.3, 14)
+		&"lockpick":
+			# Padlock with a pick in its keyhole.
+			s.arc(-0.15, -0.25, 0.38, 180.0, 360.0)
+			s.line([-0.53, -0.25, -0.53, 0.0]).line([0.23, -0.25, 0.23, 0.0])
+			s.rect(-0.15, 0.4, 1.05, 0.8)
+			s.dot(-0.15, 0.3, 0.1)
+			s.detail([-0.15, 0.38, -0.15, 0.6])
+			s.bright([-0.12, 0.34, 0.75, -0.45, 0.85, -0.38, 0.0, 0.42])
+			s.line([0.75, -0.45, 0.9, -0.7])
+		&"merchant_compass":
+			# Compass whose needle points at a coin.
+			s.disc(0.0, 0.05, 0.85, 24)
+			s.detail_ring(0.0, 0.05, 0.68, 20)
+			s.rect(0.0, -0.85, 0.3, 0.14)
+			s.bright([0.0, 0.05, 0.12, 0.0, 0.5, -0.4, 0.0, -0.08])
+			s.solid([0.0, 0.05, -0.12, 0.1, -0.45, 0.45, 0.0, 0.18])
+			s.dot(0.0, 0.05, 0.08)
+			s.ring(0.55, -0.5, 0.18, 12)
+		&"elite_route":
+			# Route arrow that ends in a spiked elite crest.
+			s.line([-0.85, 0.85, -0.45, 0.35, -0.05, 0.55, 0.3, 0.1])
+			s.dot(-0.85, 0.85, 0.07).dot(-0.45, 0.35, 0.07).dot(-0.05, 0.55, 0.07)
+			s.solid([0.05, -0.05, 0.05, -0.6, 0.25, -0.38, 0.45, -0.85, 0.65, -0.38, 0.85, -0.6, 0.85, -0.05])
+			s.bright_rect(0.45, 0.05, 0.8, 0.14)
+			s.dot(0.45, -0.3, 0.08)
+		&"merchant_partner":
+			# Merchant's voucher: a price tag with a hole and a star stamped on it.
+			s.solid([-0.9, -0.15, -0.45, -0.65, 0.9, -0.65, 0.9, 0.65, -0.45, 0.65, -0.9, 0.15])
+			s.ring(-0.5, 0.0, 0.1, 10)
+			s.line([-0.6, 0.0, -0.95, -0.55, -0.75, -0.9])
+			s.star(0.3, 0.0, 0.42, 0.18)
+			s.detail([-0.2, 0.45, 0.75, 0.45])
 		&"recycler":
 			for i: int in 3:
 				var start: float = -80.0 + 120.0 * i

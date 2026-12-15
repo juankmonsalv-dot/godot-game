@@ -26,6 +26,14 @@ var boss_bonus_items: int = 0
 var event_chance_bonus: float = 0.0
 var event_money_multiplier: float = 1.0
 var failed_event_money: int = 0
+## Route and shop (RouteEffect). Shop prices are multiplied by this.
+var shop_price_multiplier: float = 1.0
+## Shop items that cost nothing, once per stage each (Socio del mercader).
+var free_shop_items_per_stage: int = 0
+## Extra items to choose from on treasure nodes (run.gd reads it).
+var treasure_bonus_items: int = 0
+## Extra items offered after an elite node (run.gd reads it).
+var elite_bonus_items: int = 0
 
 var items: Array[ItemData] = []
 ## Ids of items whose effect counts twice (Duplicador).
