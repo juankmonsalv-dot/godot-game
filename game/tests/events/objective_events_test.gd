@@ -13,6 +13,8 @@ var _last_result: int = -1  # -1 none, 0 failed, 1 succeeded
 
 
 func _initialize() -> void:
+	# The route map waits for a pick: this test is about something else.
+	RunMap.auto_pick = true
 	_run.call_deferred()
 
 

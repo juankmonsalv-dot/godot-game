@@ -1,4 +1,4 @@
-[gd_scene load_steps=46 format=3]
+[gd_scene load_steps=56 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -46,11 +46,30 @@
 [ext_resource type="Script" path="res://systems/visual/neon_fx.gd" id="26_fx"]
 [ext_resource type="Script" path="res://systems/visual/neon_glow.gd" id="27_glow"]
 [ext_resource type="Script" path="res://systems/visual/space_background.gd" id="28_background"]
+[ext_resource type="Script" path="res://systems/map/run_map.gd" id="29_map"]
+[ext_resource type="Resource" path="res://data/map/map_generator.tres" id="30_map_generator"]
+[ext_resource type="PackedScene" path="res://ui/menus/map/map_screen.tscn" id="31_map_screen"]
+[ext_resource type="Resource" path="res://data/events/merchant.tres" id="32_shop_event"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="33_affix"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="34_overcharged"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="35_titan"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="36_kamikaze"]
+[ext_resource type="Script" path="res://systems/events/event_reward.gd" id="37_reward"]
+
+[sub_resource type="Resource" id="elite_reward"]
+script = ExtResource("37_reward")
+loot_multiplier = 1.5
+bonus_items = 1
+bonus_item_min_rarity = 1
+
 [node name="Run" type="Node2D"]
 script = ExtResource("1_run")
 floors = Array[ExtResource("2_wave")]([ExtResource("f01"), ExtResource("f02"), ExtResource("f03"), ExtResource("f04"), ExtResource("f05"), ExtResource("f06"), ExtResource("f07"), ExtResource("f08"), ExtResource("f09"), ExtResource("f10"), ExtResource("f11"), ExtResource("f12"), ExtResource("f13"), ExtResource("f14"), ExtResource("f15"), ExtResource("f16"), ExtResource("f17"), ExtResource("f18"), ExtResource("f19"), ExtResource("f20")])
 reward_pool = ExtResource("6_pool")
 item_pool = ExtResource("14_items")
+shop_event = ExtResource("32_shop_event")
+elite_affixes = Array[ExtResource("33_affix")]([ExtResource("34_overcharged"), ExtResource("35_titan"), ExtResource("36_kamikaze")])
+elite_reward = SubResource("elite_reward")
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("7_arena")
@@ -123,3 +142,11 @@ spawner = NodePath("../WaveSpawner")
 item_pool = ExtResource("14_items")
 card_pool = ExtResource("6_pool")
 hud = NodePath("../RunHud")
+
+[node name="MapScreen" parent="." node_paths=PackedStringArray("player") instance=ExtResource("31_map_screen")]
+player = NodePath("../Player")
+
+[node name="RunMap" type="Node" parent="." node_paths=PackedStringArray("screen")]
+script = ExtResource("29_map")
+generator = ExtResource("30_map_generator")
+screen = NodePath("../MapScreen")

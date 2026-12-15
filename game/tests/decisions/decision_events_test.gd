@@ -18,6 +18,8 @@ var _state: Node
 
 
 func _initialize() -> void:
+	# The route map waits for a pick: this test is about something else.
+	RunMap.auto_pick = true
 	_start.call_deferred()
 
 
