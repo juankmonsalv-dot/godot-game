@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="1_eff"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="2_buff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="9_card"]
+
+[sub_resource type="Resource" id="Resource_focus_lens_0"]
+script = ExtResource("2_buff")
+stat = &"damage"
+flat = 1.5
+percent = 0.0
+duration = 4.0
+
+[resource]
+script = ExtResource("9_card")
+id = &"focus_lens"
+display_name = "Lente de enfoque"
+description = "+1,5 de daño por disparo durante 4 s."
+cost = 2
+card_type = 0
+rarity = 1
+effects = Array[ExtResource("1_eff")]([SubResource("Resource_focus_lens_0")])
+uses = 2
+cooldown = 8.0

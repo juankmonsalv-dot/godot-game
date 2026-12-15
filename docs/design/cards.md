@@ -1,26 +1,51 @@
 # Cartas del MVP
 
-Issue #3. Las cartas se juegan en tiempo real durante el piso con **Q, E y R** (una por hueco de la mano).
+Issues #3 y #55. Las cartas se juegan en tiempo real durante el piso con **Q, E y R** (una por hueco de la mano).
 
 ## Reglas
-- Mano de 3 cartas. Al jugar una, va al descarte y robas otra en ese hueco.
+- Mano de 3 cartas. Al gastar su último uso, la carta va al descarte y el hueco roba otra tras una pausa corta (0,35 s, para que se vea el robo).
+- **Costo:** energía que paga cada uso (0 a 3). Los objetos pueden bajarlo (Pacto de sangre).
+- **Usos:** cuántas veces se juega antes de volver al descarte. 1 = como siempre; una carta de 3 usos se queda en la mano hasta el tercero.
+- **Recarga (cooldown):** segundos que espera su hueco entre un uso y el siguiente. Solo aplica mientras le quedan usos.
+- Al empezar un piso, la mano es nueva y cada carta trae todos sus usos. Las recargas y los efectos se cortan al terminar el piso.
 - Energía de 0 a 3; empiezas cada piso con 1 y recargas 1 punto cada 3 s.
 - Cuando el mazo se vacía, el descarte se baraja y vuelve a ser el mazo.
 - Las mejoras con duración caducan solas; las de «resto del piso» se quitan al terminar el piso.
 - Los porcentajes se suman, no se multiplican: dos «+75 %» dan +150 % sobre el valor sin cartas.
 
-## Las 6 cartas iniciales
+## Estados de un hueco
+Lo que ve el jugador en cada hueco (`CardHand.SlotState`). Si se cumplen varios, gana el primero:
 
-| Carta | id | Coste | Tipo | Rareza | Efecto |
-| --- | --- | --- | --- | --- | --- |
-| Fuego rápido | `rapid_fire` | 1 | Ataque | Común | +75 % velocidad de ataque, 5 s |
-| Munición pesada | `heavy_rounds` | 1 | Ataque | Común | +1 de daño, 8 s |
-| Propulsores | `thrusters` | 0 | Movimiento | Común | +50 % velocidad de movimiento, 3 s |
-| Parche de casco | `patch_hull` | 2 | Defensa | Poco común | Repara 1 de casco |
-| Sobrecarga | `overclock` | 2 | Poder | Poco común | +30 % velocidad de ataque, resto del piso |
-| Núcleo de plasma | `plasma_core` | 3 | Poder | Rara | +1 de daño y +40 % velocidad de bala, resto del piso |
+| Estado | Cuándo | Qué debe mostrar la UI |
+| --- | --- | --- |
+| Interferencia (`JAMMED`) | La tormenta solar bloquea el hueco | Carta tapada, no se puede jugar |
+| Robando (`DRAWING`) | La carta se gastó y llega otra | Animación de descarte y robo |
+| Vacío (`EMPTY`) | No quedan cartas en mazo ni descarte | Hueco vacío |
+| Recargando (`COOLDOWN`) | Le quedan usos pero espera su recarga | Relleno o reloj que baja |
+| Sin energía (`NO_ENERGY`) | Lista, pero no alcanza la energía | Carta atenuada |
+| Lista (`READY`) | Se puede jugar ya | Carta encendida |
 
-**Mazo inicial (8):** 3 Fuego rápido, 2 Munición pesada, 2 Propulsores, 1 Parche de casco.
+Además, una carta está **activa** mientras dura su efecto (p. ej. los 5 s de Fuego rápido, o el resto del piso de Sobrecarga). Las cartas instantáneas (reparar) no quedan activas.
+
+## Cartas
+
+| Carta | id | Costo | Usos | Recarga | Tipo | Rareza | Efecto |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Propulsores | `thrusters` | 0 | 3 | 4 s | Movimiento | Común | +50 % velocidad de movimiento, 3 s |
+| Impulso de emergencia | `emergency_boost` | 0 | 1 | — | Movimiento | Común | +100 % velocidad de movimiento, 2 s |
+| Fuego rápido | `rapid_fire` | 1 | 2 | 6 s | Ataque | Común | +75 % velocidad de ataque, 5 s |
+| Cinta de munición | `ammo_belt` | 1 | 3 | 3 s | Ataque | Común | +40 % velocidad de ataque, 2,5 s |
+| Munición pesada | `heavy_rounds` | 1 | 1 | — | Ataque | Común | +1 de daño, 8 s |
+| Reparación de campo | `field_repairs` | 1 | 2 | 12 s | Defensa | Poco común | Repara 1 de casco |
+| Parche de casco | `patch_hull` | 2 | 1 | — | Defensa | Poco común | Repara 1 de casco |
+| Lente de enfoque | `focus_lens` | 2 | 2 | 8 s | Ataque | Poco común | +1,5 de daño, 4 s |
+| Sobrecarga | `overclock` | 2 | 1 | — | Poder | Poco común | +30 % velocidad de ataque, resto del piso |
+| Núcleo de plasma | `plasma_core` | 3 | 1 | — | Poder | Rara | +1 de daño y +40 % velocidad de bala, resto del piso |
+| Sobremarcha | `overdrive` | 3 | 2 | 15 s | Poder | Rara | +60 % velocidad de ataque y +1 de daño, 6 s |
+
+Idea de diseño: las de varios usos son «herramientas» que se quedan en la mano y ocupan el hueco; las de un uso rotan el mazo más rápido. Una carta de 3 usos baratos compite con robar algo mejor.
+
+**Mazo inicial (8):** 2 Fuego rápido, 1 Cinta de munición, 2 Munición pesada, 2 Propulsores, 1 Parche de casco.
 
 ## Recompensa de fin de piso
 - Siempre das dinero y minerales (la cantidad la decide quien integre el piso).
@@ -30,8 +55,17 @@ Issue #3. Las cartas se juegan en tiempo real durante el piso con **Q, E y R** (
 
 ## Cómo añadir una carta
 1. En Godot, clic derecho en `game/data/cards/` → Nuevo recurso → `CardData`.
-2. Rellena id, nombre, descripción, coste, tipo y rareza.
+2. Rellena id, nombre, descripción, costo, tipo y rareza; en el grupo «Reuse», `uses` y `cooldown`.
 3. En `effects` añade `StatBuffEffect` (stat, flat, percent, duration; duración 0 = resto del piso) o `HealEffect`.
 4. Arrástrala a `reward_pool.tres` para que salga como recompensa.
+
+Para que suene, añade `card_play_<id>` en `tools/audio/generate_audio.py` (ver `audio.md`); la prueba de audio lo exige.
+
+## Para la UI (código)
+`CardHand` (`game/systems/cards/card_hand.gd`) avisa con señales y deja consultar el progreso cada frame:
+- Señales: `card_drawn(card, slot)`, `card_used(card, slot, uses_left)` (antes de `card_played`, solo si sigue en la mano), `card_played(card, slot)`, `card_discarded(card, slot)` (antes del robo), `slot_cooldown_started(slot, seconds)`, `slot_ready(slot)`, `slot_state_changed(slot, state)` (solo en cambios), `card_effect_started(card, play_id, duration)` / `card_effect_ended(card, play_id)` (duración −1 = resto del piso), `deck_counts_changed(draw_count, discard_count)`, `card_rejected(slot, reason)` con `empty_slot`, `no_energy`, `no_target`, `jammed`, `cooldown`, `drawing`.
+- Consultas: `get_slot_state`, `get_uses_left`, `get_slot_cooldown`, `get_slot_cooldown_ratio` (1 → 0), `get_slot_draw_ratio`, `get_active_effects()`, `get_card_cost`.
+- `CardData`: `uses`, `cooldown`, `get_effect_duration()`, `get_reuse_text()` («3 usos · recarga 3 s»). `set_slot_card(slot, card)` pone una carta a mano (panel de depuración).
+- Prueba: `godot --headless --path game -s res://tests/cards/card_depth_test.gd`. Escena `game/tests/cards_test/cards_test.tscn` (F6) muestra usos, recarga y estado de cada hueco en texto.
 
 Stats que se pueden mejorar (propiedades de la nave, issue #1): `attack_speed`, `damage`, `move_speed`, `projectile_speed`.

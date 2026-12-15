@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundBank" load_steps=304 format=3]
+[gd_resource type="Resource" script_class="SoundBank" load_steps=316 format=3]
 
 [ext_resource type="Script" path="res://systems/audio/sound_bank.gd" id="bank_script"]
 [ext_resource type="Script" path="res://systems/audio/sound_data.gd" id="data_script"]
@@ -79,82 +79,88 @@
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_play_plasma_core.wav" id="s74"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_play_rapid_fire.wav" id="s75"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_play_thrusters.wav" id="s76"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_jam.wav" id="s77"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/item_pickup_r1.wav" id="s78"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/item_pickup_r2.wav" id="s79"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/item_pickup_r3.wav" id="s80"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/item_pickup_r4.wav" id="s81"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_hazard.wav" id="s82"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_space.wav" id="s83"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_objective.wav" id="s84"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_encounter.wav" id="s85"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_black_hole.wav" id="s86"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_meteor_shower.wav" id="s87"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_solar_storm.wav" id="s88"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_ion_storm.wav" id="s89"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_chase.wav" id="s90"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_asteroid_field.wav" id="s91"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_distress.wav" id="s92"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_unstable_portal.wav" id="s93"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_survive.wav" id="s94"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_crystal_harvest.wav" id="s95"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_defend_core.wav" id="s96"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_hunt.wav" id="s97"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_merchant.wav" id="s98"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_back_alley_clinic.wav" id="s99"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_black_market.wav" id="s100"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_bounty_contract.wav" id="s101"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_drifting_pod.wav" id="s102"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_orbital_casino.wav" id="s103"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_overloaded_reactor.wav" id="s104"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_pirate_toll.wav" id="s105"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_rogue_ai.wav" id="s106"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_ship_graveyard.wav" id="s107"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_void_altar.wav" id="s108"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_choose.wav" id="s109"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shockwave.wav" id="s110"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/merchant_angry.wav" id="s111"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/game_over.wav" id="s112"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/victory.wav" id="s113"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_chaser.wav" id="s114"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_missile.wav" id="s115"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_blinker.wav" id="s116"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_orbiter.wav" id="s117"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_tracer.wav" id="s118"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_charger.wav" id="s119"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_phaser.wav" id="s120"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_leech.wav" id="s121"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_leechling.wav" id="s122"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_medic.wav" id="s123"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_bomber.wav" id="s124"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_mine.wav" id="s125"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_mine_layer.wav" id="s126"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_missile_pod.wav" id="s127"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_bulwark.wav" id="s128"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_warden.wav" id="s129"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_carrier.wav" id="s130"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_turret.wav" id="s131"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_scatter_turret.wav" id="s132"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_spiral_turret.wav" id="s133"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_sniper.wav" id="s134"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_sweeper.wav" id="s135"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_linker.wav" id="s136"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_magnet.wav" id="s137"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/loops/low_hull_loop.ogg" id="s138"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/energy_full.wav" id="s139"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_draw.wav" id="s140"]
-[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/solar_stripe.wav" id="s141"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_menu.ogg" id="s142"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage1.ogg" id="s143"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage1__b.ogg" id="s144"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage2.ogg" id="s145"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage2__b.ogg" id="s146"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage3.ogg" id="s147"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage3__b.ogg" id="s148"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss.ogg" id="s149"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss_mother_leech.ogg" id="s150"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss_fortress.ogg" id="s151"]
-[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_decision.ogg" id="s152"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_play_ammo_belt.wav" id="s77"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_play_emergency_boost.wav" id="s78"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_play_field_repairs.wav" id="s79"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_play_focus_lens.wav" id="s80"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_play_overdrive.wav" id="s81"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_ready.wav" id="s82"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_jam.wav" id="s83"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/item_pickup_r1.wav" id="s84"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/item_pickup_r2.wav" id="s85"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/item_pickup_r3.wav" id="s86"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/item_pickup_r4.wav" id="s87"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_hazard.wav" id="s88"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_space.wav" id="s89"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_objective.wav" id="s90"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_encounter.wav" id="s91"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_black_hole.wav" id="s92"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_meteor_shower.wav" id="s93"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_solar_storm.wav" id="s94"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_ion_storm.wav" id="s95"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_chase.wav" id="s96"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_asteroid_field.wav" id="s97"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_distress.wav" id="s98"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_unstable_portal.wav" id="s99"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_survive.wav" id="s100"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_crystal_harvest.wav" id="s101"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_defend_core.wav" id="s102"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_hunt.wav" id="s103"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/event_start_merchant.wav" id="s104"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_back_alley_clinic.wav" id="s105"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_black_market.wav" id="s106"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_bounty_contract.wav" id="s107"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_drifting_pod.wav" id="s108"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_orbital_casino.wav" id="s109"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_overloaded_reactor.wav" id="s110"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_pirate_toll.wav" id="s111"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_rogue_ai.wav" id="s112"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_ship_graveyard.wav" id="s113"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_open_void_altar.wav" id="s114"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/decision_choose.wav" id="s115"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shockwave.wav" id="s116"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/merchant_angry.wav" id="s117"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/game_over.wav" id="s118"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/victory.wav" id="s119"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_chaser.wav" id="s120"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_missile.wav" id="s121"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_blinker.wav" id="s122"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_orbiter.wav" id="s123"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_tracer.wav" id="s124"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_charger.wav" id="s125"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_phaser.wav" id="s126"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_leech.wav" id="s127"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_leechling.wav" id="s128"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_medic.wav" id="s129"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_bomber.wav" id="s130"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_mine.wav" id="s131"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_mine_layer.wav" id="s132"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_missile_pod.wav" id="s133"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_bulwark.wav" id="s134"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_warden.wav" id="s135"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_carrier.wav" id="s136"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_turret.wav" id="s137"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_scatter_turret.wav" id="s138"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_spiral_turret.wav" id="s139"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_sniper.wav" id="s140"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_sweeper.wav" id="s141"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_linker.wav" id="s142"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_magnet.wav" id="s143"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/loops/low_hull_loop.ogg" id="s144"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/energy_full.wav" id="s145"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/card_draw.wav" id="s146"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/solar_stripe.wav" id="s147"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_menu.ogg" id="s148"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage1.ogg" id="s149"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage1__b.ogg" id="s150"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage2.ogg" id="s151"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage2__b.ogg" id="s152"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage3.ogg" id="s153"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_stage3__b.ogg" id="s154"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss.ogg" id="s155"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss_mother_leech.ogg" id="s156"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_boss_fortress.ogg" id="s157"]
+[ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/music/music_decision.ogg" id="s158"]
 
 [sub_resource type="Resource" id="d0"]
 script = ExtResource("data_script")
@@ -1058,8 +1064,80 @@ loop = false
 
 [sub_resource type="Resource" id="d75"]
 script = ExtResource("data_script")
-id = &"card_jam"
+id = &"card_play_ammo_belt"
 streams = Array[AudioStream]([ExtResource("s77")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.0
+max_voices = 2
+min_interval = 0.05
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d76"]
+script = ExtResource("data_script")
+id = &"card_play_emergency_boost"
+streams = Array[AudioStream]([ExtResource("s78")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.0
+max_voices = 2
+min_interval = 0.05
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d77"]
+script = ExtResource("data_script")
+id = &"card_play_field_repairs"
+streams = Array[AudioStream]([ExtResource("s79")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.0
+max_voices = 2
+min_interval = 0.05
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d78"]
+script = ExtResource("data_script")
+id = &"card_play_focus_lens"
+streams = Array[AudioStream]([ExtResource("s80")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.0
+max_voices = 2
+min_interval = 0.05
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d79"]
+script = ExtResource("data_script")
+id = &"card_play_overdrive"
+streams = Array[AudioStream]([ExtResource("s81")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_jitter = 0.0
+max_voices = 2
+min_interval = 0.05
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d80"]
+script = ExtResource("data_script")
+id = &"card_ready"
+streams = Array[AudioStream]([ExtResource("s82")])
+bus = &"UI"
+volume_db = -12.0
+pitch_jitter = 0.05
+max_voices = 3
+min_interval = 0.05
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d81"]
+script = ExtResource("data_script")
+id = &"card_jam"
+streams = Array[AudioStream]([ExtResource("s83")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.0
@@ -1068,10 +1146,10 @@ min_interval = 0.2
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d76"]
+[sub_resource type="Resource" id="d82"]
 script = ExtResource("data_script")
 id = &"item_pickup_r1"
-streams = Array[AudioStream]([ExtResource("s78")])
+streams = Array[AudioStream]([ExtResource("s84")])
 bus = &"SFX"
 volume_db = -8.0
 pitch_jitter = 0.03
@@ -1080,10 +1158,10 @@ min_interval = 0.1
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d77"]
+[sub_resource type="Resource" id="d83"]
 script = ExtResource("data_script")
 id = &"item_pickup_r2"
-streams = Array[AudioStream]([ExtResource("s79")])
+streams = Array[AudioStream]([ExtResource("s85")])
 bus = &"SFX"
 volume_db = -6.0
 pitch_jitter = 0.0
@@ -1092,10 +1170,10 @@ min_interval = 0.1
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d78"]
+[sub_resource type="Resource" id="d84"]
 script = ExtResource("data_script")
 id = &"item_pickup_r3"
-streams = Array[AudioStream]([ExtResource("s80")])
+streams = Array[AudioStream]([ExtResource("s86")])
 bus = &"SFX"
 volume_db = -5.0
 pitch_jitter = 0.0
@@ -1104,10 +1182,10 @@ min_interval = 0.1
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d79"]
+[sub_resource type="Resource" id="d85"]
 script = ExtResource("data_script")
 id = &"item_pickup_r4"
-streams = Array[AudioStream]([ExtResource("s81")])
+streams = Array[AudioStream]([ExtResource("s87")])
 bus = &"SFX"
 volume_db = -3.0
 pitch_jitter = 0.0
@@ -1116,10 +1194,10 @@ min_interval = 0.1
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d80"]
+[sub_resource type="Resource" id="d86"]
 script = ExtResource("data_script")
 id = &"event_start_hazard"
-streams = Array[AudioStream]([ExtResource("s82")])
+streams = Array[AudioStream]([ExtResource("s88")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.0
@@ -1128,84 +1206,12 @@ min_interval = 1.0
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d81"]
-script = ExtResource("data_script")
-id = &"event_start_space"
-streams = Array[AudioStream]([ExtResource("s83")])
-bus = &"SFX"
-volume_db = -8.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 1.0
-positional = false
-loop = false
-
-[sub_resource type="Resource" id="d82"]
-script = ExtResource("data_script")
-id = &"event_start_objective"
-streams = Array[AudioStream]([ExtResource("s84")])
-bus = &"SFX"
-volume_db = -8.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 1.0
-positional = false
-loop = false
-
-[sub_resource type="Resource" id="d83"]
-script = ExtResource("data_script")
-id = &"event_start_encounter"
-streams = Array[AudioStream]([ExtResource("s85")])
-bus = &"SFX"
-volume_db = -8.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 1.0
-positional = false
-loop = false
-
-[sub_resource type="Resource" id="d84"]
-script = ExtResource("data_script")
-id = &"event_start_black_hole"
-streams = Array[AudioStream]([ExtResource("s86")])
-bus = &"SFX"
-volume_db = -5.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 1.0
-positional = false
-loop = false
-
-[sub_resource type="Resource" id="d85"]
-script = ExtResource("data_script")
-id = &"event_start_meteor_shower"
-streams = Array[AudioStream]([ExtResource("s87")])
-bus = &"SFX"
-volume_db = -6.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 1.0
-positional = false
-loop = false
-
-[sub_resource type="Resource" id="d86"]
-script = ExtResource("data_script")
-id = &"event_start_solar_storm"
-streams = Array[AudioStream]([ExtResource("s88")])
-bus = &"SFX"
-volume_db = -7.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 1.0
-positional = false
-loop = false
-
 [sub_resource type="Resource" id="d87"]
 script = ExtResource("data_script")
-id = &"event_start_ion_storm"
+id = &"event_start_space"
 streams = Array[AudioStream]([ExtResource("s89")])
 bus = &"SFX"
-volume_db = -7.0
+volume_db = -8.0
 pitch_jitter = 0.0
 max_voices = 1
 min_interval = 1.0
@@ -1214,10 +1220,10 @@ loop = false
 
 [sub_resource type="Resource" id="d88"]
 script = ExtResource("data_script")
-id = &"event_start_chase"
+id = &"event_start_objective"
 streams = Array[AudioStream]([ExtResource("s90")])
 bus = &"SFX"
-volume_db = -7.0
+volume_db = -8.0
 pitch_jitter = 0.0
 max_voices = 1
 min_interval = 1.0
@@ -1226,7 +1232,7 @@ loop = false
 
 [sub_resource type="Resource" id="d89"]
 script = ExtResource("data_script")
-id = &"event_start_asteroid_field"
+id = &"event_start_encounter"
 streams = Array[AudioStream]([ExtResource("s91")])
 bus = &"SFX"
 volume_db = -8.0
@@ -1238,10 +1244,10 @@ loop = false
 
 [sub_resource type="Resource" id="d90"]
 script = ExtResource("data_script")
-id = &"event_start_distress"
+id = &"event_start_black_hole"
 streams = Array[AudioStream]([ExtResource("s92")])
 bus = &"SFX"
-volume_db = -8.0
+volume_db = -5.0
 pitch_jitter = 0.0
 max_voices = 1
 min_interval = 1.0
@@ -1250,10 +1256,10 @@ loop = false
 
 [sub_resource type="Resource" id="d91"]
 script = ExtResource("data_script")
-id = &"event_start_unstable_portal"
+id = &"event_start_meteor_shower"
 streams = Array[AudioStream]([ExtResource("s93")])
 bus = &"SFX"
-volume_db = -7.0
+volume_db = -6.0
 pitch_jitter = 0.0
 max_voices = 1
 min_interval = 1.0
@@ -1262,10 +1268,10 @@ loop = false
 
 [sub_resource type="Resource" id="d92"]
 script = ExtResource("data_script")
-id = &"event_start_survive"
+id = &"event_start_solar_storm"
 streams = Array[AudioStream]([ExtResource("s94")])
 bus = &"SFX"
-volume_db = -8.0
+volume_db = -7.0
 pitch_jitter = 0.0
 max_voices = 1
 min_interval = 1.0
@@ -1274,10 +1280,10 @@ loop = false
 
 [sub_resource type="Resource" id="d93"]
 script = ExtResource("data_script")
-id = &"event_start_crystal_harvest"
+id = &"event_start_ion_storm"
 streams = Array[AudioStream]([ExtResource("s95")])
 bus = &"SFX"
-volume_db = -8.0
+volume_db = -7.0
 pitch_jitter = 0.0
 max_voices = 1
 min_interval = 1.0
@@ -1286,7 +1292,7 @@ loop = false
 
 [sub_resource type="Resource" id="d94"]
 script = ExtResource("data_script")
-id = &"event_start_defend_core"
+id = &"event_start_chase"
 streams = Array[AudioStream]([ExtResource("s96")])
 bus = &"SFX"
 volume_db = -7.0
@@ -1298,10 +1304,10 @@ loop = false
 
 [sub_resource type="Resource" id="d95"]
 script = ExtResource("data_script")
-id = &"event_start_hunt"
+id = &"event_start_asteroid_field"
 streams = Array[AudioStream]([ExtResource("s97")])
 bus = &"SFX"
-volume_db = -9.0
+volume_db = -8.0
 pitch_jitter = 0.0
 max_voices = 1
 min_interval = 1.0
@@ -1310,7 +1316,7 @@ loop = false
 
 [sub_resource type="Resource" id="d96"]
 script = ExtResource("data_script")
-id = &"event_start_merchant"
+id = &"event_start_distress"
 streams = Array[AudioStream]([ExtResource("s98")])
 bus = &"SFX"
 volume_db = -8.0
@@ -1322,79 +1328,79 @@ loop = false
 
 [sub_resource type="Resource" id="d97"]
 script = ExtResource("data_script")
-id = &"decision_open_back_alley_clinic"
+id = &"event_start_unstable_portal"
 streams = Array[AudioStream]([ExtResource("s99")])
-bus = &"UI"
-volume_db = -6.0
+bus = &"SFX"
+volume_db = -7.0
 pitch_jitter = 0.0
 max_voices = 1
-min_interval = 0.5
+min_interval = 1.0
 positional = false
 loop = false
 
 [sub_resource type="Resource" id="d98"]
 script = ExtResource("data_script")
-id = &"decision_open_black_market"
+id = &"event_start_survive"
 streams = Array[AudioStream]([ExtResource("s100")])
-bus = &"UI"
-volume_db = -6.0
+bus = &"SFX"
+volume_db = -8.0
 pitch_jitter = 0.0
 max_voices = 1
-min_interval = 0.5
+min_interval = 1.0
 positional = false
 loop = false
 
 [sub_resource type="Resource" id="d99"]
 script = ExtResource("data_script")
-id = &"decision_open_bounty_contract"
+id = &"event_start_crystal_harvest"
 streams = Array[AudioStream]([ExtResource("s101")])
-bus = &"UI"
-volume_db = -6.0
+bus = &"SFX"
+volume_db = -8.0
 pitch_jitter = 0.0
 max_voices = 1
-min_interval = 0.5
+min_interval = 1.0
 positional = false
 loop = false
 
 [sub_resource type="Resource" id="d100"]
 script = ExtResource("data_script")
-id = &"decision_open_drifting_pod"
+id = &"event_start_defend_core"
 streams = Array[AudioStream]([ExtResource("s102")])
-bus = &"UI"
-volume_db = -6.0
+bus = &"SFX"
+volume_db = -7.0
 pitch_jitter = 0.0
 max_voices = 1
-min_interval = 0.5
+min_interval = 1.0
 positional = false
 loop = false
 
 [sub_resource type="Resource" id="d101"]
 script = ExtResource("data_script")
-id = &"decision_open_orbital_casino"
+id = &"event_start_hunt"
 streams = Array[AudioStream]([ExtResource("s103")])
-bus = &"UI"
-volume_db = -6.0
+bus = &"SFX"
+volume_db = -9.0
 pitch_jitter = 0.0
 max_voices = 1
-min_interval = 0.5
+min_interval = 1.0
 positional = false
 loop = false
 
 [sub_resource type="Resource" id="d102"]
 script = ExtResource("data_script")
-id = &"decision_open_overloaded_reactor"
+id = &"event_start_merchant"
 streams = Array[AudioStream]([ExtResource("s104")])
-bus = &"UI"
-volume_db = -6.0
+bus = &"SFX"
+volume_db = -8.0
 pitch_jitter = 0.0
 max_voices = 1
-min_interval = 0.5
+min_interval = 1.0
 positional = false
 loop = false
 
 [sub_resource type="Resource" id="d103"]
 script = ExtResource("data_script")
-id = &"decision_open_pirate_toll"
+id = &"decision_open_back_alley_clinic"
 streams = Array[AudioStream]([ExtResource("s105")])
 bus = &"UI"
 volume_db = -6.0
@@ -1406,7 +1412,7 @@ loop = false
 
 [sub_resource type="Resource" id="d104"]
 script = ExtResource("data_script")
-id = &"decision_open_rogue_ai"
+id = &"decision_open_black_market"
 streams = Array[AudioStream]([ExtResource("s106")])
 bus = &"UI"
 volume_db = -6.0
@@ -1418,7 +1424,7 @@ loop = false
 
 [sub_resource type="Resource" id="d105"]
 script = ExtResource("data_script")
-id = &"decision_open_ship_graveyard"
+id = &"decision_open_bounty_contract"
 streams = Array[AudioStream]([ExtResource("s107")])
 bus = &"UI"
 volume_db = -6.0
@@ -1430,10 +1436,10 @@ loop = false
 
 [sub_resource type="Resource" id="d106"]
 script = ExtResource("data_script")
-id = &"decision_open_void_altar"
+id = &"decision_open_drifting_pod"
 streams = Array[AudioStream]([ExtResource("s108")])
 bus = &"UI"
-volume_db = -5.0
+volume_db = -6.0
 pitch_jitter = 0.0
 max_voices = 1
 min_interval = 0.5
@@ -1442,8 +1448,80 @@ loop = false
 
 [sub_resource type="Resource" id="d107"]
 script = ExtResource("data_script")
-id = &"decision_choose"
+id = &"decision_open_orbital_casino"
 streams = Array[AudioStream]([ExtResource("s109")])
+bus = &"UI"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d108"]
+script = ExtResource("data_script")
+id = &"decision_open_overloaded_reactor"
+streams = Array[AudioStream]([ExtResource("s110")])
+bus = &"UI"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d109"]
+script = ExtResource("data_script")
+id = &"decision_open_pirate_toll"
+streams = Array[AudioStream]([ExtResource("s111")])
+bus = &"UI"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d110"]
+script = ExtResource("data_script")
+id = &"decision_open_rogue_ai"
+streams = Array[AudioStream]([ExtResource("s112")])
+bus = &"UI"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d111"]
+script = ExtResource("data_script")
+id = &"decision_open_ship_graveyard"
+streams = Array[AudioStream]([ExtResource("s113")])
+bus = &"UI"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d112"]
+script = ExtResource("data_script")
+id = &"decision_open_void_altar"
+streams = Array[AudioStream]([ExtResource("s114")])
+bus = &"UI"
+volume_db = -5.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.5
+positional = false
+loop = false
+
+[sub_resource type="Resource" id="d113"]
+script = ExtResource("data_script")
+id = &"decision_choose"
+streams = Array[AudioStream]([ExtResource("s115")])
 bus = &"UI"
 volume_db = -9.0
 pitch_jitter = 0.0
@@ -1452,10 +1530,10 @@ min_interval = 0.1
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d108"]
+[sub_resource type="Resource" id="d114"]
 script = ExtResource("data_script")
 id = &"shockwave"
-streams = Array[AudioStream]([ExtResource("s110")])
+streams = Array[AudioStream]([ExtResource("s116")])
 bus = &"SFX"
 volume_db = -8.0
 pitch_jitter = 0.06
@@ -1464,10 +1542,10 @@ min_interval = 0.1
 positional = true
 loop = false
 
-[sub_resource type="Resource" id="d109"]
+[sub_resource type="Resource" id="d115"]
 script = ExtResource("data_script")
 id = &"merchant_angry"
-streams = Array[AudioStream]([ExtResource("s111")])
+streams = Array[AudioStream]([ExtResource("s117")])
 bus = &"SFX"
 volume_db = -7.0
 pitch_jitter = 0.0
@@ -1476,10 +1554,10 @@ min_interval = 1.0
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d110"]
+[sub_resource type="Resource" id="d116"]
 script = ExtResource("data_script")
 id = &"game_over"
-streams = Array[AudioStream]([ExtResource("s112")])
+streams = Array[AudioStream]([ExtResource("s118")])
 bus = &"SFX"
 volume_db = -5.0
 pitch_jitter = 0.0
@@ -1488,10 +1566,10 @@ min_interval = 2.0
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d111"]
+[sub_resource type="Resource" id="d117"]
 script = ExtResource("data_script")
 id = &"victory"
-streams = Array[AudioStream]([ExtResource("s113")])
+streams = Array[AudioStream]([ExtResource("s119")])
 bus = &"SFX"
 volume_db = -6.0
 pitch_jitter = 0.0
@@ -1500,81 +1578,9 @@ min_interval = 2.0
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d112"]
-script = ExtResource("data_script")
-id = &"enemy_death_chaser"
-streams = Array[AudioStream]([ExtResource("s114")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
-[sub_resource type="Resource" id="d113"]
-script = ExtResource("data_script")
-id = &"enemy_death_missile"
-streams = Array[AudioStream]([ExtResource("s115")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
-[sub_resource type="Resource" id="d114"]
-script = ExtResource("data_script")
-id = &"enemy_death_blinker"
-streams = Array[AudioStream]([ExtResource("s116")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
-[sub_resource type="Resource" id="d115"]
-script = ExtResource("data_script")
-id = &"enemy_death_orbiter"
-streams = Array[AudioStream]([ExtResource("s117")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
-[sub_resource type="Resource" id="d116"]
-script = ExtResource("data_script")
-id = &"enemy_death_tracer"
-streams = Array[AudioStream]([ExtResource("s118")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
-[sub_resource type="Resource" id="d117"]
-script = ExtResource("data_script")
-id = &"enemy_death_charger"
-streams = Array[AudioStream]([ExtResource("s119")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
 [sub_resource type="Resource" id="d118"]
 script = ExtResource("data_script")
-id = &"enemy_death_phaser"
+id = &"enemy_death_chaser"
 streams = Array[AudioStream]([ExtResource("s120")])
 bus = &"SFX"
 volume_db = -10.0
@@ -1586,7 +1592,7 @@ loop = false
 
 [sub_resource type="Resource" id="d119"]
 script = ExtResource("data_script")
-id = &"enemy_death_leech"
+id = &"enemy_death_missile"
 streams = Array[AudioStream]([ExtResource("s121")])
 bus = &"SFX"
 volume_db = -10.0
@@ -1598,7 +1604,7 @@ loop = false
 
 [sub_resource type="Resource" id="d120"]
 script = ExtResource("data_script")
-id = &"enemy_death_leechling"
+id = &"enemy_death_blinker"
 streams = Array[AudioStream]([ExtResource("s122")])
 bus = &"SFX"
 volume_db = -10.0
@@ -1610,7 +1616,7 @@ loop = false
 
 [sub_resource type="Resource" id="d121"]
 script = ExtResource("data_script")
-id = &"enemy_death_medic"
+id = &"enemy_death_orbiter"
 streams = Array[AudioStream]([ExtResource("s123")])
 bus = &"SFX"
 volume_db = -10.0
@@ -1622,19 +1628,19 @@ loop = false
 
 [sub_resource type="Resource" id="d122"]
 script = ExtResource("data_script")
-id = &"enemy_death_bomber"
+id = &"enemy_death_tracer"
 streams = Array[AudioStream]([ExtResource("s124")])
 bus = &"SFX"
-volume_db = -8.0
+volume_db = -10.0
 pitch_jitter = 0.06
-max_voices = 2
-min_interval = 0.08
+max_voices = 4
+min_interval = 0.03
 positional = true
 loop = false
 
 [sub_resource type="Resource" id="d123"]
 script = ExtResource("data_script")
-id = &"enemy_death_mine"
+id = &"enemy_death_charger"
 streams = Array[AudioStream]([ExtResource("s125")])
 bus = &"SFX"
 volume_db = -10.0
@@ -1646,7 +1652,7 @@ loop = false
 
 [sub_resource type="Resource" id="d124"]
 script = ExtResource("data_script")
-id = &"enemy_death_mine_layer"
+id = &"enemy_death_phaser"
 streams = Array[AudioStream]([ExtResource("s126")])
 bus = &"SFX"
 volume_db = -10.0
@@ -1658,43 +1664,43 @@ loop = false
 
 [sub_resource type="Resource" id="d125"]
 script = ExtResource("data_script")
-id = &"enemy_death_missile_pod"
+id = &"enemy_death_leech"
 streams = Array[AudioStream]([ExtResource("s127")])
 bus = &"SFX"
-volume_db = -8.0
+volume_db = -10.0
 pitch_jitter = 0.06
-max_voices = 2
-min_interval = 0.08
+max_voices = 4
+min_interval = 0.03
 positional = true
 loop = false
 
 [sub_resource type="Resource" id="d126"]
 script = ExtResource("data_script")
-id = &"enemy_death_bulwark"
+id = &"enemy_death_leechling"
 streams = Array[AudioStream]([ExtResource("s128")])
 bus = &"SFX"
-volume_db = -8.0
+volume_db = -10.0
 pitch_jitter = 0.06
-max_voices = 2
-min_interval = 0.08
+max_voices = 4
+min_interval = 0.03
 positional = true
 loop = false
 
 [sub_resource type="Resource" id="d127"]
 script = ExtResource("data_script")
-id = &"enemy_death_warden"
+id = &"enemy_death_medic"
 streams = Array[AudioStream]([ExtResource("s129")])
 bus = &"SFX"
-volume_db = -8.0
+volume_db = -10.0
 pitch_jitter = 0.06
-max_voices = 2
-min_interval = 0.08
+max_voices = 4
+min_interval = 0.03
 positional = true
 loop = false
 
 [sub_resource type="Resource" id="d128"]
 script = ExtResource("data_script")
-id = &"enemy_death_carrier"
+id = &"enemy_death_bomber"
 streams = Array[AudioStream]([ExtResource("s130")])
 bus = &"SFX"
 volume_db = -8.0
@@ -1706,7 +1712,7 @@ loop = false
 
 [sub_resource type="Resource" id="d129"]
 script = ExtResource("data_script")
-id = &"enemy_death_turret"
+id = &"enemy_death_mine"
 streams = Array[AudioStream]([ExtResource("s131")])
 bus = &"SFX"
 volume_db = -10.0
@@ -1718,7 +1724,7 @@ loop = false
 
 [sub_resource type="Resource" id="d130"]
 script = ExtResource("data_script")
-id = &"enemy_death_scatter_turret"
+id = &"enemy_death_mine_layer"
 streams = Array[AudioStream]([ExtResource("s132")])
 bus = &"SFX"
 volume_db = -10.0
@@ -1730,56 +1736,8 @@ loop = false
 
 [sub_resource type="Resource" id="d131"]
 script = ExtResource("data_script")
-id = &"enemy_death_spiral_turret"
+id = &"enemy_death_missile_pod"
 streams = Array[AudioStream]([ExtResource("s133")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
-[sub_resource type="Resource" id="d132"]
-script = ExtResource("data_script")
-id = &"enemy_death_sniper"
-streams = Array[AudioStream]([ExtResource("s134")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
-[sub_resource type="Resource" id="d133"]
-script = ExtResource("data_script")
-id = &"enemy_death_sweeper"
-streams = Array[AudioStream]([ExtResource("s135")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
-[sub_resource type="Resource" id="d134"]
-script = ExtResource("data_script")
-id = &"enemy_death_linker"
-streams = Array[AudioStream]([ExtResource("s136")])
-bus = &"SFX"
-volume_db = -10.0
-pitch_jitter = 0.06
-max_voices = 4
-min_interval = 0.03
-positional = true
-loop = false
-
-[sub_resource type="Resource" id="d135"]
-script = ExtResource("data_script")
-id = &"enemy_death_magnet"
-streams = Array[AudioStream]([ExtResource("s137")])
 bus = &"SFX"
 volume_db = -8.0
 pitch_jitter = 0.06
@@ -1788,10 +1746,130 @@ min_interval = 0.08
 positional = true
 loop = false
 
+[sub_resource type="Resource" id="d132"]
+script = ExtResource("data_script")
+id = &"enemy_death_bulwark"
+streams = Array[AudioStream]([ExtResource("s134")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_jitter = 0.06
+max_voices = 2
+min_interval = 0.08
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d133"]
+script = ExtResource("data_script")
+id = &"enemy_death_warden"
+streams = Array[AudioStream]([ExtResource("s135")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_jitter = 0.06
+max_voices = 2
+min_interval = 0.08
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d134"]
+script = ExtResource("data_script")
+id = &"enemy_death_carrier"
+streams = Array[AudioStream]([ExtResource("s136")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_jitter = 0.06
+max_voices = 2
+min_interval = 0.08
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d135"]
+script = ExtResource("data_script")
+id = &"enemy_death_turret"
+streams = Array[AudioStream]([ExtResource("s137")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 4
+min_interval = 0.03
+positional = true
+loop = false
+
 [sub_resource type="Resource" id="d136"]
 script = ExtResource("data_script")
-id = &"low_hull_loop"
+id = &"enemy_death_scatter_turret"
 streams = Array[AudioStream]([ExtResource("s138")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 4
+min_interval = 0.03
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d137"]
+script = ExtResource("data_script")
+id = &"enemy_death_spiral_turret"
+streams = Array[AudioStream]([ExtResource("s139")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 4
+min_interval = 0.03
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d138"]
+script = ExtResource("data_script")
+id = &"enemy_death_sniper"
+streams = Array[AudioStream]([ExtResource("s140")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 4
+min_interval = 0.03
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d139"]
+script = ExtResource("data_script")
+id = &"enemy_death_sweeper"
+streams = Array[AudioStream]([ExtResource("s141")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 4
+min_interval = 0.03
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d140"]
+script = ExtResource("data_script")
+id = &"enemy_death_linker"
+streams = Array[AudioStream]([ExtResource("s142")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 4
+min_interval = 0.03
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d141"]
+script = ExtResource("data_script")
+id = &"enemy_death_magnet"
+streams = Array[AudioStream]([ExtResource("s143")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_jitter = 0.06
+max_voices = 2
+min_interval = 0.08
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d142"]
+script = ExtResource("data_script")
+id = &"low_hull_loop"
+streams = Array[AudioStream]([ExtResource("s144")])
 bus = &"SFX"
 volume_db = -10.0
 pitch_jitter = 0.0
@@ -1800,10 +1878,10 @@ min_interval = 0.0
 positional = false
 loop = true
 
-[sub_resource type="Resource" id="d137"]
+[sub_resource type="Resource" id="d143"]
 script = ExtResource("data_script")
 id = &"energy_full"
-streams = Array[AudioStream]([ExtResource("s139")])
+streams = Array[AudioStream]([ExtResource("s145")])
 bus = &"UI"
 volume_db = -14.0
 pitch_jitter = 0.0
@@ -1812,10 +1890,10 @@ min_interval = 0.5
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d138"]
+[sub_resource type="Resource" id="d144"]
 script = ExtResource("data_script")
 id = &"card_draw"
-streams = Array[AudioStream]([ExtResource("s140")])
+streams = Array[AudioStream]([ExtResource("s146")])
 bus = &"UI"
 volume_db = -16.0
 pitch_jitter = 0.08
@@ -1824,10 +1902,10 @@ min_interval = 0.08
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d139"]
+[sub_resource type="Resource" id="d145"]
 script = ExtResource("data_script")
 id = &"solar_stripe"
-streams = Array[AudioStream]([ExtResource("s141")])
+streams = Array[AudioStream]([ExtResource("s147")])
 bus = &"SFX"
 volume_db = -12.0
 pitch_jitter = 0.05
@@ -1836,82 +1914,10 @@ min_interval = 0.3
 positional = false
 loop = false
 
-[sub_resource type="Resource" id="d140"]
-script = ExtResource("data_script")
-id = &"music_menu"
-streams = Array[AudioStream]([ExtResource("s142")])
-bus = &"Music"
-volume_db = -6.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 0.0
-positional = false
-loop = true
-
-[sub_resource type="Resource" id="d141"]
-script = ExtResource("data_script")
-id = &"music_stage1"
-streams = Array[AudioStream]([ExtResource("s143"), ExtResource("s144")])
-bus = &"Music"
-volume_db = -6.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 0.0
-positional = false
-loop = true
-
-[sub_resource type="Resource" id="d142"]
-script = ExtResource("data_script")
-id = &"music_stage2"
-streams = Array[AudioStream]([ExtResource("s145"), ExtResource("s146")])
-bus = &"Music"
-volume_db = -6.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 0.0
-positional = false
-loop = true
-
-[sub_resource type="Resource" id="d143"]
-script = ExtResource("data_script")
-id = &"music_stage3"
-streams = Array[AudioStream]([ExtResource("s147"), ExtResource("s148")])
-bus = &"Music"
-volume_db = -6.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 0.0
-positional = false
-loop = true
-
-[sub_resource type="Resource" id="d144"]
-script = ExtResource("data_script")
-id = &"music_boss"
-streams = Array[AudioStream]([ExtResource("s149")])
-bus = &"Music"
-volume_db = -6.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 0.0
-positional = false
-loop = true
-
-[sub_resource type="Resource" id="d145"]
-script = ExtResource("data_script")
-id = &"music_boss_mother_leech"
-streams = Array[AudioStream]([ExtResource("s150")])
-bus = &"Music"
-volume_db = -6.0
-pitch_jitter = 0.0
-max_voices = 1
-min_interval = 0.0
-positional = false
-loop = true
-
 [sub_resource type="Resource" id="d146"]
 script = ExtResource("data_script")
-id = &"music_boss_fortress"
-streams = Array[AudioStream]([ExtResource("s151")])
+id = &"music_menu"
+streams = Array[AudioStream]([ExtResource("s148")])
 bus = &"Music"
 volume_db = -6.0
 pitch_jitter = 0.0
@@ -1922,8 +1928,80 @@ loop = true
 
 [sub_resource type="Resource" id="d147"]
 script = ExtResource("data_script")
+id = &"music_stage1"
+streams = Array[AudioStream]([ExtResource("s149"), ExtResource("s150")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d148"]
+script = ExtResource("data_script")
+id = &"music_stage2"
+streams = Array[AudioStream]([ExtResource("s151"), ExtResource("s152")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d149"]
+script = ExtResource("data_script")
+id = &"music_stage3"
+streams = Array[AudioStream]([ExtResource("s153"), ExtResource("s154")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d150"]
+script = ExtResource("data_script")
+id = &"music_boss"
+streams = Array[AudioStream]([ExtResource("s155")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d151"]
+script = ExtResource("data_script")
+id = &"music_boss_mother_leech"
+streams = Array[AudioStream]([ExtResource("s156")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d152"]
+script = ExtResource("data_script")
+id = &"music_boss_fortress"
+streams = Array[AudioStream]([ExtResource("s157")])
+bus = &"Music"
+volume_db = -6.0
+pitch_jitter = 0.0
+max_voices = 1
+min_interval = 0.0
+positional = false
+loop = true
+
+[sub_resource type="Resource" id="d153"]
+script = ExtResource("data_script")
 id = &"music_decision"
-streams = Array[AudioStream]([ExtResource("s152")])
+streams = Array[AudioStream]([ExtResource("s158")])
 bus = &"Music"
 volume_db = -6.0
 pitch_jitter = 0.0
@@ -1934,4 +2012,4 @@ loop = true
 
 [resource]
 script = ExtResource("bank_script")
-sounds = Array[ExtResource("data_script")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3"), SubResource("d4"), SubResource("d5"), SubResource("d6"), SubResource("d7"), SubResource("d8"), SubResource("d9"), SubResource("d10"), SubResource("d11"), SubResource("d12"), SubResource("d13"), SubResource("d14"), SubResource("d15"), SubResource("d16"), SubResource("d17"), SubResource("d18"), SubResource("d19"), SubResource("d20"), SubResource("d21"), SubResource("d22"), SubResource("d23"), SubResource("d24"), SubResource("d25"), SubResource("d26"), SubResource("d27"), SubResource("d28"), SubResource("d29"), SubResource("d30"), SubResource("d31"), SubResource("d32"), SubResource("d33"), SubResource("d34"), SubResource("d35"), SubResource("d36"), SubResource("d37"), SubResource("d38"), SubResource("d39"), SubResource("d40"), SubResource("d41"), SubResource("d42"), SubResource("d43"), SubResource("d44"), SubResource("d45"), SubResource("d46"), SubResource("d47"), SubResource("d48"), SubResource("d49"), SubResource("d50"), SubResource("d51"), SubResource("d52"), SubResource("d53"), SubResource("d54"), SubResource("d55"), SubResource("d56"), SubResource("d57"), SubResource("d58"), SubResource("d59"), SubResource("d60"), SubResource("d61"), SubResource("d62"), SubResource("d63"), SubResource("d64"), SubResource("d65"), SubResource("d66"), SubResource("d67"), SubResource("d68"), SubResource("d69"), SubResource("d70"), SubResource("d71"), SubResource("d72"), SubResource("d73"), SubResource("d74"), SubResource("d75"), SubResource("d76"), SubResource("d77"), SubResource("d78"), SubResource("d79"), SubResource("d80"), SubResource("d81"), SubResource("d82"), SubResource("d83"), SubResource("d84"), SubResource("d85"), SubResource("d86"), SubResource("d87"), SubResource("d88"), SubResource("d89"), SubResource("d90"), SubResource("d91"), SubResource("d92"), SubResource("d93"), SubResource("d94"), SubResource("d95"), SubResource("d96"), SubResource("d97"), SubResource("d98"), SubResource("d99"), SubResource("d100"), SubResource("d101"), SubResource("d102"), SubResource("d103"), SubResource("d104"), SubResource("d105"), SubResource("d106"), SubResource("d107"), SubResource("d108"), SubResource("d109"), SubResource("d110"), SubResource("d111"), SubResource("d112"), SubResource("d113"), SubResource("d114"), SubResource("d115"), SubResource("d116"), SubResource("d117"), SubResource("d118"), SubResource("d119"), SubResource("d120"), SubResource("d121"), SubResource("d122"), SubResource("d123"), SubResource("d124"), SubResource("d125"), SubResource("d126"), SubResource("d127"), SubResource("d128"), SubResource("d129"), SubResource("d130"), SubResource("d131"), SubResource("d132"), SubResource("d133"), SubResource("d134"), SubResource("d135"), SubResource("d136"), SubResource("d137"), SubResource("d138"), SubResource("d139"), SubResource("d140"), SubResource("d141"), SubResource("d142"), SubResource("d143"), SubResource("d144"), SubResource("d145"), SubResource("d146"), SubResource("d147")])
+sounds = Array[ExtResource("data_script")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3"), SubResource("d4"), SubResource("d5"), SubResource("d6"), SubResource("d7"), SubResource("d8"), SubResource("d9"), SubResource("d10"), SubResource("d11"), SubResource("d12"), SubResource("d13"), SubResource("d14"), SubResource("d15"), SubResource("d16"), SubResource("d17"), SubResource("d18"), SubResource("d19"), SubResource("d20"), SubResource("d21"), SubResource("d22"), SubResource("d23"), SubResource("d24"), SubResource("d25"), SubResource("d26"), SubResource("d27"), SubResource("d28"), SubResource("d29"), SubResource("d30"), SubResource("d31"), SubResource("d32"), SubResource("d33"), SubResource("d34"), SubResource("d35"), SubResource("d36"), SubResource("d37"), SubResource("d38"), SubResource("d39"), SubResource("d40"), SubResource("d41"), SubResource("d42"), SubResource("d43"), SubResource("d44"), SubResource("d45"), SubResource("d46"), SubResource("d47"), SubResource("d48"), SubResource("d49"), SubResource("d50"), SubResource("d51"), SubResource("d52"), SubResource("d53"), SubResource("d54"), SubResource("d55"), SubResource("d56"), SubResource("d57"), SubResource("d58"), SubResource("d59"), SubResource("d60"), SubResource("d61"), SubResource("d62"), SubResource("d63"), SubResource("d64"), SubResource("d65"), SubResource("d66"), SubResource("d67"), SubResource("d68"), SubResource("d69"), SubResource("d70"), SubResource("d71"), SubResource("d72"), SubResource("d73"), SubResource("d74"), SubResource("d75"), SubResource("d76"), SubResource("d77"), SubResource("d78"), SubResource("d79"), SubResource("d80"), SubResource("d81"), SubResource("d82"), SubResource("d83"), SubResource("d84"), SubResource("d85"), SubResource("d86"), SubResource("d87"), SubResource("d88"), SubResource("d89"), SubResource("d90"), SubResource("d91"), SubResource("d92"), SubResource("d93"), SubResource("d94"), SubResource("d95"), SubResource("d96"), SubResource("d97"), SubResource("d98"), SubResource("d99"), SubResource("d100"), SubResource("d101"), SubResource("d102"), SubResource("d103"), SubResource("d104"), SubResource("d105"), SubResource("d106"), SubResource("d107"), SubResource("d108"), SubResource("d109"), SubResource("d110"), SubResource("d111"), SubResource("d112"), SubResource("d113"), SubResource("d114"), SubResource("d115"), SubResource("d116"), SubResource("d117"), SubResource("d118"), SubResource("d119"), SubResource("d120"), SubResource("d121"), SubResource("d122"), SubResource("d123"), SubResource("d124"), SubResource("d125"), SubResource("d126"), SubResource("d127"), SubResource("d128"), SubResource("d129"), SubResource("d130"), SubResource("d131"), SubResource("d132"), SubResource("d133"), SubResource("d134"), SubResource("d135"), SubResource("d136"), SubResource("d137"), SubResource("d138"), SubResource("d139"), SubResource("d140"), SubResource("d141"), SubResource("d142"), SubResource("d143"), SubResource("d144"), SubResource("d145"), SubResource("d146"), SubResource("d147"), SubResource("d148"), SubResource("d149"), SubResource("d150"), SubResource("d151"), SubResource("d152"), SubResource("d153")])

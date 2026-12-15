@@ -5,7 +5,6 @@ extends CanvasLayer
 ## bind_items(), bind_events()) once with the run's pieces; it only listens to
 ## their signals.
 
-const KEY_HINTS: Array[String] = ["Q", "E", "R"]
 ## Seconds the name of a new item stays on screen.
 const ITEM_TOAST_TIME: float = 3.0
 
@@ -14,6 +13,7 @@ var _card_hand: CardHand
 var _spawner: WaveSpawner
 var _inventory: ItemInventory
 var _toast_tween: Tween
+var _energy_tween: Tween
 var _event_panel := EventPanel.new()
 
 @onready var _stats_label: Label = %StatsLabel
@@ -25,7 +25,7 @@ var _event_panel := EventPanel.new()
 @onready var _banner_label: Label = %BannerLabel
 @onready var _game_over: Control = %GameOver
 @onready var _game_over_label: Label = %GameOverLabel
-@onready var _hand_box: HBoxContainer = %Hand
+@onready var _hand_view: CardHandView = %Hand
 @onready var _energy_bar: ProgressBar = %EnergyBar
 @onready var _boss_bar: BossBar = %BossBar
 
@@ -37,7 +37,7 @@ func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
 	_player.hp_changed.connect(_on_stats_changed.unbind(2))
 	GameState.loot_changed.connect(_on_stats_changed.unbind(2))
 	GameState.floor_changed.connect(_on_stats_changed.unbind(1))
-	_card_hand.hand_changed.connect(_on_hand_changed)
+	_card_hand.hand_changed.connect(_on_stats_changed.unbind(1))
 	_card_hand.energy_changed.connect(_on_energy_changed)
 	_spawner.wave_started.connect(_on_enemies_changed.unbind(1))
 	_spawner.squad_spawned.connect(_on_enemies_changed.unbind(2))
@@ -45,14 +45,11 @@ func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
 	_spawner.boss_spawned.connect(_boss_bar.show_boss)
 	_spawner.boss_spawned.connect(_on_enemies_changed.unbind(1))
 	_spawner.boss_defeated.connect(_on_enemies_changed.unbind(2))
-	var views: Array[Node] = _hand_box.get_children()
-	for slot: int in views.size():
-		var view: CardView = views[slot]
-		view.focus_mode = Control.FOCUS_NONE
-		view.pressed.connect(_card_hand.play_slot.bind(slot))
-	_card_hand.slot_jammed_changed.connect(_on_slot_jammed_changed)
+	# The animated hand listens to the CardHand by itself (draw, use, cooldown...).
+	_hand_view.bind(_card_hand)
+	_hand_view.card_rejected.connect(_on_card_rejected)
 	_game_over.hide()
-	_on_hand_changed(_card_hand.hand)
+	_on_energy_changed(_card_hand.energy, _card_hand.max_energy)
 	_on_stats_changed()
 	_on_enemies_changed()
 
@@ -117,12 +114,6 @@ func _on_event_finished(_event_data: EventData, success: bool) -> void:
 	_event_panel.show_result(success)
 
 
-func _on_slot_jammed_changed(slot: int, jammed: bool) -> void:
-	var views: Array[Node] = _hand_box.get_children()
-	if slot < views.size():
-		(views[slot] as CardView).set_jammed(jammed)
-
-
 func show_banner(text: String) -> void:
 	_banner_label.text = text
 	_banner_label.show()
@@ -159,22 +150,19 @@ func _on_enemies_changed() -> void:
 	_enemies_label.text = "Enemigos: %d" % _spawner.alive_count if _spawner.is_running else ""
 
 
-func _on_hand_changed(hand: Array[CardData]) -> void:
-	var views: Array[Node] = _hand_box.get_children()
-	for slot: int in views.size():
-		var view: CardView = views[slot]
-		var card: CardData = hand[slot] if slot < hand.size() else null
-		view.set_card(card, KEY_HINTS[slot], _card_hand.get_card_cost(card))
-		if _card_hand.is_slot_jammed(slot):
-			view.set_jammed(true)
-	_on_energy_changed(_card_hand.energy, _card_hand.max_energy)
-	_on_stats_changed()
-
-
 func _on_energy_changed(energy: float, max_energy: float) -> void:
 	_energy_bar.max_value = max_energy
 	_energy_bar.value = energy
-	var views: Array[Node] = _hand_box.get_children()
-	for slot: int in views.size():
-		var view: CardView = views[slot]
-		view.set_playable(view.card != null and energy >= float(_card_hand.get_card_cost(view.card)))
+
+
+## Not enough energy: the energy bar blinks red so the player looks at it.
+func _on_card_rejected(_slot: int, reason: StringName) -> void:
+	if reason != &"no_energy":
+		return
+	if _energy_tween != null:
+		_energy_tween.kill()
+	var danger: Color = NeonPalette.current().danger
+	_energy_tween = create_tween()
+	for i: int in 2:
+		_energy_tween.tween_property(_energy_bar, "modulate", danger.lightened(0.3), 0.07)
+		_energy_tween.tween_property(_energy_bar, "modulate", Color.WHITE, 0.12)

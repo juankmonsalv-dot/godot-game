@@ -10,6 +10,7 @@ var _rng := RandomNumberGenerator.new()
 var _money: int = 0
 var _minerals: int = 0
 var _floor: int = 1
+var _slots_text: String = ""
 
 @onready var _player: Player = $Player
 @onready var _card_hand: CardHand = $CardHand
@@ -77,13 +78,38 @@ func _on_energy_changed(energy: float, max_energy: float) -> void:
 	var views: Array[Node] = _hand_box.get_children()
 	for slot: int in views.size():
 		var view: CardView = views[slot]
-		view.set_playable(view.card != null and energy >= float(view.card.cost))
+		view.set_playable(_card_hand.get_slot_state(slot) == CardHand.SlotState.READY)
+
+
+func _process(_delta: float) -> void:
+	_refresh_slots()
+
+
+## Plain text line per slot: uses left, cooldown and state (the animated hand
+## lives in the HUD; this keeps the mechanics readable here).
+func _refresh_slots() -> void:
+	var lines: PackedStringArray = []
+	for slot: int in _card_hand.hand_size:
+		var card: CardData = _card_hand.hand[slot] if slot < _card_hand.hand.size() else null
+		var state: String = CardHand.SlotState.keys()[_card_hand.get_slot_state(slot)]
+		var text: String = "%s: %s" % [KEY_HINTS[slot], card.display_name if card != null else "—"]
+		if card != null:
+			text += "  usos %d/%d" % [_card_hand.get_uses_left(slot), card.uses]
+		if _card_hand.get_slot_cooldown(slot) > 0.0:
+			text += "  recarga %.1f s" % _card_hand.get_slot_cooldown(slot)
+		lines.append("%s  [%s]" % [text, state])
+	var active: PackedStringArray = []
+	for entry: Dictionary in _card_hand.get_active_effects():
+		var left: float = entry.time_left
+		active.append("%s %s" % [(entry.card as CardData).display_name, "piso" if left < 0.0 else "%.1f s" % left])
+	_slots_text = "\n".join(lines) + "\nActivas: " + (", ".join(active) if not active.is_empty() else "ninguna")
+	_refresh_stats()
 
 
 func _refresh_stats() -> void:
-	_stats_label.text = "Piso %d   Mazo %d cartas   Dinero %d   Minerales %d\nCasco %d/%d   Velocidad de ataque %.2f   Daño %d   Movimiento %.0f   Balas %.0f   Mejoras activas %d" % [
+	_stats_label.text = "Piso %d   Mazo %d cartas   Dinero %d   Minerales %d\nCasco %d/%d   Velocidad de ataque %.2f   Daño %.2f   Movimiento %.0f   Balas %.0f   Mejoras activas %d" % [
 		_floor, _card_hand.collection.size(), _money, _minerals,
 		_player.hp, _player.max_hp, _player.attack_speed, _player.damage,
 		_player.move_speed, _player.projectile_speed, _card_hand.get_buffs().get_active_count(),
-	]
+	] + "\n" + _slots_text
 

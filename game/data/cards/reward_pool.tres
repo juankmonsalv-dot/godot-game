@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CardPool" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="CardPool" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://systems/cards/card_data.gd" id="1_ad5rk"]
 [ext_resource type="Resource" path="res://data/cards/rapid_fire.tres" id="2_nxrmk"]
@@ -8,7 +8,12 @@
 [ext_resource type="Resource" path="res://data/cards/overclock.tres" id="6_328yg"]
 [ext_resource type="Resource" path="res://data/cards/plasma_core.tres" id="7_fbheq"]
 [ext_resource type="Script" path="res://systems/cards/card_pool.gd" id="8_bxd6x"]
+[ext_resource type="Resource" path="res://data/cards/ammo_belt.tres" id="10_ammo_belt"]
+[ext_resource type="Resource" path="res://data/cards/emergency_boost.tres" id="11_emergency_boost"]
+[ext_resource type="Resource" path="res://data/cards/field_repairs.tres" id="12_field_repairs"]
+[ext_resource type="Resource" path="res://data/cards/focus_lens.tres" id="13_focus_lens"]
+[ext_resource type="Resource" path="res://data/cards/overdrive.tres" id="14_overdrive"]
 
 [resource]
 script = ExtResource("8_bxd6x")
-cards = Array[ExtResource("1_ad5rk")]([ExtResource("2_nxrmk"), ExtResource("3_30o5j"), ExtResource("4_h855t"), ExtResource("5_err6o"), ExtResource("6_328yg"), ExtResource("7_fbheq")])
+cards = Array[ExtResource("1_ad5rk")]([ExtResource("2_nxrmk"), ExtResource("3_30o5j"), ExtResource("4_h855t"), ExtResource("5_err6o"), ExtResource("6_328yg"), ExtResource("7_fbheq"), ExtResource("10_ammo_belt"), ExtResource("11_emergency_boost"), ExtResource("12_field_repairs"), ExtResource("13_focus_lens"), ExtResource("14_overdrive")])
