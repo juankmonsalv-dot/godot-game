@@ -14,11 +14,19 @@ extends Node2D
 ## north, to the right east). A portal never pulls the ship in: it must leave
 ## the gate once after it opens (RoutePortal.is_clear).
 ## Beacons appear anywhere in the arena (Juan, 2026-12-15).
+## Jumping through a portal is a trip, not a cut (Juan, 2026-12-15): the ship
+## dives into the gate, flies through a tunnel the way the gate faced (west =
+## left, north = up, east = right), a new arena opens there and the ship comes
+## out of a gate on its far wall (left jump = enters from the right). The
+## backdrop moves to another sector of the stage meanwhile. choose_portal
+## returns once the ship is in; the run then shows the floor banner.
 
 enum Edge { WEST, NORTH, EAST }
 
 signal beacon_captured(node: MapNode)
 signal portal_entered(node: MapNode)
+## The ship came out of the tunnel in the new arena.
+signal travel_finished
 
 const BEACON_SCRIPT: GDScript = preload("res://entities/route/route_beacon.gd")
 const PORTAL_SCRIPT: GDScript = preload("res://entities/route/route_portal.gd")
@@ -37,10 +45,25 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 ## Beacons keep at least this far from the ship and from each other.
 @export var beacon_spacing: float = 420.0
 
+@export_group("Travel")
+## Portal jumps move to a new arena (false = the old instant jump).
+@export var travel_enabled: bool = true
+## The stage scenery: it changes sector on each jump. Optional.
+@export var backdrop: PixelBackdrop
+## Open space between the old arena's wall and the new one's.
+@export var travel_gap: float = 1600.0
+## Seconds diving into the gate, crossing the tunnel and coming out.
+@export var dive_time: float = 0.35
+@export var tunnel_time: float = 1.0
+@export var arrive_time: float = 0.6
+## How far into the new arena the ship glides before the player has control.
+@export var arrive_depth: float = 360.0
+
 var rng := RandomNumberGenerator.new()
 var beacons: Array[RouteBeacon] = []
 var portals: Array[RoutePortal] = []
 var is_choosing: bool = false
+var is_traveling: bool = false
 
 var _pending: Array[MapNode] = []
 var _beacon_timer: SceneTreeTimer
@@ -120,10 +143,11 @@ func choose_portal(nodes: Array[MapNode]) -> MapNode:
 
 
 ## Jumps through the portal of `node` (tests, debug). False if none is open.
-func choose(node: MapNode) -> bool:
+## Without `travel` the ship stays where it is (the old instant jump).
+func choose(node: MapNode, travel: bool = false) -> bool:
 	for portal: RoutePortal in portals:
 		if portal.node == node:
-			_on_portal_entered(portal)
+			_on_portal_entered(portal, travel)
 			return true
 	return false
 
@@ -188,13 +212,100 @@ func _on_beacon_captured(beacon: RouteBeacon) -> void:
 	beacon_captured.emit(beacon.node)
 
 
-func _on_portal_entered(portal: RoutePortal) -> void:
-	if not is_choosing:
+func _on_portal_entered(portal: RoutePortal, travel: bool = true) -> void:
+	if not is_choosing or is_traveling:
 		return
 	var node: MapNode = portal.node
+	var gate: Vector2 = portal.global_position
+	var inward: Vector2 = portal.inward
+	var color_revealed: bool = portal.revealed
 	Sfx.play(&"ui_click")
 	clear_portals()
+	if travel and travel_enabled and is_instance_valid(player) and arena != null:
+		await _travel(gate, inward, node, color_revealed)
+		if not is_inside_tree():
+			return
 	portal_entered.emit(node)
+
+
+## The trip to the next arena (see the header). The ship has no control and
+## no physics meanwhile; it is moved by hand.
+func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> void:
+	is_traveling = true
+	var out: Vector2 = -inward
+	var body: CharacterBody2D = player as CharacterBody2D
+	if body != null:
+		body.velocity = Vector2.ZERO
+	player.set_physics_process(false)
+	player.rotation = out.angle()
+	var ship_scale: Vector2 = player.scale
+	# The gate stays on the old wall a moment while the ship dives in.
+	var entry: RoutePortal = _add_gate(gate, inward, node, revealed, true)
+	var dive: Tween = create_tween()
+	dive.tween_property(player, ^"global_position", gate + out * 30.0, dive_time) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	dive.parallel().tween_property(player, ^"scale", ship_scale * 0.15, dive_time)
+	await dive.finished
+	player.visible = false
+	# The next arena opens past the gap, the way the gate faced.
+	var bounds: Rect2 = arena.get_bounds()
+	var span: float = absf(out.x) * bounds.size.x + absf(out.y) * bounds.size.y
+	var center: Vector2 = bounds.get_center() + out * (span + travel_gap)
+	center = (center / arena.grid_step).round() * arena.grid_step
+	var next := Rect2(center - bounds.size * 0.5, bounds.size)
+	var exit: Vector2
+	if absf(out.x) > 0.5:
+		exit = Vector2(next.end.x if out.x < 0.0 else next.position.x,
+				clampf(gate.y, next.position.y + 200.0, next.end.y - 200.0))
+	else:
+		exit = Vector2(clampf(gate.x, next.position.x + 200.0, next.end.x - 200.0),
+				next.end.y if out.y < 0.0 else next.position.y)
+	if backdrop != null:
+		backdrop.travel(center, tunnel_time + arrive_time)
+	# The camera follows the (hidden) ship through the tunnel; the walls swap
+	# halfway, when both are off screen, and the far gate opens ahead of it.
+	var exit_gate: RoutePortal = null
+	var tunnel: Tween = create_tween()
+	tunnel.tween_property(player, ^"global_position", exit, tunnel_time) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tunnel.parallel().tween_callback(func() -> void:
+		arena.set_center(center)
+		if is_instance_valid(entry):
+			entry.queue_free()).set_delay(tunnel_time * 0.5)
+	tunnel.parallel().tween_callback(func() -> void:
+		exit_gate = _add_gate(exit, out, node, revealed)).set_delay(tunnel_time * 0.6)
+	await tunnel.finished
+	# Out of the far gate and into the new arena.
+	if exit_gate == null:
+		exit_gate = _add_gate(exit, out, node, revealed)
+	player.visible = true
+	var arrive: Tween = create_tween()
+	arrive.tween_property(player, ^"global_position", exit + out * arrive_depth, arrive_time) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	arrive.parallel().tween_property(player, ^"scale", ship_scale, arrive_time * 0.6)
+	await arrive.finished
+	player.scale = ship_scale
+	player.set_physics_process(true)
+	is_traveling = false
+	var close: Tween = exit_gate.create_tween()
+	close.tween_property(exit_gate, ^"modulate:a", 0.0, 0.6)
+	close.tween_callback(exit_gate.queue_free)
+	travel_finished.emit()
+
+
+## A gate that is only drawn (the ends of the tunnel).
+func _add_gate(at: Vector2, inward: Vector2, node: MapNode, revealed: bool,
+		open: bool = false) -> RoutePortal:
+	var gate: RoutePortal = PORTAL_SCRIPT.new() as RoutePortal
+	gate.decorative = true
+	gate.start_open = open
+	gate.node = node
+	gate.revealed = revealed
+	gate.inward = inward
+	gate.global_position = at
+	gate.name = "Gate"
+	add_child(gate)
+	return gate
 
 
 func _add_indicator(target: Node2D, color: Color, label: String) -> void:

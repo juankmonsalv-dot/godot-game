@@ -9,6 +9,8 @@ extends CanvasLayer
 ## Stage 1 "Cinturón de hielo": blue nebula, ringed ice planet, asteroids.
 ## Stage 2 "Nebulosa magenta": thick magenta clouds, an old station, drifting wrecks.
 ## Stage 3 "Junto a la estrella": orange star with a rippling corona, burning rocks.
+## Each portal jump (travel) moves to another "sector" of the stage: the big pieces fade out
+## while the ship is in the tunnel and come back rearranged around the new arena (Art.sector_look).
 
 const NEBULA_SHADER: Shader = preload("res://systems/visual/pixel_backdrop/nebula.gdshader")
 const BODY_SHADER: Shader = preload("res://systems/visual/pixel_backdrop/body.gdshader")
@@ -46,6 +48,14 @@ var _stage: int = 0
 var _pixel: int = PixelArt.BACKDROP_PIXEL
 var _stretch: float = 1.0
 var _look: Dictionary = {}
+## Sector of the stage (0 = its first arena; +1 per portal jump).
+var _sector: int = 0
+## World point the big pieces are laid out around (the current arena's middle).
+var _origin: Vector2 = Vector2.ZERO
+## Opacity of the big pieces (planet, station, rocks) during a jump.
+var _fade: float = 1.0
+var _travel_tween: Tween
+var _nebula_from: Dictionary = {}
 
 
 func _ready() -> void:
@@ -93,16 +103,44 @@ func _ready() -> void:
 		spawner.wave_started.connect(func(wave: WaveData) -> void: set_stage(wave.stage))
 
 
-## Switches the scenery to a stage (1-3).
+## Switches the scenery to a stage (1-3), at its first sector.
 func set_stage(stage: int) -> void:
 	stage = clampi(stage, 1, 3)
 	if stage == _stage:
 		return
 	_stage = stage
-	_look = Art.stage_look(stage)
-	for key: String in ["space_color", "cold_dark", "cold_light", "warm_dark", "warm_light", "hot", "density_bias", "cloud_scale"]:
-		_nebula_material.set_shader_parameter(key, _look[key])
+	_sector = 0
+	_apply_look(Art.sector_look(_stage, _sector))
+
+
+## The ship jumps to the arena centered on `origin`: over `duration` seconds the big
+## pieces fade out, come back laid out for the next sector around `origin`, and the
+## nebula blends into the new sector's tint.
+func travel(origin: Vector2, duration: float) -> void:
+	if _travel_tween != null:
+		_travel_tween.kill()
+	_sector += 1
+	var look: Dictionary = Art.sector_look(maxi(_stage, 1), _sector)
+	_nebula_from = _look.duplicate()
+	_travel_tween = create_tween()
+	_travel_tween.tween_method(_set_fade, _fade, 0.0, duration * 0.45)
+	_travel_tween.tween_callback(func() -> void:
+		_origin = origin
+		_apply_look(look, false))
+	_travel_tween.tween_method(_blend_nebula.bind(look), 0.0, 1.0, duration * 0.55)
+	_travel_tween.parallel().tween_method(_set_fade, 0.0, 1.0, duration * 0.55)
+
+
+func get_sector() -> int:
+	return _sector
+
+
+func _apply_look(look: Dictionary, set_nebula: bool = true) -> void:
+	_look = look
+	if set_nebula:
+		_blend_nebula(1.0, look)
 	var body: Dictionary = _look.body
+	_body_material.set_shader_parameter(&"cracks", 0.0)
 	for key: String in body:
 		if key != "anchor":
 			_body_material.set_shader_parameter(key, body[key])
@@ -115,10 +153,10 @@ func set_stage(stage: int) -> void:
 		child.queue_free()
 	_rock_homes.clear()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 900 + stage
+	rng.seed = 900 + _stage + int(_look.get("rock_seed", 0)) * 37
 	var textures: Array[Texture2D] = []
 	for i: int in 5:
-		textures.append(ImageTexture.create_from_image(Art.rock(_look.rock, rng.randi_range(8, 22), stage * 100 + i)))
+		textures.append(ImageTexture.create_from_image(Art.rock(_look.rock, rng.randi_range(8, 22), _stage * 100 + i)))
 	for i: int in int(_look.rock_count):
 		var rock := Sprite2D.new()
 		rock.texture = textures[i % textures.size()]
@@ -129,6 +167,23 @@ func set_stage(stage: int) -> void:
 	# Background pieces are dimmer than anything you can hit, so they never read as enemies.
 	_rocks.modulate = Color(0.55, 0.55, 0.65)
 	_station.modulate = Color(0.75, 0.75, 0.85)
+	_set_fade(_fade)
+
+
+func _set_fade(value: float) -> void:
+	_fade = value
+	_body_material.set_shader_parameter(&"fade", value)
+	_rocks.modulate.a = value
+	_station.modulate.a = value
+
+
+## Nebula colours between the last look (_nebula_from) and `look`.
+func _blend_nebula(weight: float, look: Dictionary) -> void:
+	for key: String in ["space_color", "cold_dark", "cold_light", "warm_dark", "warm_light", "hot", "density_bias", "cloud_scale"]:
+		var value: Variant = look[key]
+		if weight < 1.0 and _nebula_from.has(key):
+			value = lerp(_nebula_from[key], look[key], weight)
+		_nebula_material.set_shader_parameter(key, value)
 
 
 func _layout() -> void:
@@ -149,8 +204,9 @@ func _process(_delta: float) -> void:
 	_far_stars.region_rect = Rect2((base * FAR_STARS).floor(), size)
 	_near_stars.region_rect = Rect2((base * NEAR_STARS).floor(), size)
 	_dust.region_rect = Rect2((base * DUST).floor(), size)
-	# Big pieces sit at their anchor when the camera looks at the arena's middle (world origin).
-	var center: Vector2 = base + size * 0.5
+	# Big pieces sit at their anchor when the camera looks at the arena's middle (_origin).
+	var zoom: float = get_viewport().canvas_transform.get_scale().x
+	var center: Vector2 = base + size * 0.5 - _origin * zoom * _stretch / float(_pixel)
 	var anchor: Vector2 = _look.body.anchor
 	_body.position = (size * anchor - Vector2.ONE * float(_look.body.canvas) * 0.5 - center * BODY).floor()
 	if _station.texture != null:

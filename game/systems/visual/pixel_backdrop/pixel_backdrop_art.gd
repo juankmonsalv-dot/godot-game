@@ -42,6 +42,107 @@ static func stage_look(stage: int) -> Dictionary:
 	}
 
 
+## The stage's scenery as seen from another arena of the same stage (each
+## portal jump moves one `sector` further): the big body moves to another
+## corner (the middle stays clear for the ship), grows or shrinks and shifts
+## its hue a little, the station crosses over, the nebula changes tint and
+## density and other rocks drift by. Sector 0 = stage_look().
+static func sector_look(stage: int, sector: int) -> Dictionary:
+	var look: Dictionary = stage_look(stage)
+	if sector <= 0:
+		return look
+	var rng := RandomNumberGenerator.new()
+	rng.seed = stage * 1000 + sector
+	# Each jump shows another kind of body from the stage's list, in a shuffled order.
+	var pool: Array[Dictionary] = stage_bodies(stage)
+	var order := RandomNumberGenerator.new()
+	order.seed = stage * 77 + (sector - 1) / pool.size()
+	var picks: Array[int] = []
+	for i: int in pool.size():
+		picks.insert(order.randi_range(0, picks.size()), i)
+	var body: Dictionary = pool[picks[(sector - 1) % pool.size()]]
+	look.body = body
+	var corners: Array[Vector2] = [Vector2(0.22, 0.27), Vector2(0.8, 0.75), Vector2(0.2, 0.74), Vector2(0.76, 0.28)]
+	if body.get("huge", false):  # only its edge shows, from a screen corner
+		corners = [Vector2(0.05, 0.07), Vector2(0.94, 0.94), Vector2(0.06, 0.93), Vector2(0.95, 0.06)]
+	var corner: Vector2 = corners[(sector - 1) % corners.size()]
+	body.anchor = corner
+	var grow: float = rng.randf_range(0.75, 1.2)
+	body.radius = float(body.radius) * grow
+	body.canvas = float(body.canvas) * grow
+	var hue: float = rng.randf_range(-0.07, 0.07)
+	for key: String in ["dark", "mid", "light", "band", "rim"]:
+		body[key] = _shift_hue(body[key], hue)
+	if int(body.kind) == 0 and body.get("ring_chance", 0.0) > 0.0:
+		body.ring = 1.95 if rng.randf() < float(body.ring_chance) else 0.0
+	body.erase("ring_chance")
+	body.erase("huge")
+	if look.has("station"):
+		look.station_anchor = Vector2(1.0 - corner.x, clampf(corner.y + 0.1, 0.2, 0.7))
+	for key: String in ["cold_dark", "cold_light", "warm_dark", "warm_light", "hot"]:
+		look[key] = _shift_hue(look[key], hue * 0.6)
+	look.density_bias = float(look.density_bias) + rng.randf_range(-0.04, 0.06)
+	look.cloud_scale = float(look.cloud_scale) * rng.randf_range(0.85, 1.2)
+	look.rock_seed = sector
+	return look
+
+
+## The big bodies a stage can show in its other sectors (kind as in body.gdshader:
+## 0 planet · 1 star · 2 black hole · 3 supernova remnant · 4 rocky moon). Shader values
+## plus "huge" (sits in a corner, only its edge shows) and "ring_chance" (planets).
+static func stage_bodies(stage: int) -> Array[Dictionary]:
+	var black_hole := {"kind": 2, "canvas": 380.0, "radius": 55.0, "ring": 0.0,
+			"dark": Color("#000000"), "mid": Color("#3a5ad8"), "light": Color("#e8f6ff"),
+			"band": Color("#1a2470"), "rim": Color("#7ad8ff")}
+	var supernova := {"kind": 3, "canvas": 360.0, "radius": 140.0, "ring": 0.0,
+			"dark": Color("#06040e"), "mid": Color("#5a2a8a"), "light": Color("#fff0c8"),
+			"band": Color("#2a1650"), "rim": Color("#ff7ab8")}
+	var moon := {"kind": 4, "canvas": 160.0, "radius": 62.0, "ring": 0.0, "cracks": 0.0,
+			"dark": Color("#141a2a"), "mid": Color("#5a6478"), "light": Color("#c8d2e0"),
+			"band": Color("#3a4254"), "rim": Color("#9aa8c0")}
+	var small_sun := {"kind": 1, "canvas": 150.0, "radius": 34.0, "ring": 0.0,
+			"dark": Color("#1a2a5a"), "mid": Color("#8ab8ff"), "light": Color("#ffffff"),
+			"band": Color("#c8e0ff"), "rim": Color("#7ab0ff")}
+	match stage:
+		2:
+			supernova.mid = Color("#a8327e")
+			supernova.rim = Color("#5ff6ff")
+			black_hole.mid = Color("#c83aa8")
+			black_hole.rim = Color("#ff8ae0")
+			black_hole.band = Color("#4a1048")
+			return [black_hole, supernova, moon, small_sun,
+					{"kind": 0, "canvas": 300.0, "radius": 70.0, "ring": 0.0, "ring_chance": 0.5,
+					"dark": Color("#0a1a1e"), "mid": Color("#2a7a7a"), "light": Color("#9af0e0"),
+					"band": Color("#1a5a6a"), "rim": Color("#5ff6ff")}]
+		3:
+			supernova.mid = Color("#c8501a")
+			supernova.rim = Color("#ffd040")
+			supernova.band = Color("#5a1a0a")
+			black_hole.mid = Color("#d86a1a")
+			black_hole.rim = Color("#ffc860")
+			black_hole.band = Color("#5a1a06")
+			small_sun.mid = Color("#ff6a3a")
+			small_sun.rim = Color("#ff4a2a")
+			small_sun.dark = Color("#3a0a06")
+			return [black_hole, supernova, small_sun,
+					{"kind": 4, "canvas": 200.0, "radius": 80.0, "ring": 0.0, "cracks": 1.0,
+					"dark": Color("#140806"), "mid": Color("#3a1c14"), "light": Color("#6a3a28"),
+					"band": Color("#2a120a"), "rim": Color("#ff7a2a")},
+					{"kind": 1, "canvas": 520.0, "radius": 150.0, "ring": 0.0, "huge": true,
+					"dark": Color("#3a0e04"), "mid": Color("#c8501a"), "light": Color("#ffc870"),
+					"band": Color("#ffb040"), "rim": Color("#ff9a2a")}]
+	return [black_hole, supernova, moon, small_sun,
+			{"kind": 0, "canvas": 420.0, "radius": 96.0, "ring": 1.95, "ring_chance": 0.6,
+			"dark": Color("#081430"), "mid": Color("#2e6aa8"), "light": Color("#bfeaff"),
+			"band": Color("#4a8ac8"), "rim": Color("#5ff6ff")}]
+
+
+static func _shift_hue(color: Color, amount: float) -> Color:
+	var shifted := Color(color)
+	shifted.h = fposmod(color.h + amount, 1.0)
+	return shifted
+
+
 ## A tile of stars (transparent background), meant to repeat.
 static func stars(size: Vector2i, count: int, seed_value: int, bright: bool) -> Image:
 	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
