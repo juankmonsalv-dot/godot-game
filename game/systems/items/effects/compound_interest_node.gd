@@ -18,4 +18,4 @@ func _on_wave_started(_wave: WaveData) -> void:
 	if interest <= 0:
 		return
 	game_state.call(&"add_loot", interest, 0)
-	show_popup("Interés +%d" % interest, data.color)
+	show_popup("%s +%d" % [data.label, interest], data.color)

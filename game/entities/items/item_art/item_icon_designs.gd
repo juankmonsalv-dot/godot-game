@@ -32,41 +32,6 @@ static func _generic() -> ItemIconShape:
 static func _build(id: StringName) -> ItemIconShape:
 	var s := ItemIconShape.new()
 	match id:
-		# --- engines and movement ---------------------------------------------
-		&"afterburner":
-			s.bright([0.02, -0.32, 0.5, -0.2, 0.98, 0.0, 0.5, 0.2, 0.02, 0.32])
-			s.bright([0.04, -0.16, 0.35, -0.1, 0.62, 0.0, 0.35, 0.1, 0.0, 0.16])
-			s.solid([-0.95, -0.5, -0.15, -0.32, -0.15, 0.32, -0.95, 0.5])
-			s.rect(-0.08, 0.0, 0.16, 0.8)
-			s.detail([-0.75, -0.42, -0.75, 0.42]).detail([-0.5, -0.38, -0.5, 0.38]).detail([-0.28, -0.35, -0.28, 0.35])
-		&"aux_thruster":
-			s.bright([-0.22, 0.45, 0.22, 0.45, 0.0, 1.0])
-			s.solid([-0.3, 0.2, 0.3, 0.2, 0.22, 0.48, -0.22, 0.48])
-			s.solid([-0.35, -0.75, 0.35, -0.75, 0.35, 0.22, -0.35, 0.22])
-			s.line([-0.35, -0.4, -0.75, -0.4, -0.75, -0.1]).line([0.35, -0.4, 0.75, -0.4, 0.75, -0.1])
-			s.detail([-0.35, -0.3, 0.35, -0.3]).dot(0.0, -0.55, 0.09)
-		&"tuned_engine":
-			var gear: Array = []
-			for i: int in 32:
-				var angle: float = TAU * (i - 0.5) / 32.0
-				var r: float = 0.88 if (i / 2) % 2 == 0 else 0.68
-				gear.append_array([cos(angle) * r, sin(angle) * r])
-			s.solid(gear)
-			s.ring(0.0, 0.0, 0.42).dot(0.0, 0.0, 0.14)
-			s.detail([-0.42, 0.0, 0.42, 0.0]).detail([0.0, -0.42, 0.0, 0.42])
-		&"maneuver_fins":
-			s.solid([-0.95, 0.65, -0.3, -0.8, 0.05, -0.8, -0.1, 0.65])
-			s.solid([0.05, 0.65, 0.5, -0.4, 0.82, -0.4, 0.8, 0.65])
-			s.rect(0.0, 0.78, 1.95, 0.16)
-			s.detail([-0.55, 0.5, -0.12, -0.55]).detail([0.35, 0.5, 0.62, -0.2])
-		&"light_alloy":
-			s.solid([-0.85, 0.6, -0.55, 0.0, 0.55, 0.0, 0.85, 0.6])
-			s.detail([-0.55, 0.0, -0.4, 0.25, 0.4, 0.25, 0.55, 0.0])
-			s.arrow(-0.45, -0.15, -0.45, -0.85).arrow(0.0, -0.1, 0.0, -0.95).arrow(0.45, -0.15, 0.45, -0.85)
-		&"ballast":
-			s.arc(0.0, -0.35, 0.36, 180.0, 360.0)
-			s.solid([-0.8, 0.85, -0.55, -0.2, 0.55, -0.2, 0.8, 0.85])
-			s.detail([-0.62, 0.3, 0.62, 0.3]).arrow(0.0, 0.45, 0.0, 0.8, 0.14)
 		# --- energy, cards and electricity -------------------------------------
 		&"arc_coil":
 			s.spring(-0.55, -0.85, -0.55, 0.65, 4, 0.22)
@@ -148,14 +113,6 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.dot(0.0, 0.22, 0.07).dot(0.0, 0.4, 0.05)
 			s.solid([-0.55, 0.92, -0.38, 0.58, 0.38, 0.58, 0.55, 0.92])
 		# --- guns and bullets --------------------------------------------------
-		&"calibrated_sight":
-			s.ring(0.0, 0.0, 0.8, 28).detail_ring(0.0, 0.0, 0.32)
-			s.line([-0.98, 0.0, -0.45, 0.0]).line([0.45, 0.0, 0.98, 0.0])
-			s.line([0.0, -0.98, 0.0, -0.45]).line([0.0, 0.45, 0.0, 0.98])
-			for i: int in 8:
-				var angle: float = TAU * (i + 0.5) / 8.0
-				s.detail([cos(angle) * 0.68, sin(angle) * 0.68, cos(angle) * 0.8, sin(angle) * 0.8])
-			s.dot(0.0, 0.0, 0.08)
 		&"bounty_hunter":
 			s.ring(0.0, 0.0, 0.78, 28)
 			s.line([-0.98, 0.0, -0.62, 0.0]).line([0.62, 0.0, 0.98, 0.0])
@@ -177,17 +134,6 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.arrow(0.2, -0.55, 0.45, -0.65, 0.18)
 			s.ring(0.68, -0.6, 0.26).dot(0.68, -0.6, 0.08)
 			s.dot(-0.45, 0.45, 0.12)
-		&"fine_powder":
-			s.solid([-0.9, 0.8, -0.45, 0.3, 0.0, 0.08, 0.45, 0.3, 0.9, 0.8])
-			s.detail([-0.4, 0.55, -0.2, 0.5]).detail([0.1, 0.4, 0.3, 0.48])
-			s.dot(-0.3, -0.25, 0.06).dot(0.1, -0.45, 0.05).dot(0.35, -0.15, 0.06).dot(-0.05, -0.75, 0.04)
-			s.star(0.55, -0.6, 0.2, 0.06, 4)
-		&"hv_rounds":
-			s.bullet(0.3, 0.0, 1.15, 0.42)
-			s.line([-0.98, -0.28, -0.42, -0.28]).line([-0.85, 0.0, -0.4, 0.0]).line([-0.98, 0.28, -0.42, 0.28])
-		&"sharp_rounds":
-			s.bullet(-0.05, 0.05, 1.5, 0.36, -45.0)
-			s.star(0.55, -0.55, 0.35, 0.06, 4, true, -45.0)
 		&"kinetic_rounds":
 			s.bullet(-0.35, 0.0, 1.1, 0.42)
 			s.arc(0.1, 0.0, 0.45, -55.0, 55.0).arc(0.1, 0.0, 0.7, -50.0, 50.0).arc(0.1, 0.0, 0.95, -45.0, 45.0)
@@ -196,14 +142,6 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.rect(0.0, 0.33, 0.72, 0.86)
 			s.rect(0.0, 0.83, 0.86, 0.14)
 			s.detail([-0.36, 0.05, 0.36, 0.05]).dot(0.0, 0.55, 0.1)
-		&"thick_slug":
-			var slug: Array = [-0.85, -0.55, 0.15, -0.55]
-			for i: int in 11:
-				var angle: float = deg_to_rad(lerpf(-90.0, 90.0, i / 10.0))
-				slug.append_array([0.15 + cos(angle) * 0.75, sin(angle) * 0.55])
-			slug.append_array([-0.85, 0.55])
-			s.solid(slug)
-			s.detail([-0.55, -0.55, -0.55, 0.55]).detail([-0.4, -0.55, -0.4, 0.55])
 		&"tungsten_tip":
 			s.bullet(-0.45, 0.0, 0.95, 0.38)
 			s.solid([0.05, -0.9, 0.25, -0.9, 0.25, 0.9, 0.05, 0.9])
@@ -214,12 +152,6 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.bullet(-0.45, -0.55, 0.55, 0.2, -14.0).bullet(0.35, -0.6, 0.55, 0.2, -8.0)
 			s.bullet(-0.1, -0.05, 0.6, 0.22, 3.0).bullet(0.6, 0.15, 0.55, 0.2, 10.0)
 			s.bullet(-0.6, 0.45, 0.55, 0.2, 6.0).bullet(0.2, 0.62, 0.55, 0.2, 16.0)
-		&"rail_coil":
-			s.rect(0.0, -0.4, 1.9, 0.14).rect(0.0, 0.4, 1.9, 0.14)
-			for x: float in [-0.6, -0.25, 0.1]:
-				s.detail_arc(x, 0.0, 0.33, 0.0, 360.0)
-			s.bullet(0.6, 0.0, 0.55, 0.26, 0.0, true)
-			s.line([-0.98, 0.0, -0.75, 0.0])
 		&"split_prism":
 			s.line([-0.98, 0.2, -0.3, 0.06])
 			s.line([0.32, 0.0, 0.98, -0.5]).line([0.32, 0.0, 0.98, 0.02]).line([0.32, 0.0, 0.98, 0.52])
@@ -231,12 +163,6 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.rect(0.85, -0.3, 0.12, 0.32).rect(0.85, 0.3, 0.12, 0.32)
 			s.star(0.98, -0.3, 0.15, 0.05, 4).star(0.98, 0.3, 0.15, 0.05, 4)
 			s.dot(-0.7, 0.0, 0.1)
-		&"long_barrel":
-			s.rect(0.12, -0.15, 1.6, 0.2)
-			s.rect(-0.75, -0.08, 0.42, 0.52)
-			s.rect(0.9, -0.15, 0.14, 0.34)
-			s.detail([0.0, -0.25, 0.0, -0.05]).detail([0.4, -0.25, 0.4, -0.05])
-			s.arrow(-0.3, 0.5, 0.95, 0.5, 0.15).line([-0.3, 0.38, -0.3, 0.62])
 		&"glass_cannon":
 			s.solid([-0.6, -0.36, 0.85, -0.22, 0.85, 0.22, -0.6, 0.36])
 			s.disc(-0.7, 0.0, 0.38)
@@ -245,32 +171,6 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.detail([0.35, -0.27, 0.45, -0.02, 0.3, 0.12])
 			s.dot(-0.7, 0.0, 0.12)
 			s.line([-0.4, 0.55, -0.7, 0.9]).line([-0.95, 0.9, -0.45, 0.9])
-		&"hair_trigger":
-			s.trigger(0.0, 0.0, 1.0)
-			s.star(0.3, 0.45, 0.2, 0.05, 4).dot(0.6, 0.25, 0.05)
-		&"twitchy_trigger":
-			s.trigger(0.0, 0.0, 1.0)
-			s.line([0.3, 0.3, 0.42, 0.18, 0.52, 0.38, 0.64, 0.24, 0.74, 0.42])
-			s.line([-0.1, 0.45, 0.0, 0.32, 0.1, 0.55, 0.2, 0.42])
-		&"trigger_spring":
-			s.trigger(0.15, -0.15, 0.8)
-			s.spring(-0.9, 0.82, 0.9, 0.82, 6, 0.14)
-		&"light_mag":
-			s.solid([-0.38, -0.7, 0.28, -0.7, 0.48, 0.85, -0.18, 0.92])
-			s.bullet(-0.05, -0.82, 0.28, 0.5, -90.0, true)
-			s.detail([-0.32, -0.3, 0.32, -0.3]).detail([-0.28, 0.1, 0.38, 0.1]).detail([-0.24, 0.5, 0.43, 0.5])
-			s.line([0.65, -0.4, 0.85, -0.6]).line([0.7, -0.1, 0.95, -0.25])
-		&"coolant":
-			for i: int in 3:
-				var angle: float = PI * i / 3.0 + PI * 0.5
-				var tip := Vector2.from_angle(angle) * 0.9
-				s.line([-tip.x, -tip.y, tip.x, tip.y])
-				for sign: float in [1.0, -1.0]:
-					var at: Vector2 = tip * sign * 0.6
-					var b1: Vector2 = at + Vector2.from_angle(angle + 0.7) * 0.25 * sign
-					var b2: Vector2 = at + Vector2.from_angle(angle - 0.7) * 0.25 * sign
-					s.line([b1.x, b1.y, at.x, at.y, b2.x, b2.y])
-			s.dot(0.0, 0.0, 0.12)
 		&"momentum":
 			for x: float in [-0.65, -0.1, 0.45]:
 				s.solid([x - 0.2, -0.6, x + 0.1, -0.6, x + 0.45, 0.0, x + 0.1, 0.6, x - 0.2, 0.6, x + 0.15, 0.0])
@@ -372,15 +272,6 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.detail([-0.35, 0.3, 0.05, 0.3])
 			s.disc(0.62, -0.62, 0.18).dot(0.62, -0.62, 0.06)
 			s.line([0.5, -0.5, 0.42, -0.4]).line([0.75, -0.5, 0.85, -0.4])
-		&"phase_drive":
-			s.detail([0.25, 0.0, -0.95, -0.5, -0.75, 0.0, -0.95, 0.5, 0.25, 0.0])
-			s.detail([0.6, 0.0, -0.6, -0.5, -0.4, 0.0, -0.6, 0.5, 0.6, 0.0])
-			s.solid([0.98, 0.0, -0.22, -0.55, -0.02, 0.0, -0.22, 0.55])
-			s.dot(0.3, 0.0, 0.09)
-		&"shock_absorber":
-			s.rect(0.0, -0.78, 1.3, 0.2).rect(0.0, 0.78, 1.3, 0.2)
-			s.spring(0.0, -0.68, 0.0, 0.68, 4, 0.4)
-			s.detail([-0.1, -0.68, -0.1, 0.2]).detail([0.1, -0.68, 0.1, 0.2])
 		&"hull_patch":
 			s.detail([-0.98, 0.3, -0.5, 0.05, -0.2, 0.25, 0.1, -0.1, 0.5, 0.15, 0.98, -0.2])
 			s.place(0.0, 0.0, -8.0).rect(0.0, 0.0, 1.3, 1.1)
@@ -413,13 +304,6 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.solid([-0.85, 0.1, 0.85, 0.15, 0.8, 0.85, -0.75, 0.9])
 			s.dot(-0.7, -0.55, 0.06).dot(0.7, -0.5, 0.06).dot(-0.6, 0.7, 0.06).dot(0.6, 0.7, 0.06)
 			s.detail([-0.4, 0.3, -0.2, 0.45, 0.1, 0.35])
-		&"spare_core":
-			var nut: Array = []
-			for i: int in 6:
-				var angle: float = TAU * i / 6.0
-				nut.append_array([cos(angle) * 0.88, sin(angle) * 0.88])
-			s.solid(nut)
-			s.ring(0.0, 0.0, 0.45).dot(0.0, 0.0, 0.2)
 		&"duplicator":
 			s.rect(-0.22, -0.22, 1.05, 1.05)
 			s.rect(0.22, 0.22, 1.05, 1.05)
@@ -539,6 +423,60 @@ static func _build(id: StringName) -> ItemIconShape:
 				var b: Vector2 = tip + back.rotated(-0.6)
 				s.bright([a.x, a.y, tip.x + (tip - a).x * 0.3, tip.y + (tip - a).y * 0.3, b.x, b.y])
 			s.dot(0.0, 0.0, 0.12)
+		# --- waves and floors ------------------------------------------------------
+		&"swarm_bait":
+			# A lure on its line, with the little swarm it pulls in.
+			s.line([0.0, -0.98, 0.0, -0.35])
+			s.solid([-0.22, -0.35, 0.22, -0.35, 0.3, 0.05, 0.0, 0.3, -0.3, 0.05])
+			s.detail([-0.18, -0.15, 0.18, -0.15]).dot(0.0, 0.0, 0.07)
+			s.arc(0.0, 0.5, 0.22, 0.0, 200.0)
+			for i: int in 5:
+				var angle: float = deg_to_rad(200.0 + 35.0 * i)
+				var x: float = cos(angle) * 0.78
+				var y: float = 0.1 + sin(angle) * -0.75
+				s.place(x, y, rad_to_deg(angle) + 90.0, 0.2).bright([0.0, -0.6, 0.5, 0.5, 0.0, 0.25, -0.5, 0.5])
+			s.reset()
+		&"pirate_signal":
+			# Radio mast sending a signal, with a jagged pirate flag.
+			s.solid([-0.12, -0.35, 0.12, -0.35, 0.42, 0.95, -0.42, 0.95])
+			s.detail([-0.2, 0.3, 0.2, 0.3]).detail([-0.3, 0.65, 0.3, 0.65])
+			s.dot(0.0, -0.45, 0.13)
+			s.arc(0.0, -0.45, 0.35, 210.0, 330.0).arc(0.0, -0.45, 0.62, 215.0, 325.0)
+			s.detail_arc(0.0, -0.45, 0.88, 220.0, 320.0)
+			s.bright([0.12, -0.2, 0.85, -0.12, 0.7, 0.05, 0.85, 0.22, 0.12, 0.15])
+			s.dot(0.45, 0.02, 0.07)
+		&"safe_box":
+			# Small vault with its dial and handle.
+			s.rect(0.0, 0.0, 1.7, 1.55)
+			s.detail_rect(0.0, 0.0, 1.4, 1.25)
+			s.ring(-0.15, 0.0, 0.38).dot(-0.15, 0.0, 0.1)
+			for i: int in 8:
+				var angle: float = TAU * i / 8.0
+				s.detail([-0.15 + cos(angle) * 0.24, sin(angle) * 0.24, -0.15 + cos(angle) * 0.34, sin(angle) * 0.34])
+			s.bright_rect(0.55, 0.0, 0.1, 0.55)
+			s.rect(-0.6, 0.86, 0.25, 0.14).rect(0.6, 0.86, 0.25, 0.14)
+		&"elite_magnet":
+			# Magnet pulling in a star (the variants).
+			s.magnet(0.0, 0.25, 0.75)
+			s.star(0.0, -0.62, 0.34, 0.14, 5)
+			s.detail_arc(0.0, -0.62, 0.48, 200.0, 340.0)
+		&"double_wave":
+			# Two waves, one after the other: two glowing ribbons.
+			for row: int in 2:
+				var top: Array = []
+				var bottom: Array = []
+				for i: int in 17:
+					var x: float = lerpf(-0.95, 0.95, i / 16.0)
+					var y: float = -0.45 + 0.75 * row + sin(i / 16.0 * TAU * 1.5 + 1.2 * row) * 0.2
+					top.append_array([x, y])
+					bottom.push_front(y + 0.2)
+					bottom.push_front(x)
+				top.append_array(bottom)
+				if row == 0:
+					s.bright(top)
+				else:
+					s.solid(top)
+			s.arrow(-0.6, 0.85, 0.6, 0.85, 0.14)
 		_:
 			return null
 	return s

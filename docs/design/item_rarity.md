@@ -11,6 +11,8 @@ Los objetos pasan de 3 rarezas (común, poco común, raro) a **4 niveles**, al e
 
 Tamaño objetivo de cada pool: **R1 36 · R2 24 · R3 14 · R4 8** (82 objetos).
 
+> **Actualización (issue #72, 2026-12-15):** los objetos dejan de dar solo stats (eso es trabajo de las cartas). Se quitaron 21 objetos de stats (18 de relleno y Postquemador, Gatillo fino y Balas de alta velocidad de mejora) y entraron 5 de oleadas y dinero (Cebo de enjambre, Señal pirata y Caja fuerte de relleno; Imán de élites de mejora; Oleada doble clave). Pools hoy: **R1 21 · R2 22 · R3 15 · R4 9** (67 objetos, con el Mapa estelar). El relleno ya no es el pool más grande; los porcentajes de sorteo por etapa no cambian. Las tablas de abajo con los objetos borrados quedan como historia; ver `items.md`.
+
 ## Escala de los números
 
 Los stats base los define **el tipo de nave** de la run (Juan: habrá varias naves). Los números de abajo están calibrados contra la nave básica actual (5 de vida, 1 de daño, 4 disparos/s, 320 px/s). Con ella, "+0,5 de daño" ya es +50 %, así que el relleno usa pasos pequeños. Cuando haya naves con stats muy distintos, revisar si conviene pasar algunos rellenos de valor fijo a porcentaje para que valgan parecido en todas.

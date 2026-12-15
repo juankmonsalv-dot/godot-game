@@ -10,6 +10,8 @@ Issue #10. Objetos al estilo roguelike: una vez recogidos duran toda la run y ca
 - Rareza 1-4 (Relleno, Mejora, Clave, Legendario): ver la sección "Rarezas" abajo y `docs/design/item_rarity.md`. Las columnas "Rareza" de las tablas antiguas de este documento ya no valen: manda `item_rarity.md` y el campo `rarity` de cada `.tres`.
 - Un objeto recién aparecido no se puede recoger durante 0,4 s, para no cogerlo por accidente.
 
+> **Issue #72 (2026-12-15): los objetos ya no son subidas de stats.** Las cartas se ocupan de los números de la nave (daño, cadencia, velocidad); los objetos cambian reglas del juego (oleadas, dinero, ruta, sinergias, balas). Se borraron 21 objetos de solo stats: `afterburner`, `aux_thruster`, `light_alloy`, `spare_core`, `calibrated_sight`, `sharp_rounds`, `hv_rounds`, `coolant`, `hair_trigger`, `light_mag`, `trigger_spring`, `twitchy_trigger`, `fine_powder`, `long_barrel`, `shock_absorber`, `maneuver_fins`, `tuned_engine`, `rail_coil`, `thick_slug`, `phase_drive`, `ballast` (5 de ellos vuelven como cartas en el issue #71). Las tablas de abajo que los nombran quedan como historia. «Parche de casco» (`hull_patch`) se llama ahora **Kit de soldadura** para no chocar con la carta. Ver «Objetos de oleadas y dinero».
+
 ## Los 7 objetos iniciales
 
 | Objeto | id | Rareza | Efecto |
@@ -111,7 +113,7 @@ Estos objetos tienen lógica propia (no solo cambian stats o balas): usan `ItemD
 
 La lista y los números están en `docs/design/item_rarity.md`. Así funciona en el juego:
 
-- `ItemData.Rarity`: `FILLER` (1, Relleno), `UPGRADE` (2, Mejora), `KEY` (3, Clave), `LEGENDARY` (4, Legendario). Pools: 36 / 24 / 14 / 8 objetos.
+- `ItemData.Rarity`: `FILLER` (1, Relleno), `UPGRADE` (2, Mejora), `KEY` (3, Clave), `LEGENDARY` (4, Legendario). Pools hoy: 21 / 22 / 15 / 9 objetos (67 en total, tras el issue #72).
 - **Sorteo en dos pasos** (`ItemPool`): primero la rareza con los pesos de la etapa, luego un objeto al azar de esa rareza. Si esa rareza ya no tiene objetos, baja una; si abajo no queda nada, sube.
   - Pesos en `game/data/items/item_pool.tres`: `stage_rarity_weights` (etapa 1: 60/28/10/2, etapa 2: 45/32/18/5, etapa 3: 35/32/23/10). Sin etapa se usa `rarity_weights`.
   - Jefe y Botín de jefe: `boss_rarity_weights` (solo Clave 75 % o Legendario 25 %).
@@ -131,3 +133,22 @@ La lista y los números están en `docs/design/item_rarity.md`. Así funciona en
 - `DuplicatorEffect` (Duplicador): al recogerlo aparecen hasta 4 de tus objetos (los de mayor rareza primero) y el que recoges cuenta doble (sale "×2" en el HUD). Un objeto se duplica una sola vez y el Duplicador no se duplica a sí mismo.
 
 Prueba: `godot --headless --path game -s res://tests/items/rarity_items_test.gd`.
+
+## Objetos de oleadas y dinero (issue #72)
+
+Cambian cuántos enemigos vienen y cuánto pagan, no los números de la nave. Cifras de partida, sin balance jugado.
+
+| Objeto | id | Rareza | Efecto |
+| --- | --- | --- | --- |
+| Cebo de enjambre | `swarm_bait` | Relleno | A los 4 s de cada piso llega un escuadrón extra de 5 perseguidores (`chaser`, 1 de vida base). Cada uno suelta 1 pieza de chatarra seguro, además del sorteo normal |
+| Señal pirata | `pirate_signal` | Relleno | En 1 de cada 5 pisos, entre los 3 y 8 s, aparece un pirata (`blinker`, se teletransporta). Si lo derribas en 15 s suelta 6 piezas de chatarra; si escapa se va del campo y te roba un 15 % del dinero (mínimo 5, nunca por debajo de 0) |
+| Caja fuerte | `safe_box` | Relleno | Al empezar cada piso ganas 1 de dinero por cada 10 que guardes (usa `CompoundInterestEffect` con su propio texto) |
+| Imán de élites | `elite_magnet` | Mejora | +15 % de probabilidad de que un enemigo llegue como variante. En los pisos sin variantes propias (1-3) usa Sobrecargado, Titán y Kamikaze. Cada variante que destruyes suelta 3 piezas de chatarra |
+| Oleada doble | `double_wave` | Clave | En los pisos sin jefe, al limpiar la oleada vuelve la misma otra vez («¡Oleada 2!»). Los pisos que la tuvieron pagan ×1,8 de dinero y minerales |
+
+- Nada de esto pasa en pisos cuyo evento genera sus propios enemigos (`TimelineMode.NONE`). Oleada doble tampoco en pisos con jefe ni en los de «sobrevive» (`LOOP`); si un evento o el panel de Test (F3) terminan el piso, termina sin segunda oleada.
+- Ganchos nuevos en `WaveSpawner` (grupo «Item effects»): `extra_affix_chance` + `extra_affixes` (se sortean después de la probabilidad propia del piso), `extra_timeline_runs` y la señal `wave_repeated(wave, wave_number)`.
+- Efectos nuevos en `game/systems/items/effects/`: `SwarmBaitEffect`, `PirateSignalEffect`, `EliteMagnetEffect`, `DoubleWaveEffect`, y `KillScrapNode`, base común para «este enemigo suelta chatarra si lo matas tú». `CompoundInterestEffect` ganó `label` (texto del aviso).
+- Caja fuerte hace lo mismo que Interés compuesto (Mejora, 10 %). Queda así porque lo pide el análisis; si se siente repetido, una de las dos debería cambiar.
+- Prueba automática: `godot --headless --path game -s res://tests/items/wave_items_test.gd`.
+

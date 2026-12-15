@@ -1,10 +1,9 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://tests/defense_sandbox/defense_sandbox.gd" id="1_sandbox"]
 [ext_resource type="Script" path="res://systems/items/item_data.gd" id="2_item"]
 [ext_resource type="Resource" path="res://data/items/energy_shield.tres" id="3_shield"]
 [ext_resource type="Resource" path="res://data/items/nanobots.tres" id="4_nanobots"]
-[ext_resource type="Resource" path="res://data/items/phase_drive.tres" id="5_phase"]
 [ext_resource type="Resource" path="res://data/items/last_spark.tres" id="6_spark"]
 [ext_resource type="Resource" path="res://data/items/extra_battery.tres" id="7_battery"]
 [ext_resource type="Resource" path="res://data/items/echo.tres" id="8_echo"]
@@ -20,7 +19,7 @@
 
 [node name="DefenseSandbox" type="Node2D"]
 script = ExtResource("1_sandbox")
-items = Array[ExtResource("2_item")]([ExtResource("3_shield"), ExtResource("4_nanobots"), ExtResource("5_phase"), ExtResource("6_spark"), ExtResource("7_battery"), ExtResource("8_echo"), ExtResource("9_recycler")])
+items = Array[ExtResource("2_item")]([ExtResource("3_shield"), ExtResource("4_nanobots"), ExtResource("6_spark"), ExtResource("7_battery"), ExtResource("8_echo"), ExtResource("9_recycler")])
 wave = ExtResource("10_wave")
 
 [node name="Arena" type="Node2D" parent="."]

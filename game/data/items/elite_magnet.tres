@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://systems/items/effects/elite_magnet_effect.gd" id="5_elite"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="9_affix"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="6_overcharged"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="7_titan"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="8_kamikaze"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("5_elite")
+extra_chance = 0.15
+affixes = Array[ExtResource("9_affix")]([ExtResource("6_overcharged"), ExtResource("7_titan"), ExtResource("8_kamikaze")])
+scrap_pieces = 3
+
+[resource]
+script = ExtResource("1_item")
+id = &"elite_magnet"
+display_name = "Imán de élites"
+description = "Un 15 % más de enemigos llegan como variante (Sobrecargado, Titán, Kamikaze); cada variante que destruyes suelta 3 piezas de chatarra."
+rarity = 1
+color = Color(0.75, 0.4, 1.0, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([])
+effects = Array[ExtResource("4_effect")]([SubResource("Effect_1")])

@@ -11,7 +11,8 @@ extends Node2D
 ## A floor can also bring a boss (WaveData.boss): it counts as one enemy, its
 ## minions count too, and defeating it ends the floor.
 ## Items tune every floor through the factors below (slows, extra squads,
-## slower enemy bullets) and listen to enemy_spawned.
+## slower enemy bullets, more variants, a repeated timeline) and listen to
+## enemy_spawned.
 ## Floor events (EventDirector) can loop the timeline or skip it
 ## (TimelineMode), hold wave_cleared until they are done (hold_clear) and end
 ## the wave themselves (finish_wave). Extra enemies: spawn_enemy_at().
@@ -24,6 +25,9 @@ signal boss_spawned(boss: Boss)
 signal boss_defeated(boss_data: BossData, position: Vector2)
 ## Every regular enemy that enters play (squads, splits, drops, minions).
 signal enemy_spawned(enemy: Enemy)
+## The field was cleared and the timeline starts again (Oleada doble).
+## `wave_number` is 2 for the second wave, 3 for the third...
+signal wave_repeated(wave: WaveData, wave_number: int)
 
 const ENEMY_SCENE: PackedScene = preload("res://entities/enemies/enemy.tscn")
 const SPAWN_ATTEMPTS: int = 12
@@ -73,6 +77,14 @@ var hold_clear: bool = false
 		enemy_projectile_speed_factor = maxf(0.0, value)
 		if _projectiles != null:
 			_projectiles.speed_factor = enemy_projectile_speed_factor
+## Added to each floor's chance that an enemy comes as a variant (Imán de
+## élites = 0.15). Rolled after the floor's own chance.
+@export_range(0.0, 1.0) var extra_affix_chance: float = 0.0
+## Variants for extra_affix_chance on floors that list none of their own.
+@export var extra_affixes: Array[EnemyAffix] = []
+## Times the whole timeline plays again once the field is cleared (Oleada
+## doble = 1). Only floors without a boss and with a plain (ONCE) timeline.
+@export_range(0, 5) var extra_timeline_runs: int = 0
 
 var _target: Node2D
 var _pool: Array[Enemy] = []
@@ -83,6 +95,9 @@ var _pending_squads: int = 0
 var _rng := RandomNumberGenerator.new()
 var _projectiles: EnemyProjectilePool
 var _boss_pending: bool = false
+## Repeats of the timeline still to come this floor (extra_timeline_runs).
+var _runs_left: int = 0
+var _wave_number: int = 1
 
 
 func _ready() -> void:
@@ -110,6 +125,9 @@ func start_wave(wave: WaveData, target: Node2D, mode: TimelineMode = TimelineMod
 	_pending_squads = wave.get_total_squads() if mode != TimelineMode.NONE else 0
 	alive_count = 0
 	_boss_pending = wave.has_boss() and mode == TimelineMode.ONCE
+	_runs_left = extra_timeline_runs if mode == TimelineMode.ONCE and not wave.has_boss() \
+			and wave.get_total_squads() > 0 else 0
+	_wave_number = 1
 	var reserve: int = wave.projectile_reserve
 	if _boss_pending:
 		reserve = maxi(reserve, wave.boss.projectile_reserve)
@@ -132,6 +150,7 @@ func finish_wave() -> void:
 	hold_clear = false
 	_pending_squads = 0
 	_boss_pending = false
+	_runs_left = 0
 	if current_boss != null:
 		current_boss.queue_free()
 		current_boss = null
@@ -173,6 +192,7 @@ func spawn_squad(squad: SquadData) -> void:
 ## Removes every active enemy and enemy bullet without emitting enemy_died.
 func stop_wave() -> void:
 	is_running = false
+	_runs_left = 0
 	set_process(false)
 	_boss_pending = false
 	if current_boss != null:
@@ -264,7 +284,7 @@ func _spawn_squad(squad: SquadData) -> void:
 			# Sunflower layout: even spacing for any squad size.
 			var radius: float = squad.spread * sqrt((float(index) + 0.5) / float(total))
 			var offset: Vector2 = Vector2.from_angle(float(index) * GOLDEN_ANGLE) * radius
-			var affix: EnemyAffix = member.affix if member.affix != null else current_wave.roll_affix(_rng)
+			var affix: EnemyAffix = member.affix if member.affix != null else _roll_affix()
 			_spawn_enemy(member.enemy, _clamp_to_bounds(center + offset), affix)
 			index += 1
 	squad_spawned.emit(squad, center)
@@ -310,6 +330,17 @@ func _apply_difficulty(enemy: Enemy) -> void:
 	var predictive: bool = chance > 0.0 and _rng.randf() < chance
 	if predictive or fire_rate != 1.0 or projectile_speed != 1.0:
 		enemy.set_difficulty(fire_rate, projectile_speed, predictive)
+
+
+## The floor's own variant roll, then the items' extra chance.
+func _roll_affix() -> EnemyAffix:
+	var affix: EnemyAffix = current_wave.roll_affix(_rng)
+	if affix != null or extra_affix_chance <= 0.0:
+		return affix
+	var choices: Array[EnemyAffix] = current_wave.affixes if not current_wave.affixes.is_empty() else extra_affixes
+	if choices.is_empty() or _rng.randf() >= extra_affix_chance:
+		return null
+	return choices[_rng.randi() % choices.size()]
 
 
 ## A random point on the ring around the target, inside spawn_bounds if set.
@@ -420,6 +451,7 @@ func _on_boss_defeated(boss: Boss) -> void:
 	current_boss = null  # It frees itself after its death burst.
 	var boss_position: Vector2 = boss.global_position
 	_pending_squads = 0
+	_runs_left = 0
 	set_process(false)
 	_despawn_enemies()
 	alive_count = 0
@@ -438,6 +470,20 @@ func _despawn_enemies() -> void:
 func _check_cleared() -> void:
 	if is_running and _pending_squads <= 0 and not _boss_pending and alive_count <= 0 \
 			and not hold_clear:
+		if _runs_left > 0:
+			_repeat_timeline()
+			return
 		is_running = false
 		_projectiles.clear()
 		wave_cleared.emit(current_wave)
+
+
+## Oleada doble: the field is empty, the same timeline starts again.
+func _repeat_timeline() -> void:
+	_runs_left -= 1
+	_wave_number += 1
+	_elapsed = 0.0
+	_spawned_times.fill(0)
+	_pending_squads = current_wave.get_total_squads()
+	set_process(true)
+	wave_repeated.emit(current_wave, _wave_number)

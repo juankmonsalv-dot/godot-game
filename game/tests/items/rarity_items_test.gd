@@ -8,15 +8,22 @@ const PLAYER_SCENE: PackedScene = preload("res://entities/player/player.tscn")
 const TURRET: EnemyData = preload("res://data/enemies/turret.tres")
 const TITAN: EnemyAffix = preload("res://data/enemies/affixes/titan.tres")
 const ITEMS_DIR: String = "res://data/items/"
-const NEW_IDS: Array[String] = ["sharp_rounds", "light_mag", "fine_powder", "long_barrel",
-		"thick_slug", "calibrated_sight", "trigger_spring", "coolant", "twitchy_trigger", "ballast",
-		"aux_thruster", "maneuver_fins", "tuned_engine", "light_alloy", "spare_core", "hull_patch",
-		"repair_kit", "shock_absorber", "small_condenser", "starter_spark", "coin_pouch", "ore_sack",
-		"coupon", "ore_detector", "small_magnet", "reinforced_hull", "hv_rounds", "crit_module",
+## Items of the rarity batch that are still in the pool (issue #72 removed the
+## pure stat ones: they became cards or were dropped).
+const NEW_IDS: Array[String] = ["hull_patch",
+		"repair_kit", "small_condenser", "starter_spark", "coin_pouch", "ore_sack",
+		"coupon", "ore_detector", "small_magnet", "reinforced_hull", "crit_module",
 		"kinetic_rounds", "momentum", "hunter_scope", "overclocked_cell", "overcharge_core",
 		"volatile_rounds", "duplicator", "lead_storm"]
-## Target pool sizes per tier (filler, upgrade, key, legendary). +1 legendary: the star map (quests).
-const POOL_SIZES: Array[int] = [36, 24, 14, 9]
+## Pool sizes per tier (filler, upgrade, key, legendary): the 36/24/14/8 of the
+## rarity design, +1 legendary (star map, quests), -21 stat items and +5 wave
+## and money items (issue #72).
+const POOL_SIZES: Array[int] = [21, 22, 15, 9]
+## The 21 pure stat items removed by issue #72. None may come back as an item.
+const REMOVED_IDS: Array[String] = ["afterburner", "aux_thruster", "light_alloy", "spare_core",
+		"calibrated_sight", "sharp_rounds", "hv_rounds", "coolant", "hair_trigger", "light_mag",
+		"trigger_spring", "twitchy_trigger", "fine_powder", "long_barrel", "shock_absorber",
+		"maneuver_fins", "tuned_engine", "rail_coil", "thick_slug", "phase_drive", "ballast"]
 
 var _failures: int = 0
 
@@ -142,15 +149,21 @@ func _test_catalog() -> void:
 	for id: String in NEW_IDS:
 		if not ids.has(StringName(id)):
 			missing.append(id)
-	_check(missing.is_empty(), "the pool has the 36 new items (missing %s)" % [missing])
+	_check(missing.is_empty(), "the pool keeps the rarity batch items (missing %s)" % [missing])
+	var back: Array[String] = []
+	for id: String in REMOVED_IDS:
+		if ids.has(StringName(id)) or ResourceLoader.exists(ITEMS_DIR + id + ".tres"):
+			back.append(id)
+	_check(back.is_empty(), "the 21 stat items are gone (still here: %s)" % [back])
+	_check(_item("hull_patch").display_name == "Kit de soldadura", "Parche de casco is now Kit de soldadura")
 	var sizes: Array[int] = []
 	for tier: int in ItemData.Rarity.size():
 		sizes.append(pool.get_items_of_rarity(tier).size())
-	_check(sizes == POOL_SIZES, "pool sizes per tier are 36/24/14/9 (%s)" % [sizes])
+	_check(sizes == POOL_SIZES, "pool sizes per tier are %s (%s)" % [POOL_SIZES, sizes])
 	_check(_item("beam_emitter").rarity == ItemData.Rarity.LEGENDARY
 			and _item("twin_barrel").rarity == ItemData.Rarity.KEY
 			and _item("heavy_caliber").rarity == ItemData.Rarity.UPGRADE
-			and _item("rail_coil").rarity == ItemData.Rarity.FILLER, "old items keep the design's tiers")
+			and _item("coin_pouch").rarity == ItemData.Rarity.FILLER, "old items keep the design's tiers")
 	var legendary: ItemData = _item("duplicator")
 	_check(legendary.get_rarity_label() == "Legendario (4)"
 			and legendary.get_rarity_color() == ItemData.RARITY_COLORS[3], "rarity name, number and color")
@@ -178,8 +191,8 @@ func _test_tier_draw() -> void:
 			legends += 1 if item.rarity == ItemData.Rarity.LEGENDARY else 0
 		no_doubles = no_doubles and legends <= 1
 	_check(no_doubles, "never two legendaries in one offer")
-	var picks: Array[ItemData] = pool.pick_random(3, rng, [&"sharp_rounds"])
-	_check(picks.size() == 3 and not picks.has(_item("sharp_rounds")), "owned items are skipped")
+	var picks: Array[ItemData] = pool.pick_random(3, rng, [&"coin_pouch"])
+	_check(picks.size() == 3 and not picks.has(_item("coin_pouch")), "owned items are skipped")
 
 
 func _test_boss_and_fallback() -> void:
@@ -198,7 +211,7 @@ func _test_boss_and_fallback() -> void:
 	var up: Array[ItemData] = small.pick_random(1, rng)
 	_check(up.size() == 1 and up[0].rarity == ItemData.Rarity.UPGRADE, "an empty tier goes up when nothing is below")
 	small.rarity_weights = PackedFloat32Array([0.0, 0.0, 100.0, 0.0])
-	small.items = [_item("rail_coil"), _item("heavy_caliber")]
+	small.items = [_item("coin_pouch"), _item("heavy_caliber")]
 	var down: Array[ItemData] = small.pick_random(1, rng)
 	_check(down.size() == 1 and down[0].rarity == ItemData.Rarity.UPGRADE, "an empty tier goes one tier down first")
 	_check(small.pick_random(5, rng).size() == 2, "draws stop when the pool runs out")
@@ -206,9 +219,6 @@ func _test_boss_and_fallback() -> void:
 
 func _test_decimal_damage() -> void:
 	var s: Setup = _setup()
-	var base: float = s.player.damage
-	s.inventory.add_item(_item("sharp_rounds"))
-	_check(is_equal_approx(s.player.damage, base + 0.25), "Munición afilada: +0,25 damage (%.2f)" % s.player.damage)
 	var enemy: Enemy = _turrets_near(s, 1, 300.0)[0]
 	enemy.max_health = 10
 	enemy.health = 10
@@ -227,13 +237,10 @@ func _test_bullet_items() -> void:
 	var s: Setup = _setup()
 	var stats: ProjectileStats = s.player.get_projectile_stats()
 	var base_damage: float = stats.damage
-	var base_size: float = stats.size
 	s.inventory.add_item(_item("crit_module"))
 	s.inventory.add_item(_item("hunter_scope"))
-	s.inventory.add_item(_item("thick_slug"))
 	stats = s.player.get_projectile_stats()
 	_check(is_equal_approx(stats.crit_chance, 0.1), "Módulo crítico: 10 % crit chance")
-	_check(is_equal_approx(stats.size, base_size * 1.2), "Bala gruesa: bullets 20 % bigger")
 	stats.crit_chance = 1.0
 	var titan: Enemy = _turrets_near(s, 1, 300.0)[0]
 	titan.affix = TITAN
@@ -243,7 +250,9 @@ func _test_bullet_items() -> void:
 	titan.affix = null
 	_check(is_equal_approx(stats.damage_against(titan), base_damage), "plain enemies take plain damage")
 	s.inventory.add_item(_item("kinetic_rounds"))
-	s.inventory.add_item(_item("fine_powder"))
+	var faster := ProjectileModifier.new()
+	faster.speed_multiplier = 1.1
+	s.player.add_projectile_modifier(faster)
 	_check(is_equal_approx(s.player.get_projectile_stats().damage, base_damage * 1.1),
 			"Balas cinéticas + 10 %% speed = +10 %% damage (%.3f)" % s.player.get_projectile_stats().damage)
 	var attack_speed: float = s.player.attack_speed
@@ -329,18 +338,18 @@ func _test_volatile_rounds() -> void:
 
 func _test_duplicator() -> void:
 	var s: Setup = _setup()
-	s.inventory.add_item(_item("sharp_rounds"))
+	s.inventory.add_item(_item("crit_module"))
 	s.inventory.add_item(_item("beam_emitter"))
 	var offered: Array[ItemData] = []
 	s.inventory.duplicate_requested.connect(func(choices: Array[ItemData]) -> void: offered.append_array(choices))
 	s.inventory.add_item(_item("duplicator"))
 	_check(offered.size() == 2 and offered[0].id == &"beam_emitter",
 			"Duplicador offers your items, best rarity first (%d)" % offered.size())
-	var damage: float = s.player.damage
-	s.inventory.duplicate_item(_item("sharp_rounds"))
-	_check(is_equal_approx(s.player.damage, damage + 0.25) and s.inventory.is_doubled(&"sharp_rounds"),
-			"the chosen item counts twice")
-	s.inventory.duplicate_item(_item("sharp_rounds"))
-	_check(is_equal_approx(s.player.damage, damage + 0.25), "an item is doubled only once")
+	var crit: float = s.player.get_projectile_stats().crit_chance
+	s.inventory.duplicate_item(_item("crit_module"))
+	_check(is_equal_approx(s.player.get_projectile_stats().crit_chance, crit + 0.1)
+			and s.inventory.is_doubled(&"crit_module"), "the chosen item counts twice")
+	s.inventory.duplicate_item(_item("crit_module"))
+	_check(is_equal_approx(s.player.get_projectile_stats().crit_chance, crit + 0.1), "an item is doubled only once")
 	_check(s.inventory.items.size() == 3, "it stays one item in the list")
 	_teardown(s)

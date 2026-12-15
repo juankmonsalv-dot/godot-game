@@ -10,7 +10,7 @@ const FORTRESS: BossData = preload("res://data/bosses/fortress.tres")
 const ITEMS_DIR: String = "res://data/items/"
 const NEW_IDS: Array[String] = ["quick_cell", "discharge", "hot_start", "blood_pact", "foundry",
 		"scrap_plating", "giant_slayer", "trophy", "long_range_radar", "insurance",
-		"repulse_wave", "afterburner"]
+		"repulse_wave"]
 
 var _failures: int = 0
 
@@ -136,14 +136,14 @@ func _test_catalog() -> void:
 
 func _test_unique_items() -> void:
 	var s: Setup = _setup()
-	s.inventory.add_item(_item("hair_trigger"))
+	s.inventory.add_item(_item("heavy_caliber"))
 	var pool: ItemPool = load(ITEMS_DIR + "item_pool.tres") as ItemPool
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	var repeated: bool = false
 	for i: int in 200:
 		for item: ItemData in pool.pick_random(3, rng, s.inventory.get_owned_ids()):
-			repeated = repeated or item.id == &"hair_trigger"
+			repeated = repeated or item.id == &"heavy_caliber"
 	_check(not repeated, "an item the ship has is never offered again")
 	_teardown(s)
 
@@ -163,8 +163,6 @@ func _test_card_items() -> void:
 	s.hand.add_energy(-10.0)
 	s.hand.add_energy(1.0)
 	_check(s.hand.play_slot(0) and is_zero_approx(s.hand.energy), "a 2-cost card plays with 1 energy")
-	s.inventory.add_item(_item("afterburner"))
-	_check(is_equal_approx(s.player.move_speed, 320.0 * 1.2), "Postquemador: +20 % speed")
 	_teardown(s)
 
 
