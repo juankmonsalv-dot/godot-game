@@ -342,7 +342,9 @@ func _test_black_hole() -> void:
 	spawner.enemy_died.connect(func(_d: EnemyData, _p: Vector2, by_player: bool) -> void: deaths.append(by_player))
 	spawner.spawn_enemy_at(CHASER, hole.center + Vector2(20.0, 0.0))
 	await _frames(3)
-	_check(deaths == [false], "an enemy that falls in dies without counting as a kill")
+	_check(deaths.is_empty(), "an enemy at the horizon is hurt, not deleted")
+	await _seconds(4.0)
+	_check(deaths == [false], "but it dies in the horizon without counting as a kill")
 	# Bullets bend toward it.
 	hole.drift_speed = 0.0
 	var bullet: PlayerProjectile = PROJECTILE_SCENE.instantiate()

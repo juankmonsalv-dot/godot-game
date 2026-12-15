@@ -227,6 +227,13 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_well_id = GravityField.add_well(global_position, data.pull_strength, data.pull_max, 0.0)
 
 
+## Enemies resist a black hole's pull (the ship feels all of it).
+const TIDAL_PULL_SCALE: float = 0.55
+## Share of max health lost per second inside a black hole's horizon.
+const TIDAL_DAMAGE_FRACTION: float = 0.35
+var _tidal_damage: float = 0.0
+
+
 func take_damage(raw_amount: float) -> void:
 	if not is_active or raw_amount <= 0.0 or _is_ghost:
 		return
@@ -363,10 +370,20 @@ func _physics_process(delta: float) -> void:
 	if _well_id >= 0:
 		GravityField.update_well(_well_id, global_position, data.pull_strength)
 	elif GravityField.well_count > 0:
-		global_position += GravityField.pull_at(global_position) * delta
+		global_position += GravityField.pull_at(global_position) * (delta * TIDAL_PULL_SCALE)
 		if GravityField.is_swallowed(global_position):
-			destroy()
-			return
+			# The horizon crushes instead of deleting: tough enemies survive
+			# a brush with it, weak ones do not.
+			_tidal_damage += float(max_health) * TIDAL_DAMAGE_FRACTION * delta
+			var whole: int = int(_tidal_damage)
+			if whole > 0:
+				_tidal_damage -= float(whole)
+				health -= whole
+				modulate = HIT_FLASH_COLOR
+				_hit_flash = HIT_FLASH_TIME
+				if health <= 0:
+					destroy()
+					return
 	_update_abilities(delta)
 
 
