@@ -19,9 +19,11 @@ const STAR_TILE := Vector2i(512, 512)
 const ROCK_TILE := Vector2(1400.0, 900.0)
 const FAR_STARS: float = 0.04
 const NEBULA: float = 0.08
-const BODY: float = 0.03
-const STATION: float = 0.12
-const NEAR_STARS: float = 0.2
+## Planet and station move more than the stars behind them (and less than the near stars in
+## front), so they read as far objects the ship flies past instead of a sticker on the screen.
+const BODY: float = 0.2
+const STATION: float = 0.3
+const NEAR_STARS: float = 0.35
 const ROCKS: float = 0.45
 const DUST: float = 0.85
 
@@ -147,10 +149,12 @@ func _process(_delta: float) -> void:
 	_far_stars.region_rect = Rect2((base * FAR_STARS).floor(), size)
 	_near_stars.region_rect = Rect2((base * NEAR_STARS).floor(), size)
 	_dust.region_rect = Rect2((base * DUST).floor(), size)
+	# Big pieces sit at their anchor when the camera looks at the arena's middle (world origin).
+	var center: Vector2 = base + size * 0.5
 	var anchor: Vector2 = _look.body.anchor
-	_body.position = (size * anchor - Vector2.ONE * float(_look.body.canvas) * 0.5 - base * BODY).floor()
+	_body.position = (size * anchor - Vector2.ONE * float(_look.body.canvas) * 0.5 - center * BODY).floor()
 	if _station.texture != null:
-		_station.position = (size * Vector2(_look.station_anchor) - base * STATION).floor()
+		_station.position = (size * Vector2(_look.station_anchor) - center * STATION).floor()
 	var shift: Vector2 = -base * ROCKS
 	var margin := Vector2(60.0, 60.0)
 	for i: int in _rock_homes.size():
