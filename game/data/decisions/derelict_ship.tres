@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Resource" path="res://data/quests/derelict_signal.tres" id="quest"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/ship_graveyard/ship_graveyard_illustration.tscn" id="art"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Copias la bitácora en tu ordenador de a bordo. Tres coordenadas, una tras otra. El mapa marca la primera.
+
+Misión: Nave abandonada (sigue los portales marcados)"
+conditions = Array[ExtResource("cond")]([])
+start_quest = ExtResource("quest")
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("choice")
+label = "Seguir las instrucciones"
+hint = "Empieza una misión de 3 pasos en los próximos pisos. Si cumples todos, obtienes un objeto legendario. Si tomas otro portal, pierdes el rastro."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1")])
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Arrancas los paneles y vendes el ordenador de navegación por piezas. Las coordenadas se pierden con él."
+money = 40
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_4"]
+script = ExtResource("choice")
+label = "Desmantelar la nave"
+hint = "+40 de dinero."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_3")])
+
+[sub_resource type="Resource" id="outcome_5"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Dejas la nave flotando en silencio."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_6"]
+script = ExtResource("choice")
+label = "Irse"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_5")])
+
+[resource]
+script = ExtResource("event")
+id = &"derelict_ship"
+title = "Nave abandonada"
+text = "Una nave exploradora flota a oscuras, sin tripulación. En la cabina, una pantalla aún parpadea: una lista de instrucciones y tres coordenadas, firmadas por un piloto que nunca volvió."
+color = Color(0.45, 0.85, 1.0, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_2"), SubResource("choice_4"), SubResource("choice_6")])
+illustration = ExtResource("art")
+min_floor = 2
+max_floor = 16
+weight = 1.5

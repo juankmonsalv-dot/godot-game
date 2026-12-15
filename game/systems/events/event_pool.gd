@@ -28,6 +28,18 @@ func pick(floor_number: int, wave: WaveData, rng: RandomNumberGenerator,
 	return candidates.back()
 
 
+## Weighted pick that never returns an event in `excluded_ids` (the run map's
+## event node leaves the merchant to the shop node). `avoid_id` is only skipped
+## when something else fits. Null if nothing fits.
+func pick_excluding(floor_number: int, wave: WaveData, rng: RandomNumberGenerator,
+		excluded_ids: Array[StringName], avoid_id: StringName = &"") -> EventData:
+	var allowed := EventPool.new()
+	for event: EventData in events:
+		if event != null and not excluded_ids.has(event.id):
+			allowed.events.append(event)
+	return allowed.pick(floor_number, wave, rng, avoid_id)
+
+
 func find(id: StringName) -> EventData:
 	for event: EventData in events:
 		if event != null and event.id == id:

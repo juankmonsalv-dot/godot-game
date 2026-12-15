@@ -12,6 +12,8 @@ var _wait: int = 0
 
 
 func _initialize() -> void:
+	# The route map waits for a pick: this test is about something else.
+	RunMap.auto_pick = true
 	Engine.time_scale = 10.0
 	change_scene_to_file("res://ui/menus/main_menu/main_menu.tscn")
 

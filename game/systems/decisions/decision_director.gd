@@ -51,10 +51,12 @@ func _ready() -> void:
 
 ## Maybe shows a decision event before `floor_number` and waits until the
 ## player closes it. Returns at once when there is none.
-func run_before_floor(floor_number: int) -> void:
-	var event: DecisionEventData = choose_event(floor_number)
+## `always` = the run map's decision node: skips the chance roll (the event
+## still has to fit the floor and not repeat). Returns true if one was shown.
+func run_before_floor(floor_number: int, always: bool = false) -> bool:
+	var event: DecisionEventData = choose_event(floor_number, always)
 	if event == null or screen == null:
-		return
+		return false
 	seen_ids.append(event.id)
 	decision_started.emit(event)
 	var tree: SceneTree = get_tree()
@@ -65,14 +67,15 @@ func run_before_floor(floor_number: int) -> void:
 	screen.show_result(resolve(event, index))
 	await screen.closed
 	tree.paused = was_paused
+	return true
 
 
-func choose_event(floor_number: int) -> DecisionEventData:
+func choose_event(floor_number: int, always: bool = false) -> DecisionEventData:
 	if floor_number < 2:
 		return null
 	if forced_event != null:
 		return forced_event
-	if pool == null or rng.randf() >= chance:
+	if pool == null or (not always and rng.randf() >= chance):
 		return null
 	return pool.pick(floor_number, rng, seen_ids)
 

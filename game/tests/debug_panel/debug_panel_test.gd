@@ -11,6 +11,8 @@ var _failed: bool = false
 
 
 func _initialize() -> void:
+	# The route map waits for a pick: this test is about something else.
+	RunMap.auto_pick = true
 	# A script error stops the coroutine: fail instead of hanging.
 	create_timer(120.0, true, false, true).timeout.connect(func() -> void:
 		push_error("debug_panel_test: timed out")

@@ -1,0 +1,82 @@
+class_name Workshop
+extends Resource
+## Rules of the map's workshop node: the player either repairs the hull or
+## upgrades one card of the deck. Numbers are data: data/map/workshop.tres.
+## Knows nothing of the screen (WorkshopScreen) or the run.
+
+## Hull repaired, as a fraction of max hull (rounded up, at least 1).
+@export_range(0.0, 1.0) var repair_fraction: float = 0.5
+## An upgraded card gets this many more uses per draw.
+@export_range(0, 5) var extra_uses: int = 1
+## Its cooldown between uses is multiplied by this.
+@export_range(0.0, 1.0) var cooldown_multiplier: float = 0.75
+## Added to the upgraded card's name.
+@export var name_suffix: String = "+"
+
+const UPGRADED_META: StringName = &"workshop_upgraded"
+
+
+## Hull the repair gives a ship with `max_hp` (before capping at max).
+func get_repair_amount(max_hp: int) -> int:
+	return maxi(1, ceili(float(max_hp) * repair_fraction))
+
+
+## Heals the player. Returns the hull actually restored.
+func repair(player: Player) -> int:
+	if player == null:
+		return 0
+	var before: int = player.hp
+	player.heal(get_repair_amount(player.max_hp))
+	return player.hp - before
+
+
+## A card is upgraded once.
+static func is_upgraded(card: CardData) -> bool:
+	return card != null and card.has_meta(UPGRADED_META)
+
+
+func can_upgrade(card: CardData) -> bool:
+	return card != null and not is_upgraded(card) and card.uses + extra_uses <= 9
+
+
+## The improved copy of `card` (the original resource is shared, never changed).
+func make_upgrade(card: CardData) -> CardData:
+	var upgraded: CardData = card.duplicate() as CardData
+	upgraded.uses = mini(9, card.uses + extra_uses)
+	upgraded.cooldown = card.cooldown * cooldown_multiplier
+	upgraded.display_name = card.display_name + name_suffix
+	upgraded.set_meta(UPGRADED_META, true)
+	return upgraded
+
+
+## What the upgrade changes, in Spanish, e.g. "+1 uso · recarga −25 %".
+func describe_upgrade() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	if extra_uses > 0:
+		parts.append("+%d %s" % [extra_uses, "uso" if extra_uses == 1 else "usos"])
+	if cooldown_multiplier < 1.0:
+		parts.append("recarga −%d %%" % roundi((1.0 - cooldown_multiplier) * 100.0))
+	return " · ".join(parts)
+
+
+## The cards of the collection that can be upgraded, without repeats.
+func get_upgradable(collection: Array[CardData]) -> Array[CardData]:
+	var result: Array[CardData] = []
+	for card: CardData in collection:
+		if can_upgrade(card) and not result.has(card):
+			result.append(card)
+	return result
+
+
+## Swaps one copy of `card` in the hand's collection for its upgrade. The
+## deck is rebuilt from the collection when the next floor starts.
+## Returns the upgraded card, or null if `card` is not in the collection.
+func upgrade_in(card_hand: CardHand, card: CardData) -> CardData:
+	if card_hand == null or not can_upgrade(card):
+		return null
+	var index: int = card_hand.collection.find(card)
+	if index < 0:
+		return null
+	var upgraded: CardData = make_upgrade(card)
+	card_hand.collection[index] = upgraded
+	return upgraded

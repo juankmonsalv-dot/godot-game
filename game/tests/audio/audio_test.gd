@@ -13,6 +13,8 @@ var _audio: Node
 
 
 func _initialize() -> void:
+	# The route map waits for a pick: this test is about something else.
+	RunMap.auto_pick = true
 	Engine.time_scale = 4.0
 
 
