@@ -1,7 +1,8 @@
 class_name Arena
 extends Node2D
-## Square play area centered on the node: a NeonGrid child draws the neon
-## border (its grid lines are off since the pixel art look) (stage colors, ripples from explosions). It also builds
+## Square play area centered on the node. Its walls are a ForceField that
+## only shows near the ship (Juan, 2026-12-15); the old NeonGrid border is
+## kept but hidden (ripples from explosions still go to it). It also builds
 ## invisible walls on the "world" layer (5) so the ship cannot leave it.
 ## Enemies are Area2D and fly over the walls, so they can spawn outside.
 ## Events can resize it (set_size), move it (set_center) or switch it off
@@ -20,6 +21,7 @@ const WORLD_LAYER: int = 1 << 4
 var _walls: Array[StaticBody2D] = []
 var _is_active: bool = true
 var _grid := NeonGrid.new()
+var _field := ForceField.new()
 
 
 func _ready() -> void:
@@ -33,7 +35,9 @@ func _ready() -> void:
 		add_child(body)
 		_walls.append(body)
 	_grid.show_lines = false  # pixel art: the stage backdrop is the floor, no grid
+	_grid.visible = false  # the force field is the border now
 	add_child(_grid)
+	add_child(_field)
 	_layout_walls()
 
 
@@ -74,6 +78,7 @@ func _layout_walls() -> void:
 		return
 	var half: Vector2 = size * 0.5
 	_grid.set_area(Rect2(-half, size), grid_step)
+	_field.size = size
 	var t: float = wall_thickness
 	_set_wall(_walls[0], Vector2(0.0, -half.y - t * 0.5), Vector2(size.x + t * 2.0, t))
 	_set_wall(_walls[1], Vector2(0.0, half.y + t * 0.5), Vector2(size.x + t * 2.0, t))
