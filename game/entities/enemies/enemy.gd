@@ -68,6 +68,10 @@ var _target: Node2D
 var _projectiles: EnemyProjectilePool
 ## Floor damage multiplier for contact hits and bullets (see get_scaled_damage).
 var _damage_scale: float = 1.0
+## Difficulty experiments (issue #63, see set_difficulty): bullet speed factor
+## and whether it aims where the target is going.
+var _projectile_speed_scale: float = 1.0
+var _predictive: bool = false
 var _speed_scale: float = 1.0
 ## Speed from the floor, before temporary slows (set_speed_factor).
 var _base_speed_scale: float = 1.0
@@ -165,6 +169,8 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	_ghost_speed = 1.0
 	_speed_scale = _base_speed_scale
 	_damage_scale = damage_scale
+	_projectile_speed_scale = 1.0
+	_predictive = false
 	is_marked = false
 	_target = target
 	_projectiles = projectiles
@@ -282,6 +288,25 @@ func set_target(target: Node2D) -> void:
 
 
 ## Stretches the wait before the first shot (2 = twice as long).
+## Floor difficulty on top of activate() (issue #63): fires `fire_rate` times
+## as often, its bullets fly `projectile_speed` times faster and, if
+## `predictive`, it aims where the target will be when the bullet arrives.
+func set_difficulty(fire_rate: float, projectile_speed: float, predictive: bool) -> void:
+	fire_rate = maxf(fire_rate, 0.1)
+	_fire_interval /= fire_rate
+	_fire_cooldown = data.fire_windup + maxf(0.0, _fire_cooldown - data.fire_windup) / fire_rate
+	_projectile_speed_scale = maxf(projectile_speed, 0.1)
+	_predictive = predictive
+
+
+func is_predictive() -> bool:
+	return _predictive
+
+
+func get_fire_interval() -> float:
+	return _fire_interval
+
+
 func delay_first_shot(factor: float) -> void:
 	_fire_cooldown *= factor
 
@@ -397,7 +422,8 @@ func _update_fire(delta: float) -> void:
 	_fire_cooldown -= delta
 	var charging: bool = _fire_cooldown <= data.fire_windup
 	if charging and not _is_charging:
-		_aim = global_position.direction_to(_target.global_position)
+		# Lined shots lock now and fire after the rest of the windup.
+		_aim = _aim_direction(maxf(_fire_cooldown, 0.0) if data.aim_line else 0.0)
 	_set_charging(charging)
 	if _fire_cooldown <= 0.0:
 		_fire()
@@ -423,7 +449,7 @@ func _fire() -> void:
 			_shoot(Vector2.from_angle(_spin_angle + TAU * float(i) / float(count)), data.projectile_speed)
 		_spin_angle = wrapf(_spin_angle + deg_to_rad(data.spin_degrees_per_shot), 0.0, TAU)
 		return
-	var aim: Vector2 = _aim if data.aim_line else global_position.direction_to(_target.global_position)
+	var aim: Vector2 = _aim if data.aim_line else _aim_direction(0.0)
 	var spread: float = deg_to_rad(data.burst_spread_degrees)
 	for i: int in count:
 		var t: float = 0.0 if count == 1 else float(i) / float(count - 1) - 0.5
@@ -437,7 +463,51 @@ func get_scaled_damage(base: int) -> int:
 	return maxi(1, roundi(float(base) * _damage_scale))
 
 
+## Towards the target or, for predictive enemies, towards where the target will
+## be when a bullet fired `delay` seconds from now reaches it (straight-line guess).
+func _aim_direction(delay: float) -> Vector2:
+	var target_position: Vector2 = _target.global_position
+	if not _predictive or not (_target is CharacterBody2D):
+		return global_position.direction_to(target_position)
+	var target_velocity: Vector2 = (_target as CharacterBody2D).velocity
+	var bullet_speed: float = data.projectile_speed * _projectile_speed_scale * _projectiles.speed_factor
+	var start: Vector2 = target_position + target_velocity * delay
+	var flight: float = _intercept_time(start - global_position, target_velocity, bullet_speed)
+	return global_position.direction_to(start + target_velocity * flight)
+
+
+## Time for a bullet at `speed` from the origin to meet a point at `offset`
+## moving at `velocity`. Without a solution (target outruns the bullet), the
+## time to reach where it is now. Capped so far shots do not aim wildly.
+static func _intercept_time(offset: Vector2, velocity: Vector2, speed: float) -> float:
+	const MAX_LEAD_TIME: float = 1.5
+	if speed <= 0.0:
+		return 0.0
+	var fallback: float = minf(offset.length() / speed, MAX_LEAD_TIME)
+	var a: float = velocity.length_squared() - speed * speed
+	var b: float = 2.0 * offset.dot(velocity)
+	var c: float = offset.length_squared()
+	var t: float = -1.0
+	if absf(a) < 0.001:
+		if b < 0.0:
+			t = -c / b
+	else:
+		var disc: float = b * b - 4.0 * a * c
+		if disc >= 0.0:
+			var root: float = sqrt(disc)
+			var t1: float = (-b - root) / (2.0 * a)
+			var t2: float = (-b + root) / (2.0 * a)
+			if t1 > 0.0 and t2 > 0.0:
+				t = minf(t1, t2)
+			elif t1 > 0.0 or t2 > 0.0:
+				t = maxf(t1, t2)
+	if t <= 0.0:
+		return fallback
+	return minf(t, MAX_LEAD_TIME)
+
+
 func _shoot(direction: Vector2, speed: float) -> void:
+	speed *= _projectile_speed_scale
 	_projectiles.fire(global_position + direction * _radius, direction, speed,
 			get_scaled_damage(data.projectile_damage), data.projectile_lifetime, data.projectile_color)
 

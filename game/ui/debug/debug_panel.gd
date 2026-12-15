@@ -6,7 +6,7 @@ extends CanvasLayer
 ## to it, so deleting the folder removes the tool and nothing else.
 ##
 ## Tabs: General (shortcuts and cheats), Objetos, Cartas, Eventos,
-## Enemigos, Pisos. Lists are read from res://data/ (DebugCatalog), so new
+## Enemigos, Pisos, Modificadores (difficulty sliders, obstacles). Lists are read from res://data/ (DebugCatalog), so new
 ## items, enemies, squads, bosses, events and floors appear on their own.
 ## The work on the scene is done by DebugRunTools.
 ##
@@ -33,6 +33,7 @@ var _paused_by_typing: bool = false
 var _spawn_count: SpinBox
 var _floor_input: SpinBox
 var _tabs_by_name: Dictionary = {}  # tab title -> DebugListTab
+var _modifiers: DebugModifiersTab
 
 @onready var _panel: PanelContainer = %Panel
 @onready var _tabs: TabContainer = %Tabs
@@ -54,11 +55,14 @@ func _ready() -> void:
 	_build_events_tab()
 	_build_enemies_tab()
 	_build_floors_tab()
+	_build_modifiers_tab()
 	_refresh_labels()
 
 
 func _exit_tree() -> void:
 	tools.cleanup()
+	if _modifiers != null:
+		_modifiers.cleanup()
 	Engine.time_scale = 1.0
 	if _hitboxes:
 		_set_hitboxes(false)
@@ -68,6 +72,7 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	tools.update()
+	_modifiers.update()
 
 
 func _register_actions() -> void:
@@ -328,6 +333,19 @@ func _build_floors_tab() -> void:
 	row.add_child(again)
 	tab.add_extra(row)
 	tab.refresh()
+
+
+func _build_modifiers_tab() -> void:
+	_modifiers = DebugModifiersTab.new()
+	_modifiers.tools = tools
+	_modifiers.action_done.connect(func(text: String) -> void:
+		_status.text = text
+		_refresh_labels())
+	_tabs.add_child(_modifiers)
+
+
+func get_modifiers_tab() -> DebugModifiersTab:
+	return _modifiers
 
 
 ## "label [number]" row; the SpinBox is child 1.

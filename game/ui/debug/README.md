@@ -12,6 +12,7 @@ Menú principal → **Test**. El panel aparece arriba a la derecha. **F1** lo oc
 - **Eventos**: eventos de piso (`EventData`) y, si existen, eventos de decisión (`DecisionEventData`). «Lanzar ahora» o «Fijar en cada piso» (★ marca el fijo); «Quitar fijos».
 - **Enemigos**: enemigos, escuadrones y jefes. «Generar» con la cantidad elegida cerca de la nave; un jefe empieza su pelea al momento. «Arena vacía» quita la oleada y deja el piso abierto para generar a mano.
 - **Pisos**: «Ir al piso N» (con su banner, eventos y decisiones), «Repetir piso» y la lista de oleadas de `game/data/` para jugarlas ya.
+- **Modificadores**: deslizadores de dificultad (puntería predictiva, velocidad de balas, cadencia, o «Curva por piso»; vida, velocidad y daño de enemigos, escuadrones dobles; velocidad de la nave, tamaño de la arena, obstáculos y su tamaño). «Repetir piso» y «Restablecer». Al salir del modo Test todo vuelve a neutro.
 
 Mientras escribes en un buscador el juego se pausa (WASD y Q/E/R no llegan a la nave).
 
@@ -20,6 +21,7 @@ Mientras escribes en un buscador el juego se pausa (WASD y Q/E/R no llegan a la 
 - `debug_run_tools.gd`: lo que el panel hace en la escena (busca Player, WaveSpawner, EventDirector… por clase).
 - `debug_catalog.gd`: lee todos los recursos de `game/data/` y los agrupa por clase. Los objetos, enemigos o eventos nuevos aparecen solos.
 - `debug_list_tab.gd`: pestaña con buscador, lista y botones.
+- `debug_modifiers_tab.gd`: pestaña Modificadores (los valores de enemigos viven en `DifficultyModifiers`, del juego, neutros por defecto).
 - `debug_overlay.gd`: estadísticas (FPS, ms, nodos, enemigos, balas, piso, evento).
 
 ## Añadir algo
