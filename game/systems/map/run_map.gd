@@ -43,6 +43,17 @@ var star_map_unlocked: bool = false:
 ## itself or a changed copy; never edit the shared .tres.
 var wave_modifiers: Array[Callable] = []
 
+## Route items (RouteEffect). Beacons are captured this many times faster.
+var beacon_speed: float = 1.0
+## Sonda: at the start of every stage, this many of the first portals show
+## their place.
+var stage_reveals: int = 0
+## Brújula de mercader: every set of portals has a shop or a workshop, and
+## the compass shows which one.
+var guarantee_service: bool = false
+## Ruta élite: elite places added to every stage map.
+var extra_elites: int = 0
+
 var map: RunMapData
 var rng := RandomNumberGenerator.new()
 var is_choosing: bool = false
@@ -76,6 +87,8 @@ func prepare(floors: Array[WaveData], floor_number: int) -> RunMapData:
 			break
 		floor += 1
 	map = generator.generate(waves, first, rng)
+	if extra_elites > 0:
+		generator.add_nodes(map, MapNode.Type.ELITE, extra_elites, rng)
 	map_changed.emit(map)
 	return map
 
@@ -157,7 +170,59 @@ func visit(node: MapNode) -> void:
 	if node == null:
 		return
 	map.visit(node)
+	ensure_service()
+	if node.row == 0 and stage_reveals > 0:
+		_reveal_some(node.next, stage_reveals)
 	node_chosen.emit(node)
+
+
+## Brújula de mercader: if no place after the current one is a shop or a
+## workshop, one place (a plain wave first, an elite last) becomes one (a workshop if the current place is
+## a shop). The compass reveals it either way.
+func ensure_service() -> void:
+	if not guarantee_service or map == null or map.get_current() == null:
+		return
+	var current: MapNode = map.get_current()
+	var options: Array[MapNode] = current.next
+	var found: bool = false
+	for node: MapNode in options:
+		if node.type == MapNode.Type.SHOP or node.type == MapNode.Type.WORKSHOP:
+			node.revealed = true
+			found = true
+	if found:
+		return
+	var best: MapNode = null
+	for replaced: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.EVENT, MapNode.Type.DECISION,
+			MapNode.Type.TREASURE, MapNode.Type.ELITE]:
+		for node: MapNode in options:
+			if node.type == replaced and node.quest_tag == &"" and (best == null or best.revealed and not node.revealed):
+				best = node
+		if best != null:
+			break
+	if best == null:
+		return
+	best.type = MapNode.Type.WORKSHOP if current.type == MapNode.Type.SHOP else MapNode.Type.SHOP
+	best.revealed = true
+
+
+## Ruta élite picked mid-run: adds elites to the rest of the current map,
+## past the places the ship can already reach. Returns how many were added.
+func add_elites(count: int) -> int:
+	if map == null or count <= 0:
+		return 0
+	var current: MapNode = map.get_current()
+	var from_row: int = current.row + 2 if current != null else 0
+	return generator.add_nodes(map, MapNode.Type.ELITE, count, rng, from_row)
+
+
+func _reveal_some(nodes: Array[MapNode], count: int) -> void:
+	var hidden: Array[MapNode] = []
+	for node: MapNode in nodes:
+		if not is_revealed(node):
+			hidden.append(node)
+	while count > 0 and not hidden.is_empty():
+		hidden.pop_at(rng.randi_range(0, hidden.size() - 1)).revealed = true
+		count -= 1
 
 
 ## Closes the map without a pick (the ship died, the run ends).

@@ -134,6 +134,30 @@ func _assign_types(map: RunMapData, rng: RandomNumberGenerator) -> void:
 	_guarantee(map, MapNode.Type.ELITE, min_elites, last_walked, rng)
 
 
+## Turns up to `count` more plain waves (then events) into `type`, from row
+## `from_row` on, following the type rules. Visited nodes, quest steps and
+## the boss never change. Returns how many changed (items: Ruta élite).
+func add_nodes(map: RunMapData, type: MapNode.Type, count: int, rng: RandomNumberGenerator,
+		from_row: int = 0) -> int:
+	var last_walked: int = map.get_row_count() - 2
+	var changed: int = 0
+	for replaced: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.EVENT]:
+		var candidates: Array[MapNode] = []
+		for node: MapNode in map.get_all_nodes():
+			if node.type == replaced and node.row > 0 and node.row >= from_row and node.row <= last_walked \
+					and not node.visited and node.quest_tag == &"":
+				candidates.append(node)
+		while changed < count and not candidates.is_empty():
+			var node: MapNode = candidates.pop_at(rng.randi_range(0, candidates.size() - 1))
+			if not _allowed(node, type, last_walked):
+				continue
+			node.type = type
+			changed += 1
+		if changed >= count:
+			break
+	return changed
+
+
 func _pick_type(node: MapNode, last_walked: int, rng: RandomNumberGenerator) -> MapNode.Type:
 	var weights: Dictionary = {}
 	for type: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.EVENT, MapNode.Type.DECISION,
