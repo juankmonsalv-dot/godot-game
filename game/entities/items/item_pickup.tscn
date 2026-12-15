@@ -15,19 +15,19 @@ script = ExtResource("1_pickup")
 shape = SubResource("CircleShape2D_pickup")
 
 [node name="NameLabel" type="Label" parent="."]
-offset_left = -120.0
-offset_top = 40.0
-offset_right = 120.0
-offset_bottom = 66.0
+offset_left = -110.0
+offset_top = 72.0
+offset_right = 110.0
+offset_bottom = 98.0
 theme_override_font_sizes/font_size = 16
 text = "Objeto"
 horizontal_alignment = 1
 
 [node name="DescriptionLabel" type="Label" parent="."]
-offset_left = -120.0
-offset_top = 66.0
-offset_right = 120.0
-offset_bottom = 120.0
+offset_left = -105.0
+offset_top = 98.0
+offset_right = 105.0
+offset_bottom = 152.0
 modulate = Color(1, 1, 1, 0.75)
 theme_override_font_sizes/font_size = 13
 text = "Efecto"

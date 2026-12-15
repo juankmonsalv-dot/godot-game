@@ -21,8 +21,10 @@ const RARITY_NAMES: Array[String] = ["Relleno", "Mejora", "Clave", "Legendario"]
 @export var display_name: String = ""
 @export_multiline var description: String = ""
 @export var rarity: Rarity = Rarity.FILLER
-## Placeholder art: the pickup and the HUD use this color.
+## Neon colour of the item's icon (pickup, HUD, toasts).
 @export var color: Color = Color(0.4, 1.0, 0.8)
+## Icon design to draw (ItemIconDesigns). Empty = the one named like `id`.
+@export var icon: StringName = &""
 @export var stat_modifiers: Array[StatModifier] = []
 @export var projectile_modifiers: Array[ProjectileModifier] = []
 ## Scenes added as children of the ship (weapons with their own logic: laser, drones).
