@@ -1618,6 +1618,23 @@ def sfx_dec_graveyard() -> np.ndarray:
     return out + reverb(out, 1.6) * 0.4
 
 
+def sfx_dec_derelict() -> np.ndarray:
+    # Abandoned ship: hull creaks in the dark, then its computer wakes up and
+    # reads out three coordinates (three rising beeps).
+    n = int(2.4 * SR)
+    t = np.arange(n) / SR
+    hum = bandpass(noise(n), 150, 700) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.3 * t)) * env_adsr(n, 0.6, 0.2, 0.6, 0.8)
+    out = hum * 0.45
+    m = int(0.5 * SR)
+    creak = saw(exp_sweep(90, 60, m)) * env_adsr(m, 0.05, 0.1, 0.6, 0.25)
+    out += at(bandpass(creak, 200, 1600) * 0.3, 0.1, n)
+    for i, note in enumerate((76, 79, 83)):
+        k = int(0.14 * SR)
+        beep = square(np.full(k, midi_hz(note)), duty=0.3) * env_adsr(k, 0.005, 0.03, 0.5, 0.06)
+        out += at(lowpass(beep, 3000) * 0.22, 0.9 + i * 0.28, n)
+    return out + reverb(out, 1.4) * 0.35
+
+
 def sfx_dec_void_altar() -> np.ndarray:
     n = int(2.6 * SR)
     t = np.arange(n) / SR
@@ -1753,6 +1770,7 @@ EXTRA_SOUNDS = [
     ("decision_open_pirate_toll", sfx_dec_pirate, "sfx", "UI", -6.0, 0.0, 1, 0.5, False),
     ("decision_open_rogue_ai", sfx_dec_rogue_ai, "sfx", "UI", -6.0, 0.0, 1, 0.5, False),
     ("decision_open_ship_graveyard", sfx_dec_graveyard, "sfx", "UI", -6.0, 0.0, 1, 0.5, False),
+    ("decision_open_derelict_ship", sfx_dec_derelict, "sfx", "UI", -6.0, 0.0, 1, 0.5, False),
     ("decision_open_void_altar", sfx_dec_void_altar, "sfx", "UI", -5.0, 0.0, 1, 0.5, False),
     ("decision_choose", sfx_decision_choose, "sfx", "UI", -9.0, 0.0, 1, 0.1, False),
     # Run moments

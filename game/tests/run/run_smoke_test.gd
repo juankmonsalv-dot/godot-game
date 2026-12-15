@@ -13,6 +13,8 @@ var _rewards_seen: int = 0
 
 
 func _initialize() -> void:
+	# The route map waits for a pick: this test is about something else.
+	RunMap.auto_pick = true
 	Engine.time_scale = TIME_SCALE
 	Engine.max_physics_steps_per_frame = 16
 	change_scene_to_file("res://levels/run/run.tscn")

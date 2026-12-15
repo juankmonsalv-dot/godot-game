@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Workshop" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/map/workshop.gd" id="1_ws"]
+
+[resource]
+script = ExtResource("1_ws")
+repair_fraction = 0.5
+extra_uses = 1
+cooldown_multiplier = 0.75
+name_suffix = "+"

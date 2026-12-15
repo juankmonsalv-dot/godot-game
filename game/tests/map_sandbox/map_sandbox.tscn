@@ -1,0 +1,19 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://tests/map_sandbox/map_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Script" path="res://systems/map/run_map.gd" id="2_map"]
+[ext_resource type="Resource" path="res://data/map/map_generator.tres" id="3_gen"]
+[ext_resource type="PackedScene" path="res://ui/menus/map/map_screen.tscn" id="4_screen"]
+[ext_resource type="Script" path="res://systems/visual/neon_glow.gd" id="5_glow"]
+
+[node name="MapSandbox" type="Node"]
+script = ExtResource("1_sandbox")
+
+[node name="Glow" type="WorldEnvironment" parent="."]
+script = ExtResource("5_glow")
+
+[node name="MapScreen" parent="." instance=ExtResource("4_screen")]
+
+[node name="RunMap" type="Node" parent="."]
+script = ExtResource("2_map")
+generator = ExtResource("3_gen")

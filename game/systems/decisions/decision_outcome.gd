@@ -29,3 +29,5 @@ extends Resource
 
 @export_group("Lasting")
 @export var conditions: Array[RunCondition] = []
+## Starts this quest chain on the run map (QuestDirector). Say so in `text`.
+@export var start_quest: QuestData
