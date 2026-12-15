@@ -87,10 +87,10 @@ class PixelShip:
 		sprite.visible = visible and mode != Mode.FREE_HIRES
 		hires.visible = visible and mode == Mode.FREE_HIRES
 		(sprite.material as ShaderMaterial).set_shader_parameter(&"flash", flash)
-		(hires.material as ShaderMaterial).set_shader_parameter(&"flash", flash)
+		hires.modulate = Color.WHITE * (1.0 + flash * 3.0)
 
 
-var _mode: Mode = Mode.DIR32
+var _mode: Mode = Mode.FREE_HIRES
 var _scale: int = 1
 var _rng := RandomNumberGenerator.new()
 var _sub: SubViewport
@@ -100,7 +100,6 @@ var _screen: Node2D
 var _overlay: Node2D
 var _fx: Node2D
 var _nebula: ShaderMaterial
-var _view_material: ShaderMaterial
 var _environment: Environment
 var _hud: Label
 var _inset: Sprite2D
@@ -120,6 +119,7 @@ var _capturing: bool = false
 var _auto_move := Vector2.ZERO
 var _auto_aim: float = NAN
 var _auto_fire: bool = false
+var _srgb_table := PackedByteArray()
 
 
 func _ready() -> void:
@@ -189,7 +189,7 @@ func _build_pixel_world() -> void:
 	_sub = SubViewport.new()
 	_sub.size = LOW_RES
 	_sub.disable_3d = true
-	_sub.use_hdr_2d = true  # same colour space as the main screen (which is HDR for the glow)
+	_sub.use_hdr_2d = false  # plain sRGB picture; only the main screen is HDR (for the glow)
 	_sub.snap_2d_transforms_to_pixel = true
 	_sub.snap_2d_vertices_to_pixel = true
 	_sub.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
@@ -259,9 +259,9 @@ func _build_screen() -> void:
 	view.texture = _sub.get_texture()
 	view.centered = false
 	view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_view_material = ShaderMaterial.new()
-	_view_material.shader = VIEW_SHADER
-	view.material = _view_material
+	var colour_fix := ShaderMaterial.new()
+	colour_fix.shader = VIEW_SHADER
+	view.material = colour_fix
 	_screen.add_child(view)
 	_overlay = Node2D.new()
 	_overlay.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
@@ -351,8 +351,8 @@ func _make_ship(design: Dictionary, size: int, brain: int, frames: Dictionary = 
 	_world.add_child(ship.sprite)
 	ship.hires = Sprite2D.new()
 	ship.hires.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	ship.hires.material = _flash_material()
-	(ship.hires.material as ShaderMaterial).set_shader_parameter(&"full_screen", true)
+	# No custom shader here: on the HDR main screen it would skip the sRGB step and darken the
+	# sprite. The flash is an over-bright modulate instead (HDR allows colours above 1).
 	_overlay.add_child(ship.hires)
 	if brain < 0:  # the player is drawn above the enemies
 		ship.sprite.z_index = 1
@@ -566,14 +566,12 @@ func _update_inset() -> void:
 		# The sprite is turned at full resolution: show it big, turned the same way.
 		_inset.texture = _player.frames[1][0]
 		_inset.region_enabled = false
-		_inset.material = _player.hires.material
 		_inset.rotation = _player.facing + PI * 0.5
 		_inset.scale = Vector2(2, 2) * 2.0
 		return
 	# The other modes: a 4× crop of the 960×540 picture around the player.
 	_inset.texture = _sub.get_texture()
 	_inset.region_enabled = true
-	_inset.material = _view_material
 	var centre: Vector2 = Vector2(LOW_RES) * 0.5 + (_player.position.round() - _camera.position)
 	_inset.region_rect = Rect2(centre - Vector2(42, 42), Vector2(84, 84))
 	_inset.rotation = 0.0
@@ -631,6 +629,9 @@ func _capture_all(directory: String) -> void:
 		_step(0.0)
 		await _frames(3)
 		_grab().save_png("%s/modo-%d.png" % [directory, mode + 1])
+	if OS.get_cmdline_user_args().has("--quick"):  # only the four mode screenshots
+		get_tree().quit()
+		return
 	# Close-up turn in each mode: GIF frames cropped around the player.
 	_show_help = false
 	_show_inset = false
@@ -640,12 +641,12 @@ func _capture_all(directory: String) -> void:
 			_auto_aim = -PI * 0.5 + TAU * frame / 48.0 * 0.5
 			_step(0.0)
 			await _frames(2)
-			var shot := _grab()
+			var shot := _grab(false)
 			var centre: Vector2i = Vector2i(_screen.position) + (LOW_RES / 2) * _scale
-			shot.get_region(Rect2i(centre - Vector2i(110, 110), Vector2i(220, 220))).save_png(
+			_to_srgb(shot.get_region(Rect2i(centre - Vector2i(110, 110), Vector2i(220, 220)))).save_png(
 					"%s/giro-%d-%02d.png" % [directory, mode + 1, frame])
-	# A short fight in 32 directions, saved at the internal resolution.
-	_mode = Mode.DIR32
+	# A short fight in mode 4, saved at the internal resolution.
+	_mode = Mode.FREE_HIRES
 	_show_help = true
 	_auto_fire = true
 	for frame: int in 120:
@@ -655,9 +656,9 @@ func _capture_all(directory: String) -> void:
 		_auto_aim = (target.position - _player.position).angle() if target != null else _player.facing
 		_step(CAPTURE_DT)
 		await _frames(2)
-		var shot := _grab()
+		var shot := _grab(false)
 		shot.resize(shot.get_width() / 2, shot.get_height() / 2, Image.INTERPOLATE_BILINEAR)
-		shot.save_png("%s/partida-%03d.png" % [directory, frame])
+		_to_srgb(shot).save_png("%s/partida-%03d.png" % [directory, frame])
 		if frame == 70:
 			_grab().save_png("%s/partida.png" % directory)
 	get_tree().quit()
@@ -685,8 +686,26 @@ func _save_sheets(directory: String) -> void:
 		sheet.save_png("%s/direcciones-%s.png" % [directory, String(ship.design.name).to_lower()])
 
 
-func _grab() -> Image:
-	return get_viewport().get_texture().get_image()
+## What the screen shows. The main screen is HDR (for the glow), so its pixels are read back in
+## linear colour; `srgb` turns them back into what the monitor shows (slow: crop first).
+func _grab(srgb: bool = true) -> Image:
+	var image: Image = get_viewport().get_texture().get_image()
+	return _to_srgb(image) if srgb else image
+
+
+func _to_srgb(image: Image) -> Image:
+	if _srgb_table.is_empty():
+		_srgb_table.resize(256)
+		for i: int in 256:
+			var c: float = i / 255.0
+			var v: float = c * 12.92 if c < 0.0031308 else 1.055 * pow(c, 1.0 / 2.4) - 0.055
+			_srgb_table[i] = clampi(roundi(v * 255.0), 0, 255)
+	image.convert(Image.FORMAT_RGBA8)
+	var data: PackedByteArray = image.get_data()
+	for i: int in data.size():
+		if i % 4 != 3:
+			data[i] = _srgb_table[data[i]]
+	return Image.create_from_data(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8, data)
 
 
 func _frames(count: int) -> void:

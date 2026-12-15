@@ -3,9 +3,9 @@ extends RefCounted
 ## Each part: "polys" and/or "ellipses", a colour "ramp" (dark -> light), "k" = dome height and
 ## optional "lift" (drawn raised on top, like a canopy). See pixel_baker.gd for the recipe.
 
-const HULL := ["#0e1a3a", "#163c78", "#2266b0", "#3a9ae0", "#7fd4ff", "#e6fbff"]
-const WING := ["#141432", "#232a5a", "#334a8a", "#4c72b8", "#86aee6", "#d6e8ff"]
-const POD := ["#1a1024", "#3a2048", "#5e3070", "#8a4c98", "#c07acc", "#f0c8f4"]
+const HULL := ["#2a5fae", "#3574c4", "#4189d8", "#55a2ea", "#84c6ff", "#d4f0ff"]
+const WING := ["#2e4a8e", "#3a5ca6", "#4870bc", "#5a88d2", "#86aee6", "#d6e8ff"]
+const POD := ["#4a2e6a", "#5e3a80", "#764c98", "#8e62b0", "#c07acc", "#f0c8f4"]
 const GLASS := ["#04202a", "#0a4a5a", "#12808e", "#2ed0d8", "#9cfbff", "#ffffff"]
 const CRIMSON := ["#1c0410", "#4a0a26", "#8a1440", "#d02a5a", "#ff6f8c", "#ffd6de"]
 const AMBER := ["#2a1400", "#6a3800", "#b86a00", "#ffb020", "#ffe27a", "#ffffff"]
@@ -37,6 +37,7 @@ static func player() -> Dictionary:
 		"lights": [{"pos": Vector2(0.13, 0.73), "color": Color("#ffe65c")}, {"pos": Vector2(0.87, 0.73), "color": Color("#ffe65c")}],
 		"engines": [Vector2(0.22, 0.87), Vector2(0.78, 0.87), Vector2(0.5, 0.89)],
 		"rim": Color("#5ff6ff"),
+		"contrast": 0.5,  # Juan: light blue and a slightly darker blue, never near-black
 		"glow": Color(1.0, 0.55, 0.2),
 	}
 

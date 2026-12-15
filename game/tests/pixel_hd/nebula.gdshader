@@ -12,7 +12,8 @@ uniform vec3 hot = vec3(0.7, 0.25, 0.55);
 
 const float BAYER[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
 
-// The colours above are sRGB; the pixel world works in linear colour (see pixel_view.gdshader).
+// The colours above are sRGB. Sprite textures reach the 960×540 picture in linear colour, so the
+// nebula converts its colours the same way to match them (pixel_view.gdshader converts back).
 vec3 srgb_to_linear(vec3 c) {
 	return mix(pow((c + 0.055) / 1.055, vec3(2.4)), c / 12.92, vec3(lessThan(c, vec3(0.04045))));
 }

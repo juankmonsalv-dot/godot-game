@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // Shows the 960×540 pixel world on the HDR main screen (issue #67 test room).
-// Both screens work in linear colour for the glow; this undoes the extra sRGB -> linear step
-// that happens when the SubViewport picture is drawn again, so sprites keep their real colours.
+// Drawn on the HDR screen, the SubViewport picture gets one sRGB -> linear step too many and comes
+// out darker than the same sprite drawn directly (mode 4). This undoes that extra step.
 
 vec3 linear_to_srgb(vec3 c) {
 	vec3 low = c * 12.92;

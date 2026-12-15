@@ -63,6 +63,7 @@ static func bake(design: Dictionary, size: int, facing: float) -> Image:
 	var image := Image.create(canvas, canvas, false, Image.FORMAT_RGBA8)
 	var light := Vector3(-0.55, -0.7, 0.45).normalized()
 	var dither: bool = n >= 32
+	var contrast: float = design.get("contrast", 1.0)  # < 1 squeezes light and shadow together
 	for y: int in canvas:
 		for x: int in canvas:
 			var i: int = y * canvas + x
@@ -73,6 +74,7 @@ static func bake(design: Dictionary, size: int, facing: float) -> Image:
 			var gy: float = (_h(height, canvas, x, y + 1) - _h(height, canvas, x, y - 1)) * 0.5
 			var normal := Vector3(-gx * n * 0.12, -gy * n * 0.12, 1.0).normalized()
 			var lit: float = clampf(normal.dot(light) * 0.85 + height[i] * 0.25, 0.0, 1.2)
+			lit = 0.66 + (lit - 0.6) * contrast
 			var ramp: PackedColorArray = parts[p].ramp
 			var v: float = lit * (ramp.size() - 1)
 			if dither:
