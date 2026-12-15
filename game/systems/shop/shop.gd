@@ -72,7 +72,7 @@ func stock(floor_number_now: int, stage_now: int) -> void:
 	cards.clear()
 	items.clear()
 	if card_pool != null:
-		cards = card_pool.pick_random(config.card_count, rng)
+		cards = card_pool.pick_random(config.card_count, rng, CardPool.progress_for_floor(floor_number_now))
 	if item_pool != null:
 		var owned: Array[StringName] = []
 		if inventory != null:

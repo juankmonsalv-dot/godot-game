@@ -25,7 +25,8 @@ func _ready() -> void:
 	_skip_button.pressed.connect(_on_skip_pressed)
 
 
-func show_reward(pool: CardPool, money: int, minerals: int, rng: RandomNumberGenerator = null) -> void:
+func show_reward(pool: CardPool, money: int, minerals: int, rng: RandomNumberGenerator = null,
+		progress: float = -1.0) -> void:
 	if rng == null:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
@@ -35,7 +36,7 @@ func show_reward(pool: CardPool, money: int, minerals: int, rng: RandomNumberGen
 	_skip_button.text = "Saltar carta (+%d de dinero)" % skip_money_bonus
 	for child: Node in _choices.get_children():
 		child.queue_free()
-	var picked: Array[CardData] = pool.pick_random(choices_count, rng)
+	var picked: Array[CardData] = pool.pick_random(choices_count, rng, progress)
 	var first: CardView = null
 	for card: CardData in picked:
 		var view: CardView = CARD_VIEW_SCENE.instantiate()
