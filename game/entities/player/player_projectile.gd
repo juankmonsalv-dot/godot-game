@@ -16,6 +16,11 @@ const MAX_HITS_PER_FRAME: int = 8
 ## Homing: how far a bullet looks for enemies and how often it looks again.
 const HOMING_RANGE: float = 450.0
 const RETARGET_INTERVAL: float = 0.15
+## Close to the target the bullet may turn harder than its turn rate, so its
+## turning circle never gets wider than the distance left: without this, a
+## fast bullet circles an enemy that is near and to the side instead of
+## hitting it. Turn radius = distance / HOMING_CLOSE_TURN.
+const HOMING_CLOSE_TURN: float = 1.5
 ## Fragments: fan width, life and size relative to the bullet that made them.
 const FRAGMENT_FAN_DEGREES: float = 100.0
 const FRAGMENT_SPEED_RATIO: float = 0.8
@@ -216,9 +221,11 @@ func _steer(delta: float) -> void:
 			_homing_target = _find_target()
 	if _homing_target == null:
 		return
-	var wanted: float = (_homing_target.global_position - global_position).angle()
+	var offset: Vector2 = _homing_target.global_position - global_position
+	var distance: float = maxf(offset.length(), 1.0)
+	var rate: float = maxf(_homing_rate, HOMING_CLOSE_TURN * _velocity.length() / distance)
 	var current: float = _velocity.angle()
-	var turn: float = clampf(angle_difference(current, wanted), -_homing_rate * delta, _homing_rate * delta)
+	var turn: float = clampf(angle_difference(current, offset.angle()), -rate * delta, rate * delta)
 	_velocity = _velocity.rotated(turn)
 	rotation = _velocity.angle()
 
