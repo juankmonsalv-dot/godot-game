@@ -41,7 +41,7 @@ Además, una carta está **activa** mientras dura su efecto (p. ej. los 5 s de F
 | Cinta de munición | `ammo_belt` | 1 | 3 | 3 s | Ataque | Común | +40 % velocidad de ataque, 2,5 s |
 | Munición pesada | `heavy_rounds` | 1 | 1 | — | Ataque | Común | +1 de daño, 8 s |
 | Pulso EMP | `emp_burst` | 1 | 1 | — | Defensa | Común | Empuja lejos las balas enemigas en un radio grande (320 px), a la mitad de velocidad |
-| Repulsor | `repulsor` | 0 | 3 | 6 s | Defensa | Común | Aparta las balas enemigas muy cercanas (130 px) |
+| Repulsor | `repulsor` | 0 | 3 | 6 s | Defensa | Común | Frena las balas enemigas cercanas (200 px) a un 35 % de su velocidad, sin desviarlas |
 | Reparación de campo | `field_repairs` | 1 | 2 | 12 s | Defensa | Poco común | Repara 1 de casco |
 | Parche de casco | `patch_hull` | 2 | 1 | — | Defensa | Poco común | Repara 1 de casco |
 | Lente de enfoque | `focus_lens` | 2 | 2 | 8 s | Ataque | Poco común | +1,5 de daño, 4 s |
@@ -64,7 +64,7 @@ Las 5 de Maniobra a Bobina de riel salen de objetos de solo stats que se quitan 
 
 Idea de diseño: las de varios usos son «herramientas» que se quedan en la mano y ocupan el hueco; las de un uso rotan el mazo más rápido. Una carta de 3 usos baratos compite con robar algo mejor.
 
-**Mazo inicial (8, solo comunes, issue #106):** 2 Fuego rápido, 1 Cinta de munición, 1 Munición pesada, 2 Propulsores, 1 Repulsor, 1 Pulso EMP. El mazo arranca sencillo; las cartas de relleno (Propulsores, Repulsor) se repiten y el Pulso EMP es el salvavidas de un uso de los primeros pisos. Pulso EMP y Repulsor tocan balas enemigas (una regla) aunque son comunes: excepción pedida por Juan, porque solo las apartan un momento.
+**Mazo inicial (8, solo comunes, issue #106):** 2 Fuego rápido, 1 Cinta de munición, 1 Munición pesada, 2 Propulsores, 1 Repulsor, 1 Pulso EMP. El mazo arranca sencillo; las cartas de relleno (Propulsores, Repulsor) se repiten y el Pulso EMP es el salvavidas de un uso de los primeros pisos. Pulso EMP (empuja) y Repulsor (frena) tocan balas enemigas (una regla) aunque son comunes: excepción pedida por Juan, porque solo las apartan o frenan un momento.
 
 ## Recompensa de fin de piso
 - Siempre das dinero y minerales (la cantidad la decide quien integre el piso).

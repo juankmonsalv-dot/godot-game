@@ -53,6 +53,11 @@ func repel(center: Vector2, speed_scale: float) -> void:
 	rotation = away.angle()
 
 
+## Multiplies the bullet's speed by `speed_scale`, keeping its direction.
+func slow(speed_scale: float) -> void:
+	_velocity *= maxf(0.0, speed_scale)
+
+
 ## Removes the bullet without hitting anything.
 func expire() -> void:
 	if not is_active:

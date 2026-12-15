@@ -1,6 +1,6 @@
 extends SceneTree
-## EMP cards (#106): Pulso EMP and Repulsor push enemy bullets near the ship
-## away from it and slow them; bullets outside the radius are untouched.
+## EMP cards (#106): Pulso EMP pushes enemy bullets near the ship away from
+## it; Repulsor only slows them; bullets outside the radius are untouched.
 ## Run: godot --headless --path game -s res://tests/cards/emp_card_test.gd
 
 var _failures: int = 0
@@ -45,6 +45,23 @@ func _run() -> void:
 	_check(emp.uses == 1 and emp.rarity == CardData.Rarity.COMMON, "Pulso EMP: common, one use")
 	var repulsor: CardData = load("res://data/cards/repulsor.tres")
 	_check(repulsor.uses >= 3 and repulsor.cost == 0, "Repulsor: free and reusable")
+	# Repulsor slows a bullet coming at the ship but does not turn it around.
+	pool.fire(Vector2(650.0, 500.0), Vector2.LEFT, 200.0, 1, 5.0, Color.RED)
+	await physics_frame
+	var slowed: EnemyProjectile = null
+	for child: Node in pool.get_children():
+		var p: EnemyProjectile = child as EnemyProjectile
+		if p != null and p.is_active and absf(p.global_position.x - 650.0) < 20.0:
+			slowed = p
+	_check(slowed != null, "third bullet in flight")
+	if slowed != null:
+		repulsor.play(ship, buffs)
+		var x0: float = slowed.global_position.x
+		for i: int in 10:
+			await physics_frame
+		var moved: float = x0 - slowed.global_position.x
+		_check(moved > 0.0, "slowed bullet still flies at the ship")
+		_check(moved < 200.0 * 10.0 / 60.0 * 0.6, "slowed bullet is much slower (%.1f px)" % moved)
 	print("emp_card_test: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
