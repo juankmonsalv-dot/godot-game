@@ -53,6 +53,12 @@ var stage_reveals: int = 0
 var guarantee_service: bool = false
 ## Ruta élite: elite places added to every stage map.
 var extra_elites: int = 0
+## Ecos del abismo: decision places added to every stage map; their events
+## always offer a curse.
+var extra_decisions: int = 0
+## Ojo del vacío (with star_map_unlocked): portals whose signal was not
+## decoded (node.revealed) lead to elite waves.
+var void_eye: bool = false
 
 var map: RunMapData
 var rng := RandomNumberGenerator.new()
@@ -89,6 +95,8 @@ func prepare(floors: Array[WaveData], floor_number: int) -> RunMapData:
 	map = generator.generate(waves, first, rng)
 	if extra_elites > 0:
 		generator.add_nodes(map, MapNode.Type.ELITE, extra_elites, rng)
+	if extra_decisions > 0:
+		_mark_echoes(generator.add_nodes(map, MapNode.Type.DECISION, extra_decisions, rng))
 	map_changed.emit(map)
 	return map
 
@@ -112,6 +120,8 @@ func choose_next(floors: Array[WaveData], floor_number: int) -> MapNode:
 	elif stage_start:
 		node = available[rng.randi_range(0, available.size() - 1)]
 	elif portals != null:
+		if void_eye:
+			apply_void_eye(available)
 		is_choosing = true
 		node = await portals.call(&"choose_portal", available)
 		is_choosing = false
@@ -170,6 +180,8 @@ func visit(node: MapNode) -> void:
 	if node == null:
 		return
 	map.visit(node)
+	if node.echo and node.type == MapNode.Type.DECISION and is_inside_tree():
+		get_tree().call_group(&"decision_director", &"require_curse_option")
 	ensure_service()
 	if node.row == 0 and stage_reveals > 0:
 		_reveal_some(node.next, stage_reveals)
@@ -212,7 +224,47 @@ func add_elites(count: int) -> int:
 		return 0
 	var current: MapNode = map.get_current()
 	var from_row: int = current.row + 2 if current != null else 0
-	return generator.add_nodes(map, MapNode.Type.ELITE, count, rng, from_row)
+	return generator.add_nodes(map, MapNode.Type.ELITE, count, rng, from_row).size()
+
+
+## Ecos del abismo picked mid-run: like add_elites, with decision places.
+func add_decisions(count: int) -> int:
+	if map == null or count <= 0:
+		return 0
+	var current: MapNode = map.get_current()
+	var from_row: int = current.row + 2 if current != null else 0
+	var added: Array[MapNode] = generator.add_nodes(map, MapNode.Type.DECISION, count, rng, from_row)
+	_mark_echoes(added)
+	return added.size()
+
+
+## Ojo del vacío: every place in `nodes` whose signal was not decoded becomes
+## an elite wave (not the boss or a quest step). Returns how many changed.
+func apply_void_eye(nodes: Array[MapNode]) -> int:
+	var changed: int = 0
+	for node: MapNode in nodes:
+		if node.revealed or node.type == MapNode.Type.BOSS or node.quest_tag != &"" \
+				or node.type == MapNode.Type.ELITE:
+			continue
+		node.type = MapNode.Type.ELITE
+		node.echo = false
+		changed += 1
+	return changed
+
+
+## True if the route should place a beacon for `node`: its place is unknown,
+## or the Ojo del vacío needs its signal decoded.
+func needs_beacon(node: MapNode) -> bool:
+	if node == null:
+		return false
+	if not is_revealed(node):
+		return true
+	return void_eye and not node.revealed and node.type != MapNode.Type.BOSS and node.quest_tag == &""
+
+
+func _mark_echoes(nodes: Array[MapNode]) -> void:
+	for node: MapNode in nodes:
+		node.echo = true
 
 
 func _reveal_some(nodes: Array[MapNode], count: int) -> void:

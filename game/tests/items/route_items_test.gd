@@ -1,7 +1,7 @@
 extends SceneTree
 ## Automatic checks for the route and shop items (issue #74): Baliza afinada,
-## Sonda, Diezmo, Ganzúa, Brújula de mercader, Ruta élite and Socio del
-## mercader. Map rules run on many seeds with a RunMap of its own; shop,
+## Sonda, Diezmo, Ganzúa, Brújula de mercader, Ruta élite, Socio del
+## mercader and the cursed Ojo del vacío and Ecos del abismo. Map rules run on many seeds with a RunMap of its own; shop,
 ## treasure and elite loot run inside the real run scene.
 ## Run: godot --headless --path game -s res://tests/items/route_items_test.gd
 ## Exits with code 1 if any check fails.
@@ -10,7 +10,7 @@ const RUN_SCENE: String = "res://levels/run/run.tscn"
 const GENERATOR_PATH: String = "res://data/map/map_generator.tres"
 const ITEMS_DIR: String = "res://data/items/"
 const IDS: Array[String] = ["tuned_beacon", "probe", "tithe", "lockpick", "merchant_compass",
-		"elite_route", "merchant_partner"]
+		"elite_route", "merchant_partner", "void_eye", "abyss_echoes"]
 const SEEDS: int = 200
 
 var _failures: int = 0
@@ -32,6 +32,8 @@ func _start() -> void:
 	_test_probe()
 	_test_compass()
 	_test_elite_route()
+	_test_void_eye()
+	_test_abyss_echoes()
 	await _test_in_run()
 	print("Route items: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
@@ -73,13 +75,19 @@ func _test_catalog() -> void:
 	for id: String in IDS:
 		if not ids.has(StringName(id)) or _route_effect(id) == null:
 			missing.append(id)
-	_check(missing.is_empty(), "the pool has the 7 route items with a RouteEffect (missing %s)" % [missing])
+	_check(missing.is_empty(), "the pool has the 9 route items with a RouteEffect (missing %s)" % [missing])
 	var tiers_ok: bool = true
 	for id: String in ["tuned_beacon", "probe", "tithe", "lockpick"]:
 		tiers_ok = tiers_ok and _item(id).rarity == ItemData.Rarity.FILLER
 	for id: String in ["merchant_compass", "elite_route", "merchant_partner"]:
 		tiers_ok = tiers_ok and _item(id).rarity == ItemData.Rarity.UPGRADE
-	_check(tiers_ok, "four filler items and three upgrades")
+	tiers_ok = tiers_ok and _item("void_eye").rarity == ItemData.Rarity.KEY \
+			and _item("abyss_echoes").rarity == ItemData.Rarity.FILLER
+	_check(tiers_ok, "five filler items, three upgrades and a key item")
+	var cursed_ok: bool = _item("void_eye").is_cursed() and _item("abyss_echoes").is_cursed()
+	for id: String in IDS.slice(0, 7):
+		cursed_ok = cursed_ok and not _item(id).is_cursed()
+	_check(cursed_ok, "only Ojo del vacío and Ecos del abismo are cursed (shown in red)")
 	var icons: bool = true
 	for id: String in IDS:
 		icons = icons and ItemIconDesigns.has_design(StringName(id))
@@ -218,6 +226,56 @@ func _test_elite_route() -> void:
 	map.free()
 
 
+func _test_void_eye() -> void:
+	var map: RunMap = _map(31)
+	_route_effect("void_eye").apply_to_map(map)
+	map.prepare(_floors, 1)
+	_check(map.star_map_unlocked and map.void_eye, "Ojo del vacío: the whole map is visible")
+	map.visit(map.map.get_row(0)[0])
+	var next: Array[MapNode] = map.get_next_nodes()
+	var beacons: int = 0
+	for node: MapNode in next:
+		if map.needs_beacon(node):
+			beacons += 1
+	_check(next.size() > 0 and beacons == next.size(), "signals still appear for every next place (%d)" % beacons)
+	next[0].revealed = true
+	var decoded_type: MapNode.Type = next[0].type
+	var changed: int = map.apply_void_eye(next)
+	var elites_ok: bool = next[0].type == decoded_type
+	for i: int in range(1, next.size()):
+		elites_ok = elites_ok and (next[i].type == MapNode.Type.ELITE or next[i].type == MapNode.Type.BOSS)
+	_check(elites_ok and changed <= next.size() - 1,
+			"undecoded portals lead to elites, decoded ones keep their place (%d changed)" % changed)
+	map.free()
+
+
+func _test_abyss_echoes() -> void:
+	var more: int = 0
+	for s: int in SEEDS:
+		var plain: RunMap = _map(s + 1)
+		var plain_count: int = plain.prepare(_floors, 1).count_type(MapNode.Type.DECISION)
+		var extra: RunMap = _map(s + 1)
+		_route_effect("abyss_echoes").apply_to_map(extra)
+		var data: RunMapData = extra.prepare(_floors, 1)
+		var echoes: int = 0
+		for node: MapNode in data.get_all_nodes():
+			if node.echo and node.type == MapNode.Type.DECISION:
+				echoes += 1
+		if data.count_type(MapNode.Type.DECISION) == plain_count + 1 and echoes == 1:
+			more += 1
+		plain.free()
+		extra.free()
+	_check(more >= SEEDS * 9 / 10, "Ecos del abismo: one more decision per stage, marked as an echo (%d of %d)"
+			% [more, SEEDS])
+	var pool: DecisionPool = load("res://data/decisions/decision_pool.tres") as DecisionPool
+	var rng := RandomNumberGenerator.new()
+	var all_cursed: bool = true
+	for i: int in 50:
+		rng.seed = i + 1
+		all_cursed = all_cursed and DecisionPool.has_curse_option(pool.pick(5, rng, [], true))
+	_check(all_cursed, "an echo decision always has a choice with a curse")
+
+
 func _test_in_run() -> void:
 	var run: Node = (load(RUN_SCENE) as PackedScene).instantiate()
 	root.add_child(run)
@@ -287,5 +345,13 @@ func _test_in_run() -> void:
 	_check(reward != null and reward.bonus_items == base_bonus + 1,
 			"an elite pays %d bonus item(s) instead of %d" % [base_bonus + 1, base_bonus])
 	paused = false
+
+	# Ecos del abismo: visiting an echo decision asks the director for a cursed event.
+	var director: DecisionDirector = run.get_node("DecisionDirector")
+	var echo := MapNode.new(MapNode.Type.DECISION, 1, 0)
+	echo.echo = true
+	map.visit(echo)
+	var event: DecisionEventData = director.choose_event(5, true)
+	_check(DecisionPool.has_curse_option(event), "the run's director picks a cursed decision for an echo place")
 	run.queue_free()
 	await process_frame

@@ -193,3 +193,12 @@ Cambian la ruta (balizas, portales, mapa de la etapa), la tienda y el botín de 
 Los dos malditos del lote (Ojo del vacío, Ecos del abismo) llegan sobre el mecanismo de malditos del issue #73.
 
 Prueba: `godot --headless --path game -s res://tests/items/route_items_test.gd`.
+
+### Malditos de ruta (sobre el mecanismo del issue #73)
+
+| Objeto | Rareza | Premio | Maldición |
+|---|---|---|---|
+| Ojo del vacío (`void_eye`) | Clave | Ves el mapa completo (M) y los portales muestran su lugar. | Los portales cuya señal no descifraste llevan a una Oleada élite. Las señales siguen saliendo en combate; Sonda y Brújula también cuentan como descifradas. |
+| Ecos del abismo (`abyss_echoes`) | Relleno | +1 Decisión por etapa (marcada como eco). | Esa decisión siempre es un evento con una opción de maldición (`DecisionPool.pick(cursed_only)`). |
+
+La maldición se lee antes de recoger el objeto (rojo) y queda en la lista de efectos activos.

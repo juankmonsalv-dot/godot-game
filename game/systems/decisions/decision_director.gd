@@ -64,9 +64,14 @@ var _floor_running: bool = false
 var _time_left: float = -1.0
 var _time_ran_out: bool = false
 var _shown_seconds: int = -1
+## Ecos del abismo: the next decision event must offer a curse.
+var _curse_option_next: bool = false
+
+const GROUP: StringName = &"decision_director"
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	rng.randomize()
 	set_process(false)
 	if inventory != null:
@@ -121,7 +126,18 @@ func choose_event(floor_number: int, always: bool = false) -> DecisionEventData:
 		return forced_event
 	if pool == null or (not always and rng.randf() >= chance):
 		return null
+	if _curse_option_next:
+		_curse_option_next = false
+		var cursed: DecisionEventData = pool.pick(floor_number, rng, seen_ids, true)
+		if cursed != null:
+			return cursed
 	return pool.pick(floor_number, rng, seen_ids)
+
+
+## Ecos del abismo (RunMap calls it through the group): the next decision
+## event is one with a curse among its choices, when one is left.
+func require_curse_option() -> void:
+	_curse_option_next = true
 
 
 ## Pays the choice, rolls its outcome and applies it. Returns the result text
