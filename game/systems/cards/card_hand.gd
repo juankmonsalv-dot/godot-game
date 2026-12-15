@@ -73,6 +73,8 @@ var _target: Node
 ## Seconds left jammed, per slot (0 = works).
 var _jammed_left: PackedFloat32Array = PackedFloat32Array()
 var _uses_left: PackedInt32Array = PackedInt32Array()
+## False between floors: the hand keeps ticking (cooldowns, draws) but energy does not regenerate.
+var _regen_active: bool = false
 var _cooldown_left: PackedFloat32Array = PackedFloat32Array()
 var _cooldown_total: PackedFloat32Array = PackedFloat32Array()
 ## Seconds until the slot draws (0 = not waiting to draw).
@@ -116,6 +118,7 @@ func start_floor() -> void:
 			else minf(starting_energy + bonus_energy_next_floor, max_energy))
 	bonus_energy_next_floor = 0.0
 	set_process(true)
+	_regen_active = true
 	hand_changed.emit(hand)
 	_emit_deck_counts()
 	_refresh_states()
@@ -137,7 +140,8 @@ func end_floor() -> void:
 		if _draw_left[slot] > 0.0:
 			_draw_left[slot] = 0.0
 			_draw_into(slot)
-	set_process(false)
+	# Keep processing: a card played between floors must still finish its cooldown.
+	_regen_active = false
 	_refresh_states()
 
 
@@ -317,7 +321,7 @@ func _process(delta: float) -> void:
 		if entry.time_left <= 0.0:
 			_active_effects.remove_at(i)
 			card_effect_ended.emit(entry.card, entry.play_id)
-	if energy < max_energy and seconds_per_energy > 0.0:
+	if _regen_active and energy < max_energy and seconds_per_energy > 0.0:
 		_set_energy(minf(energy + delta / seconds_per_energy, max_energy))
 	elif changed:
 		_refresh_states()
