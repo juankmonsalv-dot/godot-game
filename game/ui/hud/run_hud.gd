@@ -26,7 +26,7 @@ var _event_panel := EventPanel.new()
 @onready var _game_over: Control = %GameOver
 @onready var _game_over_label: Label = %GameOverLabel
 @onready var _hand_view: CardHandView = %Hand
-@onready var _energy_bar: ProgressBar = %EnergyBar
+@onready var _energy_bar: EnergyCells = %EnergyBar
 @onready var _boss_bar: BossBar = %BossBar
 var _minimap := Minimap.new()
 
@@ -188,8 +188,7 @@ func _on_enemies_changed() -> void:
 
 
 func _on_energy_changed(energy: float, max_energy: float) -> void:
-	_energy_bar.max_value = max_energy
-	_energy_bar.value = energy
+	_energy_bar.set_energy(energy, max_energy)
 
 
 ## Not enough energy: the energy bar blinks red so the player looks at it.
