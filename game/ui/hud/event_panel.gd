@@ -14,6 +14,7 @@ var _tween: Tween
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 16)
+	offset_top += 190.0  # below the minimap
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	custom_minimum_size = Vector2(340.0, 0.0)
 	alignment = BoxContainer.ALIGNMENT_BEGIN

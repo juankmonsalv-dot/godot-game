@@ -48,7 +48,7 @@ script = ExtResource("7_item_strip")
 layout_mode = 2
 modulate = Color(1, 1, 1, 0.6)
 theme_override_font_sizes/font_size = 13
-text = "WASD mover · ratón apuntar · clic izquierdo disparar (mantener = ráfaga) · Q / E / R jugar cartas · Esc pausa"
+text = "WASD · ratón · clic: disparar · Q/E/R: cartas · Esc: pausa"
 
 [node name="Spacer" type="Control" parent="Margin/Layout"]
 layout_mode = 2
@@ -112,18 +112,18 @@ unique_name_in_owner = true
 
 [node name="BannerLabel" type="Label" parent="."]
 unique_name_in_owner = true
-anchors_preset = 8
+anchors_preset = 5
 anchor_left = 0.5
-anchor_top = 0.5
+anchor_top = 0.0
 anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -120.0
-offset_right = 200.0
-offset_bottom = -60.0
+anchor_bottom = 0.0
+offset_left = -300.0
+offset_top = 40.0
+offset_right = 300.0
+offset_bottom = 90.0
 grow_horizontal = 2
-grow_vertical = 2
-theme_override_font_sizes/font_size = 40
+grow_vertical = 1
+theme_override_font_sizes/font_size = 28
 text = "Piso 1"
 horizontal_alignment = 1
 vertical_alignment = 1

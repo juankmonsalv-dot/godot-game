@@ -4,12 +4,15 @@ extends Control
 ## (the fugitive, the merchant, a ship in distress). Hidden while the target is
 ## visible. Put it in a CanvasLayer (the HUD) with a full-screen rect.
 
+## Every indicator joins this group; the minimap draws them as icons.
+const GROUP: StringName = &"poi_indicator"
+
 @export var target: Node2D
 @export var color: Color = Color(1.0, 0.85, 0.2)
 ## Distance from the screen edge.
-@export var margin: float = 36.0
-@export var arrow_size: float = 18.0
-## Short text under the arrow (for example the distance is not shown, a name is).
+@export var margin: float = 22.0
+@export var arrow_size: float = 9.0
+## Kind of target ("Portal", "Señal", "Objeto", ...): the minimap picks its icon from it. Not drawn.
 @export var label: String = ""
 
 var _arrow_position: Vector2 = Vector2.ZERO
@@ -18,6 +21,7 @@ var _is_showing: bool = false
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -54,12 +58,6 @@ func _draw() -> void:
 	var back: Vector2 = _arrow_position - Vector2.from_angle(_arrow_angle) * arrow_size * 0.4
 	var pulse: float = 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.008)
 	var glow: Color = color
-	glow.a = 0.25 * pulse
-	draw_circle(_arrow_position, arrow_size * 1.5, glow)
+	glow.a = 0.12 * pulse
+	draw_circle(_arrow_position, arrow_size * 1.3, glow)
 	draw_colored_polygon(PackedVector2Array([tip, back + side, back - side]), color)
-	if not label.is_empty():
-		var font: Font = get_theme_default_font()
-		var size: int = 14
-		var text_width: float = font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-		var text_position: Vector2 = _arrow_position - Vector2.from_angle(_arrow_angle) * (arrow_size * 2.2) + Vector2(-text_width * 0.5, 5.0)
-		draw_string(font, text_position, label, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
