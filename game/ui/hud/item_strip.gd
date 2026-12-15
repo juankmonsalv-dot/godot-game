@@ -66,6 +66,8 @@ func _draw() -> void:
 			draw_arc(center, ICON_SIZE * (1.4 + t * (2.0 + item.rarity)), 0.0, TAU, 28, ring, 2.0, true)
 		draw_set_transform(center, 0.0, Vector2(scale, scale))
 		ItemFrame.draw_slot(self, Vector2.ZERO, ICON_SIZE * 1.3, item.rarity, 0.0, 1.0, 1.0, false)
+		if item.is_cursed():
+			ItemFrame.draw_curse(self, Vector2.ZERO, ICON_SIZE * 1.3, 0.0)
 		ItemIcon.draw_item(self, item, Vector2.ZERO, ICON_SIZE)
 		draw_set_transform(Vector2.ZERO)
 		if i < _doubled.size() and _doubled[i]:

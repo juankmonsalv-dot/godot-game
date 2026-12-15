@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="5_cond"]
+[ext_resource type="Script" path="res://systems/items/effects/loot_bonus_effect.gd" id="6_loot"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("6_loot")
+money_multiplier = 2.0
+
+[sub_resource type="Resource" id="Curse_1"]
+script = ExtResource("5_cond")
+id = &"tyrant_crown"
+display_name = "Corona del tirano"
+description = "Los enemigos tienen +25 % de vida el resto de la partida."
+is_curse = true
+floors = 0
+enemy_health_multiplier = 1.25
+
+[resource]
+script = ExtResource("1_item")
+id = &"tyrant_crown"
+display_name = "Corona del tirano"
+description = "Ganas el doble de dinero en cada piso."
+rarity = 2
+color = Color(1.0, 0.72, 0.2, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([])
+effects = Array[ExtResource("4_effect")]([SubResource("Effect_1")])
+curses = Array[ExtResource("5_cond")]([SubResource("Curse_1")])
