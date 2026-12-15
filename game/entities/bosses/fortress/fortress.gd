@@ -256,5 +256,6 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, stats.turret_distance, 0.0, TAU, 64, track, 2.0)
 		for turret: FortressTurret in _turrets:
 			if turret.is_active:
-				draw_line(Vector2.ZERO, turret.position, Color(data.color, 0.5), SPOKE_WIDTH)
+				draw_line(Vector2.ZERO, turret.position, Color(data.color, 0.2), SPOKE_WIDTH * 2.0)
+				draw_line(Vector2.ZERO, turret.position, ShipArt.glow(Color(data.color, 0.8), self, 0.65), SPOKE_WIDTH * 0.4)
 	super()

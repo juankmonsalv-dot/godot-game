@@ -16,8 +16,6 @@ signal heal_requested(source: Enemy, center: Vector2, radius: float, amount: int
 
 enum DashState { APPROACH, WINDUP, DASH, RECOVER }
 
-const BLOB_POINTS: int = 10
-const ROUND_POINTS: int = 12
 const MIN_MOVE_SQUARED: float = 0.0001
 const HEAL_FLASH_TIME: float = 0.35
 const BLINK_RECOVER: float = 0.35
@@ -95,8 +93,9 @@ var _heal_timer: float = 0.0
 var _heal_flash: float = 0.0
 var _life_left: float = 0.0
 var _shape: CircleShape2D = CircleShape2D.new()
-var _polygon: PackedVector2Array = PackedVector2Array()
-## Size the polygon was built for (data.radius × affix size).
+## Neon art (shared, cached) for this kind and size of enemy.
+var _art: ShipArt
+## Size the art was built for (data.radius × affix size).
 var _radius: float = 0.0
 var _contact_damage: int = 0
 var _fire_interval: float = 1.0
@@ -145,7 +144,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		data = enemy_data
 		_radius = size
 		_shape.radius = size
-		_build_polygon()
+		_art = ShipArt.get_art(ShipDesigns.for_enemy(data.id, data.look), size)
 	affix = enemy_affix
 	var affix_health: float = 1.0
 	var affix_speed: float = 1.0
@@ -762,51 +761,25 @@ func _draw() -> void:
 	var r: float = _radius
 	_draw_hazards()
 	_draw_warnings(r)
-	var body_color: Color = data.color
+	var alpha: float = 1.0
 	if data.lifetime > 0.0 and _life_left <= MINE_WARN_TIME:
-		body_color.a = 0.35 + 0.65 * absf(sin(_age * 12.0))  # About to vanish.
+		alpha = 0.35 + 0.65 * absf(sin(_age * 12.0))  # About to vanish.
 	if _is_ghost:
-		body_color.a = 0.18
+		alpha = 0.18
 		if _phase_timer <= PHASE_WARN_TIME:
-			body_color.a = 0.2 + 0.6 * absf(sin(_age * 30.0))  # About to turn solid.
-	draw_colored_polygon(_polygon, body_color)
+			alpha = 0.2 + 0.6 * absf(sin(_age * 30.0))  # About to turn solid.
+	_art.draw(self, data.color, alpha, _core_color())
 	if affix != null:
 		_draw_affix(r)
 	match data.look:
 		EnemyData.Look.TURRET:
-			var barrel: float = r * (2.2 if data.aim_line else 1.4)
-			draw_rect(Rect2(Vector2(0.0, -r * 0.18), Vector2(barrel, r * 0.36)), data.color)
-			draw_circle(Vector2.ZERO, r * 0.35, Color.WHITE if _is_charging else data.color.darkened(0.5))
 			if _is_charging:
-				draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, data.projectile_color, 2.0)
-		EnemyData.Look.BOMB:
-			draw_circle(Vector2.ZERO, r * 0.45, data.projectile_color)
-		EnemyData.Look.MINE:
-			var pulse: float = 0.5 + 0.5 * sin(_age * (14.0 if _life_left <= MINE_WARN_TIME else 5.0))
-			draw_circle(Vector2.ZERO, r * 0.4, data.color.lerp(Color.WHITE, pulse))
-		EnemyData.Look.CARRIER:
-			draw_rect(Rect2(Vector2(-r * 0.5, -r * 0.3), Vector2(r, r * 0.6)), data.color.darkened(0.6))
-		EnemyData.Look.MEDIC:
-			draw_circle(Vector2.ZERO, r * 0.25, Color.WHITE)
-		EnemyData.Look.LINKER:
-			draw_circle(Vector2.ZERO, r * 0.35, Color.WHITE if _partner != null else data.color.darkened(0.5))
-		EnemyData.Look.PHASER:
-			var outline: PackedVector2Array = _polygon.duplicate()
-			outline.append(_polygon[0])
-			draw_polyline(outline, Color(data.color, 0.9), 2.0)
+				draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(data.projectile_color, self), 2.0)
 		EnemyData.Look.BULWARK:
 			var guard: float = deg_to_rad(data.guard_degrees)
 			var shield_color: Color = Color.WHITE if _guard_flash > 0.0 else Color(0.5, 0.9, 1.0, 0.9)
-			draw_arc(Vector2.ZERO, r * 1.4, -guard, guard, 16, shield_color, 4.0 if _guard_flash > 0.0 else 3.0)
-		EnemyData.Look.POD:
-			var hot: bool = _spawn_timer <= SPAWN_WARN_TIME
-			var tube: Color = data.projectile_color if hot else data.color.darkened(0.5)
-			draw_rect(Rect2(Vector2(-r * 0.6, -r * 0.6), Vector2(r * 1.4, r * 0.4)), tube)
-			draw_rect(Rect2(Vector2(-r * 0.6, r * 0.2), Vector2(r * 1.4, r * 0.4)), tube)
-		EnemyData.Look.MISSILE:
-			draw_circle(Vector2(-r * 0.9, 0.0), r * 0.35, Color(1.0, 0.9, 0.5))  # Exhaust.
+			draw_arc(Vector2.ZERO, r * 1.4, -guard, guard, 16, ShipArt.glow(shield_color, self, 0.75), 4.0 if _guard_flash > 0.0 else 3.0)
 		EnemyData.Look.MAGNET:
-			draw_circle(Vector2.ZERO, r * 0.55, Color(0.05, 0.02, 0.1))
 			var spin: float = _age * 3.0
 			draw_arc(Vector2.ZERO, r * 1.6, spin, spin + PI * 0.6, 12, Color(data.color, 0.6), 2.0)
 			draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(data.color, 0.6), 2.0)
@@ -818,12 +791,30 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)
 
 
-## Variant marks: a bright outline, plus sparks (Overcharged) or a hot core
-## that pulses faster as it speeds up (Kamikaze).
+## Colour of the glowing cores: it shows the state (charging, hot, linked).
+## Transparent = the enemy's own colour.
+func _core_color() -> Color:
+	match data.look:
+		EnemyData.Look.TURRET:
+			return Color.WHITE if _is_charging else Color.TRANSPARENT
+		EnemyData.Look.BOMB:
+			return data.projectile_color
+		EnemyData.Look.MINE:
+			var pulse: float = 0.5 + 0.5 * sin(_age * (14.0 if _life_left <= MINE_WARN_TIME else 5.0))
+			return data.color.lerp(Color.WHITE, pulse)
+		EnemyData.Look.MEDIC:
+			return Color.WHITE
+		EnemyData.Look.LINKER:
+			return Color.WHITE if _partner != null else data.color.darkened(0.5)
+		EnemyData.Look.POD:
+			return data.projectile_color if _spawn_timer <= SPAWN_WARN_TIME else data.color.darkened(0.4)
+	return Color.TRANSPARENT
+
+
+## Variant marks: the outline in the variant's colour, plus sparks
+## (Overcharged) or a hot core that pulses faster as it speeds up (Kamikaze).
 func _draw_affix(r: float) -> void:
-	var outline: PackedVector2Array = _polygon.duplicate()
-	outline.append(_polygon[0])
-	draw_polyline(outline, affix.aura_color, 2.0)
+	_art.draw_outline(self, affix.aura_color, 1.0, 0.8)
 	if affix.kamikaze:
 		var pulse: float = 0.5 + 0.5 * sin(_age * (8.0 + 16.0 * minf(_kamikaze_time / affix.kamikaze_ramp_time, 1.0)))
 		draw_circle(Vector2.ZERO, r * 0.4, affix.aura_color.lerp(Color.WHITE, pulse))
@@ -874,59 +865,6 @@ func _draw_warnings(r: float) -> void:
 	if _heal_flash > 0.0:
 		var heal_color := Color(0.4, 1.0, 0.6, 0.6 * _heal_flash / HEAL_FLASH_TIME)
 		draw_arc(Vector2.ZERO, data.heal_radius, 0.0, TAU, 48, heal_color, 3.0)
-
-
-func _build_polygon() -> void:
-	# Placeholder art sized to the radius, facing right (forward).
-	var r: float = _radius
-	_polygon = PackedVector2Array()
-	match data.look:
-		EnemyData.Look.DIAMOND:
-			_polygon = PackedVector2Array([Vector2(r, 0), Vector2(0, r), Vector2(-r, 0), Vector2(0, -r)])
-		EnemyData.Look.BLOB:
-			for i: int in BLOB_POINTS:
-				var angle: float = TAU * float(i) / float(BLOB_POINTS)
-				_polygon.append(Vector2(cos(angle) * r * 1.2, sin(angle) * r * 0.8))
-		EnemyData.Look.TURRET:
-			_polygon = _regular(6, r)
-		EnemyData.Look.RAM:
-			_polygon = PackedVector2Array([Vector2(r * 1.2, 0), Vector2(-r, r), Vector2(-r * 0.35, 0), Vector2(-r, -r)])
-		EnemyData.Look.BOMB:
-			_polygon = _regular(ROUND_POINTS, r)
-		EnemyData.Look.MINE:
-			for i: int in 16:
-				_polygon.append(Vector2.from_angle(TAU * float(i) / 16.0) * (r if i % 2 == 0 else r * 0.55))
-		EnemyData.Look.CARRIER:
-			_polygon = _regular(8, r)
-		EnemyData.Look.MEDIC:
-			var a: float = r * 0.35
-			_polygon = PackedVector2Array([
-				Vector2(a, -r), Vector2(a, -a), Vector2(r, -a), Vector2(r, a), Vector2(a, a), Vector2(a, r),
-				Vector2(-a, r), Vector2(-a, a), Vector2(-r, a), Vector2(-r, -a), Vector2(-a, -a), Vector2(-a, -r),
-			])
-		EnemyData.Look.LINKER:
-			_polygon = _regular(5, r)
-		EnemyData.Look.PHASER:
-			_polygon = PackedVector2Array([Vector2(r * 1.2, 0), Vector2(0, r * 0.7), Vector2(-r * 1.2, 0), Vector2(0, -r * 0.7)])
-		EnemyData.Look.BULWARK:
-			_polygon = PackedVector2Array([Vector2(r * 0.7, -r), Vector2(r * 0.7, r), Vector2(-r, r * 0.6), Vector2(-r, -r * 0.6)])
-		EnemyData.Look.POD:
-			_polygon = PackedVector2Array([Vector2(r, -r), Vector2(r, r), Vector2(-r, r), Vector2(-r, -r)])
-		EnemyData.Look.MISSILE:
-			_polygon = PackedVector2Array([Vector2(r * 1.4, 0), Vector2(-r, r * 0.45), Vector2(-r, -r * 0.45)])
-		EnemyData.Look.TRACER:
-			_polygon = PackedVector2Array([Vector2(r * 1.3, 0), Vector2(-r, r * 0.8), Vector2(-r * 0.4, 0), Vector2(-r, -r * 0.8)])
-		EnemyData.Look.MAGNET:
-			_polygon = _regular(ROUND_POINTS, r)
-		_:
-			_polygon = PackedVector2Array([Vector2(r, 0), Vector2(-r * 0.8, r * 0.8), Vector2(-r * 0.8, -r * 0.8)])
-
-
-func _regular(sides: int, r: float) -> PackedVector2Array:
-	var points := PackedVector2Array()
-	for i: int in sides:
-		points.append(Vector2.from_angle(TAU * float(i) / float(sides)) * r)
-	return points
 
 
 func _on_contact(other: Node2D) -> void:
