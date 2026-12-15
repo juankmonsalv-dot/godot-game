@@ -1429,6 +1429,21 @@ def sfx_card_heat_flare() -> np.ndarray:
     return mix(card_whoosh(), hiss, pop, beep)
 
 
+def sfx_card_emp_burst() -> np.ndarray:
+    n = int(0.8 * SR)
+    thump = at(zap(180, 50, 0.25, sine) * 0.6, 0.05, n)
+    crackle = highpass(noise(n), 3000) * env_adsr(n, 0.01, 0.05, 0.3, 0.5) * 0.25
+    sweep = at(zap(2400, 300, 0.45, triangle, curve=0.4) * 0.3, 0.08, n)
+    return mix(card_whoosh(), thump, crackle, sweep)
+
+
+def sfx_card_repulsor() -> np.ndarray:
+    n = int(0.5 * SR)
+    puff = at(zap(900, 250, 0.18, triangle, curve=0.5) * 0.35, 0.04, n)
+    hiss = highpass(noise(n), 2500) * env_adsr(n, 0.01, 0.05, 0.2, 0.25) * 0.15
+    return mix(card_whoosh(0.2), puff, hiss)
+
+
 def sfx_card_ready() -> np.ndarray:
     # A card's cooldown ended: short soft double blip.
     total = int(0.18 * SR)
@@ -1834,6 +1849,8 @@ EXTRA_SOUNDS = [
     ("card_play_emergency_shield", sfx_card_emergency_shield, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_power_surge", sfx_card_power_surge, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_heat_flare", sfx_card_heat_flare, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_emp_burst", sfx_card_emp_burst, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_repulsor", sfx_card_repulsor, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_ready", sfx_card_ready, "sfx", "UI", -12.0, 0.05, 3, 0.05, False),
     ("card_jam", sfx_card_jam, "sfx", "SFX", -9.0, 0.0, 1, 0.2, False),
     # Items by rarity (1 relleno, 2 mejora, 3 clave, 4 legendario)
