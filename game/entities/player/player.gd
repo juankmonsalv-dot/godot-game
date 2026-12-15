@@ -36,13 +36,13 @@ const ACTION_SHOOT: StringName = &"shoot"
 		max_hp = maxi(1, value)
 		hp = mini(hp, max_hp)
 		hp_changed.emit(hp, max_hp)
-@export var move_speed: float = 320.0
-@export var acceleration: float = 2400.0
+@export var move_speed: float = 260.0
+@export var acceleration: float = 1700.0
 @export var damage: float = 1.0
 ## Shots per second while the shoot button is held.
 @export var attack_speed: float = 4.0
-@export var projectile_speed: float = 900.0
-@export var projectile_lifetime: float = 1.2
+@export var projectile_speed: float = 780.0
+@export var projectile_lifetime: float = 1.4
 ## Bullet size multiplier: scales the drawing and the hit radius (Bala gruesa).
 @export var projectile_size: float = 1.0
 ## Seconds without taking damage after a hit.
