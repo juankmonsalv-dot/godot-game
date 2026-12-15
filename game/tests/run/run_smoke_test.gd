@@ -65,7 +65,9 @@ func _process(_delta: float) -> bool:
 		if spawner.is_running:
 			return _fail("next wave started before an item was taken")
 		# Fly into the first item: the real pickup has to notice the ship.
-		player.global_position = item_offer.get_pickups()[0].global_position
+		# Fly out and back in: a pickup under the ship is not taken by itself.
+		var spot: Vector2 = item_offer.get_pickups()[0].global_position
+		player.global_position = spot + Vector2(0.0, 300.0) if player.global_position == spot else spot
 	if game_state.get(&"floor_number") == TARGET_FLOOR and not player.is_dead:
 		player.invulnerability_time = 0.0
 		player.take_damage(player.hp)
