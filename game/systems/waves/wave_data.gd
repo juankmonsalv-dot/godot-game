@@ -12,11 +12,11 @@ extends Resource
 @export_range(0.1, 10.0) var enemy_health_multiplier: float = 1.0
 @export_range(0.1, 5.0) var enemy_speed_multiplier: float = 1.0
 @export_range(0.1, 10.0) var enemy_damage_multiplier: float = 1.0
-## Only with DifficultyToggles.projectile_scaling on: enemy bullets fly this much
-## faster and shooters fire this much more often. Bosses keep their own numbers.
+## Only when DifficultyModifiers.use_floor_curve is on: enemy bullets fly this
+## much faster and shooters fire this much more often. Bosses keep their own numbers.
 @export_range(0.1, 5.0) var enemy_projectile_speed_multiplier: float = 1.0
 @export_range(0.1, 5.0) var enemy_fire_rate_multiplier: float = 1.0
-## Only with DifficultyToggles.predictive_aim on: chance that each shooter aims
+## Only when DifficultyModifiers.use_floor_curve is on: chance that each shooter aims
 ## where the ship is going instead of where it is (0 = never, 1 = all of them).
 @export_range(0.0, 1.0) var enemy_predictive_chance: float = 0.0
 @export var spawns: Array[WaveSpawn] = []

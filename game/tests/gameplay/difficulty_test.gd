@@ -1,8 +1,8 @@
 extends SceneTree
-## Automatic checks for the difficulty experiments of issue #63: with the
-## switches off enemies are as before; with them on the floor's fire rate and
-## predictive chance reach the enemies, predictive shooters aim ahead of a
-## moving ship, and the floor data grows from floor 1 to 20.
+## Automatic checks for the difficulty modifiers of issue #63: neutral
+## modifiers leave enemies as before; the floor curve or the direct values
+## reach the enemies (fire rate, predictive aim, health), predictive shooters
+## aim ahead of a moving ship, and the floor data grows from floor 1 to 20.
 ## Run: godot --headless --path game -s res://tests/gameplay/difficulty_test.gd
 ## Exits with code 1 if any check fails.
 
@@ -18,15 +18,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var saved_aim: bool = DifficultyToggles.predictive_aim
-	var saved_scaling: bool = DifficultyToggles.projectile_scaling
 	_test_intercept_time()
 	_test_floor_data()
 	await _test_switches_off()
 	await _test_switches_on()
+	await _test_direct_values()
 	await _test_predictive_aims_ahead()
-	DifficultyToggles.predictive_aim = saved_aim
-	DifficultyToggles.projectile_scaling = saved_scaling
+	DifficultyModifiers.reset()
 	print("Difficulty: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -91,8 +89,7 @@ func _test_floor_data() -> void:
 
 
 func _test_switches_off() -> void:
-	DifficultyToggles.predictive_aim = false
-	DifficultyToggles.projectile_scaling = false
+	DifficultyModifiers.reset()
 	var world: Node2D = _new_world()
 	var spawner: WaveSpawner = _new_spawner(world)
 	spawner.start_wave(_wave(1.0, 2.0, 2.0), _new_target(world))
@@ -100,35 +97,52 @@ func _test_switches_off() -> void:
 	var enemies: Array[Enemy] = spawner.get_active_enemies()
 	_check(not enemies.is_empty(), "the test wave spawns turrets")
 	for enemy: Enemy in enemies:
-		_check(not enemy.is_predictive(), "switch off: turret aims at the ship, not ahead")
-		_check(is_equal_approx(enemy.get_fire_interval(), TURRET.fire_interval), "switch off: fire interval unchanged")
+		_check(not enemy.is_predictive(), "neutral modifiers: turret aims at the ship, not ahead")
+		_check(is_equal_approx(enemy.get_fire_interval(), TURRET.fire_interval), "neutral modifiers: fire interval unchanged (floor curve ignored)")
 	spawner.stop_wave()
 	world.free()
 
 
 func _test_switches_on() -> void:
-	DifficultyToggles.predictive_aim = true
-	DifficultyToggles.projectile_scaling = true
+	DifficultyModifiers.reset()
+	DifficultyModifiers.use_floor_curve = true
 	var world: Node2D = _new_world()
 	var spawner: WaveSpawner = _new_spawner(world)
 	spawner.start_wave(_wave(1.0, 2.0, 1.5), _new_target(world))
 	await physics_frame
 	var enemies: Array[Enemy] = spawner.get_active_enemies()
 	for enemy: Enemy in enemies:
-		_check(enemy.is_predictive(), "switch on, chance 1: turret aims ahead")
-		_check(is_equal_approx(enemy.get_fire_interval(), TURRET.fire_interval / 2.0), "switch on: fire rate x2 halves the interval")
+		_check(enemy.is_predictive(), "floor curve, chance 1: turret aims ahead")
+		_check(is_equal_approx(enemy.get_fire_interval(), TURRET.fire_interval / 2.0), "floor curve: fire rate x2 halves the interval")
 	spawner.stop_wave()
 	spawner.start_wave(_wave(0.0, 1.0, 1.0), _new_target(world))
 	await physics_frame
 	for enemy: Enemy in spawner.get_active_enemies():
-		_check(not enemy.is_predictive(), "switch on, chance 0: turret aims at the ship")
+		_check(not enemy.is_predictive(), "floor curve, chance 0: turret aims at the ship")
+	spawner.stop_wave()
+	world.free()
+
+
+func _test_direct_values() -> void:
+	DifficultyModifiers.reset()
+	DifficultyModifiers.predictive_chance = 1.0
+	DifficultyModifiers.fire_rate = 4.0
+	DifficultyModifiers.enemy_health = 2.0
+	var world: Node2D = _new_world()
+	var spawner: WaveSpawner = _new_spawner(world)
+	spawner.start_wave(_wave(0.0, 1.0, 1.0), _new_target(world))
+	await physics_frame
+	for enemy: Enemy in spawner.get_active_enemies():
+		_check(enemy.is_predictive(), "direct value: chance 1 makes every turret predictive")
+		_check(is_equal_approx(enemy.get_fire_interval(), TURRET.fire_interval / 4.0), "direct value: fire rate x4")
+		_check(enemy.max_health == TURRET.max_health * 2, "direct value: health x2 (%d)" % enemy.max_health)
 	spawner.stop_wave()
 	world.free()
 
 
 func _test_predictive_aims_ahead() -> void:
-	DifficultyToggles.predictive_aim = true
-	DifficultyToggles.projectile_scaling = false
+	DifficultyModifiers.reset()
+	DifficultyModifiers.predictive_chance = 1.0
 	var world: Node2D = _new_world()
 	var spawner: WaveSpawner = _new_spawner(world)
 	var target: CharacterBody2D = _new_target(world)
