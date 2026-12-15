@@ -9,6 +9,11 @@ extends Node2D
 ##                         returns the place the ship flew into.
 ## RunMap calls choose_portal; the run calls the beacon pair. Children live in
 ## world coordinates and follow the arena when it moves.
+## Portals open on the arena's edges: west, north and east (a place to the
+## left of the current one goes west, straight on north, to the right east).
+## Beacons appear anywhere in the arena (Juan, 2026-12-15).
+
+enum Edge { WEST, NORTH, EAST }
 
 signal beacon_captured(node: MapNode)
 signal portal_entered(node: MapNode)
@@ -25,10 +30,10 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 ## Seconds after the wave starts before the signals appear.
 @export_range(0.0, 30.0) var beacon_delay: float = 4.0
 @export_range(1.0, 15.0) var capture_time: float = 3.0
+## Distance from the arena edge to the portals.
+@export var portal_inset: float = 140.0
 ## Beacons keep at least this far from the ship and from each other.
 @export var beacon_spacing: float = 420.0
-## Distance from the ship where the portals open.
-@export var portal_distance: float = 340.0
 
 var rng := RandomNumberGenerator.new()
 var beacons: Array[RouteBeacon] = []
@@ -85,15 +90,11 @@ func choose_portal(nodes: Array[MapNode]) -> MapNode:
 	clear_portals()
 	if nodes.is_empty():
 		return null
-	var origin: Vector2 = player.global_position if player != null else global_position
-	var bounds: Rect2 = arena.get_bounds().grow(-120.0) if arena != null else Rect2(origin - Vector2(2000, 2000), Vector2(4000, 4000))
-	# Fan above the ship (or below when too close to the top wall).
-	var up: float = -PI * 0.5 if origin.y - bounds.position.y > portal_distance + 40.0 else PI * 0.5
-	var spread: float = deg_to_rad(42.0)
+	var sides: Array[Edge] = get_sides(nodes)
+	var counts: Dictionary = {}
 	for i: int in nodes.size():
-		var offset: float = (float(i) - float(nodes.size() - 1) * 0.5) * spread
-		var point: Vector2 = origin + Vector2.from_angle(up + offset) * portal_distance
-		point = point.clamp(bounds.position, bounds.end)
+		var point: Vector2 = get_edge_point(sides[i], portal_inset, counts.get(sides[i], 0), 220.0)
+		counts[sides[i]] = counts.get(sides[i], 0) + 1
 		var portal: RoutePortal = PORTAL_SCRIPT.new() as RoutePortal
 		portal.node = nodes[i]
 		portal.target = player
@@ -215,3 +216,47 @@ func _clear_indicators() -> void:
 		if is_instance_valid(indicator):
 			indicator.queue_free()
 	_indicators.clear()
+
+
+## Edge of each node's portal: by its column against the current place
+## (left = west, same = north, right = east). When two would share an edge
+## (a whole row offered, debug jumps) they go west, north, east by column.
+func get_sides(nodes: Array[MapNode]) -> Array[Edge]:
+	var sides: Array[Edge] = []
+	var current: MapNode = run_map.map.get_current() if run_map != null and run_map.map != null else null
+	var used: Dictionary = {}
+	for node: MapNode in nodes:
+		var side: Edge = Edge.NORTH
+		if current != null and current.row == node.row - 1:
+			side = (clampi(node.column - current.column, -1, 1) + 1) as Edge
+		if used.has(side):
+			sides.clear()
+			break
+		used[side] = true
+		sides.append(side)
+	if sides.size() == nodes.size():
+		return sides
+	sides.clear()
+	var order: Array[Edge] = [Edge.WEST, Edge.NORTH, Edge.EAST]
+	if nodes.size() == 1:
+		order = [Edge.NORTH]
+	elif nodes.size() == 2:
+		order = [Edge.WEST, Edge.EAST]
+	for i: int in nodes.size():
+		sides.append(order[i % order.size()])
+	return sides
+
+
+## A point `inset` px inside the arena edge `side`, at its middle; `slot`
+## shifts extra points on the same edge by `gap`; `sideways` moves along it.
+func get_edge_point(side: Edge, inset: float, slot: int = 0, gap: float = 220.0,
+		sideways: float = 0.0) -> Vector2:
+	var bounds: Rect2 = arena.get_bounds() if arena != null else Rect2(-1200, -1200, 2400, 2400)
+	var center: Vector2 = bounds.get_center()
+	var along: float = sideways + gap * float((slot + 1) / 2) * (1.0 if slot % 2 == 1 else -1.0)
+	match side:
+		Edge.WEST:
+			return Vector2(bounds.position.x + inset, center.y + along)
+		Edge.EAST:
+			return Vector2(bounds.end.x - inset, center.y + along)
+	return Vector2(center.x + along, bounds.position.y + inset)

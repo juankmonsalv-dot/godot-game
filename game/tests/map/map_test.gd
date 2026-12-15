@@ -195,6 +195,15 @@ func _test_run_flow() -> void:
 			shown += 1
 	_check(shown == 1, "only the captured place shows what it is (%d shown)" % shown)
 	_check(not paused, "the game runs while the portals are open")
+	var bounds: Rect2 = (run.get_node("Arena") as Arena).get_bounds()
+	var on_edges: bool = true
+	for portal: RoutePortal in route.portals:
+		var p: Vector2 = portal.global_position
+		var near_west: bool = absf(p.x - bounds.position.x - route.portal_inset) < 1.0
+		var near_east: bool = absf(bounds.end.x - p.x - route.portal_inset) < 1.0
+		var near_north: bool = absf(p.y - bounds.position.y - route.portal_inset) < 1.0
+		on_edges = on_edges and (near_west or near_east or near_north)
+	_check(on_edges, "portals open on the west, north or east edge")
 	var portal_position: Vector2 = route.portals[0].global_position
 	var first_target: MapNode = route.portals[0].node
 	first_target.type = MapNode.Type.DECISION

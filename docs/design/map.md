@@ -3,7 +3,7 @@
 Cada etapa tiene un mapa de ruta **oculto** (nodos por piso que convergen en el jefe). El jugador no lo ve: elige su camino en la arena.
 
 - **Balizas**: unos segundos después de empezar una oleada aparece una baliza por cada lugar al que se puede saltar desde este piso. Si la nave se queda dentro de su anillo 3 s (sin dejar de pelear), la señal se descifra y ese lugar queda revelado. Fuera del anillo el progreso baja poco a poco. Al terminar la oleada, las balizas que no capturaste se pierden.
-- **Portales**: al terminar el piso (después de la recompensa y el objeto, o al cerrar una decisión, la tienda o el taller) se abre un portal por cada lugar siguiente, en abanico delante de la nave. Los revelados muestran su icono y nombre; los demás dicen "Desconocido". Se vuela dentro de uno para ir. El portal del jefe siempre se conoce.
+- **Portales**: al terminar el piso (después de la recompensa y el objeto, o al cerrar una decisión, la tienda o el taller) se abre un portal por cada lugar siguiente en el **borde de la arena**: oeste (camino a la izquierda), norte (recto) y este (a la derecha). Una flecha en el borde de la pantalla indica dónde está cada uno. Los revelados muestran su icono y nombre; los demás dicen "Desconocido". Se vuela dentro de uno para ir. El portal del jefe siempre se conoce.
 - El primer piso de cada etapa se elige solo (todos son oleadas).
 - **Mapa estelar** (objeto de rareza 4, también premio de la cadena de misiones): revela todos los lugares y con **M** se ve el mapa completo de la etapa (pausa; M o Esc cierra).
 - Las misiones pueden marcar un portal (anillo blanco y texto de la misión).
