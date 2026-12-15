@@ -6,7 +6,7 @@ extends ItemEffectNode
 ## list is cleared every floor and each enemy node is connected only once.
 
 ## Tracked enemy -> scrap pieces it drops.
-var _tracked: Dictionary[Enemy, int] = {}
+var _tracked: Dictionary = {}
 
 
 func _setup() -> void:
