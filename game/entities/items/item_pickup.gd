@@ -42,7 +42,8 @@ var _warp_done: bool = false
 
 @onready var _name_label: Label = $NameLabel
 @onready var _description_label: Label = $DescriptionLabel
-@onready var _curse_label: Label = $CurseLabel
+## Built in code when the scene has none (the merchant's ShopPickup).
+@onready var _curse_label: Label = _get_curse_label()
 
 
 func _ready() -> void:
@@ -83,6 +84,22 @@ func _process(delta: float) -> void:
 		NeonFx.shake(0.25)
 		NeonFx.ring(global_position, item.get_rarity_color(), 150.0)
 	queue_redraw()
+
+
+func _get_curse_label() -> Label:
+	var label: Label = get_node_or_null(^"CurseLabel") as Label
+	if label != null:
+		return label
+	label = Label.new()
+	label.name = &"CurseLabel"
+	label.visible = false
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override(&"font_size", 13)
+	label.position = Vector2(-115.0, _description_label.position.y + _description_label.size.y)
+	label.size = Vector2(230.0, 50.0)
+	add_child(label)
+	return label
 
 
 ## The curse line goes right under the description, however many lines it has.
