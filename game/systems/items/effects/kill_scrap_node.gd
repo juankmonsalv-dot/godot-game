@@ -6,7 +6,6 @@ extends ItemEffectNode
 ## list is cleared every floor and each enemy node is connected only once.
 
 ## Tracked enemy -> scrap pieces it drops.
-## Enemy -> scrap pieces. Untyped: typed dictionaries need Godot 4.4 and the project targets 4.3.
 var _tracked: Dictionary = {}
 
 

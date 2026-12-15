@@ -167,7 +167,8 @@ func _test_pirate_signal() -> void:
 	var node: PirateSignalNode = _node_of(run, PirateSignalNode) as PirateSignalNode
 	var data: PirateSignalEffect = node.effect as PirateSignalEffect
 	_check(is_equal_approx(data.chance, 0.2), "Señal pirata: 20 % of floors")
-	# Chance per floor, measured.
+	# Chance per floor, measured (fixed seed: the same count every run).
+	node._rng.seed = 5
 	var hits: int = 0
 	for i: int in 1000:
 		node._on_wave_started(null)
@@ -176,6 +177,9 @@ func _test_pirate_signal() -> void:
 	# Killed in time: scrap, no money lost.
 	state.call(&"add_loot", 100, 0)
 	spawner.start_wave(_wave(ORBITER, 1), run.player)
+	# The floor's own roll may have scheduled a pirate: cancel it, so the long
+	# _process() calls below never bring a second one in.
+	node._arrive_in = -1.0
 	node.spawn_now()
 	var pirate: Enemy = node.pirate
 	_check(pirate != null and pirate.data == data.enemy and spawner.alive_count == 2, "the pirate joins the floor")
