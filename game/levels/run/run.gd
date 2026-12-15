@@ -367,14 +367,14 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 	var money: int = roundi((float(10 + 5 * floor_number) * multiplier * _inventory.money_multiplier
 			+ float(extra_money)) * event_money_factor)
 	var minerals: int = roundi(float(2 + floor_number) * multiplier * _inventory.minerals_multiplier) + extra_minerals
-	_reward_screen.show_reward(reward_pool, money, minerals, _rng)
+	_reward_screen.show_reward(reward_pool, money, minerals, _rng, CardPool.progress_for_floor(floor_number))
 
 
 ## Event reward: random cards from the reward pool, straight into the deck.
 func _grant_bonus_cards(count: int) -> void:
 	if reward_pool == null or count <= 0:
 		return
-	for card: CardData in reward_pool.pick_random(count, _rng):
+	for card: CardData in reward_pool.pick_random(count, _rng, CardPool.progress_for_floor(GameState.floor_number)):
 		_card_hand.add_card_to_collection(card)
 
 

@@ -66,7 +66,7 @@ Idea de diseño: las de varios usos son «herramientas» que se quedan en la man
 
 ## Recompensa de fin de piso
 - Siempre das dinero y minerales (la cantidad la decide quien integre el piso).
-- Eliges 1 de 3 cartas distintas del grupo de recompensas, con peso por rareza: común 6, poco común 3, rara 1.
+- Eliges 1 de 3 cartas distintas del grupo de recompensas, con peso por rareza que depende del progreso de la run (`CardPool.PROGRESS_ANCHORS`): sin raras hasta ~piso 5, después suben hasta ~20 % por carta en el piso 20 (pico de poder ~75 % de la run); máximo 1 rara por oferta. Tienda y bonus de eventos usan la misma curva; las cartas de decisiones siguen con peso plano.
   En 3000 pruebas, la rara salió en el 15 % de las pantallas.
 - O saltas la carta y recibes +15 de dinero.
 
