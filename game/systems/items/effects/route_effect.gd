@@ -14,6 +14,12 @@ extends ItemEffect
 @export var guarantee_service: bool = false
 ## Elite places added to every stage map (the current one too).
 @export_range(0, 3) var extra_elites: int = 0
+## Decision places added to every stage map; their events always offer a
+## curse (Ecos del abismo).
+@export_range(0, 3) var extra_decisions: int = 0
+## The whole map is visible, but portals whose signal was not decoded lead
+## to elites (Ojo del vacío).
+@export var void_eye: bool = false
 
 @export_group("Shop and loot")
 ## Every shop price is multiplied by this (1.1 = 10 % dearer).
@@ -51,3 +57,9 @@ func apply_to_map(map: RunMap) -> void:
 	if extra_elites > 0:
 		map.extra_elites += extra_elites
 		map.add_elites(extra_elites)
+	if extra_decisions > 0:
+		map.extra_decisions += extra_decisions
+		map.add_decisions(extra_decisions)
+	if void_eye:
+		map.void_eye = true
+		map.star_map_unlocked = true

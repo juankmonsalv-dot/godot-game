@@ -590,6 +590,28 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.line([-0.6, 0.0, -0.95, -0.55, -0.75, -0.9])
 			s.star(0.3, 0.0, 0.42, 0.18)
 			s.detail([-0.2, 0.45, 0.75, 0.45])
+		&"void_eye":
+			# An eye of the void: almond lids, a dark iris with a star map inside.
+			var upper: Array = []
+			var lower: Array = []
+			for i: int in 13:
+				var t: float = lerpf(-1.0, 1.0, i / 12.0)
+				upper.append_array([t * 0.95, -0.55 * (1.0 - t * t)])
+				lower.append_array([-t * 0.95, 0.55 * (1.0 - t * t)])
+			upper.append_array(lower)
+			s.solid(upper)
+			s.ring(0.0, 0.0, 0.42, 20)
+			s.dot(0.0, 0.0, 0.16)
+			s.detail([-0.22, -0.18, 0.05, 0.12, 0.24, -0.1]).dot(-0.22, -0.18, 0.04).dot(0.24, -0.1, 0.04)
+			s.detail([-0.5, -0.75, -0.4, -0.58]).detail([0.0, -0.85, 0.0, -0.65]).detail([0.5, -0.75, 0.4, -0.58])
+		&"abyss_echoes":
+			# A dark tuning fork ringing out echoes from the abyss.
+			s.solid([-0.42, -0.85, -0.22, -0.85, -0.22, 0.05, 0.22, 0.05, 0.22, -0.85, 0.42, -0.85,
+					0.42, 0.2, 0.1, 0.42, -0.1, 0.42, -0.42, 0.2])
+			s.rect(0.0, 0.7, 0.16, 0.55)
+			s.arc(0.0, -0.4, 0.62, -150.0, -30.0).arc(0.0, -0.4, 0.82, -145.0, -35.0)
+			s.detail_arc(0.0, -0.4, 1.0, -140.0, -40.0)
+			s.dot(0.0, 0.98, 0.08)
 		&"recycler":
 			for i: int in 3:
 				var start: float = -80.0 + 120.0 * i

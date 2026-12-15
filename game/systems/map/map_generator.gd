@@ -136,24 +136,25 @@ func _assign_types(map: RunMapData, rng: RandomNumberGenerator) -> void:
 
 ## Turns up to `count` more plain waves (then events) into `type`, from row
 ## `from_row` on, following the type rules. Visited nodes, quest steps and
-## the boss never change. Returns how many changed (items: Ruta élite).
+## the boss never change. Returns the changed nodes (items: Ruta élite,
+## Ecos del abismo).
 func add_nodes(map: RunMapData, type: MapNode.Type, count: int, rng: RandomNumberGenerator,
-		from_row: int = 0) -> int:
+		from_row: int = 0) -> Array[MapNode]:
 	var last_walked: int = map.get_row_count() - 2
-	var changed: int = 0
+	var changed: Array[MapNode] = []
 	for replaced: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.EVENT]:
 		var candidates: Array[MapNode] = []
 		for node: MapNode in map.get_all_nodes():
 			if node.type == replaced and node.row > 0 and node.row >= from_row and node.row <= last_walked \
 					and not node.visited and node.quest_tag == &"":
 				candidates.append(node)
-		while changed < count and not candidates.is_empty():
+		while changed.size() < count and not candidates.is_empty():
 			var node: MapNode = candidates.pop_at(rng.randi_range(0, candidates.size() - 1))
 			if not _allowed(node, type, last_walked):
 				continue
 			node.type = type
-			changed += 1
-		if changed >= count:
+			changed.append(node)
+		if changed.size() >= count:
 			break
 	return changed
 

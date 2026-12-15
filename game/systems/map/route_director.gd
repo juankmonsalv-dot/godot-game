@@ -67,7 +67,7 @@ func start_beacons(nodes: Array[MapNode]) -> void:
 	stop_beacons()
 	_pending.clear()
 	for node: MapNode in nodes:
-		if run_map == null or not run_map.is_revealed(node):
+		if run_map == null or run_map.needs_beacon(node):
 			_pending.append(node)
 	if _pending.is_empty():
 		return
@@ -112,7 +112,9 @@ func choose_portal(nodes: Array[MapNode]) -> MapNode:
 			if portal.revealed:
 				known += 1
 		var hint: String = "Salta por un portal" if nodes.size() == 1 else "Elige un portal y salta"
-		if known < nodes.size() and nodes.size() > 1:
+		if run_map != null and run_map.void_eye:
+			hint += "\nOjo del vacío: los portales sin descifrar llevan a élites"
+		elif known < nodes.size() and nodes.size() > 1:
 			hint += "\nCaptura señales en combate para saber a dónde llevan"
 		hud.call(&"show_banner", hint)
 	var chosen: MapNode = await portal_entered
