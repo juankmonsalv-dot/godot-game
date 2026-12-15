@@ -301,6 +301,11 @@ func _test_pickup_choice() -> void:
 	_check(chosen.is_empty(), "a fresh item cannot be grabbed by accident")
 	await create_timer(ItemPickup.ARM_DELAY + 0.1).timeout
 	await _frames(2)
+	_check(chosen.is_empty(), "a ship already on top of an item does not take it by itself")
+	player.global_position = pickups[1].global_position + Vector2(0.0, 300.0)
+	await _frames(3)
+	player.global_position = pickups[1].global_position
+	await _frames(3)
 	_check(chosen.size() == 1 and chosen[0] == LEAD_STORM, "flying into an item takes it")
 	await _frames(1)
 	_check(offer.get_pickups().is_empty() and not offer.is_open, "the other item vanishes")

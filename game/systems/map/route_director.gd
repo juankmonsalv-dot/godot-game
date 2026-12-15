@@ -9,8 +9,10 @@ extends Node2D
 ##                         returns the place the ship flew into.
 ## RunMap calls choose_portal; the run calls the beacon pair. Children live in
 ## world coordinates and follow the arena when it moves.
-## Portals open on the arena's edges: west, north and east (a place to the
-## left of the current one goes west, straight on north, to the right east).
+## Portals open ON the arena's walls, like doors to another map: west, north
+## and east (a place to the left of the current one goes west, straight on
+## north, to the right east). A portal never pulls the ship in: it must leave
+## the gate once after it opens (RoutePortal.is_clear).
 ## Beacons appear anywhere in the arena (Juan, 2026-12-15).
 
 enum Edge { WEST, NORTH, EAST }
@@ -30,8 +32,8 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 ## Seconds after the wave starts before the signals appear.
 @export_range(0.0, 30.0) var beacon_delay: float = 4.0
 @export_range(1.0, 15.0) var capture_time: float = 3.0
-## Distance from the arena edge to the portals.
-@export var portal_inset: float = 140.0
+## Distance from the arena edge to the portals (0 = set into the wall).
+@export var portal_inset: float = 0.0
 ## Beacons keep at least this far from the ship and from each other.
 @export var beacon_spacing: float = 420.0
 
@@ -93,12 +95,13 @@ func choose_portal(nodes: Array[MapNode]) -> MapNode:
 	var sides: Array[Edge] = get_sides(nodes)
 	var counts: Dictionary = {}
 	for i: int in nodes.size():
-		var point: Vector2 = get_edge_point(sides[i], portal_inset, counts.get(sides[i], 0), 220.0)
+		var point: Vector2 = get_edge_point(sides[i], portal_inset, counts.get(sides[i], 0), 260.0)
 		counts[sides[i]] = counts.get(sides[i], 0) + 1
 		var portal: RoutePortal = PORTAL_SCRIPT.new() as RoutePortal
 		portal.node = nodes[i]
 		portal.target = player
 		portal.revealed = run_map != null and run_map.is_revealed(nodes[i])
+		portal.inward = get_inward(sides[i])
 		portal.global_position = point
 		portal.name = "Portal%d" % i
 		add_child(portal)
@@ -247,6 +250,16 @@ func get_sides(nodes: Array[MapNode]) -> Array[Edge]:
 	for i: int in nodes.size():
 		sides.append(order[i % order.size()])
 	return sides
+
+
+## Direction from the wall `side` into the arena.
+static func get_inward(side: Edge) -> Vector2:
+	match side:
+		Edge.WEST:
+			return Vector2.RIGHT
+		Edge.EAST:
+			return Vector2.LEFT
+	return Vector2.DOWN
 
 
 ## A point `inset` px inside the arena edge `side`, at its middle; `slot`

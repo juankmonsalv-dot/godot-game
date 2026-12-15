@@ -21,6 +21,7 @@ const ICON_SIZE: float = 24.0
 const BOB_HEIGHT: float = 5.0
 const BOB_SPEED: float = 3.0
 ## Seconds before it can be taken, so it is never grabbed by accident on spawn.
+## A ship already on top of it when it appears must fly out and back in.
 const ARM_DELAY: float = 0.4
 ## Seconds the appear animation lasts, per rarity (1-4).
 const APPEAR_TIME: Array[float] = [0.35, 0.55, 0.85, 1.4]
@@ -66,17 +67,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if item == null:
 		return
-	var was_armed: bool = _time >= ARM_DELAY
 	_time += delta
 	if _leave != Leave.NONE:
 		_leave_time += delta
 		_update_leaving()
 		queue_redraw()
 		return
-	if not was_armed and _time >= ARM_DELAY:
-		# The ship may already be on top of it: entering again is not needed.
-		for body: Node2D in get_overlapping_bodies():
-			_on_body_entered(body)
 	var appear: float = get_appear_progress()
 	_set_labels_alpha(clampf(appear * 1.6 - 0.6, 0.0, 1.0))
 	if item.rarity >= ItemData.Rarity.LEGENDARY and not _warp_done and appear >= 0.5:
