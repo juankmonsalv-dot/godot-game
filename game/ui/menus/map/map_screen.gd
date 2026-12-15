@@ -9,7 +9,8 @@ extends CanvasLayer
 signal node_chosen(node: MapNode)
 
 const LEGEND_TYPES: Array[MapNode.Type] = [MapNode.Type.COMBAT, MapNode.Type.ELITE,
-		MapNode.Type.EVENT, MapNode.Type.DECISION, MapNode.Type.SHOP, MapNode.Type.BOSS]
+		MapNode.Type.EVENT, MapNode.Type.DECISION, MapNode.Type.SHOP, MapNode.Type.WORKSHOP, MapNode.Type.TREASURE,
+		MapNode.Type.BOSS]
 
 ## Hull shown in the header (optional; set by the run).
 @export var player: Player
@@ -178,6 +179,7 @@ func _build_legend(palette: NeonPalette) -> Control:
 	panel.offset_left = -260.0
 	panel.offset_right = -30.0
 	panel.offset_top = 120.0
+	panel.offset_bottom = 470.0
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override(&"separation", 6)
 	panel.add_child(_padded(list))
