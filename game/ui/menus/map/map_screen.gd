@@ -44,9 +44,13 @@ func open(map: RunMapData, available: Array[MapNode]) -> void:
 	NeonUi.pop_in(_info_panel)
 
 
-## Shows the map without picking (debug, sandbox).
+## Shows the map without picking (star map during a run). M or Esc closes it.
 func preview(map: RunMapData, available: Array[MapNode]) -> void:
 	open(map, available)
+	_view.interactive = false
+	_view.focused = null
+	_info_name.text = "Carta estelar"
+	_info_text.text = "Ves toda la etapa. Los nodos que laten son los portales del próximo piso.\nM o Esc para cerrar."
 
 
 func close() -> void:

@@ -8,7 +8,8 @@ extends Node2D
 signal entered(portal: RoutePortal)
 
 const UNKNOWN_COLOR := Color(0.6, 0.65, 0.85)
-const QUEST_COLOR := Color(1.0, 0.8, 0.3)
+## Quest mark: a white ring and caption on top of the place's own color.
+const QUEST_COLOR := Color(1.0, 1.0, 1.0)
 ## Seconds after opening before it can be entered (no accidental jumps).
 const ARM_DELAY: float = 0.8
 
@@ -45,7 +46,7 @@ func refresh() -> void:
 	if node != null and node.quest_tag != &"" and node.quest_text != "":
 		text = "%s\n%s" % [text, node.quest_text]
 	_label.text = text
-	_label.modulate = _color()
+	_label.modulate = QUEST_COLOR if node != null and node.quest_tag != &"" else _color()
 
 
 func get_color() -> Color:
@@ -64,8 +65,6 @@ func _process(delta: float) -> void:
 
 
 func _color() -> Color:
-	if node != null and node.quest_tag != &"":
-		return QUEST_COLOR
 	if revealed and node != null:
 		return MapView.TYPE_COLORS.get(node.type, UNKNOWN_COLOR)
 	return UNKNOWN_COLOR
@@ -85,12 +84,16 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, r, 0.0, TAU, 56, palette.glow(color), 3.0 if is_armed else 1.5, true)
 	if node != null and node.quest_tag != &"":
 		var pulse: float = 0.5 + 0.5 * sin(_time * 4.0)
-		draw_arc(Vector2.ZERO, r + 10.0 + 4.0 * pulse, 0.0, TAU, 56, Color(QUEST_COLOR, 0.6), 2.0, true)
+		var ring: float = r + 10.0 + 4.0 * pulse
+		draw_arc(Vector2.ZERO, ring, 0.0, TAU, 56, Color(QUEST_COLOR, 0.7), 2.0, true)
+		for i: int in 4:
+			var d: Vector2 = Vector2.from_angle(_time * 0.8 + TAU * float(i) / 4.0)
+			draw_line(d * (ring + 3.0), d * (ring + 12.0), QUEST_COLOR, 2.0, true)
 	if revealed and node != null:
 		MapView.draw_icon(self, node.type, Vector2.ZERO, r * 0.4, palette.glow(color))
 	else:
 		var font: Font = ThemeDB.fallback_font
-		var size: int = int(r * 0.9)
+		var size: int = maxi(8, int(r * 0.9))
 		var width: float = font.get_string_size("?", HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x
 		draw_string(font, Vector2(-width * 0.5, font.get_ascent(size) * 0.38), "?",
 				HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, palette.glow(color))

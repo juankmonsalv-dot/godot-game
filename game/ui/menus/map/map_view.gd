@@ -290,7 +290,7 @@ static func draw_icon(canvas: CanvasItem, type: MapNode.Type, c: Vector2, s: flo
 
 static func _draw_glyph(canvas: CanvasItem, text: String, c: Vector2, s: float, color: Color) -> void:
 	var font: Font = ThemeDB.fallback_font
-	var font_size: int = int(s * 2.0)
+	var font_size: int = maxi(8, int(s * 2.0))
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 	var ascent: float = font.get_ascent(font_size)
 	canvas.draw_string(font, c + Vector2(-width * 0.5, ascent * 0.38), text, HORIZONTAL_ALIGNMENT_LEFT,

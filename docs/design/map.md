@@ -1,6 +1,12 @@
-# Mapa de ruta
+# Ruta: balizas y portales
 
-En vez de jugar los pisos uno tras otro, cada etapa tiene un mapa de ruta. Antes de cada piso el jugador elige a qué nodo vuela, entre los que están conectados con el último que visitó. Todos los caminos terminan en el jefe de la etapa.
+Cada etapa tiene un mapa de ruta **oculto** (nodos por piso que convergen en el jefe). El jugador no lo ve: elige su camino en la arena.
+
+- **Balizas**: unos segundos después de empezar una oleada aparece una baliza por cada lugar al que se puede saltar desde este piso. Si la nave se queda dentro de su anillo 3 s (sin dejar de pelear), la señal se descifra y ese lugar queda revelado. Fuera del anillo el progreso baja poco a poco. Al terminar la oleada, las balizas que no capturaste se pierden.
+- **Portales**: al terminar el piso (después de la recompensa y el objeto, o al cerrar una decisión, la tienda o el taller) se abre un portal por cada lugar siguiente, en abanico delante de la nave. Los revelados muestran su icono y nombre; los demás dicen "Desconocido". Se vuela dentro de uno para ir. El portal del jefe siempre se conoce.
+- El primer piso de cada etapa se elige solo (todos son oleadas).
+- **Carta estelar** (objeto de rareza 4, también premio de la cadena de misiones): revela todos los lugares y con **M** se ve el mapa completo de la etapa (pausa; M o Esc cierra).
+- Las misiones pueden marcar un portal (anillo blanco y texto de la misión).
 
 ## Etapas y filas
 
@@ -17,7 +23,9 @@ En vez de jugar los pisos uno tras otro, cada etapa tiene un mapa de ruta. Antes
 | Oleada élite | La oleada del piso con ×1,5 vida, ×1,25 daño y +40 % de variantes (Sobrecargado, Titán, Kamikaze). | Botín ×1,5 y un objeto extra de rareza "mejora" o más en la oferta |
 | Evento | La oleada con un evento de piso al azar (peligro, objetivo o exploración). Nunca el mercader. | La del evento si sale bien, más la normal |
 | Decisión | Un evento de decisión (texto con opciones), sin combate. | Lo que diga la opción elegida. Sin carta ni objeto. |
-| Mercader | El evento del mercader: compras objetos con dinero y sales por la puerta. Sin combate. | Lo que compres. Sin carta ni objeto. |
+| Mercader | Pantalla de tienda (ver `docs/design/shop.md` si existe). Sin combate. | Lo que compres. Sin carta ni objeto. |
+| Taller | Reparar el casco o mejorar una carta. Sin combate. | La mejora elegida |
+| Tesoro | Un objeto gratis de rareza "mejora" o más. Sin combate. | El objeto |
 | Jefe | El piso del jefe, como antes. | Botín ×2 y objeto raro |
 
 Si un nodo no se puede cumplir (no quedan eventos de decisión sin ver, o ningún evento encaja en ese piso), se juega como oleada normal y el mapa lo muestra así.
@@ -29,19 +37,17 @@ Ya no hay eventos de piso ni de decisión al azar: salen de los nodos. Las condi
 Están en `game/data/map/map_generator.tres` (se cambian sin tocar código):
 
 - Cuadrícula de 5 columnas; 4 recorridos de abajo arriba que avanzan una columna a la izquierda, recta o a la derecha sin cruzarse. Los nodos que tocan forman el mapa.
-- Pesos por tipo (filas 2 en adelante): oleada 45 %, evento 22 %, decisión 15 %, élite 10 %, mercader 8 %.
+- Pesos por tipo (filas 2 en adelante): oleada 40 %, evento 20 %, decisión 13 %, élite 10 %, mercader 7 %, taller 6 %, tesoro 4 %.
 - Élites y mercaderes desde la fila 3. Nunca una élite justo antes del jefe.
-- Élite, mercader y decisión no se repiten seguidos en un camino.
+- Élite, mercader, decisión, taller y tesoro no se repiten seguidos en un camino. Taller y tesoro, desde la fila 3.
 - Los nodos a los que se llega desde el mismo nodo intentan ser de tipos distintos, para que cada bifurcación sea una elección real.
-- Cada mapa tiene al menos 1 mercader y 1 élite.
+- Cada mapa tiene al menos 1 mercader, 1 élite y 1 taller (el taller, preferiblemente en la fila antes del jefe).
 
-## Pantalla
+## Pantalla del mapa (solo con la Carta estelar)
 
-- Se abre al empezar la partida y después de recoger el objeto de cada piso (o al salir del mercader o cerrar una decisión). El juego queda en pausa.
-- De abajo (primer piso) a arriba (jefe). El camino recorrido se ve encendido; los nodos que puedes elegir laten; los que quedaron atrás se apagan.
-- Ratón: pasar por encima muestra qué es el nodo a la derecha; clic para ir. Teclado: ←/→ (o A/D) para cambiar y Enter para ir.
-- Arriba a la derecha: dinero y casco. Leyenda con los 6 tipos.
+- De abajo (primer piso) a arriba (jefe). El camino recorrido se ve encendido; los nodos del próximo piso laten; los que quedaron atrás se apagan.
+- Pasar el ratón por un nodo muestra qué es. Arriba a la derecha: dinero y casco. Leyenda con todos los tipos.
 
 ## Cifras sin jugar
 
-Multiplicadores de élite, su botín y los pesos de tipos son una primera propuesta.
+Multiplicadores de élite, su botín, los pesos de tipos y los tiempos de las balizas (aparecen a los 4 s, 3 s para capturar) son una primera propuesta.

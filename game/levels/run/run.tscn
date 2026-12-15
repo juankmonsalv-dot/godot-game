@@ -47,6 +47,7 @@
 [ext_resource type="Script" path="res://systems/visual/neon_glow.gd" id="27_glow"]
 [ext_resource type="Script" path="res://systems/visual/space_background.gd" id="28_background"]
 [ext_resource type="Script" path="res://systems/map/run_map.gd" id="29_map"]
+[ext_resource type="Script" path="res://systems/map/route_director.gd" id="38_route"]
 [ext_resource type="Resource" path="res://data/map/map_generator.tres" id="30_map_generator"]
 [ext_resource type="PackedScene" path="res://ui/menus/map/map_screen.tscn" id="31_map_screen"]
 [ext_resource type="Resource" path="res://data/events/merchant.tres" id="32_shop_event"]
@@ -149,10 +150,18 @@ hud = NodePath("../RunHud")
 [node name="MapScreen" parent="." node_paths=PackedStringArray("player") instance=ExtResource("31_map_screen")]
 player = NodePath("../Player")
 
-[node name="RunMap" type="Node" parent="." node_paths=PackedStringArray("screen")]
+[node name="RouteDirector" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "hud", "run_map")]
+script = ExtResource("38_route")
+player = NodePath("../Player")
+arena = NodePath("../Arena")
+hud = NodePath("../RunHud")
+run_map = NodePath("../RunMap")
+
+[node name="RunMap" type="Node" parent="." node_paths=PackedStringArray("screen", "portals")]
 script = ExtResource("29_map")
 generator = ExtResource("30_map_generator")
 screen = NodePath("../MapScreen")
+portals = NodePath("../RouteDirector")
 
 [node name="ShopScreen" parent="." instance=ExtResource("40_shop_screen")]
 

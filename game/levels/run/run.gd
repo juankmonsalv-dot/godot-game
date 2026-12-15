@@ -12,9 +12,12 @@ extends Node2D
 ## Items can change events: more of them, more money, money when one fails.
 ## Some floors open with a decision event (DecisionDirector): a text with
 ## choices whose consequences change the run and the next floors.
-## Route map (RunMap): before every floor the player picks the next node of the
-## stage's map: wave, elite wave, event, decision, shop, and the boss at the
-## end. Decision and shop nodes have no wave (no card reward or item offer).
+## Route (RunMap + RouteDirector): each stage has a hidden map. During a wave,
+## signals (beacons) of the next places appear; capturing one reveals it. At the
+## end of the floor a portal opens per next place ("?" when unknown) and the
+## ship flies into one. The star map item shows everything (M).
+## Places: wave, elite wave, event, decision, shop, and the boss at the end of
+## the stage. Decision and shop nodes have no wave (no card reward or item offer).
 ## Workshop nodes (repair the hull or upgrade a card) and treasure nodes (a
 ## free item to fly into) have no wave either.
 ## Without a RunMap node the run plays the old way (floor after floor, random
@@ -84,6 +87,7 @@ var _workshop_screen: WorkshopScreen
 @onready var _decisions: DecisionDirector = $DecisionDirector
 @onready var _condition_list: ConditionList = $ConditionList
 @onready var _map: RunMap = get_node_or_null(^"RunMap") as RunMap
+@onready var _route: RouteDirector = get_node_or_null(^"RouteDirector") as RouteDirector
 
 
 func _ready() -> void:
@@ -215,6 +219,9 @@ func _start_floor() -> void:
 	if type != MapNode.Type.SHOP:
 		_card_hand.start_floor()
 	_events.start_floor(wave, event)
+	if _route != null and _map != null and type != MapNode.Type.SHOP and not RunMap.auto_pick:
+		# Signals of the next places: capture them during the wave to see the portals.
+		_route.start_beacons(_map.get_next_nodes())
 
 
 ## The event of an event node: any event that fits the floor except the shop's.
@@ -317,6 +324,8 @@ func _on_wave_started(_wave: WaveData) -> void:
 func _on_wave_cleared(_wave: WaveData) -> void:
 	if _is_game_over:
 		return
+	if _route != null:
+		_route.stop_beacons()
 	if _node != null and _node.type == MapNode.Type.SHOP:
 		_events.end_floor()
 		_floor_event = null
