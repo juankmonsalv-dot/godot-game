@@ -207,7 +207,9 @@ func _test_run_flow() -> void:
 	var portal_position: Vector2 = route.portals[0].global_position
 	var first_target: MapNode = route.portals[0].node
 	first_target.type = MapNode.Type.DECISION
-	player.global_position = portal_position
+	_check(route.portals[0].inward.dot(bounds.get_center() - portal_position) > 0.0, "the gate faces into the arena")
+	await process_frame # the gate sees the ship outside it first
+	player.global_position = portal_position + route.portals[0].inward * 30.0
 	var decisions: DecisionScreen = run.get_node("DecisionScreen")
 	await _wait_for(func() -> bool: return decisions.is_open, 4.0)
 	_check(map.map.get_current() == first_target, "flying into a portal goes to its place")
@@ -292,7 +294,9 @@ func _finish_wave(run: Node) -> void:
 		if reward.visible:
 			reward.get_node("%Choices").get_child(0).emit_signal(&"pressed")
 		if offer.is_open and not offer.get_pickups().is_empty():
-			player.global_position = offer.get_pickups()[0].global_position
+			# Fly out and back in: a pickup under the ship is not taken by itself.
+			var spot: Vector2 = offer.get_pickups()[0].global_position
+			player.global_position = spot + Vector2(0.0, 300.0) if player.global_position == spot else spot
 		var route: RouteDirector = run.get_node("RouteDirector")
 		if route.is_choosing and not route.portals.is_empty():
 			break
