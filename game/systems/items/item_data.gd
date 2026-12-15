@@ -3,7 +3,7 @@ extends Resource
 ## One passive item. It lasts the whole run once picked up.
 ## Balance numbers live in the .tres files of game/data/items/.
 
-## Rarity tiers 1-4 (docs/design/item_rarity.md). FILLER = small stat bump,
+## Rarity tiers 1-4 (docs/design/item_rarity.md). FILLER = small help,
 ## UPGRADE = clear effect, KEY = changes a part of the game, LEGENDARY =
 ## defines the build. Lower tiers have bigger pools and show up more often.
 enum Rarity { FILLER, UPGRADE, KEY, LEGENDARY }

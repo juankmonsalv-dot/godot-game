@@ -1,6 +1,6 @@
 extends SceneTree
 ## Automatic checks for the defense and card-synergy items (ItemEffect):
-## energy shield, last spark, nanobots, phase, extra battery, echo, recycler.
+## energy shield, last spark, nanobots, extra battery, echo, recycler.
 ## Floor and kill events are emitted by hand on a real WaveSpawner.
 ## Run: godot --headless --path game -s res://tests/items/defense_items_test.gd
 ## Exits with code 1 if any check fails.
@@ -10,7 +10,6 @@ const CHASER: EnemyData = preload("res://data/enemies/chaser.tres")
 const ENERGY_SHIELD: ItemData = preload("res://data/items/energy_shield.tres")
 const LAST_SPARK: ItemData = preload("res://data/items/last_spark.tres")
 const NANOBOTS: ItemData = preload("res://data/items/nanobots.tres")
-const PHASE_DRIVE: ItemData = preload("res://data/items/phase_drive.tres")
 const EXTRA_BATTERY: ItemData = preload("res://data/items/extra_battery.tres")
 const ECHO: ItemData = preload("res://data/items/echo.tres")
 const RECYCLER: ItemData = preload("res://data/items/recycler.tres")
@@ -36,7 +35,6 @@ func _run() -> void:
 	_test_last_spark()
 	_test_shield_before_spark()
 	_test_nanobots()
-	_test_phase()
 	_test_extra_battery()
 	_test_echo()
 	_test_recycler()
@@ -158,14 +156,6 @@ func _test_nanobots() -> void:
 	s.player.heal(99)
 	s.spawner.wave_cleared.emit(null)
 	_check(s.player.hp == s.player.max_hp, "never above max HP")
-	_teardown(s)
-
-
-func _test_phase() -> void:
-	var s: Setup = _setup()
-	s.player.invulnerability_time = 0.5
-	s.inventory.add_item(PHASE_DRIVE)
-	_check(is_equal_approx(s.player.invulnerability_time, 1.0), "invulnerability after a hit: 0.5 s -> 1 s")
 	_teardown(s)
 
 

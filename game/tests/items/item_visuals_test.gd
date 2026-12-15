@@ -7,7 +7,7 @@ extends SceneTree
 
 const ITEMS_DIR: String = "res://data/items/"
 const PICKUP_SCENE: PackedScene = preload("res://entities/items/item_pickup.tscn")
-const HAIR_TRIGGER: ItemData = preload("res://data/items/hair_trigger.tres")
+const SWARM_BAIT: ItemData = preload("res://data/items/swarm_bait.tres")
 const SPLIT_PRISM: ItemData = preload("res://data/items/split_prism.tres")
 const TWIN_BARREL: ItemData = preload("res://data/items/twin_barrel.tres")
 
@@ -58,7 +58,7 @@ func _test_every_item_has_icon() -> void:
 	for item: ItemData in items:
 		if not ItemIconDesigns.has_design(ItemIcon.design_of(item)):
 			missing.append(String(item.id))
-	_check(items.size() >= 82, "the catalog has the 82 items (%d)" % items.size())
+	_check(items.size() >= 67, "the catalog has the 67 items (%d)" % items.size())
 	_check(missing.is_empty(), "every item has its own icon design %s" % [missing])
 
 
@@ -104,7 +104,7 @@ func _test_offer_dismisses_others() -> void:
 	root.add_child(world)
 	var offer := ItemOffer.new()
 	world.add_child(offer)
-	var items: Array[ItemData] = [HAIR_TRIGGER, TWIN_BARREL]
+	var items: Array[ItemData] = [SWARM_BAIT, TWIN_BARREL]
 	offer.offer(items, Vector2.ZERO)
 	var pickups: Array[ItemPickup] = offer.get_pickups()
 	await create_timer(ItemPickup.ARM_DELAY + 0.05).timeout
@@ -120,7 +120,7 @@ func _test_strip() -> void:
 	var strip := ItemStrip.new()
 	strip.custom_minimum_size = Vector2(ItemStrip.SLOT * 4.0, 0.0)
 	root.add_child(strip)
-	var items: Array[ItemData] = [HAIR_TRIGGER, TWIN_BARREL, SPLIT_PRISM]
+	var items: Array[ItemData] = [SWARM_BAIT, TWIN_BARREL, SPLIT_PRISM]
 	strip.set_items(items)
 	_check(is_equal_approx(strip.custom_minimum_size.y, ItemStrip.SLOT), "3 items fit in one row of 4")
 	items.append_array(_load_items().slice(0, 3))

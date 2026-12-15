@@ -11,7 +11,7 @@ const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_proj
 const CHASER: EnemyData = preload("res://data/enemies/chaser.tres")
 const ITEM_POOL: ItemPool = preload("res://data/items/item_pool.tres")
 const SPLIT_PRISM: ItemData = preload("res://data/items/split_prism.tres")
-const HAIR_TRIGGER: ItemData = preload("res://data/items/hair_trigger.tres")
+const LEAD_STORM: ItemData = preload("res://data/items/lead_storm.tres")
 
 var _failures: int = 0
 
@@ -153,8 +153,8 @@ func _test_inventory() -> void:
 	inventory.player = player
 	world.add_child(inventory)
 	var base_speed: float = player.attack_speed
-	inventory.add_item(HAIR_TRIGGER)
-	_check(is_equal_approx(player.attack_speed, base_speed * 1.25), "Gatillo fino: attack speed %.2f -> %.2f" % [base_speed, player.attack_speed])
+	inventory.add_item(LEAD_STORM)
+	_check(is_equal_approx(player.attack_speed, base_speed * 2.0), "Tormenta de plomo: attack speed %.2f -> %.2f" % [base_speed, player.attack_speed])
 	inventory.add_item(SPLIT_PRISM)
 	var stats: ProjectileStats = player.get_projectile_stats()
 	_check(stats.count == 3 and stats.spread_degrees == 12.0, "Prisma divisor: 3 bullets, 12 degrees apart")
@@ -292,7 +292,7 @@ func _test_pickup_choice() -> void:
 	world.add_child(offer)
 	var chosen: Array[ItemData] = []
 	offer.item_chosen.connect(func(item: ItemData) -> void: chosen.append(item))
-	var items: Array[ItemData] = [SPLIT_PRISM, HAIR_TRIGGER]
+	var items: Array[ItemData] = [SPLIT_PRISM, LEAD_STORM]
 	offer.offer(items, Vector2.ZERO)
 	var pickups: Array[ItemPickup] = offer.get_pickups()
 	_check(pickups.size() == 2, "two items appear in the arena")
@@ -301,7 +301,7 @@ func _test_pickup_choice() -> void:
 	_check(chosen.is_empty(), "a fresh item cannot be grabbed by accident")
 	await create_timer(ItemPickup.ARM_DELAY + 0.1).timeout
 	await _frames(2)
-	_check(chosen.size() == 1 and chosen[0] == HAIR_TRIGGER, "flying into an item takes it")
+	_check(chosen.size() == 1 and chosen[0] == LEAD_STORM, "flying into an item takes it")
 	await _frames(1)
 	_check(offer.get_pickups().is_empty() and not offer.is_open, "the other item vanishes")
 	world.free()
