@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="buff"]
+
+[sub_resource type="Resource" id="Resource_rail_coil_0"]
+script = ExtResource("buff")
+stat = &"projectile_speed"
+flat = 0.0
+percent = 0.5
+duration = 0.0
+
+[sub_resource type="Resource" id="Resource_rail_coil_1"]
+script = ExtResource("buff")
+stat = &"projectile_lifetime"
+flat = 0.0
+percent = 0.4
+duration = 0.0
+
+[resource]
+script = ExtResource("card")
+id = &"rail_coil"
+display_name = "Bobina de riel"
+description = "Hasta el final del piso: balas un 50 % más rápidas y con un 40 % más de alcance."
+cost = 2
+card_type = 3
+rarity = 1
+effects = Array[ExtResource("eff")]([SubResource("Resource_rail_coil_0"), SubResource("Resource_rail_coil_1")])
+uses = 1
+cooldown = 0.0

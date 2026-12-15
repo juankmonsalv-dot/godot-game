@@ -13,7 +13,7 @@ heal = 2
 [resource]
 script = ExtResource("1_item")
 id = &"hull_patch"
-display_name = "Parche de casco"
+display_name = "Kit de soldadura"
 description = "Al recogerlo reparas 2 de vida."
 color = Color(0.4, 1.0, 0.5, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="5_cond"]
+
+[sub_resource type="Resource" id="Curse_1"]
+script = ExtResource("5_cond")
+id = &"broken_clock"
+display_name = "Reloj roto"
+description = "Si no limpias el piso en 60 s, llegan 2 escuadrones de refuerzo."
+is_curse = true
+floors = 0
+time_limit = 60.0
+time_limit_reward_multiplier = 2.0
+reinforcement_squads = 2
+
+[resource]
+script = ExtResource("1_item")
+id = &"broken_clock"
+display_name = "Reloj roto"
+description = "Cada piso tiene 60 s: si lo limpias a tiempo, la recompensa del piso se duplica."
+rarity = 1
+color = Color(1.0, 0.5, 0.3, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([])
+effects = Array[ExtResource("4_effect")]([])
+curses = Array[ExtResource("5_cond")]([SubResource("Curse_1")])

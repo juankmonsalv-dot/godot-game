@@ -281,10 +281,10 @@ func _open_treasure() -> void:
 		return
 	var owned: Array[StringName] = _inventory.get_owned_ids()
 	var stage: int = _get_floor_wave().stage
-	var choices: Array[ItemData] = item_pool.pick_random(treasure_items, _rng, owned,
-			treasure_min_rarity, stage)
+	var count: int = treasure_items + _inventory.treasure_bonus_items
+	var choices: Array[ItemData] = item_pool.pick_random(count, _rng, owned, treasure_min_rarity, stage)
 	if choices.is_empty():
-		choices = item_pool.pick_random(treasure_items, _rng, owned, ItemData.Rarity.FILLER, stage)
+		choices = item_pool.pick_random(count, _rng, owned, ItemData.Rarity.FILLER, stage)
 	if choices.is_empty():
 		_start_floor()
 		return
@@ -340,6 +340,7 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 		_map.floor_finished.emit(_node, true)
 	if _node != null and _node.type == MapNode.Type.ELITE and elite_reward != null:
 		var reward: EventReward = elite_reward.duplicate() as EventReward
+		reward.bonus_items += _inventory.elite_bonus_items
 		reward.merge(_event_reward)
 		_event_reward = reward
 	_card_hand.end_floor()

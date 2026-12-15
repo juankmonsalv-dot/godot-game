@@ -82,6 +82,8 @@ func bind_items(inventory: ItemInventory) -> void:
 func show_item_toast(item: ItemData, doubled: bool = false) -> void:
 	_item_toast.text = "%s%s\n%s · %s" % [item.display_name, " ×2" if doubled else "",
 			item.get_rarity_label(), item.description]
+	if item.is_cursed():
+		_item_toast.text += "\nMaldición: %s" % item.get_curse_text()
 	# self_modulate tints only the text; the icon keeps its own colours.
 	_item_toast.self_modulate = item.get_rarity_color()
 	_item_toast.modulate = Color.WHITE
@@ -122,6 +124,11 @@ func show_banner(text: String) -> void:
 
 func hide_banner() -> void:
 	_banner_label.hide()
+
+
+## The banner on screen ("" when hidden).
+func get_banner_text() -> String:
+	return _banner_label.text if _banner_label.visible else ""
 
 
 func show_game_over(floor_number: int) -> void:

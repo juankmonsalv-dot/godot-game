@@ -12,7 +12,7 @@ const COLUMNS: int = 12
 const CELL: Vector2 = Vector2(128.0, 122.0)
 const ICON_SIZE: float = 30.0
 ## One sample item per rarity for the pickup demo.
-const DEMO_ITEMS: Array[StringName] = [&"aux_thruster", &"hair_trigger", &"twin_barrel", &"orbit_missiles"]
+const DEMO_ITEMS: Array[StringName] = [&"swarm_bait", &"elite_magnet", &"twin_barrel", &"orbit_missiles"]
 
 var items: Array[ItemData] = []
 var _mode: int = 0

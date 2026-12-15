@@ -2,7 +2,8 @@ class_name StatBuffEffect
 extends CardEffect
 ## Raises a player stat for a while. Final change = base * percent + flat.
 
-## Property name on the player node: attack_speed, damage, move_speed, projectile_speed.
+## Property name on the player node: attack_speed, damage, move_speed,
+## acceleration, projectile_speed, projectile_lifetime (range), projectile_size.
 @export var stat: StringName = &"attack_speed"
 @export var flat: float = 0.0
 ## 0.3 means +30 % of the stat without other card buffs (buffs add up, not multiply).

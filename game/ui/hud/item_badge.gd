@@ -23,7 +23,7 @@ func show_item(new_item: ItemData) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	queue_redraw()
-	if _time > 1.5 and (item == null or item.rarity < ItemData.Rarity.KEY):
+	if _time > 1.5 and (item == null or (item.rarity < ItemData.Rarity.KEY and not item.is_cursed())):
 		set_process(false)
 
 
@@ -41,5 +41,7 @@ func _draw() -> void:
 	var scale: float = 1.0 + (1.0 - t) * (1.0 - t) * 0.8
 	draw_set_transform(center, 0.0, Vector2(scale, scale))
 	ItemFrame.draw_slot(self, Vector2.ZERO, icon_size * 1.3, item.rarity, _time, 1.0, 1.0, false)
+	if item.is_cursed():
+		ItemFrame.draw_curse(self, Vector2.ZERO, icon_size * 1.3, _time)
 	ItemIcon.draw_item(self, item, Vector2.ZERO, icon_size)
 	draw_set_transform(Vector2.ZERO)
