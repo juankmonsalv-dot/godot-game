@@ -15,6 +15,7 @@ uniform int ripple_count = 0;
 uniform float wave_speed = 520.0;
 uniform float wave_length = 70.0;
 uniform float ripple_life = 0.9;
+uniform float lines_visible = 1.0;  // 0 = border only (pixel art floor: no grid)
 
 varying vec2 local_pos;
 
@@ -46,7 +47,7 @@ void fragment() {
 	float node = lines.x * lines.y;
 	crest = clamp(crest, 0.0, 1.0);
 	vec3 color = mix(grid_color.rgb, crest_color.rgb * glow_energy, crest);
-	float alpha = line * mix(grid_color.a, 0.9, crest) + node * 0.35;
+	float alpha = (line * mix(grid_color.a, 0.9, crest) + node * 0.35) * lines_visible;
 	color *= 1.0 + node;
 	// Arena border: bright line along the rectangle's edge (not rippled).
 	vec2 to_edge = min(local_pos - area.xy, area.xy + area.zw - local_pos);

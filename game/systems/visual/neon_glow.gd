@@ -7,6 +7,9 @@ extends WorldEnvironment
 
 ## Highest CanvasLayer that gets bloom (the world is layer 0).
 @export var glow_max_layer: int = 0
+## Pixel art scenes: only HDR colours (above 1.0, NeonPalette.glow) bloom, so the sprites and the
+## backdrop stay crisp (threshold 1.0, no bloom), like the pixel_hd test room.
+@export var pixel_art: bool = false
 
 
 func _ready() -> void:
@@ -18,8 +21,8 @@ func _ready() -> void:
 	env.glow_enabled = true
 	env.glow_intensity = palette.glow_intensity
 	env.glow_strength = 1.0
-	env.glow_bloom = palette.glow_bloom
-	env.glow_hdr_threshold = palette.glow_threshold
+	env.glow_bloom = 0.0 if pixel_art else palette.glow_bloom
+	env.glow_hdr_threshold = 1.0 if pixel_art else palette.glow_threshold
 	env.glow_hdr_scale = 2.0
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
 	# Wide, soft halo: mid levels on, the finest level off (keeps lines crisp).

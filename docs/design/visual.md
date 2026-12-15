@@ -31,8 +31,9 @@ Todo el look neón sale de código y shaders: no hay imágenes. Este documento d
 - Rendimiento: las partículas son un grupo fijo de `GPUParticles2D` que se reutilizan; ondas, destellos y números viven en arrays y los dibuja un solo nodo. Nada crea nodos durante la partida.
 
 ## Fondo
-- `SpaceBackground`: estrellas en tres capas con paralaje y nebulosa animada (un shader a pantalla completa).
-- `NeonGrid`: la rejilla y el borde de la arena son un shader; las explosiones la deforman (hasta 16 ondas a la vez).
+- La partida usa `PixelBackdrop` (pixel art, un escenario por etapa): ver `docs/design/pixel-art.md`.
+- `SpaceBackground` (estrellas y nebulosa neón) queda para escenas que siguen en neón.
+- `NeonGrid`: borde de la arena (shader). En la partida la rejilla está apagada (`show_lines = false`); las explosiones ya no la deforman a la vista.
 
 ## Interfaz
 - `NeonUi` (`game/ui/neon_ui.gd`): tema del HUD desde la paleta (texto con contorno, barra de energía neón), marco de cada carta del color de su tipo y animaciones de entrada (`pop_in`, `stagger_in`).

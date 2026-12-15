@@ -93,6 +93,7 @@ var _workshop_screen: WorkshopScreen
 func _ready() -> void:
 	_rng.randomize()
 	GameState.reset()
+	PixelShipArt.warm_up(get_tree())  # bake the pixel art ships a few frames ahead of the waves
 	_apply_arena_bounds(_arena.get_bounds())
 	_arena.bounds_changed.connect(_apply_arena_bounds)
 	_item_offer.item_chosen.connect(_on_item_chosen)

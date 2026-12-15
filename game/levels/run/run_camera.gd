@@ -20,6 +20,7 @@ var _anchor: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	zoom = Vector2.ONE * PixelArt.CAMERA_ZOOM  # 1 sprite texel = 1 screen pixel at 1080p
 	top_level = true
 	ignore_rotation = true
 	position_smoothing_enabled = false

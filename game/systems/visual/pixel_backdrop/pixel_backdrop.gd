@@ -1,0 +1,161 @@
+class_name PixelBackdrop
+extends CanvasLayer
+## Pixel art space behind the run, one scenery per stage (Juan: no grid floor; planets,
+## nebulas, stations instead). Drawn at half resolution (PixelArt.BACKDROP_PIXEL) in a
+## SubViewport and scaled up by a whole number with nearest filtering, like the pixel_hd room.
+##
+## Layers, far to near, each moving with the camera by its own parallax factor:
+##   nebula (shader) · far stars · big body (planet / star) · station · near stars · rocks · dust
+## Stage 1 "Cinturón de hielo": blue nebula, ringed ice planet, asteroids.
+## Stage 2 "Nebulosa magenta": thick magenta clouds, an old station, drifting wrecks.
+## Stage 3 "Junto a la estrella": orange star with a rippling corona, burning rocks.
+
+const NEBULA_SHADER: Shader = preload("res://systems/visual/pixel_backdrop/nebula.gdshader")
+const BODY_SHADER: Shader = preload("res://systems/visual/pixel_backdrop/body.gdshader")
+const VIEW_SHADER: Shader = preload("res://systems/visual/pixel_backdrop/view.gdshader")
+const Art := preload("res://systems/visual/pixel_backdrop/pixel_backdrop_art.gd")
+
+const STAR_TILE := Vector2i(512, 512)
+const ROCK_TILE := Vector2(1400.0, 900.0)
+const FAR_STARS: float = 0.04
+const NEBULA: float = 0.08
+const BODY: float = 0.03
+const STATION: float = 0.12
+const NEAR_STARS: float = 0.2
+const ROCKS: float = 0.45
+const DUST: float = 0.85
+
+## Optional: switches to each floor's stage when a wave starts.
+@export var spawner: WaveSpawner
+
+var _sub := SubViewport.new()
+var _view := TextureRect.new()
+var _nebula := ColorRect.new()
+var _nebula_material := ShaderMaterial.new()
+var _far_stars := Sprite2D.new()
+var _body := ColorRect.new()
+var _body_material := ShaderMaterial.new()
+var _station := Sprite2D.new()
+var _near_stars := Sprite2D.new()
+var _rocks := Node2D.new()
+var _dust := Sprite2D.new()
+var _rock_homes: Array[Vector2] = []
+var _stage: int = 0
+var _pixel: int = PixelArt.BACKDROP_PIXEL
+var _stretch: float = 1.0
+var _look: Dictionary = {}
+
+
+func _ready() -> void:
+	layer = -100
+	_sub.disable_3d = true
+	_sub.use_hdr_2d = false  # plain sRGB picture; the main screen is HDR for the glow
+	_sub.snap_2d_transforms_to_pixel = true
+	_sub.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	_sub.canvas_item_default_texture_repeat = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_REPEAT_ENABLED
+	_sub.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_sub)
+
+	_nebula_material.shader = NEBULA_SHADER
+	_nebula.material = _nebula_material
+	_sub.add_child(_nebula)
+	for stars: Sprite2D in [_far_stars, _near_stars, _dust]:
+		stars.centered = false
+		stars.region_enabled = true
+	_far_stars.texture = ImageTexture.create_from_image(Art.stars(STAR_TILE, 260, 11, false))
+	_near_stars.texture = ImageTexture.create_from_image(Art.stars(STAR_TILE, 70, 23, true))
+	_dust.texture = ImageTexture.create_from_image(Art.dust(STAR_TILE, 90, 31))
+	_sub.add_child(_far_stars)
+	_body_material.shader = BODY_SHADER
+	_body.material = _body_material
+	_sub.add_child(_body)
+	_sub.add_child(_station)
+	_sub.add_child(_near_stars)
+	_sub.add_child(_rocks)
+	_sub.add_child(_dust)
+
+	var view_material := ShaderMaterial.new()
+	view_material.shader = VIEW_SHADER
+	_view.material = view_material
+	_view.texture = _sub.get_texture()
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_view.stretch_mode = TextureRect.STRETCH_SCALE
+	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_view)
+
+	get_tree().root.size_changed.connect(_layout)
+	_layout()
+	set_stage(1)
+	if spawner != null:
+		spawner.wave_started.connect(func(wave: WaveData) -> void: set_stage(wave.stage))
+
+
+## Switches the scenery to a stage (1-3).
+func set_stage(stage: int) -> void:
+	stage = clampi(stage, 1, 3)
+	if stage == _stage:
+		return
+	_stage = stage
+	_look = Art.stage_look(stage)
+	for key: String in ["space_color", "cold_dark", "cold_light", "warm_dark", "warm_light", "hot", "density_bias", "cloud_scale"]:
+		_nebula_material.set_shader_parameter(key, _look[key])
+	var body: Dictionary = _look.body
+	for key: String in body:
+		if key != "anchor":
+			_body_material.set_shader_parameter(key, body[key])
+	_body.size = Vector2.ONE * float(body.canvas)
+	_station.texture = null
+	if _look.has("station"):
+		_station.texture = ImageTexture.create_from_image(Art.station(_look.station))
+	for child: Node in _rocks.get_children():
+		_rocks.remove_child(child)
+		child.queue_free()
+	_rock_homes.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 900 + stage
+	var textures: Array[Texture2D] = []
+	for i: int in 5:
+		textures.append(ImageTexture.create_from_image(Art.rock(_look.rock, rng.randi_range(8, 22), stage * 100 + i)))
+	for i: int in int(_look.rock_count):
+		var rock := Sprite2D.new()
+		rock.texture = textures[i % textures.size()]
+		rock.rotation = rng.randf_range(0.0, TAU)
+		_rocks.add_child(rock)
+		_rock_homes.append(Vector2(rng.randf_range(0.0, ROCK_TILE.x), rng.randf_range(0.0, ROCK_TILE.y)))
+	_dust.modulate = _look.dust
+	# Background pieces are dimmer than anything you can hit, so they never read as enemies.
+	_rocks.modulate = Color(0.55, 0.55, 0.65)
+	_station.modulate = Color(0.75, 0.75, 0.85)
+
+
+func _layout() -> void:
+	var window: Vector2i = get_tree().root.size
+	_pixel = maxi(1, roundi(window.y / (1080.0 / PixelArt.BACKDROP_PIXEL)))
+	_sub.size = Vector2i(ceili(float(window.x) / _pixel), ceili(float(window.y) / _pixel))
+	_stretch = maxf(get_tree().root.get_final_transform().get_scale().x, 0.001)
+	_view.position = Vector2.ZERO
+	_view.size = Vector2(_sub.size * _pixel) / _stretch
+	_nebula.size = Vector2(_sub.size)
+
+
+func _process(_delta: float) -> void:
+	# Camera's top-left corner in backdrop pixels (world units × zoom × window stretch / pixel).
+	var base: Vector2 = -get_viewport().canvas_transform.origin * _stretch / float(_pixel)
+	var size := Vector2(_sub.size)
+	_nebula_material.set_shader_parameter(&"scroll", base * NEBULA)
+	_far_stars.region_rect = Rect2((base * FAR_STARS).floor(), size)
+	_near_stars.region_rect = Rect2((base * NEAR_STARS).floor(), size)
+	_dust.region_rect = Rect2((base * DUST).floor(), size)
+	var anchor: Vector2 = _look.body.anchor
+	_body.position = (size * anchor - Vector2.ONE * float(_look.body.canvas) * 0.5 - base * BODY).floor()
+	if _station.texture != null:
+		_station.position = (size * Vector2(_look.station_anchor) - base * STATION).floor()
+	var shift: Vector2 = -base * ROCKS
+	var margin := Vector2(60.0, 60.0)
+	for i: int in _rock_homes.size():
+		var at: Vector2 = _rock_homes[i] + shift
+		at = Vector2(fposmod(at.x, ROCK_TILE.x), fposmod(at.y, ROCK_TILE.y)) - margin
+		var rock: Sprite2D = _rocks.get_child(i)
+		rock.position = at.floor()
+		rock.visible = at.x < size.x + margin.x and at.y < size.y + margin.y

@@ -1,0 +1,63 @@
+class_name PixelShipArt
+extends RefCounted
+## A ship baked to a pixel art texture (PixelBaker + PixelDesigns), ready to draw at its radius.
+## Shared and cached like ShipArt: one bake per design, size and outline colour.
+##     var art: PixelShipArt = PixelShipArt.get_art(&"chaser", 12.0)
+##     art.draw(self, alpha, core_color)   # inside _draw(); the node uses nearest filtering
+##
+## The texture faces +x (like the node's rotation) and turns freely at full resolution.
+## Engines and state-coloured cores are drawn on top as HDR glow (the ShipArt vector pieces),
+## so effects shine while the pixel art itself stays crisp.
+
+static var _cache: Dictionary = {}
+
+var texture: ImageTexture
+## Where the texture goes, centred on the ship, in local units.
+var rect: Rect2
+## Vector pieces for the glowing extras (cores, engine flames).
+var vector: ShipArt
+
+
+static func get_art(design_id: StringName, radius: float, outline: Color = Color.TRANSPARENT) -> PixelShipArt:
+	var key: String = "%s|%d|%s" % [design_id, roundi(radius * 10.0), outline.to_html() if outline.a > 0.0 else ""]
+	var art: PixelShipArt = _cache.get(key)
+	if art == null:
+		art = PixelShipArt.new()
+		art._build(design_id, radius, outline)
+		_cache[key] = art
+	return art
+
+
+## Bakes every enemy design (and the player's) ahead of time, one per frame, so no bake stalls a
+## wave. Call when a run starts; an enemy that shows up before its turn just bakes right away.
+static func warm_up(tree: SceneTree) -> void:
+	var ids: Array[StringName] = [&"player"]
+	ids.append_array(ShipDesigns.ENEMY_IDS)
+	for id: StringName in ids:
+		get_art(id, ShipDesigns.get_shape(id)["radius"])
+		await tree.process_frame
+
+
+## Drops every baked texture (tests, or after editing designs).
+static func clear_cache() -> void:
+	_cache.clear()
+
+
+func _build(design_id: StringName, radius: float, outline: Color) -> void:
+	var design: Dictionary = PixelDesigns.get_design(design_id)
+	var texels: int = PixelArt.texels(PixelDesigns.world_size(design_id, radius))
+	var image: Image = PixelBaker.bake(design, texels, 0.0, outline)
+	texture = ImageTexture.create_from_image(image)
+	var size: float = image.get_width() * PixelArt.TEXEL
+	rect = Rect2(Vector2(-size, -size) * 0.5, Vector2(size, size))
+	vector = ShipArt.get_art(design_id, radius)
+
+
+## Draws the ship on `canvas` (call from its _draw). `alpha` fades it; `core_color`, if not
+## transparent, lights the cores in that colour (charging, hot, linked...).
+func draw(canvas: CanvasItem, alpha: float = 1.0, core_color: Color = Color.TRANSPARENT, engines: bool = true) -> void:
+	canvas.draw_texture_rect(texture, rect, false, Color(1.0, 1.0, 1.0, alpha))
+	if core_color.a > 0.0:
+		vector.draw_cores(canvas, Color(core_color, core_color.a * alpha))
+	if engines:
+		vector.draw_engines(canvas, alpha * 0.8)
