@@ -9,6 +9,12 @@ extends Node
 
 signal map_changed(map: RunMapData)
 signal node_chosen(node: MapNode)
+## The run finished the floor of `node` (wave cleared, or the peaceful node
+## closed). `cleared` is false only if the run ended there.
+signal floor_finished(node: MapNode, cleared: bool)
+signal star_map_changed(unlocked: bool)
+
+const GROUP: StringName = &"run_map"
 
 @export var generator: MapGenerator
 ## MapScreen (typed loosely: scripts run by tests compile before the autoloads exist).
@@ -23,12 +29,24 @@ signal node_chosen(node: MapNode)
 ## floor-after-floor flow, for tests about something else.
 static var auto_pick: bool = false
 
+## Star map (legendary item / quest reward): every node is revealed and the
+## full map can be opened during the run.
+var star_map_unlocked: bool = false:
+	set(value):
+		star_map_unlocked = value
+		star_map_changed.emit(value)
+## Callables (node: MapNode, wave: WaveData) -> WaveData that the run applies
+## to the wave of every node (quest steps, future modifiers). Return the wave
+## itself or a changed copy; never edit the shared .tres.
+var wave_modifiers: Array[Callable] = []
+
 var map: RunMapData
 var rng := RandomNumberGenerator.new()
 var is_choosing: bool = false
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if map_seed != 0:
 		rng.seed = map_seed
 	else:
@@ -112,3 +130,28 @@ static func get_wave(floors: Array[WaveData], floor_number: int) -> WaveData:
 	if floors.is_empty():
 		return null
 	return floors[(maxi(1, floor_number) - 1) % floors.size()]
+
+
+## Nodes reachable from the node being played (the next floor's portals).
+func get_next_nodes() -> Array[MapNode]:
+	var current: MapNode = map.get_current() if map != null else null
+	if current == null:
+		return []
+	return current.next.duplicate()
+
+
+## True if the player knows what `node` is.
+func is_revealed(node: MapNode) -> bool:
+	return node != null and (star_map_unlocked or node.revealed or node.type == MapNode.Type.BOSS
+			or node.quest_tag != &"")
+
+
+## The wave of `node` after every wave modifier.
+func modify_wave(node: MapNode, wave: WaveData) -> WaveData:
+	var result: WaveData = wave
+	for modifier: Callable in wave_modifiers:
+		if modifier.is_valid():
+			var changed: Variant = modifier.call(node, result)
+			if changed is WaveData:
+				result = changed
+	return result

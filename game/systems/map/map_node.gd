@@ -37,6 +37,13 @@ var floor_number: int = 1
 var next: Array[MapNode] = []
 var previous: Array[MapNode] = []
 var visited: bool = false
+## Known before flying there: its beacon was captured in combat, a quest
+## lit it up, or the star map shows everything. Unknown portals say "?".
+var revealed: bool = false
+## Non-empty = a quest step points here (QuestDirector). The portal glows
+## with the quest color and shows quest_text.
+var quest_tag: StringName = &""
+var quest_text: String = ""
 
 
 func _init(node_type: Type = Type.COMBAT, node_row: int = 0, node_column: int = 0) -> void:

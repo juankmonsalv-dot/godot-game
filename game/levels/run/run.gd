@@ -188,6 +188,8 @@ func _start_floor() -> void:
 		type = MapNode.Type.COMBAT  # Nothing fits this floor: a plain wave.
 	# Shops have no enemies: conditions (harder next floor, more loot) wait for a real wave.
 	if type != MapNode.Type.SHOP:
+		if _map != null:
+			wave = _map.modify_wave(_node, wave)
 		wave = _decisions.apply_to_wave(wave)
 		if type == MapNode.Type.COMBAT or type == MapNode.Type.BOSS:
 			_events.event_chance = clampf(_base_event_chance + _inventory.event_chance_bonus, 0.0, 1.0)
@@ -282,6 +284,8 @@ func _open_treasure() -> void:
 func _finish_peaceful_floor() -> void:
 	if _is_game_over:
 		return
+	if _map != null and _node != null:
+		_map.floor_finished.emit(_node, true)
 	GameState.advance_floor()
 	_start_floor()
 
@@ -304,6 +308,8 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 		_finish_peaceful_floor()
 		return
 	_event_reward = _decisions.end_floor(_events.end_floor())
+	if _map != null and _node != null:
+		_map.floor_finished.emit(_node, true)
 	if _node != null and _node.type == MapNode.Type.ELITE and elite_reward != null:
 		var reward: EventReward = elite_reward.duplicate() as EventReward
 		reward.merge(_event_reward)
