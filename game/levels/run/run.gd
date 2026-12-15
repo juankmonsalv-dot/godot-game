@@ -170,7 +170,10 @@ func _start_floor() -> void:
 	var event: EventData = null
 	match type:
 		MapNode.Type.SHOP:
-			event = shop_event
+			if await _visit_shop(wave):
+				_finish_peaceful_floor()
+				return
+			event = shop_event  # No shop screen in this scene: the merchant event.
 			if event == null:
 				type = MapNode.Type.COMBAT
 		MapNode.Type.EVENT:
@@ -288,6 +291,19 @@ func _finish_peaceful_floor() -> void:
 		_map.floor_finished.emit(_node, true)
 	GameState.advance_floor()
 	_start_floor()
+
+
+## Shop nodes: the shop screen (Shop node), game paused until the player
+## leaves. False when the scene has no Shop.
+func _visit_shop(wave: WaveData) -> bool:
+	var shop: Shop = get_node_or_null(^"Shop") as Shop
+	if shop == null:
+		return false
+	get_tree().paused = true
+	await shop.visit(GameState.floor_number, wave.stage)
+	if is_inside_tree():
+		get_tree().paused = false
+	return true
 
 
 func _get_floor_wave() -> WaveData:
