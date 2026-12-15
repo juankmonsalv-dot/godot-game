@@ -110,6 +110,7 @@ func set_elite_floor(is_elite: bool) -> void:
 func _ready() -> void:
 	_minimap.name = &"Minimap"
 	add_child(_minimap)
+	get_tree().node_added.connect(_on_node_added)
 	_event_panel.name = &"EventPanel"
 	add_child(_event_panel)
 	# Neon look from NeonPalette (outlined text, bars, card frames).
@@ -117,6 +118,24 @@ func _ready() -> void:
 	_banner_label.theme = NeonUi.hud_theme()
 	_banner_label.add_theme_color_override(&"font_color", NeonPalette.current().primary.lightened(0.4))
 	_banner_label.add_theme_constant_override(&"outline_size", 10)
+
+
+## Every item on the floor gets a faint arrow and a minimap icon.
+func _on_node_added(node: Node) -> void:
+	var pickup := node as ItemPickup
+	if pickup != null:
+		_add_pickup_indicator.call_deferred(pickup)
+
+
+func _add_pickup_indicator(pickup: ItemPickup) -> void:
+	if not is_instance_valid(pickup) or not pickup.is_inside_tree():
+		return
+	var indicator := OffscreenIndicator.new()
+	indicator.target = pickup
+	indicator.color = pickup.item.get_rarity_color() if pickup.item != null else Color.WHITE
+	indicator.label = "Objeto"
+	add_child(indicator)
+	pickup.tree_exited.connect(indicator.queue_free)
 
 
 func _on_event_started(event: FloorEvent) -> void:

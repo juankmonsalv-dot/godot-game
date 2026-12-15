@@ -7,7 +7,6 @@ extends Control
 const REFRESH_TIME: float = 0.1
 const MAP_SIZE: float = 168.0
 const ENEMY_COLOR := Color(1.0, 0.25, 0.25)
-const PORTAL_FALLBACK := Color(0.4, 0.9, 1.0)
 
 ## Elite floor: enemies with a variant are drawn as skulls.
 var elite_floor: bool = false
@@ -50,12 +49,10 @@ func _draw() -> void:
 	if _arena == null or _spawner == null:
 		return
 	var bounds: Rect2 = _arena.get_bounds()
-	if _route != null:
-		for portal: RoutePortal in _route.portals:
-			if is_instance_valid(portal):
-				var color: Color = portal.get_color() if portal.revealed else PORTAL_FALLBACK
-				var p: Vector2 = _to_map(portal.global_position, bounds)
-				draw_rect(Rect2(p - Vector2(4.0, 4.0), Vector2(8.0, 8.0)), color)
+	for indicator: Node in get_tree().get_nodes_in_group(OffscreenIndicator.GROUP):
+		var poi := indicator as OffscreenIndicator
+		if poi != null and is_instance_valid(poi.target):
+			_draw_poi(_to_map(poi.target.global_position, bounds), poi.color, poi.label)
 	for enemy: Enemy in _spawner.get_active_enemies():
 		var p: Vector2 = _to_map(enemy.global_position, bounds)
 		if enemy.affix == null:
@@ -71,6 +68,24 @@ func _draw() -> void:
 		_draw_skull(_to_map(_spawner.current_boss.global_position, bounds), Color(1.0, 0.8, 0.2), 1.6)
 	if _player != null:
 		draw_circle(_to_map(_player.global_position, bounds), 3.0, Color.WHITE)
+
+
+## Special things: portal = square, signal = ring, item = star, others = triangle.
+func _draw_poi(p: Vector2, color: Color, kind: String) -> void:
+	match kind:
+		"Portal":
+			draw_rect(Rect2(p - Vector2(4.0, 4.0), Vector2(8.0, 8.0)), color, false, 2.0)
+			draw_rect(Rect2(p - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), color)
+		"Señal":
+			draw_arc(p, 4.0, 0.0, TAU, 12, color, 1.5)
+			draw_circle(p, 1.2, color)
+		"Objeto":
+			draw_line(p + Vector2(-4.5, 0.0), p + Vector2(4.5, 0.0), color, 1.5)
+			draw_line(p + Vector2(0.0, -4.5), p + Vector2(0.0, 4.5), color, 1.5)
+			draw_circle(p, 2.0, color)
+		_:
+			draw_colored_polygon(PackedVector2Array([
+				p + Vector2(0.0, -5.0), p + Vector2(4.5, 3.5), p + Vector2(-4.5, 3.5)]), color)
 
 
 ## Skull: round head, two dark eyes and a jaw.
