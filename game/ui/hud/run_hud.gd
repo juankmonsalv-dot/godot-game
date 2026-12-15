@@ -18,9 +18,10 @@ var _event_panel := EventPanel.new()
 
 @onready var _stats_label: Label = %StatsLabel
 @onready var _enemies_label: Label = %EnemiesLabel
-## Item names, each in its rarity's neon color.
-@onready var _items_label: RichTextLabel = %ItemsLabel
+## The items taken this run, as neon icons in their rarity mounts.
+@onready var _item_strip: ItemStrip = %ItemStrip
 @onready var _item_toast: Label = %ItemToast
+@onready var _item_toast_icon: ItemBadge = %ItemToast/ItemToastIcon
 @onready var _banner_label: Label = %BannerLabel
 @onready var _game_over: Control = %GameOver
 @onready var _game_over_label: Label = %GameOverLabel
@@ -81,8 +82,11 @@ func bind_items(inventory: ItemInventory) -> void:
 func show_item_toast(item: ItemData, doubled: bool = false) -> void:
 	_item_toast.text = "%s%s\n%s · %s" % [item.display_name, " ×2" if doubled else "",
 			item.get_rarity_label(), item.description]
-	_item_toast.modulate = item.get_rarity_color()
+	# self_modulate tints only the text; the icon keeps its own colours.
+	_item_toast.self_modulate = item.get_rarity_color()
+	_item_toast.modulate = Color.WHITE
 	_item_toast.show()
+	_item_toast_icon.show_item(item)
 	if _toast_tween != null:
 		_toast_tween.kill()
 	_toast_tween = create_tween()
@@ -136,12 +140,10 @@ func _on_stats_changed() -> void:
 
 
 func _on_items_changed() -> void:
-	var names: PackedStringArray = PackedStringArray()
+	var doubled: Array[bool] = []
 	for item: ItemData in _inventory.items:
-		names.append("[color=#%s]%s[/color]" % [
-			item.get_rarity_color().to_html(false), item.display_name.replace("[", "[lb]")
-			+ (" ×2" if _inventory.is_doubled(item.id) else "")])
-	_items_label.text = "Objetos: " + ", ".join(names) if not names.is_empty() else ""
+		doubled.append(_inventory.is_doubled(item.id))
+	_item_strip.set_items(_inventory.items, doubled)
 
 
 func _on_enemies_changed() -> void:
