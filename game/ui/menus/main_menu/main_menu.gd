@@ -2,6 +2,7 @@ extends Control
 ## Main menu, the project's main scene: Play, Options, Quit and a Test button.
 ## Test opens the scene in res://tests/test_launch/test_launch.tres with the
 ## debug panel (Game.start_test()). With no scene set it shows a warning.
+## Two switches turn on the difficulty experiments (DifficultyToggles, issue #63).
 
 const TOAST_TIME: float = 2.5
 
@@ -11,6 +12,8 @@ const TOAST_TIME: float = 2.5
 @onready var _test_button: Button = %TestButton
 @onready var _test_note: Label = %TestNote
 @onready var _toast: Label = %Toast
+@onready var _predictive_aim_check: CheckButton = %PredictiveAimCheck
+@onready var _projectile_scaling_check: CheckButton = %ProjectileScalingCheck
 @onready var _options_menu: OptionsMenu = $OptionsMenu
 
 var _toast_tween: Tween
@@ -21,12 +24,18 @@ func _ready() -> void:
 	_options_button.pressed.connect(_on_options_pressed)
 	_quit_button.pressed.connect(Game.quit)
 	_test_button.pressed.connect(_on_test_pressed)
+	DifficultyToggles.ensure_loaded()
+	_predictive_aim_check.button_pressed = DifficultyToggles.predictive_aim
+	_projectile_scaling_check.button_pressed = DifficultyToggles.projectile_scaling
+	_predictive_aim_check.toggled.connect(DifficultyToggles.set_predictive_aim)
+	_projectile_scaling_check.toggled.connect(DifficultyToggles.set_projectile_scaling)
 	_options_menu.closed.connect(_options_button.grab_focus)
 	_toast.modulate.a = 0.0
 	_refresh_test_button()
 	_play_button.grab_focus()
 	# Entry animation once the containers have placed the buttons.
-	var buttons: Array[Control] = [_play_button, _options_button, _quit_button, _test_button]
+	var buttons: Array[Control] = [_play_button, _options_button, _quit_button,
+			_predictive_aim_check, _projectile_scaling_check, _test_button]
 	NeonUi.stagger_in.call_deferred(buttons)
 
 

@@ -6,7 +6,8 @@ extends Node2D
 ## during play. Enemies whose data splits (leeches) drop their children where
 ## they die; the children count towards the same wave. So do the mines and
 ## escorts that some enemies drop while alive. Each enemy appears with the
-## floor's health, speed and damage multipliers.
+## floor's health, speed and damage multipliers, and, when DifficultyToggles
+## allow it, the floor's bullet speed, fire rate and predictive aim.
 ## A floor can also bring a boss (WaveData.boss): it counts as one enemy, its
 ## minions count too, and defeating it ends the floor.
 ## Items tune every floor through the factors below (slows, extra squads,
@@ -290,12 +291,26 @@ func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAf
 	enemy.activate(enemy_data, _target, spawn_position, _projectiles,
 			current_wave.enemy_health_multiplier, current_wave.enemy_speed_multiplier,
 			current_wave.enemy_damage_multiplier, affix)
+	_apply_difficulty(enemy)
 	if enemy_speed_factor != 1.0:
 		enemy.set_speed_factor(enemy_speed_factor)
 	if first_shot_delay_factor != 1.0:
 		enemy.delay_first_shot(first_shot_delay_factor)
 	alive_count += 1
 	enemy_spawned.emit(enemy)
+
+
+## Difficulty experiments of issue #63, only when switched on in the main menu.
+func _apply_difficulty(enemy: Enemy) -> void:
+	var fire_rate: float = 1.0
+	var projectile_speed: float = 1.0
+	if DifficultyToggles.projectile_scaling:
+		fire_rate = current_wave.enemy_fire_rate_multiplier
+		projectile_speed = current_wave.enemy_projectile_speed_multiplier
+	var predictive: bool = DifficultyToggles.predictive_aim \
+			and _rng.randf() < current_wave.enemy_predictive_chance
+	if predictive or fire_rate != 1.0 or projectile_speed != 1.0:
+		enemy.set_difficulty(fire_rate, projectile_speed, predictive)
 
 
 ## A random point on the ring around the target, inside spawn_bounds if set.

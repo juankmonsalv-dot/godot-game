@@ -46,4 +46,7 @@ stage = 1
 enemy_health_multiplier = 1.06
 enemy_speed_multiplier = 1.0
 enemy_damage_multiplier = 1.05
+enemy_projectile_speed_multiplier = 1.025
+enemy_fire_rate_multiplier = 1.02
+enemy_predictive_chance = 0.09
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4")])
