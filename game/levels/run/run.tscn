@@ -45,7 +45,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/condition_list.tscn" id="25_condition_list"]
 [ext_resource type="Script" path="res://systems/visual/neon_fx.gd" id="26_fx"]
 [ext_resource type="Script" path="res://systems/visual/neon_glow.gd" id="27_glow"]
-[ext_resource type="Script" path="res://systems/visual/space_background.gd" id="28_background"]
+[ext_resource type="Script" path="res://systems/visual/pixel_backdrop/pixel_backdrop.gd" id="28_background"]
 [ext_resource type="Script" path="res://systems/map/run_map.gd" id="29_map"]
 [ext_resource type="Script" path="res://systems/map/route_director.gd" id="38_route"]
 [ext_resource type="Resource" path="res://data/map/map_generator.tres" id="30_map_generator"]
@@ -109,6 +109,7 @@ camera = NodePath("../Camera")
 
 [node name="Glow" type="WorldEnvironment" parent="."]
 script = ExtResource("27_glow")
+pixel_art = true
 
 [node name="Background" type="CanvasLayer" parent="." node_paths=PackedStringArray("spawner")]
 script = ExtResource("28_background")

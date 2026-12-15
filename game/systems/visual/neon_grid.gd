@@ -20,6 +20,11 @@ var _ripple_data: Array[Vector4] = []
 var _grid_color: Color
 var _crest_color: Color
 var _tween: Tween
+## False = only the arena border (Juan: no grid floor in the pixel art look).
+var show_lines: bool = true:
+	set(value):
+		show_lines = value
+		_material.set_shader_parameter(&"lines_visible", 1.0 if value else 0.0)
 
 
 ## Every grid blends to a stage's colors (1-3).

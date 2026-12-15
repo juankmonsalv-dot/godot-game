@@ -97,8 +97,8 @@ var _heal_timer: float = 0.0
 var _heal_flash: float = 0.0
 var _life_left: float = 0.0
 var _shape: CircleShape2D = CircleShape2D.new()
-## Neon art (shared, cached) for this kind and size of enemy.
-var _art: ShipArt
+## Pixel art (shared, cached) for this kind, size and variant of enemy.
+var _art: PixelShipArt
 ## Size the art was built for (data.radius × affix size).
 var _radius: float = 0.0
 var _contact_damage: int = 0
@@ -130,6 +130,7 @@ var _hit_flash: float = 0.0
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # crisp pixel art sprite
 	_collision.shape = _shape
 	body_entered.connect(_on_contact)
 	if not is_active:
@@ -148,8 +149,10 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		data = enemy_data
 		_radius = size
 		_shape.radius = size
-		_art = ShipArt.get_art(ShipDesigns.for_enemy(data.id, data.look), size)
 	affix = enemy_affix
+	# Variants get their colour as the sprite's outline.
+	_art = PixelShipArt.get_art(ShipDesigns.for_enemy(data.id, data.look), size,
+			affix.aura_color if affix != null else Color.TRANSPARENT)
 	var affix_health: float = 1.0
 	var affix_speed: float = 1.0
 	var affix_fire_rate: float = 1.0
@@ -838,7 +841,7 @@ func _draw() -> void:
 		alpha = 0.18
 		if _phase_timer <= PHASE_WARN_TIME:
 			alpha = 0.2 + 0.6 * absf(sin(_age * 30.0))  # About to turn solid.
-	_art.draw(self, data.color, alpha, _core_color())
+	_art.draw(self, alpha, _core_color())
 	if affix != null:
 		_draw_affix(r)
 	match data.look:
@@ -881,10 +884,9 @@ func _core_color() -> Color:
 	return Color.TRANSPARENT
 
 
-## Variant marks: the outline in the variant's colour, plus sparks
+## Variant marks (the sprite's outline is already in the variant's colour): sparks
 ## (Overcharged) or a hot core that pulses faster as it speeds up (Kamikaze).
 func _draw_affix(r: float) -> void:
-	_art.draw_outline(self, affix.aura_color, 1.0, 0.8)
 	if affix.kamikaze:
 		var pulse: float = 0.5 + 0.5 * sin(_age * (8.0 + 16.0 * minf(_kamikaze_time / affix.kamikaze_ramp_time, 1.0)))
 		draw_circle(Vector2.ZERO, r * 0.4, affix.aura_color.lerp(Color.WHITE, pulse))

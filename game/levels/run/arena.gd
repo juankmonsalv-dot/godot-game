@@ -1,7 +1,7 @@
 class_name Arena
 extends Node2D
 ## Square play area centered on the node: a NeonGrid child draws the neon
-## grid and border (stage colors, ripples from explosions). It also builds
+## border (its grid lines are off since the pixel art look) (stage colors, ripples from explosions). It also builds
 ## invisible walls on the "world" layer (5) so the ship cannot leave it.
 ## Enemies are Area2D and fly over the walls, so they can spawn outside.
 ## Events can resize it (set_size), move it (set_center) or switch it off
@@ -32,6 +32,7 @@ func _ready() -> void:
 		body.add_child(collision)
 		add_child(body)
 		_walls.append(body)
+	_grid.show_lines = false  # pixel art: the stage backdrop is the floor, no grid
 	add_child(_grid)
 	_layout_walls()
 
