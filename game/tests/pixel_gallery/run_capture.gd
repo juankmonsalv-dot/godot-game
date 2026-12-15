@@ -3,6 +3,8 @@ extends SceneTree
 ## Run: godot --path game --resolution 1920x1080 -s res://tests/pixel_gallery/run_capture.gd -- --out=/abs/dir
 
 const SHOTS: Array[int] = [110, 200, 290]
+## Extra shot with route props (beacon, portal, scrap) next to the ship.
+const PROPS_SHOT: int = 340
 
 var _frames: int = 0
 var _out: String = "user://"
@@ -40,12 +42,24 @@ func _process(_delta: float) -> bool:
 	player.rotation = t * 1.3
 	for i: int in SHOTS.size():
 		if _frames == SHOTS[i] - 70:
-			(run.get_node("Background") as PixelBackdrop).set_stage(i + 1)
-			NeonGrid.set_stage_all(i + 1)
+			var stage: int = i + 1
+			(run.get_node("Background") as PixelBackdrop).set_stage(stage)
+			NeonGrid.set_stage_all(stage)
 			_spawn_around(run, player, i)
+
 		if _frames == SHOTS[i]:
 			_save(run, "%s/partida-etapa-%d.png" % [_out, i + 1])
-	return _frames > SHOTS[-1] + 2
+	if _frames == PROPS_SHOT - 30:
+		var beacon := RouteBeacon.new()
+		beacon.position = player.global_position + Vector2(-260.0, -60.0)
+		run.add_child(beacon)
+		var portal := RoutePortal.new()
+		portal.position = player.global_position + Vector2(240.0, -40.0)
+		run.add_child(portal)
+		(run.get_node("ScrapField") as ScrapField).drop(player.global_position + Vector2(0.0, 150.0), 12)
+	if _frames == PROPS_SHOT:
+		_save(run, "%s/partida-piezas.png" % _out)
+	return _frames > PROPS_SHOT + 2
 
 
 ## Eight kinds of enemy around the ship (a different eight per stage).

@@ -37,6 +37,7 @@ var _flash: float = 0.0
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	collision_layer = PLAYER_LAYER
 	collision_mask = 0
 	var shape := CircleShape2D.new()
@@ -90,11 +91,6 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var r: float = radius
-	var color: Color = COLOR
-	if is_finished and health <= 0:
-		color = Color(0.4, 0.4, 0.45, 0.6)
-	elif _flash > 0.0:
-		color = HURT_COLOR
 	# Link zone: a dashed ring that fills as the rescue charges.
 	if not is_finished:
 		var zone: Color = LINK_COLOR
@@ -111,8 +107,14 @@ func _draw() -> void:
 			beam.a = 0.4 + 0.3 * sin(_time * 18.0)
 			draw_line(Vector2.ZERO, to_rescuer, beam, 2.0)
 	# Damaged hull: a tilted ship with a blinking distress light.
-	var hull := PackedVector2Array([Vector2(r, 0), Vector2(-r * 0.7, r * 0.6), Vector2(-r * 0.4, 0), Vector2(-r * 0.7, -r * 0.6), Vector2(r, 0)])
-	draw_polyline(hull, color, 3.0, true)
+	var ship: Dictionary = PixelDesigns.simple_ship(PackedVector2Array([Vector2(1.0, 0.0), Vector2(-0.7, 0.6),
+			Vector2(-0.4, 0.0), Vector2(-0.7, -0.6)]), COLOR, [[Vector2(0.3, 0.0), 0.16]])
+	var tint: Color = Color.WHITE
+	if is_finished and health <= 0:
+		tint = Color(0.45, 0.45, 0.5, 0.6)  # wreck
+	elif _flash > 0.0:
+		tint = Color(2.2, 1.0, 0.9)
+	PixelShipArt.get_custom("distressed_ship", ship, r * float(ship.span)).draw_at(self, Vector2.ZERO, 0.0, tint)
 	if not is_finished and fmod(_time, 0.8) < 0.4:
 		draw_circle(Vector2(-r * 0.1, 0), 6.0, HURT_COLOR)
 	# Health bar.

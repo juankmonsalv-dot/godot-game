@@ -5,6 +5,6 @@
 [node name="PlayerProjectile" type="Node2D"]
 script = ExtResource("1_projectile")
 
-[node name="Body" type="Polygon2D" parent="."]
-color = Color(2.2, 1.9, 0.7, 1)
-polygon = PackedVector2Array(9, 0, 3, -3, -14, 0, 3, 3)
+[node name="Body" type="Sprite2D" parent="."]
+modulate = Color(1.7, 1.5, 0.9, 1)
+texture_filter = 1

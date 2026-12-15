@@ -12,7 +12,6 @@ signal left_play(meteor: Meteor)
 const SIZE_RADIUS: PackedFloat32Array = [16.0, 30.0, 52.0]
 const SIZE_HEALTH: PackedInt32Array = [1, 4, 10]
 const PATH_PREVIEW: float = 520.0
-const COLOR_BODY := Color(0.55, 0.42, 0.36)
 const COLOR_EDGE := Color(1.0, 0.6, 0.25)
 
 var size_class: int = 0
@@ -31,7 +30,8 @@ var _angle: float = 0.0
 var _shape := CircleShape2D.new()
 var _collision := CollisionShape2D.new()
 var _polygon: PackedVector2Array = PackedVector2Array()
-var _outline: PackedVector2Array = PackedVector2Array()
+var _rock := Node2D.new()
+var _rock_material: ShaderMaterial = PixelRock.material(COLOR_EDGE)
 
 
 func _ready() -> void:
@@ -40,6 +40,9 @@ func _ready() -> void:
 	monitorable = true
 	_collision.shape = _shape
 	add_child(_collision)
+	_rock.material = _rock_material
+	_rock.draw.connect(_draw_rock)
+	add_child(_rock)
 	body_entered.connect(_on_body_entered)
 	if not is_active:
 		_set_active(false)
@@ -90,10 +93,14 @@ func _draw() -> void:
 	# Path ahead, so rocks coming from off screen can be read in time.
 	var ahead: Vector2 = velocity.normalized() * PATH_PREVIEW
 	draw_dashed_line(Vector2.ZERO, ahead, Color(1.0, 0.55, 0.2, 0.18), 2.0 + float(size_class), 14.0)
-	draw_set_transform(Vector2.ZERO, _angle)
-	draw_colored_polygon(_polygon, COLOR_BODY)
-	draw_polyline(_outline, COLOR_EDGE, 2.5)
-	draw_set_transform(Vector2.ZERO, 0.0)
+	# The rock itself: a child with the pixel rock shader, turned by _angle (light kept top-left).
+	_rock.rotation = _angle
+	_rock_material.set_shader_parameter(&"light_angle", -_angle)
+	_rock.queue_redraw()
+
+
+func _draw_rock() -> void:
+	PixelRock.draw_rock(_rock, _polygon, Vector2.ZERO, radius)
 
 
 func _build_polygon(rng: RandomNumberGenerator) -> void:
@@ -102,8 +109,6 @@ func _build_polygon(rng: RandomNumberGenerator) -> void:
 	for i: int in sides:
 		var r: float = radius * rng.randf_range(0.78, 1.05)
 		_polygon[i] = Vector2.from_angle(TAU * float(i) / float(sides)) * r
-	_outline = _polygon.duplicate()
-	_outline.append(_polygon[0])
 
 
 func _on_body_entered(body: Node2D) -> void:

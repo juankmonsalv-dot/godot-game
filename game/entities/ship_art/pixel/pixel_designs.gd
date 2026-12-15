@@ -110,6 +110,191 @@ static func from_ship_design(id: StringName) -> Dictionary:
 	}
 
 
+# --- Boss parts (hand-drawn neon in the past; drawn as sprites now) -----------------------------
+# Local coordinates are in radius units facing +x; `span` is the sprite width in radius units.
+
+## Mother leech body: a fat oval with two ribs and a glassy nucleus near the mouth.
+static func leech_body(color: Color) -> Dictionary:
+	var span: float = 2.5
+	var map := func(p: Vector2) -> Vector2: return Vector2(0.5 + p.y / span, 0.5 - p.x / span)
+	var ribs: Array = []
+	for x: float in [0.15, -0.42]:
+		var top: Vector2 = map.call(Vector2(x + 0.12, -0.7))
+		var mid: Vector2 = map.call(Vector2(x, 0.0))
+		var bottom: Vector2 = map.call(Vector2(x + 0.12, 0.7))
+		ribs.append(_segment(top, mid, 0.035))
+		ribs.append(_segment(mid, bottom, 0.035))
+	var nucleus: Vector2 = map.call(Vector2(0.45, 0.0))
+	var n: float = 0.26 / span
+	return {
+		"parts": [
+			_part(ramp_for(color, 0.9), 1.0, [], [Rect2(0.5 - 0.85 / span, 0.5 - 1.15 / span, 1.7 / span, 2.3 / span)]),
+			_part(ramp_for(color.lerp(Color.WHITE, 0.45), 1.0, 1.15), 1.2, [], [Rect2(nucleus - Vector2(n, n), Vector2(n, n) * 2.0)], 0.3),
+		],
+		"paints": [{"polys": ribs, "part": 0, "darken": true}],
+		"rim": color.lightened(0.4),
+		"span": span,
+	}
+
+
+## One round tail segment of the leech.
+static func leech_tail(color: Color) -> Dictionary:
+	return {
+		"parts": [
+			_part(ramp_for(color, 0.8, 0.9), 1.0, [], [Rect2(0.06, 0.06, 0.88, 0.88)]),
+			_part(ramp_for(color.lerp(Color.WHITE, 0.45), 1.0, 1.15), 1.2, [], [Rect2(0.4, 0.4, 0.2, 0.2)], 0.2),
+		],
+		"rim": color.lightened(0.4),
+		"span": 2.2,
+	}
+
+
+## Fortress turret (or core) base: an armoured hexagon with a panel ring and a glass heart.
+static func turret_base(color: Color, is_core: bool) -> Dictionary:
+	var span: float = 2.2
+	var map := func(p: Vector2) -> Vector2: return Vector2(0.5 + p.y / span, 0.5 - p.x / span)
+	var hexagon := PackedVector2Array()
+	var panel: Array = []
+	for i: int in 6:
+		hexagon.append(map.call(Vector2.from_angle(TAU * i / 6.0)))
+		var a: Vector2 = map.call(Vector2.from_angle(TAU * i / 6.0) * 0.62)
+		var b: Vector2 = map.call(Vector2.from_angle(TAU * (i + 1) / 6.0) * 0.62)
+		panel.append(_segment(a, b, 0.03))
+	var heart: float = (0.38 if is_core else 0.3) / span
+	return {
+		"parts": [
+			_part(ramp_for(color, 0.75), 1.0, [hexagon]),
+			_part(ramp_for(color.lerp(Color.WHITE, 0.4), 1.0, 1.15), 1.2, [], [Rect2(0.5 - heart, 0.5 - heart, heart * 2.0, heart * 2.0)], 0.35),
+		],
+		"paints": [{"polys": panel, "part": 0, "darken": true}],
+		"rim": color.lightened(0.4),
+		"span": span,
+	}
+
+
+## Fortress barrel: a metal tube from 0.3 radius to `length` (both in radius units).
+static func turret_barrel(color: Color, length: float, width: float) -> Dictionary:
+	var span: float = length * 2.0 + 0.2
+	var map := func(p: Vector2) -> Vector2: return Vector2(0.5 + p.y / span, 0.5 - p.x / span)
+	var tube := PackedVector2Array([map.call(Vector2(0.3, -width * 0.5)), map.call(Vector2(length, -width * 0.5)),
+			map.call(Vector2(length, width * 0.5)), map.call(Vector2(0.3, width * 0.5))])
+	var muzzle := PackedVector2Array([map.call(Vector2(length - 0.12, -width * 0.5)), map.call(Vector2(length, -width * 0.5)),
+			map.call(Vector2(length, width * 0.5)), map.call(Vector2(length - 0.12, width * 0.5))])
+	return {
+		"parts": [_part(ramp_for(color, 0.35, 0.85), 0.6, [tube])],
+		"paints": [{"polys": [muzzle], "part": 0, "color": color.lightened(0.3)}],
+		"rim": color.lightened(0.3),
+		"span": span,
+	}
+
+
+# --- Bullets (sprites tinted above 1 so they still bloom) ----------------------------------------
+
+## The player's bolt: a long diamond with a hot white core. Span in world units (local shape of the
+## old neon bolt: nose at +9, tail at -14, 3 wide).
+static func player_bolt(color: Color) -> Dictionary:
+	var span: float = 30.0
+	var map := func(p: Vector2) -> Vector2: return Vector2(0.5 + p.y / span, 0.5 - p.x / span)
+	var body := PackedVector2Array([map.call(Vector2(10.0, 0.0)), map.call(Vector2(3.0, -3.5)),
+			map.call(Vector2(-14.0, 0.0)), map.call(Vector2(3.0, 3.5))])
+	var core := PackedVector2Array([map.call(Vector2(8.0, 0.0)), map.call(Vector2(3.0, -1.6)),
+			map.call(Vector2(-7.0, 0.0)), map.call(Vector2(3.0, 1.6))])
+	return {
+		"parts": [_part(ramp_for(color, 1.0, 1.2), 0.6, [body])],
+		"paints": [{"polys": [core], "color": Color.WHITE}],
+		"rim": color.lightened(0.6),
+		"span": span,
+	}
+
+
+## An enemy orb, `radius` world units: a coloured ball with a white-hot middle.
+static func enemy_orb(color: Color) -> Dictionary:
+	return {
+		"parts": [_part(ramp_for(color, 1.0, 1.25), 1.0, [], [Rect2(0.1, 0.1, 0.8, 0.8)])],
+		"paints": [{"ellipses": [Rect2(0.34, 0.34, 0.32, 0.32)], "color": Color.WHITE}],
+		"rim": color.lightened(0.5),
+		"span": 2.4,
+	}
+
+
+## A simple ship from a hull polygon (radius units, facing +x), extra metal parts and glass cores
+## ([position, size] in radius units). Used by event ships (fugitive, merchant, distress).
+static func simple_ship(hull: PackedVector2Array, color: Color, cores: Array = [], parts: Array = []) -> Dictionary:
+	var extent: float = 0.0
+	for poly: PackedVector2Array in [hull] + parts:
+		for p: Vector2 in poly:
+			extent = maxf(extent, maxf(absf(p.x), absf(p.y)))
+	extent *= MARGIN
+	var to_unit := func(p: Vector2) -> Vector2: return Vector2(0.5 + p.y / (2.0 * extent), 0.5 - p.x / (2.0 * extent))
+	var result: Array = []
+	for poly: PackedVector2Array in parts:
+		result.append(_part(ramp_for(color, 0.45, 0.78), 0.75, [_map(poly, to_unit)]))
+	result.append(_part(ramp_for(color), 1.0, [_map(hull, to_unit)]))
+	var glass: Array = []
+	for core: Array in cores:
+		var at: Vector2 = to_unit.call(core[0])
+		var r: float = float(core[1]) / (2.0 * extent)
+		glass.append(Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0))
+	if not glass.is_empty():
+		result.append(_part(ramp_for(color.lerp(Color.WHITE, 0.4), 1.0, 1.15), 1.2, [], glass, 0.3))
+	return {"parts": result, "rim": color.lightened(0.35), "span": 2.0 * extent}
+
+
+# --- World props ---------------------------------------------------------------------------------
+
+const STEEL := ["#101018", "#24263a", "#3c4260", "#5e6a8e", "#9aa8c8", "#e6ecff"]
+
+
+## A chunk of scrap: a bent golden plate with a bolt hole. Span in world units.
+static func scrap_chunk(color: Color) -> Dictionary:
+	return {
+		"parts": [_part(ramp_for(color, 0.9, 1.1), 0.8, [_poly([0.5, 0.08, 0.9, 0.38, 0.78, 0.86, 0.3, 0.92, 0.1, 0.5])])],
+		"paints": [{"ellipses": [Rect2(0.42, 0.42, 0.16, 0.16)], "color": Color("#2a1400")},
+				{"polys": [_segment(Vector2(0.24, 0.62), Vector2(0.62, 0.8), 0.06)], "darken": true}],
+		"rim": color.lightened(0.5),
+		"span": 12.0,
+	}
+
+
+## Route beacon seen from above: an octagonal pad with four fins and a lamp in the middle.
+static func beacon_pad() -> Dictionary:
+	var octagon := PackedVector2Array()
+	for i: int in 8:
+		octagon.append(Vector2(0.5, 0.5) + Vector2.from_angle(TAU * (i + 0.5) / 8.0) * 0.3)
+	var fins: Array = []
+	for i: int in 4:
+		var d := Vector2.from_angle(TAU * i / 4.0 + PI * 0.25)
+		fins.append(_segment(Vector2(0.5, 0.5) + d * 0.26, Vector2(0.5, 0.5) + d * 0.47, 0.08))
+	return {
+		"parts": [
+			_part(_ramp(STEEL), 0.6, fins),
+			_part(_ramp(STEEL), 1.0, [octagon]),
+			_part(_ramp(["#04202a", "#0a4a5a", "#12808e", "#2ed0d8", "#9cfbff", "#ffffff"]), 1.2, [], [Rect2(0.4, 0.4, 0.2, 0.2)], 0.35),
+		],
+		"paints": [{"polys": [_segment(Vector2(0.27, 0.5), Vector2(0.37, 0.5), 0.03), _segment(Vector2(0.63, 0.5), Vector2(0.73, 0.5), 0.03)],
+				"part": 1, "darken": true}],
+		"lights": [{"pos": Vector2(0.5, 0.22), "color": Color("#ffe65c")}, {"pos": Vector2(0.5, 0.78), "color": Color("#ffe65c")}],
+		"rim": Color("#5ff6ff"),
+		"span": 84.0,
+	}
+
+
+## Portal gate: a ring of dark metal with glowing studs; the middle stays empty for the swirl.
+static func portal_ring() -> Dictionary:
+	var studs: Array = []
+	for i: int in 8:
+		var at: Vector2 = Vector2(0.5, 0.5) + Vector2.from_angle(TAU * i / 8.0) * 0.43
+		studs.append(Rect2(at - Vector2(0.025, 0.025), Vector2(0.05, 0.05)))
+	return {
+		"parts": [_part(_ramp(STEEL), 1.0, [], [Rect2(0.04, 0.04, 0.92, 0.92)])],
+		"paints": [{"ellipses": [Rect2(0.13, 0.13, 0.74, 0.74)], "color": Color(0, 0, 0, 0)},
+				{"ellipses": studs, "color": Color("#9cfbff")}],
+		"rim": Color("#9aa8c8"),
+		"contrast": 0.55,
+		"span": 2.1,
+	}
+
+
 ## Six colours from dark to light around `color`, hue-shifted the hi-bit way: shadows lean to
 ## blue/purple, highlights to warm white. `saturation` and `brightness` scale the whole ramp.
 static func ramp_for(color: Color, saturation: float = 1.0, brightness: float = 1.0) -> PackedColorArray:

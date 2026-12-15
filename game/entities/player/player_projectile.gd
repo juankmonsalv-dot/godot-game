@@ -29,6 +29,8 @@ const FRAGMENT_SIZE: float = 0.6
 const SCENE_PATH: String = "res://entities/player/player_projectile.tscn"
 ## How strongly gravity wells bend the bullet (drift added per second).
 const GRAVITY_BEND: float = 2.0
+## Base colour of the pixel art bolt (warm yellow, like the old neon one).
+const BOLT_COLOR := Color(1.0, 0.85, 0.35)
 
 ## Loaded on the first fragment (a script cannot preload its own scene).
 static var _scene: PackedScene
@@ -76,6 +78,11 @@ func ignore(rid: RID) -> void:
 
 
 func _ready() -> void:
+	# Pixel art bolt, shared by every bullet; tinted above 1 in the scene so it blooms.
+	var art: PixelShipArt = PixelShipArt.get_custom("player_bolt", PixelDesigns.player_bolt(BOLT_COLOR), 30.0)
+	var body: Sprite2D = $Body
+	body.texture = art.texture
+	body.scale = Vector2.ONE * PixelArt.TEXEL
 	var circle := CircleShape2D.new()
 	circle.radius = _stats.get_radius()
 	_sweep.shape = circle

@@ -27,6 +27,7 @@ var _label: Label
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = -1
 	_label = Label.new()
 	_label.add_theme_font_size_override(&"font_size", 18)
@@ -80,10 +81,10 @@ func _draw() -> void:
 		for i: int in 2:
 			var t: float = fmod(_time * 0.6 + float(i) * 0.5, 1.0)
 			draw_arc(Vector2.ZERO, r * t, 0.0, TAU, 48, Color(color, 0.35 * (1.0 - t)), 1.5, true)
-	# Mast with a blinking light.
-	draw_line(Vector2(0.0, 14.0), Vector2(0.0, -22.0), palette.glow(color), 2.5, true)
-	draw_line(Vector2(-10.0, 14.0), Vector2(10.0, 14.0), color, 2.5, true)
-	draw_circle(Vector2(0.0, -24.0), 4.0 + 2.0 * pulse, palette.glow(color))
+	# Pixel art pad with a blinking lamp in the middle (the lamp blooms).
+	PixelShipArt.get_custom("beacon_pad", PixelDesigns.beacon_pad(), 84.0) \
+			.draw_at(self, Vector2.ZERO, 0.0, Color(1.0, 1.0, 1.0, _appear))
+	draw_circle(Vector2.ZERO, 3.0 + 2.0 * pulse, palette.glow(color))
 	if progress > 0.0 and not is_captured:
 		draw_arc(Vector2.ZERO, r + 8.0, -PI * 0.5, -PI * 0.5 + TAU * progress, 64,
 				palette.glow(color), 5.0, true)
