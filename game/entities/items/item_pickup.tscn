@@ -33,3 +33,14 @@ theme_override_font_sizes/font_size = 13
 text = "Efecto"
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="CurseLabel" type="Label" parent="."]
+visible = false
+offset_left = -115.0
+offset_top = 150.0
+offset_right = 115.0
+offset_bottom = 200.0
+theme_override_font_sizes/font_size = 13
+text = "Maldición"
+horizontal_alignment = 1
+autowrap_mode = 3
