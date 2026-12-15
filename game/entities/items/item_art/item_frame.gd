@@ -7,7 +7,11 @@ extends RefCounted
 ##   3 Clave       four brackets and a spinning dashed ring (blue)
 ##   4 Legendario  double ring, spinning light rays and brackets (gold)
 ## Plus one small diamond per tier under the slot.
+## Cursed items add a red border on top (draw_curse): a ring of thorns that
+## pulses, so the price shows before the item is picked up.
 
+
+const CURSE_THORNS: int = 10
 
 ## Draws the frame of `rarity` around `center`. `time` animates the spinning
 ## parts; `alpha` fades everything; `spread` > 1 pushes the brackets out.
@@ -43,6 +47,29 @@ static func draw_slot(canvas: CanvasItem, center: Vector2, radius: float, rarity
 		canvas.draw_polyline(points, line, width, true)
 	if show_pips:
 		draw_pips(canvas, center + Vector2(0.0, radius * 1.32 + 6.0), rarity, alpha, clampf(radius * 0.11, 3.0, 5.0))
+
+
+## Red border of a cursed item: a pulsing ring with thorns pointing in.
+## Draw it after draw_slot(), before the icon.
+static func draw_curse(canvas: CanvasItem, center: Vector2, radius: float, time: float,
+		alpha: float = 1.0) -> void:
+	if alpha <= 0.0:
+		return
+	var pulse: float = 0.75 + 0.25 * sin(time * 4.0)
+	var color := ItemData.CURSE_COLOR
+	var line := ItemIcon.glow(Color(color, alpha * pulse), canvas, 0.7)
+	var width: float = clampf(radius * 0.07, 1.4, 3.2)
+	var r: float = radius * 1.16
+	canvas.draw_arc(center, r, 0.0, TAU, 40, Color(color, 0.14 * alpha * pulse), width * 3.5, true)
+	canvas.draw_arc(center, r, 0.0, TAU, 40, line, width, true)
+	var spin: float = -time * 0.4
+	for i: int in CURSE_THORNS:
+		var angle: float = spin + TAU * i / CURSE_THORNS
+		var dir := Vector2.from_angle(angle)
+		var side := dir.orthogonal() * radius * 0.09
+		var base: Vector2 = center + dir * r
+		var tip: Vector2 = center + dir * radius * 0.9
+		canvas.draw_colored_polygon(PackedVector2Array([base + side, tip, base - side]), line)
 
 
 ## One diamond per tier (1-4), centred on `at`.

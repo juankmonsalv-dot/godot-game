@@ -539,6 +539,75 @@ static func _build(id: StringName) -> ItemIconShape:
 				var b: Vector2 = tip + back.rotated(-0.6)
 				s.bright([a.x, a.y, tip.x + (tip - a).x * 0.3, tip.y + (tip - a).y * 0.3, b.x, b.y])
 			s.dot(0.0, 0.0, 0.12)
+		# --- cursed items (red mount, see ItemFrame.draw_curse) -----------------
+		&"tyrant_crown":
+			# A heavy spiked crown with a band of gems.
+			s.solid([-0.85, 0.55, -0.95, -0.55, -0.45, -0.05, 0.0, -0.8, 0.45, -0.05, 0.95, -0.55, 0.85, 0.55])
+			s.rect(0.0, 0.66, 1.75, 0.24)
+			s.dot(-0.95, -0.62, 0.09).dot(0.0, -0.88, 0.11).dot(0.95, -0.62, 0.09)
+			s.gem(0.0, 0.2, 0.38)
+			s.dot(-0.5, 0.28, 0.07).dot(0.5, 0.28, 0.07)
+			s.detail([-0.8, 0.45, 0.8, 0.45])
+		&"broken_clock":
+			# A pocket watch with a cracked face, hands stuck near midnight.
+			s.rect(0.0, -0.92, 0.28, 0.14)
+			s.line([-0.12, -0.82, -0.12, -0.72]).line([0.12, -0.82, 0.12, -0.72])
+			s.disc(0.0, 0.1, 0.78, 28)
+			s.detail_ring(0.0, 0.1, 0.62)
+			for i: int in 12:
+				var angle: float = TAU * i / 12.0
+				var dir := Vector2.from_angle(angle)
+				var inner: float = 0.5 if i % 3 == 0 else 0.56
+				s.detail([dir.x * inner, 0.1 + dir.y * inner, dir.x * 0.62, 0.1 + dir.y * 0.62])
+			s.line([0.0, 0.1, -0.08, -0.38]).line([0.0, 0.1, 0.32, 0.22])
+			s.bright([0.18, -0.62, 0.05, -0.3, 0.22, -0.12, 0.08, 0.12, 0.2, 0.2, 0.32, -0.1, 0.18, -0.3])
+			s.dot(0.0, 0.1, 0.08)
+		&"hunter_mark":
+			# A target reticle on a boss skull, cut by three claw marks.
+			s.ring(0.0, 0.0, 0.85, 32)
+			s.line([0.0, -0.98, 0.0, -0.6]).line([0.0, 0.6, 0.0, 0.98])
+			s.line([-0.98, 0.0, -0.6, 0.0]).line([0.6, 0.0, 0.98, 0.0])
+			s.solid([-0.42, -0.1, -0.38, -0.42, 0.0, -0.55, 0.38, -0.42, 0.42, -0.1, 0.25, 0.12, 0.25, 0.35,
+					-0.25, 0.35, -0.25, 0.12])
+			s.dot(-0.17, -0.18, 0.09).dot(0.17, -0.18, 0.09)
+			s.detail([-0.1, 0.35, -0.1, 0.2]).detail([0.1, 0.35, 0.1, 0.2])
+			s.bright([-0.62, -0.52, -0.5, -0.58, 0.5, 0.48, 0.42, 0.56])
+			s.bright([-0.42, -0.72, -0.3, -0.76, 0.68, 0.28, 0.6, 0.36])
+			s.bright([-0.72, -0.28, -0.62, -0.34, 0.3, 0.7, 0.22, 0.76])
+		&"void_contract":
+			# A rolled contract with a black hole seal and a signature.
+			s.solid([-0.62, -0.78, 0.62, -0.78, 0.62, 0.78, -0.62, 0.78])
+			s.rect(0.0, -0.84, 1.55, 0.18).rect(0.0, 0.84, 1.55, 0.18)
+			s.detail([-0.42, -0.52, 0.42, -0.52]).detail([-0.42, -0.36, 0.3, -0.36])
+			s.ring(0.0, 0.05, 0.28, 20)
+			s.arc(0.0, 0.05, 0.42, 200.0, 320.0).arc(0.0, 0.05, 0.42, 20.0, 140.0)
+			s.dot(0.0, 0.05, 0.08)
+			s.line([-0.42, 0.58, -0.25, 0.48, -0.12, 0.62, 0.05, 0.5, 0.2, 0.6, 0.42, 0.52])
+		&"scrap_hunger":
+			# Jaws with jagged teeth closing on a scrap gear.
+			s.solid([-0.95, -0.2, -0.75, -0.75, 0.75, -0.75, 0.95, -0.2])
+			s.solid([-0.95, 0.2, -0.75, 0.75, 0.75, 0.75, 0.95, 0.2])
+			for i: int in 5:
+				var x: float = -0.72 + 0.36 * i
+				s.bright([x - 0.14, -0.2, x, 0.02, x + 0.14, -0.2])
+				s.bright([x - 0.14 + 0.18, 0.2, x + 0.18, -0.0, x + 0.14 + 0.18, 0.2])
+			s.detail([-0.6, -0.5, 0.6, -0.5]).detail([-0.6, 0.5, 0.6, 0.5])
+			s.place(0.72, -0.62, 15.0, 0.3)
+			var gear: Array = []
+			for i: int in 16:
+				var angle: float = TAU * (i - 0.5) / 16.0
+				var r: float = 0.9 if (i / 2) % 2 == 0 else 0.65
+				gear.append_array([cos(angle) * r, sin(angle) * r])
+			s.solid(gear)
+			s.reset()
+		&"dark_twin":
+			# A ship and its dark mirror image, joined by a crack of light.
+			s.solid([-0.12, -0.9, -0.12, 0.9, -0.85, 0.55, -0.6, 0.0, -0.85, -0.55])
+			s.detail([-0.12, -0.9, -0.12, 0.9]).detail([0.12, -0.9, 0.12, 0.9])
+			s.line([0.12, -0.9, 0.85, -0.55, 0.6, 0.0, 0.85, 0.55, 0.12, 0.9])
+			s.detail([0.3, -0.35, 0.55, -0.2]).detail([0.3, 0.35, 0.55, 0.2])
+			s.dot(-0.42, 0.0, 0.1).dot(0.42, 0.0, 0.1)
+			s.bright([-0.04, -0.98, 0.04, -0.98, 0.02, 0.98, -0.02, 0.98])
 		_:
 			return null
 	return s

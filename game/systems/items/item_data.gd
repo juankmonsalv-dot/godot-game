@@ -16,6 +16,8 @@ const RARITY_COLORS: Array[Color] = [
 	Color(1.0, 0.78, 0.2),    # 4 legendary: neon gold
 ]
 const RARITY_NAMES: Array[String] = ["Relleno", "Mejora", "Clave", "Legendario"]
+## Cursed items: red mount, red text (docs/design/items.md, "Malditos").
+const CURSE_COLOR: Color = Color(1.0, 0.16, 0.26)
 
 @export var id: StringName = &""
 @export var display_name: String = ""
@@ -32,6 +34,11 @@ const RARITY_NAMES: Array[String] = ["Relleno", "Mejora", "Clave", "Legendario"]
 ## Effects with their own logic (shield, card synergies...). The inventory
 ## attaches them, see ItemEffect.
 @export var effects: Array[ItemEffect] = []
+## Cursed items: the price of the reward. The DecisionDirector adds these
+## conditions when the item is picked up, and they show in the list of active
+## effects like the ones of decision events. Their descriptions are shown
+## next to the item before it is picked up.
+@export var curses: Array[RunCondition] = []
 
 
 static func color_of_rarity(tier: int) -> Color:
@@ -49,6 +56,19 @@ func get_rarity_color() -> Color:
 ## "Clave (3)": rarity name and tier number shown to the player.
 func get_rarity_label() -> String:
 	return "%s (%d)" % [name_of_rarity(rarity), rarity + 1]
+
+
+func is_cursed() -> bool:
+	return not curses.is_empty()
+
+
+## What the curse does, to read before picking it up ("" if not cursed).
+func get_curse_text() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	for condition: RunCondition in curses:
+		if condition != null and condition.description != "":
+			parts.append(condition.description)
+	return " ".join(parts)
 
 
 ## Gives the item's effects to the player for the rest of the run.

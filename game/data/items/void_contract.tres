@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="5_cond"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="7_overcharged"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="8_kamikaze"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="9_titan"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="10_affix"]
+
+[sub_resource type="Resource" id="Curse_1"]
+script = ExtResource("5_cond")
+id = &"void_contract"
+display_name = "Contrato con el vacío"
+description = "Cada piso +10 % de enemigos variantes, acumulativo."
+is_curse = true
+floors = 0
+affix_chance_per_floor = 0.1
+affixes = Array[ExtResource("10_affix")]([ExtResource("7_overcharged"), ExtResource("8_kamikaze"), ExtResource("9_titan")])
+bonus_items = 1
+
+[resource]
+script = ExtResource("1_item")
+id = &"void_contract"
+display_name = "Contrato con el vacío"
+description = "Cada oferta de objetos trae 1 objeto más."
+rarity = 3
+color = Color(0.7, 0.3, 1.0, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([])
+effects = Array[ExtResource("4_effect")]([])
+curses = Array[ExtResource("5_cond")]([SubResource("Curse_1")])

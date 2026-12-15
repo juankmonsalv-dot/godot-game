@@ -42,6 +42,7 @@ var _warp_done: bool = false
 
 @onready var _name_label: Label = $NameLabel
 @onready var _description_label: Label = $DescriptionLabel
+@onready var _curse_label: Label = $CurseLabel
 
 
 func _ready() -> void:
@@ -51,6 +52,12 @@ func _ready() -> void:
 	_name_label.text = item.display_name
 	_name_label.modulate = item.get_rarity_color()
 	_description_label.text = "%s · %s" % [item.get_rarity_label(), item.description]
+	# Cursed: the price is read before the item is taken.
+	_curse_label.visible = item.is_cursed()
+	_curse_label.text = "Maldición: %s" % item.get_curse_text() if item.is_cursed() else ""
+	_curse_label.add_theme_color_override(&"font_color", ItemData.CURSE_COLOR)
+	if item.is_cursed():
+		_place_curse_label.call_deferred()
 	_set_labels_alpha(0.0)
 	body_entered.connect(_on_body_entered)
 
@@ -76,6 +83,13 @@ func _process(delta: float) -> void:
 		NeonFx.shake(0.25)
 		NeonFx.ring(global_position, item.get_rarity_color(), 150.0)
 	queue_redraw()
+
+
+## The curse line goes right under the description, however many lines it has.
+func _place_curse_label() -> void:
+	var lines: int = maxi(1, _description_label.get_line_count())
+	_curse_label.position.y = _description_label.position.y + 4.0 \
+			+ float(lines * _description_label.get_line_height())
 
 
 ## 0 when it just spawned, 1 once the appear animation of its rarity ended.
@@ -133,6 +147,7 @@ func _update_leaving() -> void:
 func _set_labels_alpha(alpha: float) -> void:
 	_name_label.modulate.a = alpha
 	_description_label.modulate.a = alpha * 0.75
+	_curse_label.modulate.a = alpha
 
 
 func _draw() -> void:
@@ -189,6 +204,8 @@ func _draw_present(center: Vector2) -> void:
 			frame_alpha = landed
 	_draw_projector(center, rarity_color, frame_alpha)
 	ItemFrame.draw_slot(self, center, ICON_SIZE * 1.3, rarity, _time, frame_alpha, spread)
+	if item.is_cursed():
+		ItemFrame.draw_curse(self, center, ICON_SIZE * 1.3 * spread, _time, frame_alpha)
 	if scale_x > 0.01 and scale_y > 0.01:
 		var top: float = center.y - ICON_SIZE
 		var icon_center := Vector2(center.x, top + ICON_SIZE * scale_y)
