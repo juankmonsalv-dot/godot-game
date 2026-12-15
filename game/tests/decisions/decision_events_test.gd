@@ -92,7 +92,7 @@ func _resolve_forced(event: DecisionEventData, choice: int, outcome_index: int) 
 
 func _test_catalog() -> void:
 	var pool: DecisionPool = load(POOL_PATH)
-	_check(pool != null and pool.events.size() == 10, "catalog: 10 decision events")
+	_check(pool != null and pool.events.size() == 11, "catalog: 11 decision events")
 	var ids: Array[StringName] = []
 	var valid: bool = true
 	for event: DecisionEventData in pool.events:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=56 format=3]
+[gd_scene load_steps=57 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -55,6 +55,7 @@
 [ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="35_titan"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="36_kamikaze"]
 [ext_resource type="Script" path="res://systems/events/event_reward.gd" id="37_reward"]
+[ext_resource type="Script" path="res://systems/quests/quest_director.gd" id="38_quests"]
 
 [sub_resource type="Resource" id="elite_reward"]
 script = ExtResource("37_reward")
@@ -150,3 +151,11 @@ player = NodePath("../Player")
 script = ExtResource("29_map")
 generator = ExtResource("30_map_generator")
 screen = NodePath("../MapScreen")
+
+[node name="QuestDirector" type="Node" parent="." node_paths=PackedStringArray("run_map", "decisions", "inventory", "hud")]
+script = ExtResource("38_quests")
+run_map = NodePath("../RunMap")
+decisions = NodePath("../DecisionDirector")
+inventory = NodePath("../ItemInventory")
+item_pool = ExtResource("14_items")
+hud = NodePath("../RunHud")
