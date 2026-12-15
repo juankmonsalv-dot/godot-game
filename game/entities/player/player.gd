@@ -21,6 +21,8 @@ const DEFAULT_SPREAD_DEGREES: float = 8.0
 const BARREL_SPACING: float = 14.0
 ## Size multiplier of a charged shot (its damage comes from ProjectileStats).
 const CHARGED_SIZE_MULTIPLIER: float = 1.8
+## Body opacity while intangible.
+const INTANGIBLE_ALPHA: float = 0.35
 # Input actions are defined in project.godot (see docs/architecture/contracts.md).
 const ACTION_UP: StringName = &"move_up"
 const ACTION_DOWN: StringName = &"move_down"
@@ -41,6 +43,8 @@ const ACTION_SHOOT: StringName = &"shoot"
 @export var attack_speed: float = 4.0
 @export var projectile_speed: float = 900.0
 @export var projectile_lifetime: float = 1.2
+## Bullet size multiplier: scales the drawing and the hit radius (Bala gruesa).
+@export var projectile_size: float = 1.0
 ## Seconds without taking damage after a hit.
 @export var invulnerability_time: float = 0.5
 ## Extra attack speed while the ship moves: 0.15 = +15 % (Inercia).
@@ -68,6 +72,10 @@ var _idle_time: float = 0.0
 var _charge_time: float = 0.0
 ## Ship's own bullet speed when the run starts (Balas cinéticas compare to it).
 var _base_projectile_speed: float = 0.0
+## Seconds left intangible (Fase): no hits land and enemy bullets fly through.
+var _intangible_left: float = 0.0
+## Physics layer saved while intangible (the ship leaves its layer meanwhile).
+var _solid_collision_layer: int = 0
 
 @onready var _muzzle: Marker2D = $Muzzle
 @onready var _body: Node2D = $Body
@@ -86,13 +94,17 @@ func _physics_process(delta: float) -> void:
 	_move(delta)
 	look_at(get_global_mouse_position())
 	_update_shooting(delta)
+	if _intangible_left > 0.0:
+		_intangible_left -= delta
+		if _intangible_left <= 0.0:
+			_end_intangibility()
 	if _invulnerable_left > 0.0:
 		_invulnerable_left -= delta
 		_body.visible = _invulnerable_left <= 0.0 or fmod(_invulnerable_left, 0.1) > 0.05
 
 
 func take_damage(amount: int) -> void:
-	if is_dead or amount <= 0 or _invulnerable_left > 0.0:
+	if is_dead or amount <= 0 or _invulnerable_left > 0.0 or _intangible_left > 0.0:
 		return
 	var incoming: int = amount
 	for filter: Callable in damage_filters:
@@ -123,6 +135,23 @@ func kill() -> void:
 	_die()
 
 
+## The ship turns intangible for `seconds` (longest wins): it leaves its
+## physics layer, so enemy bullets and bodies go through it, and no hit lands.
+## Black holes still kill it (kill() skips this).
+func make_intangible(seconds: float) -> void:
+	if is_dead or seconds <= 0.0:
+		return
+	if _intangible_left <= 0.0:
+		_solid_collision_layer = collision_layer
+		collision_layer = 0
+		_body.modulate.a = INTANGIBLE_ALPHA
+	_intangible_left = maxf(_intangible_left, seconds)
+
+
+func is_intangible() -> bool:
+	return _intangible_left > 0.0
+
+
 func heal(amount: int) -> void:
 	if is_dead or amount <= 0:
 		return
@@ -148,6 +177,7 @@ func get_projectile_stats() -> ProjectileStats:
 	stats.damage = damage
 	stats.speed = projectile_speed
 	stats.lifetime = projectile_lifetime
+	stats.size = projectile_size
 	for modifier: ProjectileModifier in projectile_modifiers:
 		modifier.apply_flat(stats)
 	for modifier: ProjectileModifier in projectile_modifiers:
@@ -251,7 +281,15 @@ func _shoot() -> void:
 	shot_fired.emit()
 
 
+func _end_intangibility() -> void:
+	_intangible_left = 0.0
+	collision_layer = _solid_collision_layer
+	_body.modulate.a = 1.0
+
+
 func _die() -> void:
+	if _intangible_left > 0.0:
+		_end_intangibility()
 	is_dead = true
 	velocity = Vector2.ZERO
 	died.emit()

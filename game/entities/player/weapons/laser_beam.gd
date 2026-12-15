@@ -60,8 +60,14 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	if _player != null:
-		_player.bullet_weapon_enabled = true
+	if _player == null or not is_instance_valid(_player):
+		return
+	# A card can lend a second laser for a while: bullets only come back when
+	# no other laser is left on the ship.
+	for child: Node in _player.get_children():
+		if child != self and child is LaserBeam and not child.is_queued_for_deletion():
+			return
+	_player.bullet_weapon_enabled = true
 
 
 ## True while the beam is out.

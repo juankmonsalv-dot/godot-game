@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/intangible_effect.gd" id="ghost"]
+
+[sub_resource type="Resource" id="Resource_phase_shift_0"]
+script = ExtResource("ghost")
+seconds = 1.2
+
+[resource]
+script = ExtResource("card")
+id = &"phase_shift"
+display_name = "Fase"
+description = "Durante 1,2 s eres intangible: atraviesas las balas y nada te hace daño."
+cost = 1
+card_type = 1
+rarity = 1
+effects = Array[ExtResource("eff")]([SubResource("Resource_phase_shift_0")])
+uses = 2
+cooldown = 4.0

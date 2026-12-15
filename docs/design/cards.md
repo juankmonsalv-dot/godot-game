@@ -1,6 +1,6 @@
 # Cartas del MVP
 
-Issues #3 y #55. Las cartas se juegan en tiempo real durante el piso con **Q, E y R** (una por hueco de la mano).
+Issues #3, #55 y #71. Las cartas se juegan en tiempo real durante el piso con **Q, E y R** (una por hueco de la mano).
 
 ## Reglas
 - Mano de 3 cartas. Al gastar su último uso, la carta va al descarte y el hueco roba otra tras una pausa corta (0,35 s, para que se vea el robo).
@@ -25,6 +25,10 @@ Lo que ve el jugador en cada hueco (`CardHand.SlotState`). Si se cumplen varios,
 | Sin energía (`NO_ENERGY`) | Lista, pero no alcanza la energía | Carta atenuada |
 | Lista (`READY`) | Se puede jugar ya | Carta encendida |
 
+## Qué es una carta (regla con los objetos)
+Desde el issue #71: **las cartas son los números de combate de la nave, por un rato** (velocidad, aceleración, daño, cadencia, velocidad y alcance de bala, tamaño de bala, curar, intangibilidad). **Los objetos son reglas permanentes** (sinergias, balas raras, oleadas, dinero, ruta).
+Solapamiento permitido: una carta **rara, de 1 uso y costo 3** puede prestar el efecto de un objeto durante unos segundos («Rayo prestado» = Láser continuo 4 s). Usa la misma lógica del objeto (el mismo `ProjectileModifier` o la misma escena de arma), no una copia.
+
 Además, una carta está **activa** mientras dura su efecto (p. ej. los 5 s de Fuego rápido, o el resto del piso de Sobrecarga). Las cartas instantáneas (reparar) no quedan activas.
 
 ## Cartas
@@ -42,6 +46,19 @@ Además, una carta está **activa** mientras dura su efecto (p. ej. los 5 s de F
 | Sobrecarga | `overclock` | 2 | 1 | — | Poder | Poco común | +30 % velocidad de ataque, resto del piso |
 | Núcleo de plasma | `plasma_core` | 3 | 1 | — | Poder | Rara | +1 de daño y +40 % velocidad de bala, resto del piso |
 | Sobremarcha | `overdrive` | 3 | 2 | 15 s | Poder | Rara | +60 % velocidad de ataque y +1 de daño, 6 s |
+| Maniobra | `maneuver` | 0 | 3 | 5 s | Movimiento | Común | +60 % aceleración y +20 % velocidad de movimiento, 4 s |
+| Lastre | `ballast` | 0 | 1 | — | Poder | Común | +1 de daño y −20 % velocidad de movimiento, resto del piso |
+| Bala gruesa | `heavy_slug` | 1 | 2 | 8 s | Ataque | Común | Balas el doble de grandes (dibujo y radio de impacto), 6 s |
+| Fase | `phase_shift` | 1 | 2 | 4 s | Defensa | Poco común | Intangible 1,2 s: las balas y enemigos te atraviesan, nada te daña |
+| Bobina de riel | `rail_coil` | 2 | 1 | — | Poder | Poco común | +50 % velocidad de bala y +40 % alcance (duración de la bala), resto del piso |
+| Prisma momentáneo | `prism_burst` | 3 | 1 | — | Ataque | Rara | 3 balas en abanico, 6 s (como Prisma divisor, sin su penalización) |
+| Rayo prestado | `borrowed_beam` | 3 | 1 | — | Ataque | Rara | Láser continuo, 4 s |
+| Enjambre | `swarm` | 3 | 1 | — | Ataque | Rara | 2 drones con misiles, 8 s (Misiles en órbita) |
+| Escudo de emergencia | `emergency_shield` | 3 | 1 | — | Defensa | Rara | Bloquea el próximo golpe de este piso (Escudo de energía) |
+| Sobretensión | `power_surge` | 3 | 1 | — | Ataque | Rara | Cada impacto salta a 2 enemigos, 5 s (Cadena eléctrica) |
+| Bengala térmica | `heat_flare` | 3 | 1 | — | Ataque | Rara | Balas teledirigidas, 6 s (Chip buscador) |
+
+Las 5 de Maniobra a Bobina de riel salen de objetos de solo stats que se quitan (issue #72); las 6 raras prestan un objeto. Cifras de partida, sin jugar todavía.
 
 Idea de diseño: las de varios usos son «herramientas» que se quedan en la mano y ocupan el hueco; las de un uso rotan el mazo más rápido. Una carta de 3 usos baratos compite con robar algo mejor.
 
@@ -56,7 +73,12 @@ Idea de diseño: las de varios usos son «herramientas» que se quedan en la man
 ## Cómo añadir una carta
 1. En Godot, clic derecho en `game/data/cards/` → Nuevo recurso → `CardData`.
 2. Rellena id, nombre, descripción, costo, tipo y rareza; en el grupo «Reuse», `uses` y `cooldown`.
-3. En `effects` añade `StatBuffEffect` (stat, flat, percent, duration; duración 0 = resto del piso) o `HealEffect`.
+3. En `effects` añade uno o varios efectos (`game/systems/cards/effects/`):
+   - `StatBuffEffect`: stat, flat, percent, duration (0 = resto del piso).
+   - `HealEffect`: repara casco.
+   - `IntangibleEffect`: segundos de intangibilidad (`Player.make_intangible`).
+   - `BorrowedItemEffect`: presta `projectile_modifiers` y/o `attachments` (escenas de arma) de un objeto durante `duration` (0 = resto del piso).
+   - `ShieldCardEffect`: bloquea los próximos `blocks` golpes del piso.
 4. Arrástrala a `reward_pool.tres` para que salga como recompensa.
 
 Para que suene, añade `card_play_<id>` en `tools/audio/generate_audio.py` (ver `audio.md`); la prueba de audio lo exige.
@@ -66,6 +88,7 @@ Para que suene, añade `card_play_<id>` en `tools/audio/generate_audio.py` (ver 
 - Señales: `card_drawn(card, slot)`, `card_used(card, slot, uses_left)` (antes de `card_played`, solo si sigue en la mano), `card_played(card, slot)`, `card_discarded(card, slot)` (antes del robo), `slot_cooldown_started(slot, seconds)`, `slot_ready(slot)`, `slot_state_changed(slot, state)` (solo en cambios), `card_effect_started(card, play_id, duration)` / `card_effect_ended(card, play_id)` (duración −1 = resto del piso), `deck_counts_changed(draw_count, discard_count)`, `card_rejected(slot, reason)` con `empty_slot`, `no_energy`, `no_target`, `jammed`, `cooldown`, `drawing`.
 - Consultas: `get_slot_state`, `get_uses_left`, `get_slot_cooldown`, `get_slot_cooldown_ratio` (1 → 0), `get_slot_draw_ratio`, `get_active_effects()`, `get_card_cost`.
 - `CardData`: `uses`, `cooldown`, `get_effect_duration()`, `get_reuse_text()` («3 usos · recarga 3 s»). `set_slot_card(slot, card)` pone una carta a mano (panel de depuración).
-- Prueba: `godot --headless --path game -s res://tests/cards/card_depth_test.gd`. Escena `game/tests/cards_test/cards_test.tscn` (F6) muestra usos, recarga y estado de cada hueco en texto.
+- Lo temporal que no es un stat (modificadores de bala, armas, escudo) se apunta con `StatBuffs.add_timed(undo, duration)`: se deshace al acabar el tiempo o el piso.
+- Pruebas: `godot --headless --path game -s res://tests/cards/card_depth_test.gd` y `res://tests/cards/combat_cards_test.gd`. Escena `game/tests/cards_test/cards_test.tscn` (F6) muestra usos, recarga y estado de cada hueco en texto.
 
-Stats que se pueden mejorar (propiedades de la nave, issue #1): `attack_speed`, `damage`, `move_speed`, `projectile_speed`.
+Stats que se pueden mejorar (propiedades de la nave): `attack_speed`, `damage`, `move_speed`, `acceleration`, `projectile_speed`, `projectile_lifetime` (alcance) y `projectile_size` (tamaño de bala, 1 = normal).

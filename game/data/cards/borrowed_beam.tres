@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/borrowed_item_effect.gd" id="borrow"]
+[ext_resource type="PackedScene" path="res://entities/player/weapons/laser_beam.tscn" id="laser"]
+
+[sub_resource type="Resource" id="Resource_borrowed_beam_0"]
+script = ExtResource("borrow")
+attachments = Array[PackedScene]([ExtResource("laser")])
+duration = 4.0
+
+[resource]
+script = ExtResource("card")
+id = &"borrowed_beam"
+display_name = "Rayo prestado"
+description = "Durante 4 s tus balas son un láser continuo que atraviesa enemigos (como el Láser continuo)."
+cost = 3
+card_type = 0
+rarity = 2
+effects = Array[ExtResource("eff")]([SubResource("Resource_borrowed_beam_0")])
+uses = 1
+cooldown = 0.0

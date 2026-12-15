@@ -3,6 +3,9 @@ extends Node
 ## Applies temporary stat changes to the player and undoes them later.
 ## Each buff remembers exactly how much it added, so it can coexist with
 ## other changes (talents, items) to the same property.
+## add_timed() does the same for any other temporary change (a borrowed item
+## effect): it keeps an undo callable and calls it when the time runs out or
+## the floor ends.
 
 signal buffs_changed()
 
@@ -11,6 +14,8 @@ class Buff:
 	var stat: StringName
 	var delta: float
 	var time_left: float  # <= 0 means "until end of floor"
+	## Set for add_timed() entries (stat is empty then).
+	var undo: Callable
 
 var _buffs: Array[Buff] = []
 var _timed_count: int = 0
@@ -37,6 +42,19 @@ func add_buff(target: Node, stat: StringName, flat: float, percent: float, durat
 	buff.target = target
 	buff.stat = stat
 	buff.delta = delta
+	buff.time_left = duration
+	_buffs.append(buff)
+	if duration > 0.0:
+		_timed_count += 1
+		set_process(true)
+	buffs_changed.emit()
+
+
+## Keeps a temporary change that is not a stat: `undo` is called once, when
+## `duration` seconds pass (0 or less = until the floor ends) or on clear().
+func add_timed(undo: Callable, duration: float) -> void:
+	var buff := Buff.new()
+	buff.undo = undo
 	buff.time_left = duration
 	_buffs.append(buff)
 	if duration > 0.0:
@@ -86,7 +104,9 @@ func _get_unbuffed(target: Node, stat: StringName, current: float) -> float:
 
 
 func _revert(buff: Buff) -> void:
-	if is_instance_valid(buff.target):
+	if buff.undo.is_valid():
+		buff.undo.call()
+	elif is_instance_valid(buff.target):
 		buff.target.set(buff.stat, _add(buff.target.get(buff.stat), -buff.delta))
 
 

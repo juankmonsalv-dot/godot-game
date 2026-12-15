@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="buff"]
+
+[sub_resource type="Resource" id="Resource_heavy_slug_0"]
+script = ExtResource("buff")
+stat = &"projectile_size"
+flat = 0.0
+percent = 1.0
+duration = 6.0
+
+[resource]
+script = ExtResource("card")
+id = &"heavy_slug"
+display_name = "Bala gruesa"
+description = "Durante 6 s: tus balas son el doble de grandes (más fáciles de acertar)."
+cost = 1
+card_type = 0
+rarity = 0
+effects = Array[ExtResource("eff")]([SubResource("Resource_heavy_slug_0")])
+uses = 2
+cooldown = 8.0

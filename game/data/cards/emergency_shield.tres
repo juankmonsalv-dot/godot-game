@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/shield_card_effect.gd" id="shield"]
+
+[sub_resource type="Resource" id="Resource_emergency_shield_0"]
+script = ExtResource("shield")
+blocks = 1
+
+[resource]
+script = ExtResource("card")
+id = &"emergency_shield"
+display_name = "Escudo de emergencia"
+description = "Bloquea el próximo golpe de este piso (como el Escudo de energía)."
+cost = 3
+card_type = 1
+rarity = 2
+effects = Array[ExtResource("eff")]([SubResource("Resource_emergency_shield_0")])
+uses = 1
+cooldown = 0.0
