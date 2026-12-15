@@ -10,7 +10,7 @@ const SHOTS: Array = [
 	["res://tests/objective_events_sandbox/objective_events_sandbox.tscn", "start_event", "distress", "nave-en-apuros"],
 	["res://tests/events_sandbox/events_sandbox.tscn", "start_event", "meteor_shower", "meteoritos"],
 ]
-const WAIT: int = 240
+const WAIT: int = 90
 
 var _frames: int = 0
 var _out: String = "user://"
