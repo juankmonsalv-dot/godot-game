@@ -2,8 +2,8 @@ extends SceneTree
 ## Automatic checks for the route map: generator rules on many seeds (every
 ## node reachable from the first row and leading to the boss, no crossing
 ## links, type rules), stage boundaries from the real floor list, and the
-## node flow inside the real run scene (map screen, wave / decision / shop /
-## elite nodes, next stage after the boss).
+## route inside the real run scene (beacons, portals, wave / decision / shop /
+## elite places, star map, next stage after the boss).
 ## Run: godot --headless --path game -s res://tests/map/map_test.gd
 ## Exits with code 1 if any check fails.
 
@@ -80,7 +80,7 @@ func _test_generator_rules() -> void:
 				forks += 1
 	_check(errors.is_empty(), "%d maps follow every rule %s" % [SEEDS, errors])
 	for type: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.ELITE, MapNode.Type.EVENT,
-			MapNode.Type.DECISION, MapNode.Type.SHOP]:
+			MapNode.Type.DECISION, MapNode.Type.SHOP, MapNode.Type.WORKSHOP, MapNode.Type.TREASURE]:
 		_check(totals.get(type, 0) > 0, "type %s appears (%d nodes)" % [MapNode.type_name(type), totals.get(type, 0)])
 	_check(forks > SEEDS * 2, "maps have forks (%d in %d maps)" % [forks, SEEDS])
 	print("       node counts in %d maps: %s" % [SEEDS, _named(totals)])
@@ -114,7 +114,7 @@ func _validate(map: RunMapData, generator: MapGenerator) -> Array[String]:
 					reach_down[target] = true
 				if node.type == target.type and MapGenerator.NO_REPEAT.has(node.type):
 					errors.append("%s twice in a row" % MapNode.type_name(node.type))
-			if (node.type == MapNode.Type.ELITE or node.type == MapNode.Type.SHOP) and row < generator.special_min_row:
+			if MapGenerator.LATE.has(node.type) and row < generator.special_min_row:
 				errors.append("special too early")
 			if node.type == MapNode.Type.ELITE and row == rows - 2:
 				errors.append("elite right before the boss")
@@ -135,6 +135,8 @@ func _validate(map: RunMapData, generator: MapGenerator) -> Array[String]:
 		errors.append("no shop")
 	if map.count_type(MapNode.Type.ELITE) < 1:
 		errors.append("no elite")
+	if map.count_type(MapNode.Type.WORKSHOP) < 1:
+		errors.append("no workshop")
 	return errors
 
 
@@ -156,86 +158,109 @@ func _test_available() -> void:
 func _test_run_flow() -> void:
 	var run: Node = (load(RUN_SCENE) as PackedScene).instantiate()
 	(run.get_node("RunMap") as RunMap).map_seed = 99
+	var route: RouteDirector = run.get_node("RouteDirector")
+	route.beacon_delay = 0.3
+	route.capture_time = 0.3
 	root.add_child(run)
 	current_scene = run
 	var map: RunMap = run.get_node("RunMap")
 	var screen: MapScreen = run.get_node("MapScreen")
 	var spawner: WaveSpawner = run.get_node("WaveSpawner")
+	var player: Player = run.get_node("Player")
 	var state: Node = root.get_node("GameState")
-	await process_frame
-	await process_frame
-	_check(screen.is_open and paused, "the map opens (paused) when the run starts")
-	_check(not spawner.is_running, "no wave before a node is chosen")
-	_check(screen.get_view().available.size() == map.map.get_row(0).size(), "every first-row node can be picked")
-	_check(not screen.choose(map.map.get_boss()), "the boss cannot be picked from the start")
-	var first: MapNode = screen.get_view().available[0]
-	_check(screen.choose(first), "picking a first-row node")
-	await process_frame
-	_check(not screen.is_open and not paused, "the map closes and the game runs")
-	_check(first.visited and map.map.get_current() == first, "the node is marked as visited")
+	player.invulnerability_time = 999.0
 	await create_timer(2.0).timeout
-	_check(spawner.is_running, "a wave node starts its wave")
+	_check(not screen.is_open, "no map screen in the run")
+	_check(spawner.is_running and map.map.get_current() != null and map.map.get_current().row == 0,
+			"the first floor of the stage starts on its own")
 
-	# Decision node: the decision screen, no wave, then the map for the next floor.
+	# Beacons: one per next place; capturing one reveals that place.
+	var next: Array[MapNode] = map.get_next_nodes()
+	await _wait_for(func() -> bool: return route.beacons.size() == next.size(), 3.0)
+	_check(route.beacons.size() == next.size() and next.size() > 0, "a beacon per next place (%d)" % next.size())
+	var target: MapNode = route.beacons[0].node if not route.beacons.is_empty() else null
+	_check(target != null and not map.is_revealed(target), "next places start unknown")
+	if not route.beacons.is_empty():
+		player.global_position = route.beacons[0].global_position
+	await _wait_for(func() -> bool: return target != null and target.revealed, 3.0)
+	_check(target != null and target.revealed, "staying in a beacon reveals its place")
+
+	# Portals: one per next place, revealed or "?".
 	await _finish_wave(run)
-	var next_floor: int = int(state.get(&"floor_number"))
-	await _wait_for(func() -> bool: return screen.is_open, 5.0)
-	_check(screen.is_open and next_floor == 2, "after the reward the map opens for floor 2")
-	var decision := _force_type(screen, MapNode.Type.DECISION)
-	screen.choose(decision)
+	_check(route.beacons.is_empty(), "beacons are gone when the wave ends")
+	_check(route.is_choosing and route.portals.size() == next.size(), "a portal per next place opens")
+	var shown: int = 0
+	for portal: RoutePortal in route.portals:
+		if portal.revealed:
+			shown += 1
+	_check(shown == 1, "only the captured place shows what it is (%d shown)" % shown)
+	_check(not paused, "the game runs while the portals are open")
+	var portal_position: Vector2 = route.portals[0].global_position
+	var first_target: MapNode = route.portals[0].node
+	first_target.type = MapNode.Type.DECISION
+	player.global_position = portal_position
 	var decisions: DecisionScreen = run.get_node("DecisionScreen")
-	await _wait_for(func() -> bool: return decisions.is_open, 3.0)
-	_check(decisions.is_open, "a decision node opens the decision screen")
+	await _wait_for(func() -> bool: return decisions.is_open, 4.0)
+	_check(map.map.get_current() == first_target, "flying into a portal goes to its place")
+	_check(decisions.is_open, "a decision place opens the decision screen")
 	var choice: Button = _first_enabled_choice(decisions)
 	if choice != null:
 		choice.pressed.emit()
 	await process_frame
 	(decisions.get_node("%ContinueButton") as Button).pressed.emit()
-	await _wait_for(func() -> bool: return screen.is_open, 3.0)
-	_check(int(state.get(&"floor_number")) == 3 and screen.is_open, "after the decision the map opens for floor 3")
-	_check(not spawner.is_running, "the decision node had no wave")
+	await _wait_for(func() -> bool: return route.is_choosing, 3.0)
+	_check(int(state.get(&"floor_number")) == 3 and route.is_choosing, "after the decision the portals of floor 3 open")
+	_check(not spawner.is_running, "the decision place had no wave")
 
-	# Shop node: the merchant, no enemies; leaving through its gate ends the floor.
-	var shop := _force_type(screen, MapNode.Type.SHOP)
-	screen.choose(shop)
-	var events: EventDirector = run.get_node("EventDirector")
-	await _wait_for(func() -> bool: return events.current_data != null, 3.0)
-	_check(events.current_data != null and events.current_data.id == &"merchant", "a shop node brings the merchant")
-	var event_node: Node = events.current_event
-	await _wait_for(func() -> bool: return event_node.get(&"exit_gate") != null and (event_node.get(&"exit_gate") as Node2D).visible, 4.0)
-	var gate: Node2D = event_node.get(&"exit_gate")
-	var player: Player = run.get_node("Player")
-	player.global_position = gate.global_position
-	await _wait_for(func() -> bool: return screen.is_open, 6.0)
-	_check(int(state.get(&"floor_number")) == 4 and screen.is_open, "leaving the shop opens the map for floor 4 (no reward screen)")
+	# Shop place: the shop screen, no enemies; leaving it opens the portals.
+	var shop := _force_type(route, MapNode.Type.SHOP)
+	route.choose(shop)
+	var shop_screen: ShopScreen = run.get_node("ShopScreen")
+	await _wait_for(func() -> bool: return shop_screen.is_open, 3.0)
+	_check(shop_screen.is_open and paused, "a shop place opens the shop screen (paused)")
+	(run.get_node("Shop") as Shop).leave()
+	await _wait_for(func() -> bool: return route.is_choosing, 4.0)
+	_check(int(state.get(&"floor_number")) == 4 and route.is_choosing, "leaving the shop opens the portals of floor 4")
 
-	# Elite node: harder wave, extra loot.
-	var elite := _force_type(screen, MapNode.Type.ELITE)
-	screen.choose(elite)
+	# Elite place: harder wave.
+	var elite := _force_type(route, MapNode.Type.ELITE)
+	route.choose(elite)
 	await _wait_for(func() -> bool: return spawner.is_running, 4.0)
 	var wave: WaveData = spawner.current_wave
 	_check(wave != null and wave.enemy_health_multiplier > _floors[3].enemy_health_multiplier
 			and wave.affix_chance > _floors[3].affix_chance, "elite wave is tougher and has variants")
-	_check(spawner.is_running, "elite node starts a wave")
 
-	# Debug jump to the boss floor: the map keeps working, and after the boss the next stage opens.
+	# Star map: everything revealed, M shows the map.
+	map.star_map_unlocked = true
+	_check(map.is_revealed(map.map.get_boss()) and map.get_next_nodes().all(map.is_revealed), "the star map reveals every place")
+	var press := InputEventKey.new()
+	press.physical_keycode = KEY_M
+	press.pressed = true
+	root.push_input(press)
+	await process_frame
+	_check(screen.is_open and paused and not screen.get_view().interactive, "M opens the star map (paused, view only)")
+	root.push_input(press)
+	await process_frame
+	_check(not screen.is_open and not paused, "M closes it")
+	map.star_map_unlocked = false
+
+	# On to the boss: every path ends there; after it the next stage starts.
 	await _finish_wave(run)
-	await _wait_for(func() -> bool: return screen.is_open, 5.0)
 	var rest: int = 7 - int(state.get(&"floor_number"))
 	for i: int in rest:
-		var node: MapNode = screen.get_view().available[0]
-		node.type = MapNode.Type.COMBAT
-		screen.choose(node)
+		var node: MapNode = _force_type(route, MapNode.Type.COMBAT) if route.portals[0].node.type != MapNode.Type.BOSS else route.portals[0].node
+		route.choose(node)
 		await _wait_for(func() -> bool: return spawner.is_running, 4.0)
 		await _finish_wave(run)
-		await _wait_for(func() -> bool: return screen.is_open, 5.0)
-	_check(int(state.get(&"floor_number")) == 7 and screen.get_view().available == [map.map.get_boss()],
-			"every path leads to the boss on floor 7")
-	screen.choose(map.map.get_boss())
+	_check(int(state.get(&"floor_number")) == 7 and route.portals.size() == 1
+			and route.portals[0].node == map.map.get_boss(), "every path leads to the boss on floor 7")
+	_check(route.portals[0].revealed, "the boss portal is always known")
+	route.choose(map.map.get_boss())
 	await _wait_for(func() -> bool: return spawner.is_running, 4.0)
 	await _finish_wave(run)
-	await _wait_for(func() -> bool: return screen.is_open, 5.0)
-	_check(map.map.first_floor == 8 and map.map.stage == 2, "after the boss the stage 2 map opens")
+	await _wait_for(func() -> bool: return spawner.is_running, 5.0)
+	_check(map.map.first_floor == 8 and map.map.stage == 2 and map.map.get_current().row == 0,
+			"after the boss the stage 2 starts on its own")
 	run.queue_free()
 	await process_frame
 
@@ -248,6 +273,7 @@ func _finish_wave(run: Node) -> void:
 	var offer: ItemOffer = run.get_node("ItemOffer")
 	var player: Player = run.get_node("Player")
 	player.invulnerability_time = 999.0
+	var start_floor: int = int(root.get_node("GameState").get(&"floor_number"))
 	var deadline: float = Time.get_ticks_msec() + 60000.0
 	Engine.time_scale = 10.0
 	while Time.get_ticks_msec() < deadline:
@@ -258,7 +284,10 @@ func _finish_wave(run: Node) -> void:
 			reward.get_node("%Choices").get_child(0).emit_signal(&"pressed")
 		if offer.is_open and not offer.get_pickups().is_empty():
 			player.global_position = offer.get_pickups()[0].global_position
-		if (run.get_node("MapScreen") as MapScreen).is_open:
+		var route: RouteDirector = run.get_node("RouteDirector")
+		if route.is_choosing and not route.portals.is_empty():
+			break
+		if int(root.get_node("GameState").get(&"floor_number")) != start_floor and spawner.is_running:
 			break
 		await process_frame
 	Engine.time_scale = 1.0
@@ -270,9 +299,9 @@ func _wait_for(condition: Callable, seconds: float) -> void:
 		await process_frame
 
 
-## Makes the first reachable node a node of `type` (the seed decides the rest).
-func _force_type(screen: MapScreen, type: MapNode.Type) -> MapNode:
-	var node: MapNode = screen.get_view().available[0]
+## Makes the first open portal's place a node of `type` (the seed decides the rest).
+func _force_type(route: RouteDirector, type: MapNode.Type) -> MapNode:
+	var node: MapNode = route.portals[0].node
 	node.type = type
 	return node
 

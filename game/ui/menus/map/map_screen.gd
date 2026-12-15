@@ -9,7 +9,8 @@ extends CanvasLayer
 signal node_chosen(node: MapNode)
 
 const LEGEND_TYPES: Array[MapNode.Type] = [MapNode.Type.COMBAT, MapNode.Type.ELITE,
-		MapNode.Type.EVENT, MapNode.Type.DECISION, MapNode.Type.SHOP, MapNode.Type.BOSS]
+		MapNode.Type.EVENT, MapNode.Type.DECISION, MapNode.Type.SHOP, MapNode.Type.WORKSHOP, MapNode.Type.TREASURE,
+		MapNode.Type.BOSS]
 
 ## Hull shown in the header (optional; set by the run).
 @export var player: Player
@@ -43,9 +44,13 @@ func open(map: RunMapData, available: Array[MapNode]) -> void:
 	NeonUi.pop_in(_info_panel)
 
 
-## Shows the map without picking (debug, sandbox).
+## Shows the map without picking (star map during a run). M or Esc closes it.
 func preview(map: RunMapData, available: Array[MapNode]) -> void:
 	open(map, available)
+	_view.interactive = false
+	_view.focused = null
+	_info_name.text = "Carta estelar"
+	_info_text.text = "Ves toda la etapa. Los nodos que laten son los portales del próximo piso.\nM o Esc para cerrar."
 
 
 func close() -> void:
@@ -178,6 +183,7 @@ func _build_legend(palette: NeonPalette) -> Control:
 	panel.offset_left = -260.0
 	panel.offset_right = -30.0
 	panel.offset_top = 120.0
+	panel.offset_bottom = 470.0
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override(&"separation", 6)
 	panel.add_child(_padded(list))

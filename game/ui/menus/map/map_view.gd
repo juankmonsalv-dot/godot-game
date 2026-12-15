@@ -23,6 +23,8 @@ const TYPE_COLORS: Dictionary = {
 	MapNode.Type.DECISION: Color(1.0, 0.3, 0.9),
 	MapNode.Type.SHOP: Color(1.0, 0.85, 0.3),
 	MapNode.Type.BOSS: Color(1.0, 0.2, 0.3),
+	MapNode.Type.WORKSHOP: Color(0.35, 1.0, 0.55),
+	MapNode.Type.TREASURE: Color(0.55, 0.75, 1.0),
 }
 
 var map: RunMapData
@@ -260,6 +262,21 @@ static func draw_icon(canvas: CanvasItem, type: MapNode.Type, c: Vector2, s: flo
 			_draw_glyph(canvas, "?", c, s, color)
 		MapNode.Type.SHOP:
 			_draw_glyph(canvas, "$", c, s, color)
+		MapNode.Type.WORKSHOP:
+			# Wrench.
+			var a: Vector2 = c + Vector2(-s * 0.6, s * 0.6)
+			var b: Vector2 = c + Vector2(s * 0.35, -s * 0.35)
+			canvas.draw_line(a, b, color, 3.0, true)
+			canvas.draw_arc(b + Vector2(s * 0.2, -s * 0.2), s * 0.38, PI * 0.25, PI * 1.85, 16, color, 2.5, true)
+			canvas.draw_circle(a, s * 0.12, color)
+		MapNode.Type.TREASURE:
+			# Cut gem.
+			var gem := PackedVector2Array([c + Vector2(-s * 0.9, -s * 0.25), c + Vector2(-s * 0.45, -s * 0.75),
+					c + Vector2(s * 0.45, -s * 0.75), c + Vector2(s * 0.9, -s * 0.25), c + Vector2(0.0, s * 0.9),
+					c + Vector2(-s * 0.9, -s * 0.25), c + Vector2(s * 0.9, -s * 0.25)])
+			canvas.draw_polyline(gem, color, 2.0, true)
+			canvas.draw_line(c + Vector2(-s * 0.3, -s * 0.25), c + Vector2(0.0, s * 0.9), color, 1.5, true)
+			canvas.draw_line(c + Vector2(s * 0.3, -s * 0.25), c + Vector2(0.0, s * 0.9), color, 1.5, true)
 		MapNode.Type.BOSS:
 			# Horned crest with an eye.
 			var crest := PackedVector2Array([
@@ -273,7 +290,7 @@ static func draw_icon(canvas: CanvasItem, type: MapNode.Type, c: Vector2, s: flo
 
 static func _draw_glyph(canvas: CanvasItem, text: String, c: Vector2, s: float, color: Color) -> void:
 	var font: Font = ThemeDB.fallback_font
-	var font_size: int = int(s * 2.0)
+	var font_size: int = maxi(8, int(s * 2.0))
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
 	var ascent: float = font.get_ascent(font_size)
 	canvas.draw_string(font, c + Vector2(-width * 0.5, ascent * 0.38), text, HORIZONTAL_ALIGNMENT_LEFT,

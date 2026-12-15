@@ -91,8 +91,8 @@ func _test_pick_target() -> void:
 	_check(QuestDirector.pick_target([boss], MapNode.Type.COMBAT, rng) == boss, "pick: the boss when it is the only way")
 
 
-## Drives the director inside the real run scene (the map screen stays open
-## and paused; the steps are played by emitting the map's signals).
+## Drives the director inside the real run scene, paused: the steps are
+## played by emitting the map's signals.
 func _test_chain() -> void:
 	var run: Node = (load(RUN_SCENE) as PackedScene).instantiate()
 	(run.get_node("RunMap") as RunMap).map_seed = 42
@@ -100,6 +100,7 @@ func _test_chain() -> void:
 	current_scene = run
 	await process_frame
 	await process_frame
+	paused = true
 	_floors.assign(run.get(&"floors"))
 	var map: RunMap = run.get_node("RunMap")
 	# Typed as Node: QuestDirector pulls in DecisionDirector (autoloads by name).
@@ -108,9 +109,8 @@ func _test_chain() -> void:
 	var quest: QuestData = load(QUEST_PATH)
 	_check(map.wave_modifiers.size() >= 1, "the director registers its wave modifier")
 
-	# The decision starts the quest.
-	var first: MapNode = map.map.get_row(0)[0]
-	map.visit(first)
+	# The decision starts the quest (the run already is on its first floor).
+	var first: MapNode = map.map.get_current()
 	var director: Node = run.get_node("DecisionDirector")
 	director.call(&"resolve", load(DECISION_PATH), 0)
 	_check(quests.get(&"quest") == quest, "choosing to follow the instructions starts the quest")
@@ -168,14 +168,17 @@ func _test_chain() -> void:
 	_check(quests.get(&"quest") == quest, "a failed quest can start again (a new abandoned ship)")
 	quests.call(&"abandon")
 
-	# After a boss: the step waits for the next stage's map.
+	# After a boss: the step waits for the next stage's first floor.
 	var boss: MapNode = map.map.get_boss()
 	map.visit(boss)
 	quests.call(&"start", quest)
-	_check(quests.get(&"quest") == quest and quests.get(&"target") == null, "after the boss the step waits for the next map")
+	_check(quests.get(&"quest") == quest and quests.get(&"target") == null, "after the boss the step waits for the next stage")
 	var stage2: RunMapData = map.prepare(_floors, boss.floor_number + 1)
+	var stage_start: MapNode = stage2.get_row(0)[1 % stage2.get_row(0).size()]
+	map.visit(stage_start)
+	_check(quests.get(&"quest") == quest, "the random first floor of a stage does not lose the trail")
 	var waiting: MapNode = quests.get(&"target")
-	_check(waiting != null and stage2.get_row(0).has(waiting), "the next stage marks one of its first portals")
+	_check(waiting != null and stage_start.next.has(waiting), "it marks one of the portals after it")
 	_check(waiting.quest_tag == &"derelict_signal", "the new stage's portal carries the quest")
 
 	# Duplicate reward: owned star map -> another legendary or money.
@@ -188,12 +191,13 @@ func _test_chain() -> void:
 	_check(rewards.size() == 2 and (second == null or second.id != &"star_map"),
 			"an owned star map is not given twice (%s)" % (second.id if second != null else "money"))
 	run.queue_free()
+	paused = false
 	await process_frame
 	await process_frame
 
 
-## The real flow: the marked portal is picked on the map screen and the run
-## plays it with the ambush wave.
+## The real flow: the quest starts on the first floor, the floor is cleared,
+## the marked portal opens in the arena and the run plays it with the ambush.
 func _test_live_wave() -> void:
 	var run: Node = (load(RUN_SCENE) as PackedScene).instantiate()
 	(run.get_node("RunMap") as RunMap).map_seed = 7
@@ -201,16 +205,20 @@ func _test_live_wave() -> void:
 	current_scene = run
 	await process_frame
 	await process_frame
-	var map: RunMap = run.get_node("RunMap")
-	var screen: MapScreen = run.get_node("MapScreen")
 	var spawner: WaveSpawner = run.get_node("WaveSpawner")
+	var route: RouteDirector = run.get_node("RouteDirector")
 	var quests: Node = run.get_node("QuestDirector")
 	quests.call(&"start", load(QUEST_PATH))
-	# Nothing played yet: mark a first-row portal like a new stage would.
-	quests.call(&"_mark_step", map.map.get_row(0))
 	var target: MapNode = quests.get(&"target")
-	_check(screen.is_open and target != null, "the map is open with a marked portal")
-	screen.choose(target)
+	_check(target != null, "a quest started on floor 1 marks a portal of floor 2")
+	await _finish_wave(run)
+	var portal: RoutePortal = null
+	for open: RoutePortal in route.portals:
+		if open.node == target:
+			portal = open
+	_check(route.is_choosing and portal != null, "the marked place gets a portal")
+	_check(portal != null and portal.revealed, "the marked portal is known (not \"?\")")
+	route.choose(target)
 	var waited: float = 0.0
 	while not spawner.is_running and waited < 5.0:
 		await create_timer(0.1).timeout
@@ -221,3 +229,28 @@ func _test_live_wave() -> void:
 	_check(spawner.alive_count >= 3, "the ambush squads are on screen (%d enemies)" % spawner.alive_count)
 	run.queue_free()
 	await process_frame
+
+
+## Clears the wave: kills every enemy, takes the first card and flies into the
+## first item offered, until the portals open.
+func _finish_wave(run: Node) -> void:
+	var spawner: WaveSpawner = run.get_node("WaveSpawner")
+	var reward: RewardScreen = run.get_node("RewardScreen")
+	var offer: ItemOffer = run.get_node("ItemOffer")
+	var player: Player = run.get_node("Player")
+	var route: RouteDirector = run.get_node("RouteDirector")
+	player.invulnerability_time = 999.0
+	var deadline: float = Time.get_ticks_msec() + 60000.0
+	Engine.time_scale = 10.0
+	while Time.get_ticks_msec() < deadline:
+		player.heal(999)
+		if spawner.is_running:
+			spawner.call(&"finish_wave")
+		if reward.visible:
+			reward.get_node("%Choices").get_child(0).emit_signal(&"pressed")
+		if offer.is_open and not offer.get_pickups().is_empty():
+			player.global_position = offer.get_pickups()[0].global_position
+		if route.is_choosing and not route.portals.is_empty():
+			break
+		await process_frame
+	Engine.time_scale = 1.0

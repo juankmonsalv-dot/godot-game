@@ -18,18 +18,26 @@ extends Resource
 ## Walks from bottom to top. More walks = more nodes and forks.
 @export_range(1, 8) var paths: int = 4
 ## Type weights for rows after the first.
-@export var combat_weight: float = 0.45
-@export var event_weight: float = 0.22
-@export var decision_weight: float = 0.15
+@export var combat_weight: float = 0.4
+@export var event_weight: float = 0.2
+@export var decision_weight: float = 0.13
 @export var elite_weight: float = 0.1
-@export var shop_weight: float = 0.08
+@export var shop_weight: float = 0.07
+@export var workshop_weight: float = 0.06
+@export var treasure_weight: float = 0.04
 ## First row (0-based) that may have elites and shops.
 @export_range(0, 10) var special_min_row: int = 2
 @export_range(0, 5) var min_shops: int = 1
 @export_range(0, 5) var min_elites: int = 1
+## Workshops placed first on the row right before the boss.
+@export_range(0, 5) var min_workshops: int = 1
 
 ## Types that never repeat on two consecutive nodes of a path.
-const NO_REPEAT: Array[MapNode.Type] = [MapNode.Type.ELITE, MapNode.Type.SHOP, MapNode.Type.DECISION]
+const NO_REPEAT: Array[MapNode.Type] = [MapNode.Type.ELITE, MapNode.Type.SHOP, MapNode.Type.DECISION,
+		MapNode.Type.WORKSHOP, MapNode.Type.TREASURE]
+## Types that only appear from special_min_row on.
+const LATE: Array[MapNode.Type] = [MapNode.Type.ELITE, MapNode.Type.SHOP, MapNode.Type.WORKSHOP,
+		MapNode.Type.TREASURE]
 
 
 ## The map of a stage whose floors are `waves` (the last one should have the
@@ -121,6 +129,7 @@ func _assign_types(map: RunMapData, rng: RandomNumberGenerator) -> void:
 	for r: int in range(1, last_walked + 1):
 		for node: MapNode in map.get_row(r):
 			node.type = _pick_type(node, last_walked, rng)
+	_guarantee(map, MapNode.Type.WORKSHOP, min_workshops, last_walked, rng, last_walked)
 	_guarantee(map, MapNode.Type.SHOP, min_shops, last_walked, rng)
 	_guarantee(map, MapNode.Type.ELITE, min_elites, last_walked, rng)
 
@@ -128,7 +137,7 @@ func _assign_types(map: RunMapData, rng: RandomNumberGenerator) -> void:
 func _pick_type(node: MapNode, last_walked: int, rng: RandomNumberGenerator) -> MapNode.Type:
 	var weights: Dictionary = {}
 	for type: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.EVENT, MapNode.Type.DECISION,
-			MapNode.Type.ELITE, MapNode.Type.SHOP]:
+			MapNode.Type.ELITE, MapNode.Type.SHOP, MapNode.Type.WORKSHOP, MapNode.Type.TREASURE]:
 		if _allowed(node, type, last_walked):
 			weights[type] = _weight(type)
 	# Forks are choices: avoid what the sibling nodes already are, if possible.
@@ -149,7 +158,7 @@ func _pick_type(node: MapNode, last_walked: int, rng: RandomNumberGenerator) -> 
 func _allowed(node: MapNode, type: MapNode.Type, last_walked: int) -> bool:
 	if node.row == 0:
 		return type == MapNode.Type.COMBAT
-	if (type == MapNode.Type.ELITE or type == MapNode.Type.SHOP) and node.row < special_min_row:
+	if LATE.has(type) and node.row < special_min_row:
 		return false
 	if type == MapNode.Type.ELITE and node.row == last_walked:
 		return false
@@ -164,16 +173,24 @@ func _allowed(node: MapNode, type: MapNode.Type, last_walked: int) -> bool:
 
 
 ## Turns plain waves into `type` until the map has `minimum` of them.
+## `preferred_row` >= 0 tries that row before the others.
 func _guarantee(map: RunMapData, type: MapNode.Type, minimum: int, last_walked: int,
-		rng: RandomNumberGenerator) -> void:
+		rng: RandomNumberGenerator, preferred_row: int = -1) -> void:
 	var missing: int = minimum - map.count_type(type)
 	if missing <= 0:
 		return
-	# Plain waves first, then events, then decisions.
+	# Plain waves first, then events, then decisions; the preferred row first.
+	var passes: Array[Vector2i] = []
 	for replaced: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.EVENT, MapNode.Type.DECISION]:
+		if preferred_row >= 0:
+			passes.append(Vector2i(replaced, preferred_row))
+		passes.append(Vector2i(replaced, -1))
+	for pass_rule: Vector2i in passes:
+		var replaced: int = pass_rule.x
 		var candidates: Array[MapNode] = []
 		for node: MapNode in map.get_all_nodes():
-			if node.type == replaced and node.row > 0 and node.row <= last_walked:
+			if node.type == replaced and node.row > 0 and node.row <= last_walked \
+					and (pass_rule.y < 0 or node.row == pass_rule.y):
 				candidates.append(node)
 		while missing > 0 and not candidates.is_empty():
 			var node: MapNode = candidates.pop_at(rng.randi_range(0, candidates.size() - 1))
@@ -195,6 +212,10 @@ func _weight(type: MapNode.Type) -> float:
 			return elite_weight
 		MapNode.Type.SHOP:
 			return shop_weight
+		MapNode.Type.WORKSHOP:
+			return workshop_weight
+		MapNode.Type.TREASURE:
+			return treasure_weight
 	return combat_weight
 
 

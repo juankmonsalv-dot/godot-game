@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShopConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/shop/shop_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+card_count = 3
+card_prices = PackedInt32Array(45, 70, 110)
+item_min_rarities = PackedInt32Array(0, 1, 2)
+item_prices = PackedInt32Array(30, 60, 120, 220)
+repair_amount = 1
+repair_price = 12
+repair_price_step = 4
+removal_price = 50
+removal_price_step = 25
+removals_per_shop = 1
+min_deck_size = 3
+price_per_floor = 2

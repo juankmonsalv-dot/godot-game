@@ -1,4 +1,4 @@
-[gd_scene load_steps=57 format=3]
+[gd_scene load_steps=60 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -47,6 +47,7 @@
 [ext_resource type="Script" path="res://systems/visual/neon_glow.gd" id="27_glow"]
 [ext_resource type="Script" path="res://systems/visual/space_background.gd" id="28_background"]
 [ext_resource type="Script" path="res://systems/map/run_map.gd" id="29_map"]
+[ext_resource type="Script" path="res://systems/map/route_director.gd" id="38_route"]
 [ext_resource type="Resource" path="res://data/map/map_generator.tres" id="30_map_generator"]
 [ext_resource type="PackedScene" path="res://ui/menus/map/map_screen.tscn" id="31_map_screen"]
 [ext_resource type="Resource" path="res://data/events/merchant.tres" id="32_shop_event"]
@@ -55,7 +56,10 @@
 [ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="35_titan"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="36_kamikaze"]
 [ext_resource type="Script" path="res://systems/events/event_reward.gd" id="37_reward"]
-[ext_resource type="Script" path="res://systems/quests/quest_director.gd" id="38_quests"]
+[ext_resource type="Script" path="res://systems/shop/shop.gd" id="38_shop"]
+[ext_resource type="Resource" path="res://data/shop/shop_config.tres" id="39_shop_config"]
+[ext_resource type="PackedScene" path="res://ui/menus/shop/shop_screen.tscn" id="40_shop_screen"]
+[ext_resource type="Script" path="res://systems/quests/quest_director.gd" id="41_quests"]
 
 [sub_resource type="Resource" id="elite_reward"]
 script = ExtResource("37_reward")
@@ -147,13 +151,34 @@ hud = NodePath("../RunHud")
 [node name="MapScreen" parent="." node_paths=PackedStringArray("player") instance=ExtResource("31_map_screen")]
 player = NodePath("../Player")
 
-[node name="RunMap" type="Node" parent="." node_paths=PackedStringArray("screen")]
+[node name="RouteDirector" type="Node2D" parent="." node_paths=PackedStringArray("player", "arena", "hud", "run_map")]
+script = ExtResource("38_route")
+player = NodePath("../Player")
+arena = NodePath("../Arena")
+hud = NodePath("../RunHud")
+run_map = NodePath("../RunMap")
+
+[node name="RunMap" type="Node" parent="." node_paths=PackedStringArray("screen", "portals")]
 script = ExtResource("29_map")
 generator = ExtResource("30_map_generator")
 screen = NodePath("../MapScreen")
+portals = NodePath("../RouteDirector")
+
+[node name="ShopScreen" parent="." instance=ExtResource("40_shop_screen")]
+
+[node name="Shop" type="Node" parent="." node_paths=PackedStringArray("screen", "player", "card_hand", "inventory", "hud")]
+script = ExtResource("38_shop")
+config = ExtResource("39_shop_config")
+screen = NodePath("../ShopScreen")
+player = NodePath("../Player")
+card_hand = NodePath("../CardHand")
+inventory = NodePath("../ItemInventory")
+item_pool = ExtResource("14_items")
+card_pool = ExtResource("6_pool")
+hud = NodePath("../RunHud")
 
 [node name="QuestDirector" type="Node" parent="." node_paths=PackedStringArray("run_map", "decisions", "inventory", "hud")]
-script = ExtResource("38_quests")
+script = ExtResource("41_quests")
 run_map = NodePath("../RunMap")
 decisions = NodePath("../DecisionDirector")
 inventory = NodePath("../ItemInventory")

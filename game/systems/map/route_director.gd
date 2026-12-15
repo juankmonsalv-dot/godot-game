@@ -1,0 +1,217 @@
+class_name RouteDirector
+extends Node2D
+## Picks the route in the arena instead of on a map screen:
+##   start_beacons(nodes)  during a wave: one RouteBeacon per next place;
+##                         capturing one reveals that place (node.revealed).
+##   stop_beacons()        when the wave ends: uncaptured signals are lost.
+##   await choose_portal(nodes) -> MapNode   at the end of the floor: one
+##                         RoutePortal per next place, "?" if not revealed;
+##                         returns the place the ship flew into.
+## RunMap calls choose_portal; the run calls the beacon pair. Children live in
+## world coordinates and follow the arena when it moves.
+
+signal beacon_captured(node: MapNode)
+signal portal_entered(node: MapNode)
+
+const BEACON_SCRIPT: GDScript = preload("res://entities/route/route_beacon.gd")
+const PORTAL_SCRIPT: GDScript = preload("res://entities/route/route_portal.gd")
+const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd")
+
+@export var player: Node2D
+@export var arena: Arena
+## Off-screen arrows go here (the RunHud). Optional.
+@export var hud: CanvasLayer
+@export var run_map: RunMap
+## Seconds after the wave starts before the signals appear.
+@export_range(0.0, 30.0) var beacon_delay: float = 4.0
+@export_range(1.0, 15.0) var capture_time: float = 3.0
+## Beacons keep at least this far from the ship and from each other.
+@export var beacon_spacing: float = 420.0
+## Distance from the ship where the portals open.
+@export var portal_distance: float = 340.0
+
+var rng := RandomNumberGenerator.new()
+var beacons: Array[RouteBeacon] = []
+var portals: Array[RoutePortal] = []
+var is_choosing: bool = false
+
+var _pending: Array[MapNode] = []
+var _beacon_timer: SceneTreeTimer
+var _indicators: Array[Node] = []
+## Arena center when the beacons were placed: they move with the arena.
+var _arena_anchor: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	rng.randomize()
+
+
+func _process(_delta: float) -> void:
+	if arena == null or beacons.is_empty():
+		return
+	var center: Vector2 = arena.get_bounds().get_center()
+	if center != _arena_anchor:
+		var shift: Vector2 = center - _arena_anchor
+		for beacon: RouteBeacon in beacons:
+			beacon.global_position += shift
+		_arena_anchor = center
+
+
+## Signals for the places reachable next (only those not known yet).
+func start_beacons(nodes: Array[MapNode]) -> void:
+	stop_beacons()
+	_pending.clear()
+	for node: MapNode in nodes:
+		if run_map == null or not run_map.is_revealed(node):
+			_pending.append(node)
+	if _pending.is_empty():
+		return
+	_beacon_timer = get_tree().create_timer(beacon_delay, false)
+	_beacon_timer.timeout.connect(_spawn_beacons.bind(_beacon_timer))
+
+
+func stop_beacons() -> void:
+	_beacon_timer = null
+	_pending.clear()
+	for beacon: RouteBeacon in beacons:
+		if is_instance_valid(beacon):
+			beacon.queue_free()
+	beacons.clear()
+	_clear_indicators()
+
+
+## Opens one portal per node and waits until the ship enters one.
+func choose_portal(nodes: Array[MapNode]) -> MapNode:
+	clear_portals()
+	if nodes.is_empty():
+		return null
+	var origin: Vector2 = player.global_position if player != null else global_position
+	var bounds: Rect2 = arena.get_bounds().grow(-120.0) if arena != null else Rect2(origin - Vector2(2000, 2000), Vector2(4000, 4000))
+	# Fan above the ship (or below when too close to the top wall).
+	var up: float = -PI * 0.5 if origin.y - bounds.position.y > portal_distance + 40.0 else PI * 0.5
+	var spread: float = deg_to_rad(42.0)
+	for i: int in nodes.size():
+		var offset: float = (float(i) - float(nodes.size() - 1) * 0.5) * spread
+		var point: Vector2 = origin + Vector2.from_angle(up + offset) * portal_distance
+		point = point.clamp(bounds.position, bounds.end)
+		var portal: RoutePortal = PORTAL_SCRIPT.new() as RoutePortal
+		portal.node = nodes[i]
+		portal.target = player
+		portal.revealed = run_map != null and run_map.is_revealed(nodes[i])
+		portal.global_position = point
+		portal.name = "Portal%d" % i
+		add_child(portal)
+		portal.entered.connect(_on_portal_entered)
+		portals.append(portal)
+		_add_indicator(portal, portal.get_color(), "Portal")
+	is_choosing = true
+	if hud != null and hud.has_method(&"show_banner"):
+		var known: int = 0
+		for portal: RoutePortal in portals:
+			if portal.revealed:
+				known += 1
+		var hint: String = "Salta por un portal" if nodes.size() == 1 else "Elige un portal y salta"
+		if known < nodes.size() and nodes.size() > 1:
+			hint += "\nCaptura señales en combate para saber a dónde llevan"
+		hud.call(&"show_banner", hint)
+	var chosen: MapNode = await portal_entered
+	if hud != null and hud.has_method(&"hide_banner"):
+		hud.call(&"hide_banner")
+	is_choosing = false
+	return chosen
+
+
+## Jumps through the portal of `node` (tests, debug). False if none is open.
+func choose(node: MapNode) -> bool:
+	for portal: RoutePortal in portals:
+		if portal.node == node:
+			_on_portal_entered(portal)
+			return true
+	return false
+
+
+func clear_portals() -> void:
+	for portal: RoutePortal in portals:
+		if is_instance_valid(portal):
+			portal.queue_free()
+	portals.clear()
+	_clear_indicators()
+
+
+## Everything off (the ship died, the run ends).
+func clear() -> void:
+	stop_beacons()
+	clear_portals()
+	is_choosing = false
+
+
+func _spawn_beacons(timer: SceneTreeTimer) -> void:
+	if timer != _beacon_timer or _pending.is_empty():
+		return
+	var bounds: Rect2 = arena.get_bounds().grow(-160.0) if arena != null else Rect2(-1000, -1000, 2000, 2000)
+	if arena != null:
+		_arena_anchor = arena.get_bounds().get_center()
+	var taken: Array[Vector2] = []
+	if player != null:
+		taken.append(player.global_position)
+	for node: MapNode in _pending:
+		var beacon: RouteBeacon = BEACON_SCRIPT.new() as RouteBeacon
+		beacon.node = node
+		beacon.target = player
+		beacon.capture_time = capture_time
+		beacon.global_position = _free_spot(bounds, taken)
+		taken.append(beacon.global_position)
+		beacon.name = "Beacon%d" % beacons.size()
+		add_child(beacon)
+		beacon.captured.connect(_on_beacon_captured)
+		beacons.append(beacon)
+		_add_indicator(beacon, RouteBeacon.SIGNAL_COLOR, "Señal")
+	_pending.clear()
+
+
+func _free_spot(bounds: Rect2, taken: Array[Vector2]) -> Vector2:
+	var best: Vector2 = bounds.get_center()
+	var best_gap: float = -1.0
+	for attempt: int in 24:
+		var point := Vector2(rng.randf_range(bounds.position.x, bounds.end.x),
+				rng.randf_range(bounds.position.y, bounds.end.y))
+		var gap: float = INF
+		for other: Vector2 in taken:
+			gap = minf(gap, point.distance_to(other))
+		if gap >= beacon_spacing:
+			return point
+		if gap > best_gap:
+			best = point
+			best_gap = gap
+	return best
+
+
+func _on_beacon_captured(beacon: RouteBeacon) -> void:
+	beacon_captured.emit(beacon.node)
+
+
+func _on_portal_entered(portal: RoutePortal) -> void:
+	if not is_choosing:
+		return
+	var node: MapNode = portal.node
+	Sfx.play(&"ui_click")
+	clear_portals()
+	portal_entered.emit(node)
+
+
+func _add_indicator(target: Node2D, color: Color, label: String) -> void:
+	if hud == null:
+		return
+	var indicator: OffscreenIndicator = INDICATOR_SCRIPT.new() as OffscreenIndicator
+	indicator.target = target
+	indicator.color = color
+	indicator.label = label
+	hud.add_child(indicator)
+	_indicators.append(indicator)
+
+
+func _clear_indicators() -> void:
+	for indicator: Node in _indicators:
+		if is_instance_valid(indicator):
+			indicator.queue_free()
+	_indicators.clear()

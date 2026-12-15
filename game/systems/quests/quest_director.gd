@@ -6,8 +6,9 @@ extends Node
 ## and its type), changes that floor's wave through RunMap.wave_modifiers and
 ## waits for RunMap.floor_finished. The trail is lost when the player flies
 ## through any other portal: following the signal is the price of the reward.
-## Steps that start right after a boss wait for the next stage's map and mark
-## one of its first nodes. Steps never turn the boss into something else.
+## A step that starts with no portal ahead (right after a boss) waits for the
+## first floor of the next stage, which the run picks at random, and marks one
+## of the portals after it. Steps never turn the boss into something else.
 
 signal quest_started(quest: QuestData)
 signal step_started(quest: QuestData, index: int, node: MapNode)
@@ -39,7 +40,6 @@ func _ready() -> void:
 	if run_map != null:
 		run_map.node_chosen.connect(_on_node_chosen)
 		run_map.floor_finished.connect(_on_floor_finished)
-		run_map.map_changed.connect(_on_map_changed)
 		run_map.wave_modifiers.append(modify_wave)
 	if decisions != null:
 		decisions.decision_resolved.connect(_on_decision_resolved)
@@ -99,7 +99,12 @@ func _on_decision_resolved(_event: DecisionEventData, _choice: DecisionChoice,
 
 
 func _on_node_chosen(node: MapNode) -> void:
-	if quest == null or target == null or node == target:
+	if quest == null or node == target:
+		return
+	if target == null:
+		# Waiting since the boss: the new stage's first floor points the way.
+		if node != null:
+			_mark_step(node.next)
 		return
 	_fail()
 
@@ -123,19 +128,12 @@ func _on_floor_finished(node: MapNode, cleared: bool) -> void:
 	_banner(message)
 
 
-## A new stage's map: a step waiting since the boss marks one of its first nodes.
-func _on_map_changed(map: RunMapData) -> void:
-	if quest == null or target != null or map == null:
-		return
-	_mark_step(map.get_row(0))
-
-
 func _next_candidates() -> Array[MapNode]:
 	return run_map.get_next_nodes() if run_map != null else []
 
 
 ## Marks one of `candidates` for the current step. False when there is none
-## yet (end of a stage: the next map does it).
+## yet (end of a stage: the next stage's first floor does it).
 func _mark_step(candidates: Array[MapNode], show_banner: bool = true) -> bool:
 	var step: QuestStep = get_step()
 	if step == null or candidates.is_empty():
