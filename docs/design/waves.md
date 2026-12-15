@@ -151,3 +151,12 @@ El detalle de cada línea está en su `.tres`. En los pisos de jefe, vencerlo te
 
 ## Ritmo (decisión de Juan)
 Partidas de 20 a 30 minutos, unos 20 pisos en 3 etapas, un jefe al final de cada etapa. Pisos normales de 20 a 30 s y jefes de al menos 90 s (decisión del 2026-12-14). Un piso no tiene que durar más que el anterior: lo que sube es la vida y el daño de los enemigos. Falta un tercer jefe propio para el piso 20 (de momento, la Fortaleza reforzada). El balance está sin jugar a mano: los números son el punto de partida.
+
+## Modificadores de dificultad (issue #63)
+Se prueban desde el modo Test, en la pestaña **Modificadores** del panel de depuración. Fuera del modo Test todo queda neutro (`DifficultyModifiers.reset()` al salir), así que el juego normal no cambia.
+- **Puntería predictiva:** probabilidad de que cada tirador apunte hacia donde irá la nave cuando llegue la bala, en vez de a donde está. Los francotiradores fijan la línea apuntando a donde estarás al disparar. Como unos apuntan a ti y otros por delante, dar vueltas ya no esquiva todo.
+- **Velocidad de balas** y **cadencia de disparo** de los enemigos (los jefes no cambian).
+- **Curva por piso:** en vez de los deslizadores, usa los datos de cada piso: `WaveData.enemy_predictive_chance` (5 % en el piso 1 a 85 % en el 20), `enemy_projectile_speed_multiplier` (×1 a ×1,475) y `enemy_fire_rate_multiplier` (×1 a ×1,38).
+- **Enemigos:** vida, velocidad y daño (encima de los del piso) y probabilidad de escuadrones dobles.
+- **Nave y arena:** velocidad de la nave, tamaño de la arena y obstáculos (rocas que paran balas y nave; aparecen al empezar cada piso y se quitan al limpiarlo). Solo existen en el panel por ahora; si gustan, pasan a ser parte de los pisos.
+- Prueba: `res://tests/gameplay/difficulty_test.gd` y `res://tests/debug_panel/debug_panel_test.gd`.

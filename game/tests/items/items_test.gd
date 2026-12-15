@@ -254,6 +254,14 @@ func _test_homing() -> void:
 	_check(target.get_meta(&"killed"), "a homing bullet turns and hits it")
 	_check(not behind.get_meta(&"killed"), "homing ignores enemies behind the bullet")
 	world.free()
+	# An enemy near and to the side: a fast bullet must not circle it.
+	world = _new_world()
+	var near: Enemy = _add_enemy(world, Vector2(100.0, 150.0))
+	await _frames(2)
+	_fire(world, Vector2.ZERO, Vector2.RIGHT, stats)
+	await _frames(40)
+	_check(near.get_meta(&"killed"), "a homing bullet hits a close enemy instead of circling it")
+	world.free()
 
 
 func _test_fragments() -> void:

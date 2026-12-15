@@ -141,6 +141,27 @@ func _run() -> void:
 	_check(spawner.is_running, "held floor ended")
 	tools.hold_floor = false
 
+	# Modifiers: sliders reach DifficultyModifiers, the ship, the arena and obstacles.
+	var modifiers: DebugModifiersTab = panel.get_modifiers_tab()
+	_check(modifiers != null and modifiers.get_parent() == panel._tabs, "no Modificadores tab")
+	modifiers._sliders[0].value = 1.0
+	_check(is_equal_approx(DifficultyModifiers.predictive_chance, 1.0), "predictive slider did nothing")
+	modifiers._curve_check.button_pressed = true
+	_check(DifficultyModifiers.use_floor_curve, "floor curve check did nothing")
+	var base_speed: float = tools.get_player().move_speed
+	modifiers._set_ship_speed(0.5)
+	_check(is_equal_approx(tools.get_player().move_speed, base_speed * 0.5), "ship speed slider did nothing")
+	modifiers._set_ship_speed(1.0)
+	_check(is_equal_approx(tools.get_player().move_speed, base_speed), "ship speed not restored")
+	modifiers._set_arena_size(1200.0)
+	var arena: Arena = run.get_node("Arena")
+	_check(arena.size.is_equal_approx(Vector2(1200.0, 1200.0)), "arena size slider did nothing")
+	tools.go_to_floor(2)
+	await _until(func() -> bool: return tools.get_spawner().is_running)
+	modifiers._set_obstacle_count(12)
+	_check(modifiers.get_obstacle_field() != null and modifiers.get_obstacle_field().get_count() > 0,
+			"no obstacles while fighting")
+
 	# Speed and hitboxes go back when the panel leaves.
 	panel._cycle_time_scale()
 	_check(Engine.time_scale != 1.0, "speed did not change")
@@ -153,6 +174,8 @@ func _run() -> void:
 	_check(game.get_node_or_null("DebugPanel") == null, "panel stayed after test mode")
 	_check(Engine.time_scale == 1.0, "speed not restored")
 	_check(not debug_collisions_hint, "hitboxes not restored")
+	_check(not DifficultyModifiers.use_floor_curve and DifficultyModifiers.predictive_chance == 0.0,
+			"difficulty modifiers not reset")
 	_finish()
 
 

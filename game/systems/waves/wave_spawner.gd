@@ -6,7 +6,8 @@ extends Node2D
 ## during play. Enemies whose data splits (leeches) drop their children where
 ## they die; the children count towards the same wave. So do the mines and
 ## escorts that some enemies drop while alive. Each enemy appears with the
-## floor's health, speed and damage multipliers.
+## floor's health, speed and damage multipliers, plus DifficultyModifiers
+## (bullet speed, fire rate, predictive aim; neutral unless the Test panel sets them).
 ## A floor can also bring a boss (WaveData.boss): it counts as one enemy, its
 ## minions count too, and defeating it ends the floor.
 ## Items tune every floor through the factors below (slows, extra squads,
@@ -235,7 +236,8 @@ func _process(delta: float) -> void:
 			due = mini(spawn.times, int((_elapsed - spawn.start_time) / spawn.interval) + 1)
 		while _spawned_times[i] < due:
 			_spawn_squad(spawn.pick_squad(_rng))
-			if extra_squad_chance > 0.0 and _rng.randf() < extra_squad_chance:
+			var extra_chance: float = extra_squad_chance + DifficultyModifiers.extra_squad_chance
+			if extra_chance > 0.0 and _rng.randf() < extra_chance:
 				_spawn_squad(spawn.pick_squad(_rng))
 			_spawned_times[i] += 1
 			_pending_squads -= 1
@@ -288,14 +290,26 @@ func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAf
 	var enemy: Enemy = _pool.pop_back() if not _pool.is_empty() else _create_enemy()
 	enemy.move_bounds = spawn_bounds
 	enemy.activate(enemy_data, _target, spawn_position, _projectiles,
-			current_wave.enemy_health_multiplier, current_wave.enemy_speed_multiplier,
-			current_wave.enemy_damage_multiplier, affix)
+			current_wave.enemy_health_multiplier * DifficultyModifiers.enemy_health,
+			current_wave.enemy_speed_multiplier * DifficultyModifiers.enemy_speed,
+			current_wave.enemy_damage_multiplier * DifficultyModifiers.enemy_damage, affix)
+	_apply_difficulty(enemy)
 	if enemy_speed_factor != 1.0:
 		enemy.set_speed_factor(enemy_speed_factor)
 	if first_shot_delay_factor != 1.0:
 		enemy.delay_first_shot(first_shot_delay_factor)
 	alive_count += 1
 	enemy_spawned.emit(enemy)
+
+
+## Predictive aim, bullet speed and fire rate (DifficultyModifiers, issue #63).
+func _apply_difficulty(enemy: Enemy) -> void:
+	var fire_rate: float = DifficultyModifiers.get_fire_rate(current_wave)
+	var projectile_speed: float = DifficultyModifiers.get_projectile_speed(current_wave)
+	var chance: float = DifficultyModifiers.get_predictive_chance(current_wave)
+	var predictive: bool = chance > 0.0 and _rng.randf() < chance
+	if predictive or fire_rate != 1.0 or projectile_speed != 1.0:
+		enemy.set_difficulty(fire_rate, projectile_speed, predictive)
 
 
 ## A random point on the ring around the target, inside spawn_bounds if set.
