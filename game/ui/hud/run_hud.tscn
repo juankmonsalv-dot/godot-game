@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/run_hud.gd" id="1_hud"]
 [ext_resource type="PackedScene" path="res://ui/cards/card_view.tscn" id="2_card"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://ui/cards/active_card_effects.gd" id="6_active_effects"]
 [ext_resource type="Script" path="res://ui/hud/item_strip.gd" id="7_item_strip"]
 [ext_resource type="Script" path="res://ui/hud/item_badge.gd" id="8_item_badge"]
+[ext_resource type="Script" path="res://ui/hud/energy_cells.gd" id="9_energy_cells"]
 
 [node name="RunHud" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -98,14 +99,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Energía"
 
-[node name="EnergyBar" type="ProgressBar" parent="Margin/Layout/Bottom/Side"]
+[node name="EnergyBar" type="Control" parent="Margin/Layout/Bottom/Side"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 24)
 layout_mode = 2
 mouse_filter = 2
-max_value = 3.0
-step = 0.0
-show_percentage = false
+script = ExtResource("9_energy_cells")
 
 [node name="BossBar" parent="." instance=ExtResource("3_boss_bar")]
 unique_name_in_owner = true
