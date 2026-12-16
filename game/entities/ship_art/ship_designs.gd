@@ -13,9 +13,9 @@ extends RefCounted
 const PLAYER_IDS: Array[StringName] = [&"player", &"interceptor", &"gunship", &"phantom", &"lancer"]
 ## Every enemy in game/data/enemies, in alphabetical order.
 const ENEMY_IDS: Array[StringName] = [
-	&"blinker", &"bomber", &"bulwark", &"carrier", &"charger", &"chaser", &"leech", &"leechling",
+	&"blinker", &"bomber", &"bulwark", &"carrier", &"charger", &"chaser", &"jammer", &"leech", &"leechling",
 	&"linker", &"magnet", &"medic", &"mine", &"mine_layer", &"missile", &"missile_pod", &"orbiter",
-	&"phaser", &"scatter_turret", &"sniper", &"spiral_turret", &"sweeper", &"tracer", &"turret", &"warden",
+	&"phaser", &"scatter_turret", &"siphon", &"sniper", &"spiral_turret", &"sweeper", &"tracer", &"turret", &"warden",
 ]
 const BOSS_IDS: Array[StringName] = [&"mother_leech", &"fortress", &"fortress_elite"]
 
@@ -272,6 +272,18 @@ static func _build() -> void:
 	_add(&"magnet", "Imán", Color(0.6, 0.35, 1.0), 18.0, Look.MAGNET, magnet_hull, {
 		"parts": [bar(0.55, 0.95, -0.82, 0.22, 0.0), bar(0.55, 0.95, 0.82, 0.22, 0.0)],
 		"panels": [arc(0.75, 1.2, TAU - 1.2, 10)], "cores": [[Vector2(-0.75, 0.0), 0.16]],
+	})
+	# Nebula enemies: simple shapes, colors from their .tres.
+	_add(&"jammer", "Interferidor", Color(0.85, 0.35, 1.0), 14.0, Look.DIAMOND, star(4, 1.0, 0.55), {
+		"parts": [bar(0.9, 1.35, 0.0, 0.1), bar(0.9, 1.35, 0.0, 0.1, PI * 0.5)],
+		"panels": [regular(4, 0.45)] as Array, "cores": [[Vector2.ZERO, 0.24]],
+	})
+	var siphon_hull := PackedVector2Array()
+	siphon_hull.append_array(arc(1.0, 0.6, TAU - 0.6, 14))
+	siphon_hull.append(Vector2(0.15, -0.28))
+	siphon_hull.append(Vector2(0.15, 0.28))
+	_add(&"siphon", "Succionador", Color(0.3, 0.9, 1.0), 15.0, Look.BLOB, siphon_hull, {
+		"panels": [arc(0.6, 0.9, TAU - 0.9, 10)], "cores": [[Vector2(-0.25, 0.0), 0.3]],
 	})
 	var cross: PackedVector2Array = PackedVector2Array([
 		Vector2(0.32, -1.0), Vector2(0.32, -0.32), Vector2(1.0, -0.32), Vector2(1.0, 0.32), Vector2(0.32, 0.32),
