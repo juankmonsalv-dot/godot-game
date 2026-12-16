@@ -1,8 +1,10 @@
 class_name CardPool
 extends Resource
 ## A list of cards: the starter deck, or the cards that can show up as rewards.
-## Reward weights follow run progress, so rare cards arrive late and power
-## grows gradually (the OP peak lands around 75 % of the run).
+## Reward weights follow run progress: the first floors offer almost only
+## common cards, uncommon ones grow from there and rare cards unlock around
+## floor 5, so power grows gradually (the OP peak lands around 75 % of the
+## run). A CardRarityPity guarantees a rare after a few offers without one.
 
 ## Floors in a full run; progress = (floor - 1) / (RUN_FLOORS - 1).
 const RUN_FLOORS: int = 20
@@ -10,16 +12,26 @@ const RUN_FLOORS: int = 20
 const RARITY_WEIGHTS: Array[float] = [6.0, 3.0, 1.0]
 ## Weight anchors by run progress: [progress, common, uncommon, rare]. Linear between anchors.
 const PROGRESS_ANCHORS: Array[Array] = [
-	[0.0, 6.0, 3.0, 0.0],
-	[0.2, 6.0, 3.2, 0.0],
-	[0.45, 5.0, 3.5, 0.4],
+	[0.0, 8.0, 1.0, 0.0],
+	[0.1, 7.0, 2.0, 0.0],
+	[0.2, 6.0, 3.0, 0.0],
+	[0.21, 6.0, 3.0, 0.4],
+	[0.45, 5.0, 3.5, 0.8],
 	[0.75, 4.0, 3.5, 1.5],
 	[1.0, 3.5, 3.0, 2.0],
 ]
 ## At most this many rare cards in one offer (when other cards can fill it).
 const MAX_RARES_PER_OFFER: int = 1
 
+## Rare cards can show up from this progress on (floor 5 of 20).
+const RARE_UNLOCK_PROGRESS: float = 0.21
+
 @export var cards: Array[CardData] = []
+
+
+## True when rare cards can be offered at this run progress.
+static func rares_unlocked(progress: float) -> bool:
+	return progress >= RARE_UNLOCK_PROGRESS - 0.0001
 
 
 ## Run progress (0..1) of a 1-based floor number.
@@ -44,7 +56,9 @@ static func get_weights(progress: float) -> Array[float]:
 
 
 ## Picks up to `count` different cards, weighted by rarity (and by run progress if >= 0).
-func pick_random(count: int, rng: RandomNumberGenerator, progress: float = -1.0) -> Array[CardData]:
+## With a `pity`, a due offer starts with one rare card and the offer is recorded.
+func pick_random(count: int, rng: RandomNumberGenerator, progress: float = -1.0,
+		pity: CardRarityPity = null) -> Array[CardData]:
 	var weights: Array[float] = get_weights(progress)
 	var candidates: Array[CardData] = []
 	for card: CardData in cards:
@@ -52,6 +66,18 @@ func pick_random(count: int, rng: RandomNumberGenerator, progress: float = -1.0)
 			candidates.append(card)
 	var picked: Array[CardData] = []
 	var rares: int = 0
+	var forced: CardData = null
+	if pity != null and count > 0 and pity.is_due(progress):
+		var rare_cards: Array[CardData] = []
+		for card: CardData in candidates:
+			if card.rarity == CardData.Rarity.RARE:
+				rare_cards.append(card)
+		if not rare_cards.is_empty():
+			forced = rare_cards[rng.randi_range(0, rare_cards.size() - 1)]
+			picked.append(forced)
+			candidates.erase(forced)
+			rares = 1
+			_drop_rares_if_enough(candidates, count - 1)
 	while picked.size() < count and not candidates.is_empty():
 		var total: float = 0.0
 		for card: CardData in candidates:
@@ -74,6 +100,12 @@ func pick_random(count: int, rng: RandomNumberGenerator, progress: float = -1.0)
 			rares += 1
 			if progress >= 0.0 and rares >= MAX_RARES_PER_OFFER:
 				_drop_rares_if_enough(candidates, count - picked.size())
+	if forced != null:
+		# The guaranteed rare takes a random place in the offer, not always the first.
+		picked.erase(forced)
+		picked.insert(rng.randi_range(0, picked.size()), forced)
+	if pity != null:
+		pity.record(picked, progress)
 	return picked
 
 

@@ -10,7 +10,7 @@
 script = ExtResource("5_fx")
 trigger = 1
 radius = 240.0
-damage = 1
+damage = 3
 clears_bullets = true
 color = Color(0.75, 0.5, 1, 1)
 
@@ -18,7 +18,7 @@ color = Color(0.75, 0.5, 1, 1)
 script = ExtResource("1_item")
 id = &"repulse_wave"
 display_name = "Onda de rechazo"
-description = "Al recibir daño, borras las balas enemigas cercanas y haces 1 de daño a los enemigos de alrededor."
+description = "Al recibir daño, borras las balas enemigas cercanas y haces 3 de daño a los enemigos de alrededor."
 rarity = 1
 color = Color(0.75, 0.5, 1.0, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])

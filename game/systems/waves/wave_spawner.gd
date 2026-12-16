@@ -18,6 +18,8 @@ extends Node2D
 ## the wave themselves (finish_wave). Extra enemies: spawn_enemy_at().
 
 signal wave_started(wave: WaveData)
+## The floor rolled its enemy theme (null if the floor has none).
+signal theme_rolled(theme: EnemyTheme)
 signal squad_spawned(squad: SquadData, position: Vector2)
 signal enemy_died(enemy_data: EnemyData, position: Vector2, killed_by_player: bool)
 signal wave_cleared(wave: WaveData)
@@ -50,6 +52,12 @@ enum TimelineMode { ONCE, LOOP, NONE }
 @export var rng_seed: int = 0
 
 var current_wave: WaveData
+## Floors roll an enemy theme and add its squads (the run turns it on; tests
+## and sandboxes get exactly the squads their wave lists).
+var themes_enabled: bool = false
+## Enemy theme of the running floor and the threat it may still add.
+var current_theme: EnemyTheme
+var _theme_budget_left: int = 0
 var alive_count: int = 0
 var is_running: bool = false
 ## The boss on the field, if any.
@@ -116,6 +124,7 @@ func _ready() -> void:
 
 func start_wave(wave: WaveData, target: Node2D, mode: TimelineMode = TimelineMode.ONCE) -> void:
 	stop_wave()
+	_roll_theme(wave, mode)
 	current_wave = wave
 	timeline_mode = mode
 	_target = target
@@ -178,9 +187,9 @@ func is_timeline_done() -> bool:
 
 ## One enemy of the current wave at `spawn_position` (floor multipliers and
 ## item factors apply; it counts towards alive_count). For floor events.
-func spawn_enemy_at(enemy_data: EnemyData, spawn_position: Vector2) -> void:
+func spawn_enemy_at(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAffix = null) -> void:
 	if is_running and enemy_data != null:
-		_spawn_enemy(enemy_data, _clamp_to_bounds(spawn_position))
+		_spawn_enemy(enemy_data, _clamp_to_bounds(spawn_position), affix)
 
 
 ## A whole squad on the ring around the target, as the timeline does.
@@ -255,7 +264,7 @@ func _process(delta: float) -> void:
 		if spawn.interval > 0.0:
 			due = mini(spawn.times, int((_elapsed - spawn.start_time) / spawn.interval) + 1)
 		while _spawned_times[i] < due:
-			_spawn_squad(spawn.pick_squad(_rng))
+			_spawn_squad(_themed(spawn.pick_squad(_rng)))
 			var extra_chance: float = extra_squad_chance + DifficultyModifiers.extra_squad_chance
 			if extra_chance > 0.0 and _rng.randf() < extra_chance:
 				_spawn_squad(spawn.pick_squad(_rng))
@@ -273,6 +282,32 @@ func _process(delta: float) -> void:
 			return
 		set_process(false)
 		_check_cleared()
+
+
+## Picks the floor's theme and threat budget (regular timeline floors only).
+func _roll_theme(wave: WaveData, mode: TimelineMode) -> void:
+	current_theme = null
+	_theme_budget_left = 0
+	if not themes_enabled or mode != TimelineMode.ONCE or wave.has_boss() or wave.get_total_squads() == 0:
+		return
+	current_theme = ThemeCatalog.pick_theme(wave.stage, _rng)
+	var floor_number: int = 1
+	var state: Node = get_node_or_null(^"/root/GameState")
+	if state != null:
+		floor_number = int(state.get(&"floor_number"))
+	_theme_budget_left = ThemeCatalog.budget_for(wave.stage, floor_number)
+	theme_rolled.emit(current_theme)
+
+
+## Sometimes swaps a timeline squad for one of the floor's theme, within budget.
+func _themed(squad: SquadData) -> SquadData:
+	if current_theme == null or _theme_budget_left <= 0 or _rng.randf() >= ThemeCatalog.THEME_CHANCE:
+		return squad
+	var themed: SquadData = ThemeCatalog.pick_squad(current_theme, _theme_budget_left, _rng)
+	if themed == null:
+		return squad
+	_theme_budget_left -= EnemyTheme.squad_threat(themed)
+	return themed
 
 
 func _spawn_squad(squad: SquadData) -> void:
@@ -333,7 +368,15 @@ func _apply_difficulty(enemy: Enemy) -> void:
 
 
 ## The floor's own variant roll, then the items' extra chance.
+## Set by EventDirector for the floor's event: this variant appears with
+## this chance on any enemy that has none.
+var event_affix: EnemyAffix
+var event_affix_chance: float = 0.0
+
+
 func _roll_affix() -> EnemyAffix:
+	if event_affix != null and _rng.randf() < event_affix_chance:
+		return event_affix
 	var affix: EnemyAffix = current_wave.roll_affix(_rng)
 	if affix != null or extra_affix_chance <= 0.0:
 		return affix
@@ -430,7 +473,10 @@ func _on_enemy_heal_requested(source: Enemy, center: Vector2, radius: float, amo
 		var enemy: Enemy = child as Enemy
 		if enemy != null and enemy != source and enemy.is_active \
 				and enemy.global_position.distance_squared_to(center) <= radius_squared:
-			enemy.heal(amount)
+			if source.data.heal_as_shield:
+				enemy.grant_shield(amount, source.data.shield_grant_cap)
+			else:
+				enemy.heal(amount)
 
 
 func _on_minions_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:

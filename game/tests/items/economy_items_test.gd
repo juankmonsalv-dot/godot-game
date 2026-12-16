@@ -208,7 +208,7 @@ func _test_radiation() -> void:
 	var enemy: Enemy = spawner.get_active_enemies()[0]
 	var start_health: int = enemy.health
 	await _seconds(0.15)
-	_check(enemy.health == start_health - 1, "Radiación: enemies lose health over time (%d -> %d)" % [start_health, enemy.health])
+	_check(enemy.health == start_health - 3, "Radiación: enemies lose health over time (%d -> %d)" % [start_health, enemy.health])
 	await _seconds(0.6)
 	_check(enemy.is_active and enemy.health == 1, "Radiación: never finishes them off (health %d)" % enemy.health)
 	await _end_run(run)
@@ -222,12 +222,12 @@ func _test_fear() -> void:
 	await _frames(1)
 	var first_ok: bool = spawner.get_active_enemies().size() == 4
 	for enemy: Enemy in spawner.get_active_enemies():
-		first_ok = first_ok and enemy.max_health == 2 and enemy.health == 2
-	_check(first_ok, "Miedo: the first squad appears with half health (3 -> 2)")
+		first_ok = first_ok and enemy.max_health == 5 and enemy.health == 5
+	_check(first_ok, "Miedo: the first squad appears with half health (9 -> 5)")
 	await _seconds(0.2)
 	var full: int = 0
 	for enemy: Enemy in spawner.get_active_enemies():
-		if enemy.max_health == 3:
+		if enemy.max_health == 9:
 			full += 1
 	_check(full == 4, "Miedo: the next squad has full health (%d of 4)" % full)
 	await _end_run(run)
@@ -265,7 +265,7 @@ func _test_glass_cannon_and_frenzy() -> void:
 	var run: Dictionary = _new_run()
 	var player: Player = run.player
 	_add(run, "glass_cannon")
-	_check(player.max_hp == 2 and player.get_projectile_stats().damage == 2,
+	_check(player.max_hp == 2 and player.get_projectile_stats().damage == 6,
 			"Cañón de cristal: x2 damage (%d), half hull (%d)" % [player.get_projectile_stats().damage, player.max_hp])
 	await _end_run(run)
 	run = _new_run()

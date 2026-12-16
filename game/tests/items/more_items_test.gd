@@ -239,7 +239,7 @@ func _test_repulse_wave() -> void:
 	var bullets: int = pool.active_count
 	s.player.take_damage(1)
 	_check(pool.active_count == bullets - 1, "Onda de rechazo: wipes nearby bullets only (%d -> %d)" % [bullets, pool.active_count])
-	_check(enemies[0].health == health - 1, "Onda de rechazo: 1 damage to nearby enemies")
+	_check(enemies[0].health == health - 3, "Onda de rechazo: 3 damage to nearby enemies")
 	s.player.heal(1)
 	_check(pool.active_count == bullets - 1, "healing does not trigger it")
 	await _frames(1)

@@ -54,6 +54,8 @@ var max_health: int = 0
 ## Fraction of decimal damage not removed yet (see _whole_damage).
 var _damage_carry: float = 0.0
 var shield: int = 0
+## Most shield it can hold: shield_max, or more if a shieldbearer granted it.
+var shield_cap: int = 0
 var is_active: bool = false
 ## Enemies that are not CHASE or ORBIT stay inside this rect (global
 ## coordinates) so they never hide behind the arena walls. Empty = no limit.
@@ -95,6 +97,7 @@ var _spawn_timer: float = 0.0
 var _spawned: int = 0
 var _heal_timer: float = 0.0
 var _heal_flash: float = 0.0
+var _jam_timer: float = 0.0
 var _life_left: float = 0.0
 var _shape: CircleShape2D = CircleShape2D.new()
 ## Pixel art (shared, cached) for this kind, size and variant of enemy.
@@ -162,10 +165,11 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		affix_speed = affix.speed_multiplier
 		affix_fire_rate = affix.fire_rate_multiplier
 		_contact_damage = maxi(0, _contact_damage + affix.contact_damage_bonus)
-	max_health = maxi(1, ceili(float(data.max_health) * health_scale * affix_health))
+	max_health = maxi(1, ceili(float(data.max_health) * health_scale * affix_health * Balance.ENEMY_HEALTH_TUNING))
 	health = max_health
 	_damage_carry = 0.0
 	shield = data.shield_max
+	shield_cap = data.shield_max
 	_fire_interval = data.fire_interval / affix_fire_rate
 	_base_speed_scale = speed_scale * affix_speed
 	_speed_factor = 1.0
@@ -195,6 +199,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	_spawned = 0
 	_heal_timer = randf_range(0.5, 1.0) * data.heal_interval
 	_heal_flash = 0.0
+	_jam_timer = randf_range(0.6, 1.0) * data.jam_interval
 	_life_left = data.lifetime
 	_kamikaze_time = 0.0
 	_hazard_cooldown = 0.0
@@ -227,6 +232,13 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_well_id = GravityField.add_well(global_position, data.pull_strength, data.pull_max, 0.0)
 
 
+## Enemies resist a black hole's pull (the ship feels all of it).
+const TIDAL_PULL_SCALE: float = 0.55
+## Share of max health lost per second inside a black hole's horizon.
+const TIDAL_DAMAGE_FRACTION: float = 0.35
+var _tidal_damage: float = 0.0
+
+
 func take_damage(raw_amount: float) -> void:
 	if not is_active or raw_amount <= 0.0 or _is_ghost:
 		return
@@ -238,7 +250,7 @@ func take_damage(raw_amount: float) -> void:
 	var amount: int = _whole_damage(raw_amount)
 	if amount <= 0:
 		return
-	if data.shield_max > 0:
+	if shield > 0:
 		var absorbed: int = mini(shield, amount)
 		shield -= absorbed
 		amount -= absorbed
@@ -314,6 +326,16 @@ func delay_first_shot(factor: float) -> void:
 	_fire_cooldown *= factor
 
 
+## Adds shield points up to `cap` (shieldbearers call this through the spawner).
+func grant_shield(amount: int, cap: int) -> void:
+	if not is_active or amount <= 0:
+		return
+	shield_cap = maxi(shield_cap, maxi(data.shield_max, cap))
+	if shield < shield_cap:
+		shield = mini(shield_cap, shield + amount)
+		queue_redraw()
+
+
 ## Heals up to the health it appeared with. Healers call this through the spawner.
 func heal(amount: int) -> void:
 	if is_active and amount > 0 and health < max_health:
@@ -362,11 +384,21 @@ func _physics_process(delta: float) -> void:
 				_trace(delta)
 	if _well_id >= 0:
 		GravityField.update_well(_well_id, global_position, data.pull_strength)
-	elif GravityField.well_count > 0:
-		global_position += GravityField.pull_at(global_position) * delta
+	elif GravityField.well_count > 0 and not (affix != null and affix.nature_immune):
+		global_position += GravityField.pull_at(global_position) * (delta * TIDAL_PULL_SCALE)
 		if GravityField.is_swallowed(global_position):
-			destroy()
-			return
+			# The horizon crushes instead of deleting: tough enemies survive
+			# a brush with it, weak ones do not.
+			_tidal_damage += float(max_health) * TIDAL_DAMAGE_FRACTION * delta
+			var whole: int = int(_tidal_damage)
+			if whole > 0:
+				_tidal_damage -= float(whole)
+				health -= whole
+				modulate = HIT_FLASH_COLOR
+				_hit_flash = HIT_FLASH_TIME
+				if health <= 0:
+					destroy()
+					return
 	_update_abilities(delta)
 
 
@@ -649,8 +681,12 @@ func _blink(delta: float) -> void:
 			rotation = global_position.direction_to(_target.global_position).angle()
 			_is_blink_marked = false
 			_blink_timer = data.blink_interval
+			if data.blink_fires:
+				_fire_cooldown = data.fire_windup + BLINK_RECOVER
 			queue_redraw()
 		return
+	if data.blink_fires:
+		_update_fire(delta)
 	if _blink_timer <= data.blink_windup:
 		var away: Vector2 = Vector2.from_angle(randf() * TAU) * data.blink_distance
 		_blink_destination = _clamp_to_bounds(_target.global_position + away)
@@ -702,6 +738,8 @@ func _update_abilities(delta: float) -> void:
 		if _heal_flash > 0.0:
 			_heal_flash -= delta
 			queue_redraw()
+	if data.jams_cards() or data.drains_energy():
+		_tick_card_attacks(delta)
 	if data.lifetime > 0.0:
 		_life_left -= delta
 		if _life_left <= MINE_WARN_TIME or data.look == EnemyData.Look.MINE:
@@ -845,9 +883,6 @@ func _draw() -> void:
 	if affix != null:
 		_draw_affix(r)
 	match data.look:
-		EnemyData.Look.TURRET:
-			if _is_charging:
-				draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(data.projectile_color, self), 2.0)
 		EnemyData.Look.BULWARK:
 			var guard: float = deg_to_rad(data.guard_degrees)
 			var shield_color: Color = Color.WHITE if _guard_flash > 0.0 else Color(0.5, 0.9, 1.0, 0.9)
@@ -856,11 +891,13 @@ func _draw() -> void:
 			var spin: float = _age * 3.0
 			draw_arc(Vector2.ZERO, r * 1.6, spin, spin + PI * 0.6, 12, Color(data.color, 0.6), 2.0)
 			draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(data.color, 0.6), 2.0)
+	if _is_charging:  # Any shooter glows while it charges a shot.
+		draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(data.projectile_color, self), 2.0)
 	if is_marked:
 		draw_arc(Vector2.ZERO, r * 1.8, 0.0, TAU, 24, Color(1.0, 0.85, 0.2), 3.0)
 		draw_circle(Vector2.ZERO, r * 0.3, Color(1.0, 0.85, 0.2))
-	if data.shield_max > 0 and shield > 0:
-		var fraction: float = float(shield) / float(data.shield_max)
+	if shield > 0 and shield_cap > 0:
+		var fraction: float = clampf(float(shield) / float(shield_cap), 0.0, 1.0)
 		draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)
 
 
@@ -887,7 +924,10 @@ func _core_color() -> Color:
 ## Variant marks (the sprite's outline is already in the variant's colour): sparks
 ## (Overcharged) or a hot core that pulses faster as it speeds up (Kamikaze).
 func _draw_affix(r: float) -> void:
-	if affix.kamikaze:
+	if affix.nature_immune:
+		draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, Color(affix.aura_color, 0.8), 2.5)
+		draw_arc(Vector2.ZERO, r * 1.2, _age * 1.5, _age * 1.5 + PI, 12, affix.aura_color, 2.0)
+	elif affix.kamikaze:
 		var pulse: float = 0.5 + 0.5 * sin(_age * (8.0 + 16.0 * minf(_kamikaze_time / affix.kamikaze_ramp_time, 1.0)))
 		draw_circle(Vector2.ZERO, r * 0.4, affix.aura_color.lerp(Color.WHITE, pulse))
 	elif affix.speed_multiplier > 1.0:
@@ -997,3 +1037,27 @@ func _whole_damage(raw_amount: float) -> int:
 	var whole: int = floori(_damage_carry + 0.0001)
 	_damage_carry -= float(whole)
 	return whole
+
+
+## Jammers lock a random card; siphons drain energy. Both only work near the ship.
+func _tick_card_attacks(delta: float) -> void:
+	if not is_instance_valid(_target):
+		return
+	var hand: CardHand = get_tree().get_first_node_in_group(&"card_hand") as CardHand
+	if hand == null:
+		return
+	var distance: float = global_position.distance_to(_target.global_position)
+	if data.drains_energy() and distance <= data.drain_range:
+		hand.add_energy(-data.drain_rate * delta)
+	if data.jams_cards():
+		_jam_timer -= delta
+		if _jam_timer <= 0.0 and distance <= data.jam_range:
+			_jam_timer = data.jam_interval
+			var free: Array[int] = []
+			for slot: int in hand.hand_size:
+				if slot < hand.hand.size() and hand.hand[slot] != null and not hand.is_slot_jammed(slot):
+					free.append(slot)
+			if not free.is_empty():
+				hand.jam_slot(free[randi() % free.size()], data.jam_seconds)
+		elif _jam_timer <= 0.0:
+			_jam_timer = 0.2

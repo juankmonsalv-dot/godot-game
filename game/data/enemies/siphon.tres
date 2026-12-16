@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"siphon"
+behavior = 1
+look = 2
+max_health = 12
+speed = 75.0
+contact_damage = 1
+radius = 15.0
+color = Color(0.3, 0.9, 1, 1)
+theme = &"nebula"
+threat = 3
+orbit_angular_speed = 1.2
+orbit_close_in_speed = 18.0
+drain_rate = 0.35
+drain_range = 230.0

@@ -26,7 +26,7 @@ var _event_panel := EventPanel.new()
 @onready var _game_over: Control = %GameOver
 @onready var _game_over_label: Label = %GameOverLabel
 @onready var _hand_view: CardHandView = %Hand
-@onready var _energy_bar: ProgressBar = %EnergyBar
+@onready var _energy_bar: EnergyCells = %EnergyBar
 @onready var _boss_bar: BossBar = %BossBar
 var _minimap := Minimap.new()
 
@@ -114,8 +114,10 @@ func _ready() -> void:
 	_event_panel.name = &"EventPanel"
 	add_child(_event_panel)
 	# Neon look from NeonPalette (outlined text, bars, card frames).
-	($Margin as Control).theme = NeonUi.hud_theme()
-	_banner_label.theme = NeonUi.hud_theme()
+	# Neon colours and the pixel font on every panel of the HUD.
+	for child: Node in get_children():
+		if child is Control:
+			(child as Control).theme = NeonUi.hud_theme()
 	_banner_label.add_theme_color_override(&"font_color", NeonPalette.current().primary.lightened(0.4))
 	_banner_label.add_theme_constant_override(&"outline_size", 10)
 
@@ -188,8 +190,7 @@ func _on_enemies_changed() -> void:
 
 
 func _on_energy_changed(energy: float, max_energy: float) -> void:
-	_energy_bar.max_value = max_energy
-	_energy_bar.value = energy
+	_energy_bar.set_energy(energy, max_energy)
 
 
 ## Not enough energy: the energy bar blinks red so the player looks at it.

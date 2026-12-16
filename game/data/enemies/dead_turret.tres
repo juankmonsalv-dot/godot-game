@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"dead_turret"
+behavior = 2
+look = 3
+max_health = 18
+speed = 0.0
+contact_damage = 1
+radius = 16.0
+color = Color(0.6, 0.65, 0.7, 1)
+theme = &"derelict"
+threat = 2
+preferred_distance = 0.0
+distance_tolerance = 3000.0
+strafe_speed = 0.0
+fire_range = 320.0
+fire_interval = 1.4
+fire_windup = 0.35
+burst_count = 3
+burst_spread_degrees = 24.0
+projectile_speed = 300.0
+projectile_damage = 1
+projectile_lifetime = 1.6
+projectile_color = Color(0.7, 0.95, 1, 1)

@@ -7,7 +7,7 @@ extends RefCounted
 ## Hit radius of a bullet with size 1.0.
 const BASE_RADIUS: float = 3.0
 
-var damage: float = 1.0
+var damage: float = 3.0
 var speed: float = 900.0
 ## Seconds before the bullet disappears (range = speed * lifetime).
 var lifetime: float = 1.2
@@ -23,7 +23,7 @@ var spread_degrees: float = 0.0
 var homing_turn_rate: float = 0.0
 ## Small bullets released on every enemy hit. Fragments never fragment again.
 var fragments: int = 0
-## Damage of each fragment, relative to the bullet's damage (minimum 1).
+## Damage of each fragment, relative to the bullet's damage (minimum Balance.MIN_SPLIT_DAMAGE).
 var fragment_damage_ratio: float = 0.5
 ## Parallel copies of the whole fan, side by side (double barrel = 2).
 var barrels: int = 1
@@ -33,7 +33,7 @@ var rear_shot: bool = false
 var bounces: int = 0
 ## Enemies an electric arc jumps to after each enemy hit.
 var chain_jumps: int = 0
-## Distance an arc can jump, and its damage relative to the bullet's (minimum 1).
+## Distance an arc can jump, and its damage relative to the bullet's (minimum Balance.MIN_SPLIT_DAMAGE).
 var chain_range: float = 170.0
 var chain_damage_ratio: float = 0.5
 ## Seconds without shooting that charge the next shot. 0 = no charge.
@@ -49,6 +49,12 @@ var affix_damage_multiplier: float = 1.0
 var inaccuracy_degrees: float = 0.0
 ## See ProjectileModifier.kinetic_ratio (the Player applies it to damage).
 var kinetic_ratio: float = 0.0
+## Bullet behaviours (orbit, boomerang, mine...). Shared, read-only resources.
+var behaviors: Array[BulletBehavior] = []
+## Filled by BulletSynergies.resolve(): the behaviour that moves the bullet
+## (null = straight line) and the ids of the synergies that are on.
+var motion: BulletBehavior
+var synergies: Array[StringName] = []
 
 
 func get_radius() -> float:
@@ -80,7 +86,18 @@ func copy() -> ProjectileStats:
 	other.affix_damage_multiplier = affix_damage_multiplier
 	other.inaccuracy_degrees = inaccuracy_degrees
 	other.kinetic_ratio = kinetic_ratio
+	# Behaviours and synergies are read-only once resolved: share them.
+	other.behaviors = behaviors
+	other.motion = motion
+	other.synergies = synergies
 	return other
+
+
+func find_behavior(kind: StringName) -> BulletBehavior:
+	for behavior: BulletBehavior in behaviors:
+		if behavior.get_kind() == kind:
+			return behavior
+	return null
 
 
 ## Damage of one hit on `target`: variant bonus and critical roll included.

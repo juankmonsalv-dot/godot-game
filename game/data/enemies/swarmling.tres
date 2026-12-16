@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"swarmling"
+behavior = 0
+look = 2
+max_health = 3
+speed = 190.0
+contact_damage = 1
+radius = 7.0
+color = Color(0.75, 1, 0.3, 1)
+theme = &"creatures"
+threat = 1
+weave_amplitude = 40.0
+weave_frequency = 3.5

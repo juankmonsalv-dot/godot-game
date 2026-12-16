@@ -81,7 +81,7 @@ func _advance(seconds: float) -> void:
 
 func _test_catalog() -> void:
 	var pool: CardPool = load(CARD_DIR + "reward_pool.tres") as CardPool
-	_check(pool.cards.size() == 22, "reward pool has 22 cards (%d)" % pool.cards.size())
+	_check(pool.cards.size() == 24, "reward pool has 24 cards (%d)" % pool.cards.size())
 	for id: StringName in NEW_CARDS:
 		var card: CardData = _load(id)
 		_check(card != null and pool.cards.has(card), "%s exists and is in the reward pool" % id)
@@ -129,8 +129,8 @@ func _test_rail_coil_and_ballast() -> void:
 	var damage: float = _player.damage
 	var speed: float = _player.move_speed
 	_hand.play_slot(0)
-	_check(is_equal_approx(_player.damage, damage + 1.0) and is_equal_approx(_player.move_speed, speed * 0.8),
-			"Lastre: +1 damage, -20 % move speed")
+	_check(is_equal_approx(_player.damage, damage + 3.0) and is_equal_approx(_player.move_speed, speed * 0.8),
+			"Lastre: +3 damage, -20 % move speed")
 	_hand.end_floor()
 	_check(is_equal_approx(_player.damage, damage) and is_equal_approx(_player.move_speed, speed),
 			"Lastre ends with the floor")

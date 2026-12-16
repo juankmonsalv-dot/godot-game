@@ -1035,7 +1035,9 @@ ENEMY_DEATHS = {
     "warden": ("metal", 0.6, 0.8), "carrier": ("boom", 0.6, 1.0), "turret": ("metal", 0.9, 0.5),
     "scatter_turret": ("metal", 0.8, 0.55), "spiral_turret": ("electric", 0.8, 0.55),
     "sniper": ("electric", 1.25, 0.35), "sweeper": ("electric", 0.95, 0.5), "linker": ("electric", 1.0, 0.4),
-    "magnet": ("metal", 0.75, 0.6),
+    "magnet": ("metal", 0.75, 0.6), "jammer": ("electric", 1.4, 0.35), "siphon": ("phase", 0.7, 0.5),
+    "swarmling": ("organic", 1.6, 0.2), "scrapper": ("metal", 1.0, 0.55), "dead_turret": ("metal", 0.75, 0.6),
+    "shieldbearer": ("electric", 0.8, 0.45), "wraith": ("phase", 1.05, 0.45),
 }
 
 
@@ -1427,6 +1429,21 @@ def sfx_card_heat_flare() -> np.ndarray:
     pop = at(zap(300, 1400, 0.08, square, 0.5, 0.5) * 0.4, 0.05, n)
     beep = at(chime([midi_hz(88)], 0.12, 0.0, sine, 0.1) * 0.3, 0.35, n)
     return mix(card_whoosh(), hiss, pop, beep)
+
+
+def sfx_card_emp_burst() -> np.ndarray:
+    n = int(0.8 * SR)
+    thump = at(zap(180, 50, 0.25, sine) * 0.6, 0.05, n)
+    crackle = highpass(noise(n), 3000) * env_adsr(n, 0.01, 0.05, 0.3, 0.5) * 0.25
+    sweep = at(zap(2400, 300, 0.45, triangle, curve=0.4) * 0.3, 0.08, n)
+    return mix(card_whoosh(), thump, crackle, sweep)
+
+
+def sfx_card_repulsor() -> np.ndarray:
+    n = int(0.5 * SR)
+    puff = at(zap(900, 250, 0.18, triangle, curve=0.5) * 0.35, 0.04, n)
+    hiss = highpass(noise(n), 2500) * env_adsr(n, 0.01, 0.05, 0.2, 0.25) * 0.15
+    return mix(card_whoosh(0.2), puff, hiss)
 
 
 def sfx_card_ready() -> np.ndarray:
@@ -1834,6 +1851,8 @@ EXTRA_SOUNDS = [
     ("card_play_emergency_shield", sfx_card_emergency_shield, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_power_surge", sfx_card_power_surge, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_heat_flare", sfx_card_heat_flare, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_emp_burst", sfx_card_emp_burst, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_repulsor", sfx_card_repulsor, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_ready", sfx_card_ready, "sfx", "UI", -12.0, 0.05, 3, 0.05, False),
     ("card_jam", sfx_card_jam, "sfx", "SFX", -9.0, 0.0, 1, 0.2, False),
     # Items by rarity (1 relleno, 2 mejora, 3 clave, 4 legendario)

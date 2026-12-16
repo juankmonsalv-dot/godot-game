@@ -53,6 +53,8 @@ const SPAWN_MARGIN: float = 48.0
 @export var treasure_min_rarity: ItemData.Rarity = ItemData.Rarity.UPGRADE
 
 var _rng := RandomNumberGenerator.new()
+## Guarantees a rare card reward after a few offers without one (this run only).
+var _card_pity := CardRarityPity.new()
 var _is_game_over: bool = false
 var _beat_boss: bool = false
 ## Bonus earned by this floor's event (null = none or failed).
@@ -98,6 +100,7 @@ func _ready() -> void:
 	_arena.bounds_changed.connect(_apply_arena_bounds)
 	_item_offer.item_chosen.connect(_on_item_chosen)
 	_inventory.duplicate_requested.connect(_on_duplicate_requested)
+	_spawner.themes_enabled = true
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.wave_cleared.connect(_on_wave_cleared)
 	_spawner.enemy_died.connect(_on_enemy_died)
@@ -324,6 +327,13 @@ func _get_floor_wave() -> WaveData:
 
 func _on_wave_started(_wave: WaveData) -> void:
 	_hud.hide_banner()
+	var theme: EnemyTheme = _spawner.current_theme
+	if theme != null:
+		var text: String = "Flota: %s" % theme.display_name
+		_hud.show_banner(text)
+		await get_tree().create_timer(2.5).timeout
+		if _hud.get_banner_text() == text:
+			_hud.hide_banner()
 
 
 func _on_wave_cleared(_wave: WaveData) -> void:
@@ -367,7 +377,8 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 	var money: int = roundi((float(10 + 5 * floor_number) * multiplier * _inventory.money_multiplier
 			+ float(extra_money)) * event_money_factor)
 	var minerals: int = roundi(float(2 + floor_number) * multiplier * _inventory.minerals_multiplier) + extra_minerals
-	_reward_screen.show_reward(reward_pool, money, minerals, _rng, CardPool.progress_for_floor(floor_number))
+	_reward_screen.show_reward(reward_pool, money, minerals, _rng, CardPool.progress_for_floor(floor_number),
+			_card_pity)
 
 
 ## Event reward: random cards from the reward pool, straight into the deck.

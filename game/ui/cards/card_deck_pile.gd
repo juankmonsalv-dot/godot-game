@@ -30,7 +30,7 @@ var _font: Font
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(TRAY_SIZE.x * 2.0 + GAP, TRAY_SIZE.y + 30.0)
-	_font = ThemeDB.fallback_font
+	_font = NeonUi.PIXEL_FONT
 
 
 func set_counts(new_draw: int, new_discard: int) -> void:

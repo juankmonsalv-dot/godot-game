@@ -93,7 +93,7 @@ func _find_target(from: Vector2) -> Node2D:
 
 func _fire(from: Vector2, direction: Vector2) -> void:
 	var stats: ProjectileStats = _player.get_projectile_stats()
-	stats.damage = maxf(1.0, stats.damage * damage_ratio)
+	stats.damage = maxf(Balance.MIN_SPLIT_DAMAGE, stats.damage * damage_ratio)
 	stats.speed = missile_speed
 	stats.lifetime = missile_lifetime
 	stats.size = missile_size

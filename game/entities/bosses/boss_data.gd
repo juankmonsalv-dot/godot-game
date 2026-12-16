@@ -8,7 +8,7 @@ extends Resource
 @export var display_name: String = "Jefe"
 ## The boss scene; its root script extends Boss.
 @export var scene: PackedScene
-@export_range(1, 100000) var max_health: int = 300
+@export_range(1, 100000) var max_health: int = 900
 ## Health fractions where a new phase starts, highest first. [0.66, 0.33] gives
 ## three phases: 100–66 %, 66–33 % and 33–0 %.
 @export var phase_thresholds: PackedFloat32Array = PackedFloat32Array([0.66, 0.33])
