@@ -17,6 +17,14 @@ func apply(target: Node, _buffs: StatBuffs) -> void:
 	if ship == null or not ship.is_inside_tree():
 		return
 	var center: Vector2 = ship.global_position
+	var blast_radius: float = radius
+	var do_push: bool = push
+	# "Repulsor mejorado" item: bigger radius and the bullets get pushed away.
+	if ship.has_meta(RepulsorUpgradeEffect.UPGRADE_META):
+		var upgrade: Variant = ship.get_meta(RepulsorUpgradeEffect.UPGRADE_META)
+		if upgrade is Dictionary:
+			blast_radius += float(upgrade.get("radius_bonus", 0.0))
+			do_push = do_push or bool(upgrade.get("push", false))
 	for node: Node in ship.get_tree().get_nodes_in_group(EnemyProjectilePool.GROUP):
-		(node as EnemyProjectilePool).repel_in_radius(center, radius, speed_scale, push)
-	Shockwave.blast(null, ship.get_parent(), center, radius, 0, false, ring_color)
+		(node as EnemyProjectilePool).repel_in_radius(center, blast_radius, speed_scale, do_push)
+	Shockwave.blast(null, ship.get_parent(), center, blast_radius, 0, false, ring_color)
