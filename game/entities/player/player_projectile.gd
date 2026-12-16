@@ -7,6 +7,8 @@ extends Node2D
 ## can also go through enemies (pierce), turn toward them (homing) and burst
 ## into fragments on every hit, bounce off walls and send an electric arc to
 ## nearby enemies (ChainLightning).
+## BulletBehaviors (ProjectileStats.behaviors) hook into it to orbit, come
+## back, turn into a mine... Without behaviours none of that code runs.
 
 const ENEMY_MASK: int = 1 << 1
 const WORLD_MASK: int = 1 << 4
@@ -35,7 +37,16 @@ const BOLT_COLOR := Color(1.0, 0.85, 0.35)
 ## Loaded on the first fragment (a script cannot preload its own scene).
 static var _scene: PackedScene
 
-var _velocity: Vector2 = Vector2.ZERO
+var velocity: Vector2 = Vector2.ZERO
+## The ship that fired it (orbit and boomerang need it). May be null.
+var shooter: Node2D
+## Seconds since it was fired. Behaviours use it with phase and memo to
+## remember where they are; nothing else touches them.
+var age: float = 0.0
+var phase: int = 0
+var memo: Dictionary = {}
+## A parked bullet does not move or sweep (a mine); its behaviours still run.
+var parked: bool = false
 var _lifetime: float = 1.0
 var _stats := ProjectileStats.new()
 var _pierce_left: int = 0
@@ -47,6 +58,8 @@ var _retarget_left: float = 0.0
 var _hit_rids: Array[RID] = []
 var _sweep := PhysicsShapeQueryParameters2D.new()
 var _seek: PhysicsShapeQueryParameters2D
+var _behaviors: Array[BulletBehavior] = []
+var _motion: BulletBehavior
 
 
 ## Plain bullet: straight, no pierce, size 1.
@@ -64,11 +77,13 @@ func setup_with_stats(start_position: Vector2, direction: Vector2, stats: Projec
 	global_position = start_position
 	rotation = direction.angle()
 	scale = Vector2.ONE * _stats.size
-	_velocity = direction.normalized() * _stats.speed
+	velocity = direction.normalized() * _stats.speed
 	_lifetime = _stats.lifetime
 	_pierce_left = _stats.pierce
 	_bounces_left = _stats.bounces
 	_homing_rate = deg_to_rad(_stats.homing_turn_rate)
+	_behaviors = _stats.behaviors
+	_motion = _stats.motion
 
 
 ## Enemies the bullet must ignore from the start (a fragment ignores the
@@ -90,22 +105,109 @@ func _ready() -> void:
 	_sweep.collide_with_areas = true
 	_sweep.collide_with_bodies = true
 	_sweep.exclude = _hit_rids
+	for behavior: BulletBehavior in _behaviors:
+		behavior.on_fired(self)
+
+
+func _exit_tree() -> void:
+	for behavior: BulletBehavior in _behaviors:
+		behavior.on_removed(self)
+
+
+func _draw() -> void:
+	for behavior: BulletBehavior in _behaviors:
+		behavior.draw(self)
 
 
 func _physics_process(delta: float) -> void:
+	age += delta
+	if parked:
+		_run_behaviors(delta)
+		_count_down(delta)
+		return
 	if GravityField.well_count > 0:
-		_velocity += GravityField.pull_at(global_position) * (GRAVITY_BEND * delta)
-		rotation = _velocity.angle()
+		velocity += GravityField.pull_at(global_position) * (GRAVITY_BEND * delta)
+		rotation = velocity.angle()
 		if GravityField.is_swallowed(global_position):
 			queue_free()
 			return
 	if _homing_rate > 0.0:
 		_steer(delta)
-	if not _travel(_velocity * delta):
+	var motion: Vector2 = velocity * delta
+	if _motion != null:
+		motion = _motion.get_motion(self, delta)
+		if is_queued_for_deletion():
+			return
+		rotation = velocity.angle()
+	if not _travel(motion):
+		return
+	if not _behaviors.is_empty():
+		_run_behaviors(delta)
+	_count_down(delta)
+
+
+func _run_behaviors(delta: float) -> void:
+	for behavior: BulletBehavior in _behaviors:
+		behavior.on_frame(self, delta)
+		if is_queued_for_deletion():
+			return
+
+
+func _count_down(delta: float) -> void:
+	if is_queued_for_deletion():
 		return
 	_lifetime -= delta
-	if _lifetime <= 0.0:
-		queue_free()
+	if _lifetime > 0.0:
+		return
+	for behavior: BulletBehavior in _behaviors:
+		if behavior.on_expire(self):
+			return
+	queue_free()
+
+
+# --- For BulletBehaviors ------------------------------------------------------
+
+func get_stats() -> ProjectileStats:
+	return _stats
+
+
+func has_synergy(id: StringName) -> bool:
+	return _stats.synergies.has(id)
+
+
+func find_behavior(kind: StringName) -> BulletBehavior:
+	return _stats.find_behavior(kind)
+
+
+## Hands the movement to another behaviour (null = straight line).
+func set_motion(behavior: BulletBehavior) -> void:
+	_motion = behavior
+
+
+func set_lifetime(seconds: float) -> void:
+	_lifetime = seconds
+
+
+func get_hit_radius() -> float:
+	return _stats.get_radius()
+
+
+## Lets the bullet hit enemies it already hit (orbit, boomerang).
+func clear_hits() -> void:
+	_hit_rids.clear()
+	_sweep.exclude = _hit_rids
+
+
+## Stops the bullet where it is; its behaviours keep running.
+func park() -> void:
+	parked = true
+	velocity = Vector2.ZERO
+
+
+## Releases `count` fragments around `origin`, over `fan_degrees` centred on
+## the bullet's heading (360 = all around).
+func spawn_fragments(origin: Vector2, count: int, fan_degrees: float) -> void:
+	_spawn_fragments(origin, RID(), count, fan_degrees)
 
 
 ## Moves along `motion`, hitting what is in the way. Returns false if the
@@ -125,9 +227,13 @@ func _travel(motion: Vector2) -> bool:
 			break
 		var collider: Object = hit["collider"]
 		if _is_wall(collider):
-			NeonFx.hit(contact, NeonPalette.current().primary, _velocity)
+			NeonFx.hit(contact, NeonPalette.current().primary, velocity)
 			if _bounces_left <= 0:
 				Sfx.play_at(&"hit_wall", contact)
+				for behavior: BulletBehavior in _behaviors:
+					if behavior.on_wall(self, contact):
+						global_position = from + motion * fractions[0]
+						return true
 				queue_free()
 				return false
 			_bounces_left -= 1
@@ -136,13 +242,15 @@ func _travel(motion: Vector2) -> bool:
 			var normal: Vector2 = _get_wall_normal(space, contact, motion)
 			from += motion * fractions[0]
 			motion = (motion * (1.0 - fractions[0])).bounce(normal)
-			_velocity = _velocity.bounce(normal)
-			rotation = _velocity.angle()
+			velocity = velocity.bounce(normal)
+			rotation = velocity.angle()
 			# A bounced bullet may hit the same enemies again.
 			_hit_rids.clear()
 			_sweep.exclude = _hit_rids
 			continue
 		_hit_enemy(collider, hit["rid"], contact)
+		if is_queued_for_deletion():
+			return false
 		if _pierce_left <= 0:
 			queue_free()
 			return false
@@ -188,14 +296,16 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 	if collider != null and collider.has_method(&"take_damage"):
 		collider.call(&"take_damage", _stats.damage_against(collider))
 		Sfx.play_at(&"hit", contact)
-	NeonFx.hit(contact, NeonPalette.current().accent, _velocity)
+	NeonFx.hit(contact, NeonPalette.current().accent, velocity)
 	if _stats.chain_jumps > 0:
 		ChainLightning.strike(get_parent(), contact, rid, _stats)
 	if _stats.fragments > 0:
-		_spawn_fragments(contact, rid)
+		_spawn_fragments(contact, rid, _stats.fragments, FRAGMENT_FAN_DEGREES)
+	for behavior: BulletBehavior in _behaviors:
+		behavior.on_hit(self, collider, contact)
 
 
-func _spawn_fragments(origin: Vector2, source: RID) -> void:
+func _spawn_fragments(origin: Vector2, source: RID, count: int, fan_degrees: float) -> void:
 	Sfx.play_at(&"fragment", origin)
 	if _scene == null:
 		_scene = load(SCENE_PATH)
@@ -204,14 +314,17 @@ func _spawn_fragments(origin: Vector2, source: RID) -> void:
 	shard.speed = _stats.speed * FRAGMENT_SPEED_RATIO
 	shard.lifetime = FRAGMENT_LIFETIME
 	shard.size = FRAGMENT_SIZE
-	var step: float = deg_to_rad(FRAGMENT_FAN_DEGREES) / maxf(1.0, _stats.fragments - 1.0)
-	var angle: float = _velocity.angle()
-	if _stats.fragments > 1:
-		angle -= deg_to_rad(FRAGMENT_FAN_DEGREES) * 0.5
-	for i: int in _stats.fragments:
+	var fan: float = deg_to_rad(fan_degrees)
+	# A full circle spreads evenly; a fan puts bullets on both edges.
+	var step: float = fan / count if fan_degrees >= 360.0 else fan / maxf(1.0, count - 1.0)
+	var angle: float = velocity.angle()
+	if count > 1 and fan_degrees < 360.0:
+		angle -= fan * 0.5
+	for i: int in count:
 		var fragment: PlayerProjectile = _scene.instantiate()
 		fragment.setup_with_stats(origin, Vector2.from_angle(angle), shard)
-		fragment.ignore(source)
+		if source.is_valid():
+			fragment.ignore(source)
 		# Deferred: never add bodies to the tree in the middle of a physics query.
 		get_parent().add_child.call_deferred(fragment)
 		angle += step
@@ -230,11 +343,11 @@ func _steer(delta: float) -> void:
 		return
 	var offset: Vector2 = _homing_target.global_position - global_position
 	var distance: float = maxf(offset.length(), 1.0)
-	var rate: float = maxf(_homing_rate, HOMING_CLOSE_TURN * _velocity.length() / distance)
-	var current: float = _velocity.angle()
+	var rate: float = maxf(_homing_rate, HOMING_CLOSE_TURN * velocity.length() / distance)
+	var current: float = velocity.angle()
 	var turn: float = clampf(angle_difference(current, offset.angle()), -rate * delta, rate * delta)
-	_velocity = _velocity.rotated(turn)
-	rotation = _velocity.angle()
+	velocity = velocity.rotated(turn)
+	rotation = velocity.angle()
 
 
 ## Nearest enemy in range that is not behind the bullet.
@@ -249,7 +362,7 @@ func _find_target() -> Node2D:
 		_seek.collide_with_bodies = true
 	_seek.transform = Transform2D(0.0, global_position)
 	_seek.exclude = _hit_rids
-	var heading: Vector2 = _velocity.normalized()
+	var heading: Vector2 = velocity.normalized()
 	var best: Node2D = null
 	var best_distance: float = INF
 	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(_seek, 16):

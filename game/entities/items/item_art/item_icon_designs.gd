@@ -189,6 +189,33 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.disc(0.0, 0.0, 0.24).dot(0.0, 0.0, 0.1)
 			s.bullet(0.72, 0.1, 0.6, 0.22, 90.0).bullet(-0.72, -0.1, 0.6, 0.22, -90.0)
 			s.bright([0.66, -0.25, 0.78, -0.25, 0.72, -0.48]).bright([-0.66, 0.25, -0.78, 0.25, -0.72, 0.48])
+		# --- bullet behaviours (BulletSynergies) -----------------------------------
+		&"orbit_ring":
+			s.detail_ring(0.0, 0.0, 0.7, 28)
+			s.solid([-0.22, 0.22, 0.0, -0.32, 0.22, 0.22, 0.0, 0.1])
+			for i: int in 3:
+				var angle: float = TAU * i / 3.0 - PI * 0.5
+				var at := Vector2.from_angle(angle) * 0.7
+				s.bullet(at.x, at.y, 0.42, 0.2, rad_to_deg(angle) + 90.0, true)
+		&"lead_shield":
+			s.solid([0.0, -0.9, 0.75, -0.6, 0.65, 0.25, 0.0, 0.92, -0.65, 0.25, -0.75, -0.6])
+			s.detail([0.0, -0.62, 0.48, -0.42, 0.42, 0.18, 0.0, 0.62, -0.42, 0.18, -0.48, -0.42, 0.0, -0.62])
+			s.bullet(0.0, 0.0, 0.5, 0.24, -90.0, true)
+		&"boomerang":
+			s.solid([-0.85, 0.55, -0.15, -0.75, 0.15, -0.75, 0.0, -0.45, -0.55, 0.55])
+			s.solid([-0.55, 0.55, 0.85, 0.55, 0.85, 0.82, -0.85, 0.82, -0.85, 0.55])
+			s.detail_arc(0.1, 0.1, 0.55, -80.0, 20.0)
+			s.arrow(0.6, -0.15, 0.62, 0.25, 0.16)
+		&"minelayer":
+			s.disc(0.0, 0.1, 0.5)
+			for i: int in 6:
+				var angle: float = TAU * i / 6.0
+				var from := Vector2(0.0, 0.1) + Vector2.from_angle(angle) * 0.5
+				var to := Vector2(0.0, 0.1) + Vector2.from_angle(angle) * 0.8
+				s.line([from.x, from.y, to.x, to.y])
+				s.dot(to.x, to.y, 0.08)
+			s.dot(0.0, 0.1, 0.16)
+			s.detail_arc(0.0, 0.1, 0.32, 200.0, 260.0)
 		&"shrapnel_core":
 			s.disc(0.0, 0.0, 0.38)
 			s.detail([-0.2, -0.3, 0.0, -0.05, -0.1, 0.25]).detail([0.0, -0.05, 0.3, 0.05])

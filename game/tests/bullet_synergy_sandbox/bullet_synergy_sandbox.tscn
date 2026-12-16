@@ -1,0 +1,62 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://tests/bullet_synergy_sandbox/bullet_synergy_sandbox.gd" id="1_sandbox"]
+[ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://levels/run/arena.gd" id="3_arena"]
+[ext_resource type="Script" path="res://systems/items/item_inventory.gd" id="4_inventory"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_projectile_pool.gd" id="5_pool"]
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="6_item"]
+[ext_resource type="Resource" path="res://data/items/orbit_ring.tres" id="i1"]
+[ext_resource type="Resource" path="res://data/items/lead_shield.tres" id="i2"]
+[ext_resource type="Resource" path="res://data/items/boomerang.tres" id="i3"]
+[ext_resource type="Resource" path="res://data/items/minelayer.tres" id="i4"]
+[ext_resource type="Resource" path="res://data/items/tungsten_tip.tres" id="i5"]
+[ext_resource type="Resource" path="res://data/items/shrapnel_core.tres" id="i6"]
+[ext_resource type="Resource" path="res://data/items/arc_coil.tres" id="i7"]
+[ext_resource type="Resource" path="res://data/items/twin_barrel.tres" id="i8"]
+[ext_resource type="Resource" path="res://data/items/ricochet.tres" id="i9"]
+
+[node name="BulletSynergySandbox" type="Node2D"]
+script = ExtResource("1_sandbox")
+items = Array[ExtResource("6_item")]([ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4"), ExtResource("i5"), ExtResource("i6"), ExtResource("i7"), ExtResource("i8"), ExtResource("i9")])
+
+[node name="Arena" type="Node2D" parent="."]
+script = ExtResource("3_arena")
+size = Vector2(2000, 1400)
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="EnemyProjectilePool" type="Node2D" parent="."]
+script = ExtResource("5_pool")
+
+[node name="Player" parent="." node_paths=PackedStringArray("projectile_parent") instance=ExtResource("2_player")]
+projectile_parent = NodePath("../Projectiles")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+ignore_rotation = true
+
+[node name="ItemInventory" type="Node" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("4_inventory")
+player = NodePath("../Player")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="InfoLabel" type="Label" parent="CanvasLayer"]
+unique_name_in_owner = true
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 1500.0
+offset_bottom = 200.0
+theme_override_font_sizes/font_size = 16
+
+[node name="HelpLabel" type="Label" parent="CanvasLayer"]
+modulate = Color(1, 1, 1, 0.6)
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -36.0
+offset_right = 1500.0
+offset_bottom = -12.0
+grow_vertical = 0
+text = "Vuela sobre un objeto para recogerlo · WASD mover · ratón apuntar · clic disparar · T torretas"

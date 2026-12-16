@@ -49,6 +49,12 @@ var affix_damage_multiplier: float = 1.0
 var inaccuracy_degrees: float = 0.0
 ## See ProjectileModifier.kinetic_ratio (the Player applies it to damage).
 var kinetic_ratio: float = 0.0
+## Bullet behaviours (orbit, boomerang, mine...). Shared, read-only resources.
+var behaviors: Array[BulletBehavior] = []
+## Filled by BulletSynergies.resolve(): the behaviour that moves the bullet
+## (null = straight line) and the ids of the synergies that are on.
+var motion: BulletBehavior
+var synergies: Array[StringName] = []
 
 
 func get_radius() -> float:
@@ -80,7 +86,18 @@ func copy() -> ProjectileStats:
 	other.affix_damage_multiplier = affix_damage_multiplier
 	other.inaccuracy_degrees = inaccuracy_degrees
 	other.kinetic_ratio = kinetic_ratio
+	# Behaviours and synergies are read-only once resolved: share them.
+	other.behaviors = behaviors
+	other.motion = motion
+	other.synergies = synergies
 	return other
+
+
+func find_behavior(kind: StringName) -> BulletBehavior:
+	for behavior: BulletBehavior in behaviors:
+		if behavior.get_kind() == kind:
+			return behavior
+	return null
 
 
 ## Damage of one hit on `target`: variant bonus and critical roll included.

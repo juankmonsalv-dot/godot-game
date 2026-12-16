@@ -1,0 +1,60 @@
+class_name OrbitBehavior
+extends BulletBehavior
+## "Anillo orbital": the bullet flies out to orbit_radius and then circles the
+## ship for orbit_lifetime, hitting the same enemy again every orbit_rehit_time.
+## With the cap full, new bullets just fly straight.
+## Numbers in BulletSynergies (Orbit group).
+
+## Bullets circling right now (shared by every ship).
+static var orbiting_count: int = 0
+
+
+func get_kind() -> StringName:
+	return &"orbit"
+
+
+func get_role() -> Role:
+	return Role.MOTION
+
+
+func get_motion(bullet: PlayerProjectile, delta: float) -> Vector2:
+	var ship: Node2D = bullet.shooter
+	if not is_instance_valid(ship) or bullet.memo.has(&"orbit_free"):
+		return bullet.velocity * delta
+	var rules: BulletSynergies = BulletSynergies.get_rules()
+	if not bullet.memo.has(&"orbit_angle"):
+		var offset: Vector2 = bullet.global_position - ship.global_position
+		if offset.length() < rules.orbit_radius:
+			return bullet.velocity * delta
+		if orbiting_count >= rules.orbit_max_bullets:
+			bullet.memo[&"orbit_free"] = true
+			return bullet.velocity * delta
+		_join(bullet, offset, rules)
+	var spin: float = bullet.memo[&"orbit_spin"]
+	var angle: float = bullet.memo[&"orbit_angle"] + spin * deg_to_rad(rules.orbit_speed_degrees) * delta
+	bullet.memo[&"orbit_angle"] = angle
+	if bullet.age >= bullet.memo[&"orbit_rehit_at"]:
+		bullet.memo[&"orbit_rehit_at"] = bullet.age + rules.orbit_rehit_time
+		bullet.clear_hits()
+	bullet.velocity = Vector2.from_angle(angle + spin * PI * 0.5) * bullet.velocity.length()
+	var target: Vector2 = ship.global_position + Vector2.from_angle(angle) * rules.orbit_radius
+	return target - bullet.global_position
+
+
+func on_removed(bullet: PlayerProjectile) -> void:
+	if bullet.memo.has(&"orbit_angle"):
+		orbiting_count -= 1
+
+
+## True while the bullet circles the ship.
+static func is_orbiting(bullet: PlayerProjectile) -> bool:
+	return bullet.memo.has(&"orbit_angle")
+
+
+func _join(bullet: PlayerProjectile, offset: Vector2, rules: BulletSynergies) -> void:
+	orbiting_count += 1
+	bullet.memo[&"orbit_angle"] = offset.angle()
+	# Keep turning the way the bullet was already drifting around the ship.
+	bullet.memo[&"orbit_spin"] = -1.0 if offset.cross(bullet.velocity) < 0.0 else 1.0
+	bullet.memo[&"orbit_rehit_at"] = bullet.age + rules.orbit_rehit_time
+	bullet.set_lifetime(rules.orbit_lifetime)

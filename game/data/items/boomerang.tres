@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://entities/player/bullet_behaviors/bullet_behavior.gd" id="4_behavior"]
+[ext_resource type="Script" path="res://entities/player/bullet_behaviors/boomerang_behavior.gd" id="5_boomerang"]
+
+[sub_resource type="Resource" id="BoomerangBehavior_1"]
+script = ExtResource("5_boomerang")
+
+[sub_resource type="Resource" id="ProjectileModifier_1"]
+script = ExtResource("3_proj")
+behaviors = Array[ExtResource("4_behavior")]([SubResource("BoomerangBehavior_1")])
+
+[resource]
+script = ExtResource("1_item")
+id = &"boomerang"
+display_name = "Bumerán"
+description = "Las balas frenan, dan la vuelta y regresan a la nave golpeando otra vez."
+rarity = 1
+color = Color(1, 0.8, 0.35, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("ProjectileModifier_1")])

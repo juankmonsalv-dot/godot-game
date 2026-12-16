@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://entities/player/bullet_behaviors/bullet_behavior.gd" id="4_behavior"]
+[ext_resource type="Script" path="res://entities/player/bullet_behaviors/lead_shield_behavior.gd" id="5_lead_shield"]
+
+[sub_resource type="Resource" id="LeadShieldBehavior_1"]
+script = ExtResource("5_lead_shield")
+
+[sub_resource type="Resource" id="ProjectileModifier_1"]
+script = ExtResource("3_proj")
+behaviors = Array[ExtResource("4_behavior")]([SubResource("LeadShieldBehavior_1")])
+
+[resource]
+script = ExtResource("1_item")
+id = &"lead_shield"
+display_name = "Escudo de plomo"
+description = "Tus balas borran las balas enemigas que tocan y siguen su camino."
+rarity = 1
+color = Color(0.8, 0.85, 0.95, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("ProjectileModifier_1")])
