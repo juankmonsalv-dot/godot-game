@@ -11,6 +11,7 @@ max_health = 2
 speed = 240.0
 contact_damage = 1
 radius = 11.0
+threat = 2
 color = Color(0.2, 0.9, 1, 1)
 trail_duration = 2.6
 trail_damage = 1

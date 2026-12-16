@@ -39,6 +39,10 @@ enum Look {
 @export_range(0, 100) var contact_damage: int = 1
 @export_range(4.0, 128.0) var radius: float = 14.0
 @export var color: Color = Color(1.0, 0.3, 0.3)
+## Theme it belongs to (matches EnemyTheme.id; empty = generic). Only a label.
+@export var theme: StringName = &""
+## How much of a floor's threat budget one of these costs (see ThemeCatalog).
+@export_range(1, 50) var threat: int = 1
 
 @export_group("Chase")
 ## Side-to-side sway in pixels while chasing (0 = straight line). Harder to hit.
@@ -173,6 +177,18 @@ enum Look {
 @export_range(0.1, 30.0) var heal_interval: float = 2.5
 @export_range(0.0, 2000.0) var heal_radius: float = 220.0
 
+@export_group("Card jam")
+## Every jam_interval seconds, while the target is within jam_range, one of
+## the player's cards cannot be played for jam_seconds. 0 = never.
+@export_range(0.0, 60.0) var jam_interval: float = 0.0
+@export_range(0.0, 30.0) var jam_seconds: float = 3.0
+@export_range(0.0, 3000.0) var jam_range: float = 500.0
+
+@export_group("Energy drain")
+## Energy taken per second while the target is within drain_range. 0 = never.
+@export_range(0.0, 10.0) var drain_rate: float = 0.0
+@export_range(0.0, 3000.0) var drain_range: float = 220.0
+
 @export_group("Death burst")
 ## Bullets it releases in a ring when the player kills it. 0 = none.
 @export_range(0, 64) var death_burst_count: int = 0
@@ -207,6 +223,14 @@ func heals() -> bool:
 
 func has_beam() -> bool:
 	return beam_duration > 0.0 and beam_length > 0.0
+
+
+func jams_cards() -> bool:
+	return jam_interval > 0.0 and jam_seconds > 0.0
+
+
+func drains_energy() -> bool:
+	return drain_rate > 0.0 and drain_range > 0.0
 
 
 func phases() -> bool:

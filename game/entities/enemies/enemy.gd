@@ -95,6 +95,7 @@ var _spawn_timer: float = 0.0
 var _spawned: int = 0
 var _heal_timer: float = 0.0
 var _heal_flash: float = 0.0
+var _jam_timer: float = 0.0
 var _life_left: float = 0.0
 var _shape: CircleShape2D = CircleShape2D.new()
 ## Pixel art (shared, cached) for this kind, size and variant of enemy.
@@ -195,6 +196,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	_spawned = 0
 	_heal_timer = randf_range(0.5, 1.0) * data.heal_interval
 	_heal_flash = 0.0
+	_jam_timer = randf_range(0.6, 1.0) * data.jam_interval
 	_life_left = data.lifetime
 	_kamikaze_time = 0.0
 	_hazard_cooldown = 0.0
@@ -719,6 +721,8 @@ func _update_abilities(delta: float) -> void:
 		if _heal_flash > 0.0:
 			_heal_flash -= delta
 			queue_redraw()
+	if data.jams_cards() or data.drains_energy():
+		_tick_card_attacks(delta)
 	if data.lifetime > 0.0:
 		_life_left -= delta
 		if _life_left <= MINE_WARN_TIME or data.look == EnemyData.Look.MINE:
@@ -1017,3 +1021,27 @@ func _whole_damage(raw_amount: float) -> int:
 	var whole: int = floori(_damage_carry + 0.0001)
 	_damage_carry -= float(whole)
 	return whole
+
+
+## Jammers lock a random card; siphons drain energy. Both only work near the ship.
+func _tick_card_attacks(delta: float) -> void:
+	if not is_instance_valid(_target):
+		return
+	var hand: CardHand = get_tree().get_first_node_in_group(&"card_hand") as CardHand
+	if hand == null:
+		return
+	var distance: float = global_position.distance_to(_target.global_position)
+	if data.drains_energy() and distance <= data.drain_range:
+		hand.add_energy(-data.drain_rate * delta)
+	if data.jams_cards():
+		_jam_timer -= delta
+		if _jam_timer <= 0.0 and distance <= data.jam_range:
+			_jam_timer = data.jam_interval
+			var free: Array[int] = []
+			for slot: int in hand.hand_size:
+				if slot < hand.hand.size() and hand.hand[slot] != null and not hand.is_slot_jammed(slot):
+					free.append(slot)
+			if not free.is_empty():
+				hand.jam_slot(free[randi() % free.size()], data.jam_seconds)
+		elif _jam_timer <= 0.0:
+			_jam_timer = 0.2
