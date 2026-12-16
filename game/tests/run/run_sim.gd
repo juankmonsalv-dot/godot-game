@@ -20,6 +20,7 @@ var _rare_boost: float = 1.0
 var _boosted: bool = false
 ## Item every simulated run starts with (e.g. beam_emitter), empty = none.
 var _start_item: StringName = &""
+var _starts: Dictionary = {}
 
 
 func _initialize() -> void:
@@ -81,9 +82,13 @@ func _play_run(run_id: int, run_seed: int) -> void:
 	await process_frame
 	await process_frame
 	if _start_item != &"":
+		# A comma list gives each run its own starting item, in turn.
+		var starts: PackedStringArray = String(_start_item).split(",", false)
+		var start_id: String = starts[(run_id - 1) % starts.size()]
 		for it: ItemData in item_pool.items:
-			if it.id == _start_item:
+			if it.id == StringName(start_id):
 				inv.add_item(it)
+				_starts[run_id] = start_id
 	for n: int in range(1, LAST_FLOOR + 1):
 		var boss: bool = n in BOSS_FLOORS
 		var mult: float = float(boss_mult if boss else 1)
