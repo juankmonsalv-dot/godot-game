@@ -33,6 +33,9 @@ extends Resource
 ## Bonus damage per unit of extra bullet speed over the ship's base speed:
 ## 1.0 = +10 % damage for every +10 % speed (Balas cinéticas).
 @export var kinetic_ratio: float = 0.0
+## Bullet behaviours (orbit, boomerang, mine...). How they combine with each
+## other is decided in BulletSynergies.
+@export var behaviors: Array[BulletBehavior] = []
 
 @export_group("Multiplied")
 @export var damage_multiplier: float = 1.0
@@ -58,6 +61,9 @@ func apply_flat(stats: ProjectileStats) -> void:
 	stats.crit_chance += crit_chance
 	stats.inaccuracy_degrees += inaccuracy_degrees
 	stats.kinetic_ratio += kinetic_ratio
+	for behavior: BulletBehavior in behaviors:
+		if behavior != null and stats.find_behavior(behavior.get_kind()) == null:
+			stats.behaviors.append(behavior)
 
 
 func apply_multipliers(stats: ProjectileStats) -> void:

@@ -192,6 +192,7 @@ func get_projectile_stats() -> ProjectileStats:
 	stats.size = maxf(0.1, stats.size)
 	if stats.count > 1 and stats.spread_degrees <= 0.0:
 		stats.spread_degrees = DEFAULT_SPREAD_DEGREES
+	BulletSynergies.resolve(stats)
 	return stats
 
 
@@ -276,6 +277,7 @@ func _shoot() -> void:
 			direction = direction.rotated(randf_range(-wobble, wobble))
 		var projectile: PlayerProjectile = PROJECTILE_SCENE.instantiate() as PlayerProjectile
 		projectile.setup_with_stats(shot.origin, direction, stats)
+		projectile.shooter = self
 		parent.add_child(projectile)
 	Sfx.play(&"shot_charged" if charged else &"shot", 0.0, 1.0 / sqrt(maxf(stats.size, 0.25)))
 	shot_fired.emit()
