@@ -37,7 +37,7 @@ var _font: Font
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_font = ThemeDB.fallback_font
+	_font = NeonUi.PIXEL_FONT
 	resized.connect(queue_redraw)
 
 

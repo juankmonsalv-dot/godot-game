@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="1_effect"]
+[ext_resource type="Script" path="res://systems/cards/effects/repel_bullets_effect.gd" id="2_repel"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="3_card"]
+
+[sub_resource type="Resource" id="Resource_repel"]
+script = ExtResource("2_repel")
+radius = 200.0
+speed_scale = 0.35
+push = false
+ring_color = Color(0.6, 1, 0.75, 1)
+
+[resource]
+script = ExtResource("3_card")
+id = &"repulsor"
+display_name = "Repulsor"
+description = "Frena las balas enemigas cercanas: siguen su camino a un tercio de velocidad."
+cost = 0
+card_type = 1
+rarity = 0
+effects = Array[ExtResource("1_effect")]([SubResource("Resource_repel")])
+uses = 3
+cooldown = 6.0

@@ -79,6 +79,12 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.battery(0.0, 0.0, 1.7, 0.85, 0)
 			s.bolt_shape(-0.05, 0.0, 0.75)
 			s.detail([-0.95, -0.7, -0.55, -0.7]).detail([-0.85, 0.7, -0.45, 0.7])
+		&"upgraded_repulsor":
+			s.disc(0.0, 0.0, 0.2)
+			s.arc(0.0, 0.0, 0.5, 0.0, 360.0)
+			s.detail_arc(0.0, 0.0, 0.8, -50.0, 50.0).detail_arc(0.0, 0.0, 0.8, 130.0, 230.0)
+			s.arrow(0.0, -0.3, 0.0, -0.9, 0.18).arrow(0.0, 0.3, 0.0, 0.9, 0.18)
+			s.bright([-0.08, -0.08, 0.08, -0.08, 0.08, 0.08, -0.08, 0.08])
 		&"overclocked_cell":
 			s.rect(0.0, 0.15, 0.75, 1.4).rect(0.0, -0.62, 0.3, 0.14)
 			s.arrow(0.0, 0.6, 0.0, -0.3, 0.22)

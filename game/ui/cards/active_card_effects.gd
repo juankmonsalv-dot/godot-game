@@ -29,7 +29,7 @@ var _font: Font
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(0.0, TAG_SIZE.y)
-	_font = ThemeDB.fallback_font
+	_font = NeonUi.PIXEL_FONT
 	set_process(false)
 
 
