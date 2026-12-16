@@ -3,7 +3,7 @@ extends SceneTree
 ## label|id,id,id|note). Needs a display (xvfb). Frames go to <out>/<label>/NNN.png.
 ## Run: godot --path game --resolution 1280x720 -s res://tests/run/run_sim_render.gd -- --spec=/tmp/spec.txt --out=/tmp/sim_gifs
 
-const GIF_FRAMES: int = 36  # 3 s at 12 fps
+const GIF_FRAMES: int = 24  # 2 s at 12 fps
 
 
 func _initialize() -> void:
