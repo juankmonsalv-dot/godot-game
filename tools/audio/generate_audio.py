@@ -1035,7 +1035,9 @@ ENEMY_DEATHS = {
     "warden": ("metal", 0.6, 0.8), "carrier": ("boom", 0.6, 1.0), "turret": ("metal", 0.9, 0.5),
     "scatter_turret": ("metal", 0.8, 0.55), "spiral_turret": ("electric", 0.8, 0.55),
     "sniper": ("electric", 1.25, 0.35), "sweeper": ("electric", 0.95, 0.5), "linker": ("electric", 1.0, 0.4),
-    "magnet": ("metal", 0.75, 0.6),
+    "magnet": ("metal", 0.75, 0.6), "jammer": ("electric", 1.4, 0.35), "siphon": ("phase", 0.7, 0.5),
+    "swarmling": ("organic", 1.6, 0.2), "scrapper": ("metal", 1.0, 0.55), "dead_turret": ("metal", 0.75, 0.6),
+    "shieldbearer": ("electric", 0.8, 0.45), "wraith": ("phase", 1.05, 0.45),
 }
 
 

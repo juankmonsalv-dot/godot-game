@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=34 format=3]
 
 [ext_resource type="Script" path="res://tests/enemy_sandbox/enemy_sandbox.gd" id="1_sandbox"]
 [ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="2_enemy"]
@@ -22,6 +22,13 @@
 [ext_resource type="Resource" path="res://data/enemies/missile_pod.tres" id="e_missile_pod"]
 [ext_resource type="Resource" path="res://data/enemies/tracer.tres" id="e_tracer"]
 [ext_resource type="Resource" path="res://data/enemies/magnet.tres" id="e_magnet"]
+[ext_resource type="Resource" path="res://data/enemies/jammer.tres" id="e_jammer"]
+[ext_resource type="Resource" path="res://data/enemies/siphon.tres" id="e_siphon"]
+[ext_resource type="Resource" path="res://data/enemies/swarmling.tres" id="e_swarmling"]
+[ext_resource type="Resource" path="res://data/enemies/scrapper.tres" id="e_scrapper"]
+[ext_resource type="Resource" path="res://data/enemies/dead_turret.tres" id="e_dead_turret"]
+[ext_resource type="Resource" path="res://data/enemies/shieldbearer.tres" id="e_shieldbearer"]
+[ext_resource type="Resource" path="res://data/enemies/wraith.tres" id="e_wraith"]
 [ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="6_affix"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a_kamikaze"]
@@ -29,9 +36,9 @@
 
 [node name="EnemySandbox" type="Node2D"]
 script = ExtResource("1_sandbox")
-enemies = Array[ExtResource("2_enemy")]([ExtResource("e_charger"), ExtResource("e_bomber"), ExtResource("e_warden"), ExtResource("e_blinker"), ExtResource("e_sniper"), ExtResource("e_mine_layer"), ExtResource("e_carrier"), ExtResource("e_medic"), ExtResource("e_spiral_turret"), ExtResource("e_leech"), ExtResource("e_sweeper"), ExtResource("e_linker"), ExtResource("e_phaser"), ExtResource("e_bulwark"), ExtResource("e_missile_pod"), ExtResource("e_tracer"), ExtResource("e_magnet")])
+enemies = Array[ExtResource("2_enemy")]([ExtResource("e_charger"), ExtResource("e_bomber"), ExtResource("e_warden"), ExtResource("e_blinker"), ExtResource("e_sniper"), ExtResource("e_mine_layer"), ExtResource("e_carrier"), ExtResource("e_medic"), ExtResource("e_spiral_turret"), ExtResource("e_leech"), ExtResource("e_sweeper"), ExtResource("e_linker"), ExtResource("e_phaser"), ExtResource("e_bulwark"), ExtResource("e_missile_pod"), ExtResource("e_tracer"), ExtResource("e_magnet"), ExtResource("e_jammer"), ExtResource("e_siphon"), ExtResource("e_swarmling"), ExtResource("e_scrapper"), ExtResource("e_dead_turret"), ExtResource("e_shieldbearer"), ExtResource("e_wraith")])
 affixes = Array[ExtResource("6_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])
-names = PackedStringArray("Embestidor", "Bombardero", "Acorazado", "Parpadeador", "Francotirador", "Minador", "Nodriza", "Reparador", "Torreta espiral", "Sanguijuela", "Barredor", "Enlazador", "Fantasma de fase", "Bastión", "Lanzamisiles", "Trazador", "Imán")
+names = PackedStringArray("Embestidor", "Bombardero", "Acorazado", "Parpadeador", "Francotirador", "Minador", "Nodriza", "Reparador", "Torreta espiral", "Sanguijuela", "Barredor", "Enlazador", "Fantasma de fase", "Bastión", "Lanzamisiles", "Trazador", "Imán", "Interferidor", "Succionador", "Enjambre", "Chatarrero", "Torreta muerta", "Escudero", "Fantasma")
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("3_arena")

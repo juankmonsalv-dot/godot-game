@@ -11,6 +11,7 @@ max_health = 3
 speed = 115.0
 contact_damage = 1
 radius = 14.0
+threat = 2
 color = Color(0.55, 1, 0.85, 1)
 weave_amplitude = 30.0
 weave_frequency = 1.2

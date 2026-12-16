@@ -11,6 +11,7 @@ max_health = 6
 speed = 60.0
 contact_damage = 1
 radius = 18.0
+threat = 3
 color = Color(0.6, 0.35, 1, 1)
 preferred_distance = 320.0
 distance_tolerance = 80.0

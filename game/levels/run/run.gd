@@ -100,6 +100,7 @@ func _ready() -> void:
 	_arena.bounds_changed.connect(_apply_arena_bounds)
 	_item_offer.item_chosen.connect(_on_item_chosen)
 	_inventory.duplicate_requested.connect(_on_duplicate_requested)
+	_spawner.themes_enabled = true
 	_spawner.wave_started.connect(_on_wave_started)
 	_spawner.wave_cleared.connect(_on_wave_cleared)
 	_spawner.enemy_died.connect(_on_enemy_died)
@@ -326,6 +327,13 @@ func _get_floor_wave() -> WaveData:
 
 func _on_wave_started(_wave: WaveData) -> void:
 	_hud.hide_banner()
+	var theme: EnemyTheme = _spawner.current_theme
+	if theme != null:
+		var text: String = "Flota: %s" % theme.display_name
+		_hud.show_banner(text)
+		await get_tree().create_timer(2.5).timeout
+		if _hud.get_banner_text() == text:
+			_hud.hide_banner()
 
 
 func _on_wave_cleared(_wave: WaveData) -> void:

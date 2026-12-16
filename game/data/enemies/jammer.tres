@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"jammer"
+behavior = 2
+look = 1
+max_health = 3
+speed = 85.0
+contact_damage = 1
+radius = 14.0
+color = Color(0.85, 0.35, 1, 1)
+theme = &"nebula"
+threat = 3
+preferred_distance = 420.0
+distance_tolerance = 80.0
+strafe_speed = 45.0
+fire_range = 0.0
+jam_interval = 4.0
+jam_seconds = 3.0
+jam_range = 520.0

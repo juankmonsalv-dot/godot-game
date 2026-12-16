@@ -11,6 +11,7 @@ max_health = 4
 speed = 75.0
 contact_damage = 2
 radius = 20.0
+threat = 4
 color = Color(0.55, 0.7, 1, 1)
 shield_max = 6
 shield_regen_delay = 1.5

@@ -86,6 +86,7 @@ var _next_play_id: int = 1
 
 
 func _ready() -> void:
+	add_to_group(&"card_hand")
 	if rng_seed != 0:
 		_rng.seed = rng_seed
 	else:

@@ -11,6 +11,7 @@ max_health = 3
 speed = 150.0
 contact_damage = 1
 radius = 13.0
+threat = 2
 color = Color(0.75, 0.4, 1, 1)
 orbit_angular_speed = 0.7
 orbit_close_in_speed = 10.0

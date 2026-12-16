@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"wraith"
+behavior = 4
+look = 10
+max_health = 3
+speed = 90.0
+contact_damage = 1
+radius = 13.0
+color = Color(0.6, 0.85, 1, 1)
+theme = &"nebula"
+threat = 3
+fire_range = 900.0
+fire_interval = 6.0
+fire_windup = 0.55
+burst_count = 3
+burst_spread_degrees = 20.0
+projectile_speed = 300.0
+projectile_color = Color(0.7, 0.9, 1, 1)
+blink_interval = 3.0
+blink_windup = 0.7
+blink_distance = 220.0
+blink_fires = true
