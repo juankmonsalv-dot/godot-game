@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"shieldbearer"
+behavior = 2
+look = 8
+max_health = 4
+speed = 95.0
+contact_damage = 1
+radius = 15.0
+color = Color(0.4, 0.6, 1, 1)
+theme = &"order"
+threat = 3
+preferred_distance = 300.0
+distance_tolerance = 80.0
+strafe_speed = 40.0
+fire_range = 0.0
+heal_amount = 2
+heal_interval = 3.0
+heal_radius = 230.0
+heal_as_shield = true
+shield_grant_cap = 4

@@ -13,9 +13,10 @@ extends RefCounted
 const PLAYER_IDS: Array[StringName] = [&"player", &"interceptor", &"gunship", &"phantom", &"lancer"]
 ## Every enemy in game/data/enemies, in alphabetical order.
 const ENEMY_IDS: Array[StringName] = [
-	&"blinker", &"bomber", &"bulwark", &"carrier", &"charger", &"chaser", &"jammer", &"leech", &"leechling",
-	&"linker", &"magnet", &"medic", &"mine", &"mine_layer", &"missile", &"missile_pod", &"orbiter",
-	&"phaser", &"scatter_turret", &"siphon", &"sniper", &"spiral_turret", &"sweeper", &"tracer", &"turret", &"warden",
+	&"blinker", &"bomber", &"bulwark", &"carrier", &"charger", &"chaser", &"dead_turret", &"jammer", &"leech",
+	&"leechling", &"linker", &"magnet", &"medic", &"mine", &"mine_layer", &"missile", &"missile_pod",
+	&"orbiter", &"phaser", &"scatter_turret", &"scrapper", &"shieldbearer", &"siphon", &"sniper",
+	&"spiral_turret", &"swarmling", &"sweeper", &"tracer", &"turret", &"warden", &"wraith",
 ]
 const BOSS_IDS: Array[StringName] = [&"mother_leech", &"fortress", &"fortress_elite"]
 
@@ -284,6 +285,30 @@ static func _build() -> void:
 	siphon_hull.append(Vector2(0.15, 0.28))
 	_add(&"siphon", "Succionador", Color(0.3, 0.9, 1.0), 15.0, Look.BLOB, siphon_hull, {
 		"panels": [arc(0.6, 0.9, TAU - 0.9, 10)], "cores": [[Vector2(-0.25, 0.0), 0.3]],
+	})
+	# Theme enemies, batch 2: simple shapes, colors from their .tres.
+	_add(&"swarmling", "Enjambre", Color(0.75, 1.0, 0.3), 7.0, Look.BLOB, mirror([
+		Vector2(1.1, 0.0), Vector2(0.4, -0.6), Vector2(-0.5, -0.7), Vector2(-1.0, -0.2), Vector2(-0.7, 0.0)]), {
+		"cores": [[Vector2(0.3, 0.0), 0.25]],
+	})
+	_add(&"scrapper", "Chatarrero", Color(1.0, 0.55, 0.25), 14.0, Look.DART, mirror([
+		Vector2(1.15, 0.0), Vector2(0.6, -0.35), Vector2(0.3, -0.9), Vector2(-0.2, -0.55), Vector2(-0.6, -0.95),
+		Vector2(-0.95, -0.4), Vector2(-0.8, 0.0)]), {
+		"panels": [[Vector2(0.3, -0.5), Vector2(-0.3, 0.0), Vector2(0.3, 0.5)]], "cores": [[Vector2(-0.2, 0.0), 0.22]],
+	})
+	_add(&"dead_turret", "Torreta muerta", Color(0.6, 0.65, 0.7), 16.0, Look.TURRET, PackedVector2Array([
+		Vector2(0.95, -0.2), Vector2(0.55, -0.85), Vector2(-0.3, -0.95), Vector2(-0.6, -0.6), Vector2(-1.0, -0.35),
+		Vector2(-0.8, 0.3), Vector2(-0.45, 0.95), Vector2(0.4, 0.8), Vector2(0.75, 0.45)]), {
+		"parts": [bar(0.3, 1.4, 0.0, 0.28), bar(0.3, 1.2, -0.3, 0.16, -0.35)],
+		"panels": [[Vector2(-0.6, -0.5), Vector2(-0.2, -0.1), Vector2(-0.5, 0.3)]], "cores": [[Vector2.ZERO, 0.26]],
+	})
+	_add(&"shieldbearer", "Escudero", Color(0.4, 0.6, 1.0), 15.0, Look.MEDIC, regular(6, 1.0), {
+		"panels": [regular(6, 0.62), arc(1.3, -0.7, 0.7, 8)], "cores": [[Vector2.ZERO, 0.3]],
+	})
+	_add(&"wraith", "Fantasma", Color(0.6, 0.85, 1.0), 13.0, Look.PHASER, mirror([
+		Vector2(1.2, 0.0), Vector2(0.3, -0.75), Vector2(-0.4, -0.95), Vector2(-0.2, -0.45), Vector2(-1.1, -0.6),
+		Vector2(-0.7, -0.15), Vector2(-1.15, 0.0)]), {
+		"panels": [[Vector2(0.7, 0.0), Vector2(-0.6, 0.0)]], "cores": [[Vector2(0.35, -0.25), 0.12], [Vector2(0.35, 0.25), 0.12]],
 	})
 	var cross: PackedVector2Array = PackedVector2Array([
 		Vector2(0.32, -1.0), Vector2(0.32, -0.32), Vector2(1.0, -0.32), Vector2(1.0, 0.32), Vector2(0.32, 0.32),

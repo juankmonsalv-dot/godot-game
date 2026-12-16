@@ -19,3 +19,8 @@
 - `WaveSpawner.themes_enabled` (solo la partida lo activa): cada línea de la línea de tiempo cambia su escuadrón por uno del tema con 50 % mientras quede presupuesto. Aviso «Flota: X» al empezar el piso.
 - Nebulosa: `jammer` (bloquea una carta, `jam_*`) y `siphon` (drena energía, `drain_*`). Arte reutilizado; sonidos de muerte añadidos.
 - Prueba: `tests/gameplay/enemy_themes_test.gd`. Pendiente tandas 2+: 1-2 enemigos nuevos por tema.
+
+## 2026-12-16 · Enemigos por temática, tanda 2 (#115)
+- 5 enemigos nuevos, uno por tema: Enjambre (Criaturas), Chatarrero (Piratas), Torreta muerta (Derrelictos), Escudero (Orden galáctico) y Fantasma (Nebulosa). Cada uno con escuadrón en su tema, diseño simple y sonido de muerte.
+- Mecánicas nuevas mínimas: `heal_as_shield` (el escudero da escudo en vez de vida) y `blink_fires` (el fantasma dispara al aparecer). Cualquier enemigo que carga un disparo brilla, no solo las torretas.
+- Catálogo ilustrado: `tests/enemy_catalog/enemy_catalog_capture.gd` dibuja todos los enemigos y guarda PNG + JSON.

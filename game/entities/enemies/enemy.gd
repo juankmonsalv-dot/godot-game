@@ -54,6 +54,8 @@ var max_health: int = 0
 ## Fraction of decimal damage not removed yet (see _whole_damage).
 var _damage_carry: float = 0.0
 var shield: int = 0
+## Most shield it can hold: shield_max, or more if a shieldbearer granted it.
+var shield_cap: int = 0
 var is_active: bool = false
 ## Enemies that are not CHASE or ORBIT stay inside this rect (global
 ## coordinates) so they never hide behind the arena walls. Empty = no limit.
@@ -167,6 +169,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	health = max_health
 	_damage_carry = 0.0
 	shield = data.shield_max
+	shield_cap = data.shield_max
 	_fire_interval = data.fire_interval / affix_fire_rate
 	_base_speed_scale = speed_scale * affix_speed
 	_speed_factor = 1.0
@@ -247,7 +250,7 @@ func take_damage(raw_amount: float) -> void:
 	var amount: int = _whole_damage(raw_amount)
 	if amount <= 0:
 		return
-	if data.shield_max > 0:
+	if shield > 0:
 		var absorbed: int = mini(shield, amount)
 		shield -= absorbed
 		amount -= absorbed
@@ -321,6 +324,16 @@ func get_fire_interval() -> float:
 
 func delay_first_shot(factor: float) -> void:
 	_fire_cooldown *= factor
+
+
+## Adds shield points up to `cap` (shieldbearers call this through the spawner).
+func grant_shield(amount: int, cap: int) -> void:
+	if not is_active or amount <= 0:
+		return
+	shield_cap = maxi(shield_cap, maxi(data.shield_max, cap))
+	if shield < shield_cap:
+		shield = mini(shield_cap, shield + amount)
+		queue_redraw()
 
 
 ## Heals up to the health it appeared with. Healers call this through the spawner.
@@ -668,8 +681,12 @@ func _blink(delta: float) -> void:
 			rotation = global_position.direction_to(_target.global_position).angle()
 			_is_blink_marked = false
 			_blink_timer = data.blink_interval
+			if data.blink_fires:
+				_fire_cooldown = data.fire_windup + BLINK_RECOVER
 			queue_redraw()
 		return
+	if data.blink_fires:
+		_update_fire(delta)
 	if _blink_timer <= data.blink_windup:
 		var away: Vector2 = Vector2.from_angle(randf() * TAU) * data.blink_distance
 		_blink_destination = _clamp_to_bounds(_target.global_position + away)
@@ -866,9 +883,6 @@ func _draw() -> void:
 	if affix != null:
 		_draw_affix(r)
 	match data.look:
-		EnemyData.Look.TURRET:
-			if _is_charging:
-				draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(data.projectile_color, self), 2.0)
 		EnemyData.Look.BULWARK:
 			var guard: float = deg_to_rad(data.guard_degrees)
 			var shield_color: Color = Color.WHITE if _guard_flash > 0.0 else Color(0.5, 0.9, 1.0, 0.9)
@@ -877,11 +891,13 @@ func _draw() -> void:
 			var spin: float = _age * 3.0
 			draw_arc(Vector2.ZERO, r * 1.6, spin, spin + PI * 0.6, 12, Color(data.color, 0.6), 2.0)
 			draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(data.color, 0.6), 2.0)
+	if _is_charging:  # Any shooter glows while it charges a shot.
+		draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(data.projectile_color, self), 2.0)
 	if is_marked:
 		draw_arc(Vector2.ZERO, r * 1.8, 0.0, TAU, 24, Color(1.0, 0.85, 0.2), 3.0)
 		draw_circle(Vector2.ZERO, r * 0.3, Color(1.0, 0.85, 0.2))
-	if data.shield_max > 0 and shield > 0:
-		var fraction: float = float(shield) / float(data.shield_max)
+	if shield > 0 and shield_cap > 0:
+		var fraction: float = clampf(float(shield) / float(shield_cap), 0.0, 1.0)
 		draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)
 
 

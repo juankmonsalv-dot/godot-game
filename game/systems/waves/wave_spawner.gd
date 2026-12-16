@@ -473,7 +473,10 @@ func _on_enemy_heal_requested(source: Enemy, center: Vector2, radius: float, amo
 		var enemy: Enemy = child as Enemy
 		if enemy != null and enemy != source and enemy.is_active \
 				and enemy.global_position.distance_squared_to(center) <= radius_squared:
-			enemy.heal(amount)
+			if source.data.heal_as_shield:
+				enemy.grant_shield(amount, source.data.shield_grant_cap)
+			else:
+				enemy.heal(amount)
 
 
 func _on_minions_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:

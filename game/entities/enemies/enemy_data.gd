@@ -109,6 +109,8 @@ enum Look {
 @export_range(0.0, 5.0) var blink_windup: float = 0.6
 ## It appears this far from the target (pixels).
 @export_range(0.0, 2000.0) var blink_distance: float = 160.0
+## Shoots (Ranged group: windup, bullets) right after each teleport (ghosts).
+@export var blink_fires: bool = false
 
 @export_group("Beam")
 ## Seconds a continuous laser lasts instead of firing bullets (RANGED only;
@@ -176,6 +178,10 @@ enum Look {
 @export_range(0, 100) var heal_amount: int = 0
 @export_range(0.1, 30.0) var heal_interval: float = 2.5
 @export_range(0.0, 2000.0) var heal_radius: float = 220.0
+## Gives heal_amount shield points instead of health (shieldbearers), up to
+## shield_grant_cap on each ally. Granted shield does not recharge.
+@export var heal_as_shield: bool = false
+@export_range(1, 100) var shield_grant_cap: int = 4
 
 @export_group("Card jam")
 ## Every jam_interval seconds, while the target is within jam_range, one of
