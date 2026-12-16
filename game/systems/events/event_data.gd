@@ -30,6 +30,11 @@ enum WaveMode { NORMAL, LOOP, NONE }
 @export var reward: EventReward
 @export var color: Color = Color(1.0, 0.75, 0.3)
 
+@export_group("Escort")
+## Elite variant that spawns with this event (immune to natural hazards).
+@export var companion_affix: EnemyAffix
+@export_range(0.0, 1.0) var companion_chance: float = 0.0
+
 @export_group("When it appears")
 ## First and last floor where the director may pick it at random (0 = no limit).
 @export_range(1, 99) var min_floor: int = 2

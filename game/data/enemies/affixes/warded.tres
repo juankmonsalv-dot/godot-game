@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyAffix" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="1_affix"]
+
+[resource]
+script = ExtResource("1_affix")
+id = &"warded"
+display_name = "Blindado natural"
+aura_color = Color(0.4, 1, 0.85, 1)
+health_multiplier = 2.0
+size_multiplier = 1.25
+death_burst_bonus = 2
+nature_immune = true

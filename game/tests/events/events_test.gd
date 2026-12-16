@@ -342,7 +342,19 @@ func _test_black_hole() -> void:
 	spawner.enemy_died.connect(func(_d: EnemyData, _p: Vector2, by_player: bool) -> void: deaths.append(by_player))
 	spawner.spawn_enemy_at(CHASER, hole.center + Vector2(20.0, 0.0))
 	await _frames(3)
-	_check(deaths == [false], "an enemy that falls in dies without counting as a kill")
+	_check(deaths.is_empty(), "an enemy at the horizon is hurt, not deleted")
+	await _seconds(4.0)
+	_check(deaths == [false], "but it dies in the horizon without counting as a kill")
+	# The warded elite ignores the pull and the horizon.
+	var warded: EnemyAffix = load("res://data/enemies/affixes/warded.tres")
+	_check(hole.data.companion_affix == warded and hole.data.companion_chance >= 0.4, "the black hole brings warded elites along")
+	spawner.spawn_enemy_at(CHASER, hole.center + Vector2(20.0, 0.0), warded)
+	await _seconds(1.0)
+	var elite: Enemy = null
+	for node: Node in spawner.get_children():
+		if node is Enemy and (node as Enemy).affix == warded:
+			elite = node as Enemy
+	_check(elite != null and elite.health == elite.max_health, "the warded elite takes no tidal damage")
 	# Bullets bend toward it.
 	hole.drift_speed = 0.0
 	var bullet: PlayerProjectile = PROJECTILE_SCENE.instantiate()
