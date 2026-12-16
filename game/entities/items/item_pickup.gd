@@ -240,11 +240,11 @@ func _draw_taken(center: Vector2) -> void:
 			var angle: float = TAU * i / (6.0 + 2.0 * item.rarity)
 			var from: Vector2 = center + Vector2.from_angle(angle) * RADIUS * (0.8 + t * 2.5)
 			var to: Vector2 = center + Vector2.from_angle(angle) * RADIUS * (1.2 + t * 3.5)
-			draw_line(from, to, ItemIcon.glow(Color(rarity_color, 1.0 - t), self, 1.2), 2.0, true)
+			draw_line(from, to, ItemIcon.glow(Color(rarity_color, 1.0 - t), self, 1.2), 2.0, false)
 	var move: float = t * t
 	var at: Vector2 = center.lerp(_target_local, move)
 	var s: float = lerpf(1.25, 0.35, move)
-	draw_line(center, at, ItemIcon.glow(Color(item.color, 0.5 * (1.0 - t)), self), ICON_SIZE * 0.5 * (1.0 - t), true)
+	draw_line(center, at, ItemIcon.glow(Color(item.color, 0.5 * (1.0 - t)), self), ICON_SIZE * 0.5 * (1.0 - t), false)
 	draw_set_transform(at, 0.0, Vector2(s, s))
 	ItemIcon.draw_item(self, item, Vector2.ZERO, ICON_SIZE, 1.0 - maxf(0.0, t - 0.8) * 5.0)
 	draw_set_transform(Vector2.ZERO)
@@ -272,7 +272,7 @@ func _draw_projector(center: Vector2, color: Color, alpha: float) -> void:
 	draw_colored_polygon(PackedVector2Array([pad + Vector2(-half * 0.5, 0.0), center + Vector2(-ICON_SIZE * 1.1, 0.0),
 			center + Vector2(ICON_SIZE * 1.1, 0.0), pad + Vector2(half * 0.5, 0.0)]), Color(color, 0.07 * alpha))
 	draw_set_transform(pad, 0.0, Vector2(1.0, 0.3))
-	draw_arc(Vector2.ZERO, half, 0.0, TAU, 24, ItemIcon.glow(Color(color, 0.8 * alpha), self, 0.7), 2.5, true)
+	draw_arc(Vector2.ZERO, half, 0.0, TAU, 24, ItemIcon.glow(Color(color, 0.8 * alpha), self, 0.7), 2.5, false)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -290,7 +290,7 @@ func _draw_shock(center: Vector2, color: Color, t: float, radius: float) -> void
 	if t <= 0.0 or t >= 1.0:
 		return
 	var r: float = radius * _ease_out(t)
-	draw_arc(center, r, 0.0, TAU, 40, ItemIcon.glow(Color(color, 1.0 - t), self, 1.2), 3.0 * (1.0 - t) + 1.0, true)
+	draw_arc(center, r, 0.0, TAU, 40, ItemIcon.glow(Color(color, 1.0 - t), self, 1.2), 3.0 * (1.0 - t) + 1.0, false)
 
 
 func _draw_spiral(center: Vector2, color: Color, t: float) -> void:
