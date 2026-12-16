@@ -66,6 +66,8 @@ func start_floor(wave: WaveData, event: EventData) -> void:
 				mode = WaveSpawner.TimelineMode.LOOP
 			EventData.WaveMode.NONE:
 				mode = WaveSpawner.TimelineMode.NONE
+	spawner.event_affix = event.companion_affix if event != null else null
+	spawner.event_affix_chance = event.companion_chance if event != null else 0.0
 	spawner.hold_clear = event != null and event.floor_end == EventData.FloorEnd.EVENT_FINISHED
 	spawner.start_wave(wave, context.player, mode)
 	if event == null:
@@ -94,6 +96,7 @@ func end_floor() -> EventReward:
 	var result: EventReward = _result
 	_release_event()
 	context.spawner.hold_clear = false
+	context.spawner.event_affix = null
 	_result = null
 	return result
 
@@ -107,6 +110,7 @@ func stop() -> void:
 	_release_event()
 	if context.spawner != null:
 		context.spawner.hold_clear = false
+		context.spawner.event_affix = null
 	GravityField.clear()
 
 

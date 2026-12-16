@@ -23,6 +23,10 @@ extends Resource
 ## Extra bullets in a ring when the player kills it.
 @export_range(0, 32) var death_burst_bonus: int = 0
 
+@export_group("Nature")
+## Ignores natural hazards (black hole pull and horizon, ...).
+@export var nature_immune: bool = false
+
 @export_group("Kamikaze")
 ## Ignores its own behavior: flies at the ship, speeding up, and explodes
 ## (ring of bullets) when it touches it or is shot down.

@@ -178,9 +178,9 @@ func is_timeline_done() -> bool:
 
 ## One enemy of the current wave at `spawn_position` (floor multipliers and
 ## item factors apply; it counts towards alive_count). For floor events.
-func spawn_enemy_at(enemy_data: EnemyData, spawn_position: Vector2) -> void:
+func spawn_enemy_at(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAffix = null) -> void:
 	if is_running and enemy_data != null:
-		_spawn_enemy(enemy_data, _clamp_to_bounds(spawn_position))
+		_spawn_enemy(enemy_data, _clamp_to_bounds(spawn_position), affix)
 
 
 ## A whole squad on the ring around the target, as the timeline does.
@@ -333,7 +333,15 @@ func _apply_difficulty(enemy: Enemy) -> void:
 
 
 ## The floor's own variant roll, then the items' extra chance.
+## Set by EventDirector for the floor's event: this variant appears with
+## this chance on any enemy that has none.
+var event_affix: EnemyAffix
+var event_affix_chance: float = 0.0
+
+
 func _roll_affix() -> EnemyAffix:
+	if event_affix != null and _rng.randf() < event_affix_chance:
+		return event_affix
 	var affix: EnemyAffix = current_wave.roll_affix(_rng)
 	if affix != null or extra_affix_chance <= 0.0:
 		return affix
