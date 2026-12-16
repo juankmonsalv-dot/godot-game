@@ -41,6 +41,9 @@ Las rocas y la estación van atenuadas para que nunca parezcan enemigos. La aren
    - Siguen como efectos con brillo: avisos, rayos, tormentas, agujero negro, zonas de baliza.
    - Los objetos del suelo (hologramas con icono) pasan a la fase 3 junto con los iconos.
 3. **Iconos e interfaz**: iconos de objetos a 32 px (también en los hologramas del suelo) y fuente pixel para el HUD. Va después del lote de cartas y objetos (issues 71-75) para no pisarlo.
+   - Hecho: `ItemIcon` hornea cada diseño vectorial de `ItemIconDesigns` en una cuadrícula de hasta 32×32 texeles (sin suavizado): cuerpos con la rampa del color del objeto (borde iluminado arriba a la izquierda, sombra abajo a la derecha, centro con tramado), partes brillantes casi blancas y un contorno oscuro. Se cachea por diseño, tamaño y color. En la arena el icono sale un poco por encima de 1 para que brille como holograma.
+   - Marcos de rareza y hologramas del suelo: mismas formas, sin bordes suavizados.
+   - HUD: fuente pixel Jersey 10 (OFL) en `NeonUi.hud_theme()` y en los textos dibujados del HUD y las cartas. Es una copia con la escala retocada para que los tamaños actuales se lean igual (`assets/fonts/jersey_10/README.md`). Barras y paneles del HUD con esquinas rectas.
 Las fases 2 y 3 pueden ir en hilos paralelos; cada una se junta en una rama de integración con un solo PR para Juan.
 
 ## Pendiente de probar jugando

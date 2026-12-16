@@ -114,8 +114,10 @@ func _ready() -> void:
 	_event_panel.name = &"EventPanel"
 	add_child(_event_panel)
 	# Neon look from NeonPalette (outlined text, bars, card frames).
-	($Margin as Control).theme = NeonUi.hud_theme()
-	_banner_label.theme = NeonUi.hud_theme()
+	# Neon colours and the pixel font on every panel of the HUD.
+	for child: Node in get_children():
+		if child is Control:
+			(child as Control).theme = NeonUi.hud_theme()
 	_banner_label.add_theme_color_override(&"font_color", NeonPalette.current().primary.lightened(0.4))
 	_banner_label.add_theme_constant_override(&"outline_size", 10)
 

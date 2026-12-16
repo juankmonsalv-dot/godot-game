@@ -5,6 +5,10 @@ extends RefCounted
 ## a card's frame, and small entry animations (pop_in, stagger_in).
 ## Menus keep ui/menus/neon_theme.tres (same cyan / magenta).
 
+## Pixel font of the HUD (Jersey 10, OFL): blocky like the sprites but easy
+## to read in Spanish (accents, ñ, ¿).
+const PIXEL_FONT: Font = preload("res://assets/fonts/jersey_10/jersey_10_hud.ttf")
+
 static var _hud_theme: Theme
 
 
@@ -15,15 +19,16 @@ static func hud_theme() -> Theme:
 		return _hud_theme
 	var palette: NeonPalette = NeonPalette.current()
 	var theme := Theme.new()
+	theme.default_font = PIXEL_FONT
 	theme.set_color(&"font_color", &"Label", palette.text)
 	theme.set_color(&"font_outline_color", &"Label", Color(palette.background, 0.9))
 	theme.set_constant(&"outline_size", &"Label", 5)
 	theme.set_color(&"default_color", &"RichTextLabel", palette.text)
 	theme.set_color(&"font_outline_color", &"RichTextLabel", Color(palette.background, 0.9))
 	theme.set_constant(&"outline_size", &"RichTextLabel", 5)
-	theme.set_stylebox(&"background", &"ProgressBar", panel_style(palette.primary, 0.5, 4))
+	theme.set_stylebox(&"background", &"ProgressBar", panel_style(palette.primary, 0.5, 0))
 	theme.set_stylebox(&"fill", &"ProgressBar", bar_fill(palette.primary))
-	theme.set_stylebox(&"panel", &"PanelContainer", panel_style(palette.primary, 0.6, 8))
+	theme.set_stylebox(&"panel", &"PanelContainer", panel_style(palette.primary, 0.6, 0))
 	var card: StyleBoxFlat = card_style(palette.primary)
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
 		theme.set_stylebox(state, &"Button", card)
@@ -50,7 +55,7 @@ static func panel_style(edge: Color, border_alpha: float = 1.0, corner: int = 6)
 static func bar_fill(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.set_corner_radius_all(4)
+	style.set_corner_radius_all(0)
 	style.shadow_color = Color(color, 0.5)
 	style.shadow_size = 8
 	return style

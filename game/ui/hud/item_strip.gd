@@ -16,7 +16,7 @@ var _pop_time: float = 0.0
 
 
 func _ready() -> void:
-	_font = ThemeDB.fallback_font
+	_font = NeonUi.PIXEL_FONT
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_process(false)
 
