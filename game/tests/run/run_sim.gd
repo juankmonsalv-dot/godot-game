@@ -3,7 +3,7 @@ extends SceneTree
 ## applying only the real rewards (card choice, loot, item offer, boss loot),
 ## and reports each run at checkpoints (before/after bosses). Finds synergies
 ## (projectile stats, DPS index) and item errors (script errors show on stderr).
-## Run: godot --headless --path game -s res://tests/run/run_sim.gd -- --runs=10 --seed=1 [--rare=3.0] --out=/tmp/run_sim
+## Run: godot --headless --path game -s res://tests/run/run_sim.gd -- --runs=10 --seed=1 [--rare=3.0] [--start=beam_emitter] --out=/tmp/run_sim
 ## Output: <out>/runs.csv (one row per run and checkpoint) and <out>/report.md.
 
 ## Floors after which a checkpoint is taken: pre-boss and post-boss of each boss.
@@ -18,6 +18,8 @@ var _best: Dictionary = {}
 ## Multiplier on KEY and LEGENDARY weights (simulation only; 1 = the real game).
 var _rare_boost: float = 1.0
 var _boosted: bool = false
+## Item every simulated run starts with (e.g. beam_emitter), empty = none.
+var _start_item: StringName = &""
 
 
 func _initialize() -> void:
@@ -31,6 +33,8 @@ func _initialize() -> void:
 			base_seed = int(arg.get_slice("=", 1))
 		elif arg.begins_with("--rare="):
 			_rare_boost = float(arg.get_slice("=", 1))
+		elif arg.begins_with("--start="):
+			_start_item = StringName(arg.get_slice("=", 1))
 		elif arg.begins_with("--out="):
 			out = arg.get_slice("=", 1)
 	DirAccess.make_dir_recursive_absolute(out)
@@ -76,6 +80,10 @@ func _play_run(run_id: int, run_seed: int) -> void:
 	rng.seed = run_seed
 	await process_frame
 	await process_frame
+	if _start_item != &"":
+		for it: ItemData in item_pool.items:
+			if it.id == _start_item:
+				inv.add_item(it)
 	for n: int in range(1, LAST_FLOOR + 1):
 		var boss: bool = n in BOSS_FLOORS
 		var mult: float = float(boss_mult if boss else 1)
