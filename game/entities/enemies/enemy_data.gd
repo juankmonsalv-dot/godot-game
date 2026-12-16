@@ -34,7 +34,7 @@ enum Look {
 @export var id: StringName = &"enemy"
 @export var behavior: Behavior = Behavior.CHASE
 @export var look: Look = Look.DART
-@export_range(1, 1000) var max_health: int = 1
+@export_range(1, 3000) var max_health: int = 3
 @export_range(0.0, 1000.0) var speed: float = 120.0
 @export_range(0, 100) var contact_damage: int = 1
 @export_range(4.0, 128.0) var radius: float = 14.0
@@ -158,11 +158,11 @@ enum Look {
 
 @export_group("Shield")
 ## Shield points absorb damage before health. 0 = no shield.
-@export_range(0, 1000) var shield_max: int = 0
+@export_range(0, 3000) var shield_max: int = 0
 ## Seconds without being hit before the shield starts to recharge.
 @export_range(0.0, 30.0) var shield_regen_delay: float = 2.0
 ## Shield points recovered per second while recharging.
-@export_range(0.0, 100.0) var shield_regen_rate: float = 4.0
+@export_range(0.0, 300.0) var shield_regen_rate: float = 12.0
 
 @export_group("Spawn")
 ## Every spawn_interval it drops spawn_count of these where it is (mines,
@@ -175,13 +175,13 @@ enum Look {
 
 @export_group("Heal")
 ## Every heal_interval it heals other enemies within heal_radius. 0 = never.
-@export_range(0, 100) var heal_amount: int = 0
+@export_range(0, 300) var heal_amount: int = 0
 @export_range(0.1, 30.0) var heal_interval: float = 2.5
 @export_range(0.0, 2000.0) var heal_radius: float = 220.0
 ## Gives heal_amount shield points instead of health (shieldbearers), up to
 ## shield_grant_cap on each ally. Granted shield does not recharge.
 @export var heal_as_shield: bool = false
-@export_range(1, 100) var shield_grant_cap: int = 4
+@export_range(1, 300) var shield_grant_cap: int = 12
 
 @export_group("Card jam")
 ## Every jam_interval seconds, while the target is within jam_range, one of

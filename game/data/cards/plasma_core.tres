@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Resource_js3m2"]
 script = ExtResource("2_8acuf")
 stat = &"damage"
-flat = 1.0
+flat = 3.0
 percent = 0.0
 duration = 0.0
 
@@ -22,7 +22,7 @@ duration = 0.0
 script = ExtResource("3_jg78g")
 id = &"plasma_core"
 display_name = "Núcleo de plasma"
-description = "El resto del piso: +1 de daño y balas un 40 % más rápidas."
+description = "El resto del piso: +3 de daño y balas un 40 % más rápidas."
 cost = 3
 card_type = 3
 rarity = 2

@@ -38,7 +38,7 @@ const ACTION_SHOOT: StringName = &"shoot"
 		hp_changed.emit(hp, max_hp)
 @export var move_speed: float = 260.0
 @export var acceleration: float = 1700.0
-@export var damage: float = 1.0
+@export var damage: float = 3.0
 ## Shots per second while the shoot button is held.
 @export var attack_speed: float = 4.0
 @export var projectile_speed: float = 780.0
@@ -185,7 +185,7 @@ func get_projectile_stats() -> ProjectileStats:
 	if stats.kinetic_ratio > 0.0 and _base_projectile_speed > 0.0:
 		var extra_speed: float = maxf(0.0, stats.speed / _base_projectile_speed - 1.0)
 		stats.damage *= 1.0 + stats.kinetic_ratio * extra_speed
-	stats.damage = maxf(0.1, stats.damage)
+	stats.damage = maxf(0.1 * Balance.DAMAGE_UNIT, stats.damage)
 	stats.count = maxi(1, stats.count)
 	stats.pierce = maxi(0, stats.pierce)
 	stats.fragments = maxi(0, stats.fragments)

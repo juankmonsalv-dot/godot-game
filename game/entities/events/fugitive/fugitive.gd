@@ -17,7 +17,7 @@ const EDGE_AVOID_DISTANCE: float = 260.0
 const HIT_FLASH_TIME: float = 0.08
 const JUMP_TIME: float = 0.6
 
-@export var max_health: int = 25
+@export var max_health: int = 75
 ## Normal running speed (the ship flies at 320).
 @export var speed: float = 255.0
 ## Short burst when the ship gets within `sprint_trigger_distance`.

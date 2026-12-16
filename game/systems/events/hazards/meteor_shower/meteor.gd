@@ -10,7 +10,7 @@ signal shattered(meteor: Meteor)
 signal left_play(meteor: Meteor)
 
 const SIZE_RADIUS: PackedFloat32Array = [16.0, 30.0, 52.0]
-const SIZE_HEALTH: PackedInt32Array = [1, 4, 10]
+const SIZE_HEALTH: PackedInt32Array = [3, 12, 30]
 const PATH_PREVIEW: float = 520.0
 const COLOR_EDGE := Color(1.0, 0.6, 0.25)
 

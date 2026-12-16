@@ -200,7 +200,7 @@ func _spawn_fragments(origin: Vector2, source: RID) -> void:
 	if _scene == null:
 		_scene = load(SCENE_PATH)
 	var shard := ProjectileStats.new()
-	shard.damage = maxf(1.0, _stats.damage * _stats.fragment_damage_ratio)
+	shard.damage = maxf(Balance.MIN_SPLIT_DAMAGE, _stats.damage * _stats.fragment_damage_ratio)
 	shard.speed = _stats.speed * FRAGMENT_SPEED_RATIO
 	shard.lifetime = FRAGMENT_LIFETIME
 	shard.size = FRAGMENT_SIZE

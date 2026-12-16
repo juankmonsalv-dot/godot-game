@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Resource_focus_lens_0"]
 script = ExtResource("2_buff")
 stat = &"damage"
-flat = 1.5
+flat = 4.5
 percent = 0.0
 duration = 4.0
 
@@ -15,7 +15,7 @@ duration = 4.0
 script = ExtResource("9_card")
 id = &"focus_lens"
 display_name = "Lente de enfoque"
-description = "+1,5 de daño por disparo durante 4 s."
+description = "+4,5 de daño por disparo durante 4 s."
 cost = 2
 card_type = 0
 rarity = 1

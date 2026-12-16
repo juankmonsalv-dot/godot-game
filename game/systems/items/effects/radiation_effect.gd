@@ -4,7 +4,7 @@ extends ItemEffect
 
 ## Seconds between ticks.
 @export var interval: float = 2.0
-@export var damage: int = 1
+@export var damage: int = 3
 ## False: regular enemies never drop below 1 health from radiation.
 @export var lethal: bool = false
 @export var color: Color = Color(0.55, 1.0, 0.3, 1.0)
