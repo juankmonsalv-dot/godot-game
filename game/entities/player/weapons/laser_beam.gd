@@ -127,7 +127,7 @@ func _physics_process(delta: float) -> void:
 ## Electric arcs between neighbouring beam tips (and the last back to the
 ## first when there are three or more, closing the shape).
 func _link_tips(space: PhysicsDirectSpaceState2D, tips: PackedVector2Array, stats: ProjectileStats, ticks: int) -> void:
-	var damage: float = maxf(1.0, stats.damage * stats.chain_damage_ratio)
+	var damage: float = maxf(Balance.MIN_SPLIT_DAMAGE, stats.damage * stats.chain_damage_ratio)
 	var links: int = tips.size() if tips.size() >= 3 else 1
 	for i: int in links:
 		var a: Vector2 = tips[i]

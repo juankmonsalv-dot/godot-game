@@ -330,7 +330,7 @@ func _test_volatile_rounds() -> void:
 	var far_health: int = enemies[2].health
 	enemies[0].take_damage(9999.0)
 	await _frames(2)
-	_check(enemies[1].health == near_health - 1 or not enemies[1].is_active,
+	_check(enemies[1].health == near_health - 3 or not enemies[1].is_active,
 			"Balas volátiles: a kill hurts the enemy next to it (%d -> %d)" % [near_health, enemies[1].health])
 	_check(enemies[2].health == far_health, "far enemies are safe")
 	_teardown(s)

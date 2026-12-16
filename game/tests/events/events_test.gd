@@ -259,7 +259,7 @@ func _test_meteor_shower() -> void:
 	await _frames(2)
 	for i: int in 12:
 		var bullet: PlayerProjectile = PROJECTILE_SCENE.instantiate()
-		bullet.setup(player.global_position + Vector2(40.0, 0.0), Vector2.RIGHT, 900.0, 1, 1.0)
+		bullet.setup(player.global_position + Vector2(40.0, 0.0), Vector2.RIGHT, 900.0, 3, 1.0)
 		run.world.add_child(bullet)
 		await _frames(3)
 	await _frames(2)

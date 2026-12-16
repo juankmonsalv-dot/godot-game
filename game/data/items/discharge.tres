@@ -10,15 +10,15 @@
 script = ExtResource("5_fx")
 trigger = 0
 radius = 210.0
-damage = 1
-damage_per_card_cost = 1
+damage = 3
+damage_per_card_cost = 3
 color = Color(0.55, 0.75, 1, 1)
 
 [resource]
 script = ExtResource("1_item")
 id = &"discharge"
 display_name = "Descarga"
-description = "Cada carta que juegas suelta una onda que hace 1 de daño, +1 por cada punto de energía que cuesta, a los enemigos cercanos."
+description = "Cada carta que juegas suelta una onda que hace 3 de daño, +3 por cada punto de energía que cuesta, a los enemigos cercanos."
 rarity = 2
 color = Color(0.55, 0.75, 1.0, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])

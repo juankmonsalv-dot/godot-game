@@ -165,7 +165,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		affix_speed = affix.speed_multiplier
 		affix_fire_rate = affix.fire_rate_multiplier
 		_contact_damage = maxi(0, _contact_damage + affix.contact_damage_bonus)
-	max_health = maxi(1, ceili(float(data.max_health) * health_scale * affix_health))
+	max_health = maxi(1, ceili(float(data.max_health) * health_scale * affix_health * Balance.ENEMY_HEALTH_TUNING))
 	health = max_health
 	_damage_carry = 0.0
 	shield = data.shield_max

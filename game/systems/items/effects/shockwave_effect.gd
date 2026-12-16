@@ -7,7 +7,7 @@ enum Trigger { CARD_PLAYED, DAMAGE_TAKEN }
 
 @export var trigger: Trigger = Trigger.CARD_PLAYED
 @export var radius: float = 200.0
-@export var damage: int = 1
+@export var damage: int = 3
 ## Extra damage per energy point of the card played (CARD_PLAYED only).
 @export var damage_per_card_cost: int = 0
 @export var clears_bullets: bool = false

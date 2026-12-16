@@ -162,10 +162,10 @@ func _test_charge() -> void:
 	var charged_size: float = 0.0
 	for bullet: PlayerProjectile in _bullets(world):
 		damages.append(bullet._stats.damage)
-		if bullet._stats.damage == 5.0:
+		if bullet._stats.damage == 15.0:
 			charged_size = bullet._stats.size
-	_check(damages.count(5.0) == 1 and charged_size > 1.0, "the first shot does x5 damage and is bigger")
-	_check(damages.size() >= 2 and damages.count(1.0) == damages.size() - 1, "the next shots are normal again %s" % [damages])
+	_check(damages.count(15.0) == 1 and charged_size > 1.0, "the first shot does x5 damage and is bigger")
+	_check(damages.size() >= 2 and damages.count(3.0) == damages.size() - 1, "the next shots are normal again %s" % [damages])
 	world.free()
 
 

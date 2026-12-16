@@ -8,8 +8,8 @@ extends BossData
 ## With every turret destroyed the shield drops and the core fights alone.
 
 @export_group("Station")
-@export_range(1, 10000) var core_health: int = 200
-@export_range(1, 10000) var turret_health: int = 100
+@export_range(1, 10000) var core_health: int = 600
+@export_range(1, 10000) var turret_health: int = 300
 @export_range(1, 8) var turret_count: int = 4
 @export_range(8.0, 200.0) var core_radius: float = 46.0
 @export_range(8.0, 100.0) var turret_radius: float = 26.0
