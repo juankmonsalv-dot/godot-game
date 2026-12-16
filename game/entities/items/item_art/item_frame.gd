@@ -30,10 +30,10 @@ static func draw_slot(canvas: CanvasItem, center: Vector2, radius: float, rarity
 		var spin: float = time * (0.6 if rarity == ItemData.Rarity.KEY else 0.9)
 		for i: int in 8:
 			var start: float = spin + TAU * i / 8.0
-			canvas.draw_arc(center, radius * 1.08, start, start + TAU / 16.0, 5, line, width * 0.8, true)
+			canvas.draw_arc(center, radius * 1.08, start, start + TAU / 16.0, 5, line, width * 0.8, false)
 	if rarity >= ItemData.Rarity.LEGENDARY:
-		canvas.draw_arc(center, radius * 1.22, 0.0, TAU, 40, halo, width * 3.0, true)
-		canvas.draw_arc(center, radius * 1.22, 0.0, TAU, 40, line, width * 0.7, true)
+		canvas.draw_arc(center, radius * 1.22, 0.0, TAU, 40, halo, width * 3.0, false)
+		canvas.draw_arc(center, radius * 1.22, 0.0, TAU, 40, line, width * 0.7, false)
 	var corners: int = 2 if rarity == ItemData.Rarity.FILLER else 4
 	var reach: float = radius * 0.92 * spread
 	var arm: float = radius * 0.42
@@ -43,8 +43,8 @@ static func draw_slot(canvas: CanvasItem, center: Vector2, radius: float, rarity
 		var sy: float = -1.0 if quadrant < 2 else 1.0
 		var corner: Vector2 = center + Vector2(sx, sy) * reach
 		var points := PackedVector2Array([corner + Vector2(0.0, -sy * arm), corner, corner + Vector2(-sx * arm, 0.0)])
-		canvas.draw_polyline(points, halo, width * 3.0, true)
-		canvas.draw_polyline(points, line, width, true)
+		canvas.draw_polyline(points, halo, width * 3.0, false)
+		canvas.draw_polyline(points, line, width, false)
 	if show_pips:
 		draw_pips(canvas, center + Vector2(0.0, radius * 1.32 + 6.0), rarity, alpha, clampf(radius * 0.11, 3.0, 5.0))
 
@@ -60,8 +60,8 @@ static func draw_curse(canvas: CanvasItem, center: Vector2, radius: float, time:
 	var line := ItemIcon.glow(Color(color, alpha * pulse), canvas, 0.7)
 	var width: float = clampf(radius * 0.07, 1.4, 3.2)
 	var r: float = radius * 1.16
-	canvas.draw_arc(center, r, 0.0, TAU, 40, Color(color, 0.14 * alpha * pulse), width * 3.5, true)
-	canvas.draw_arc(center, r, 0.0, TAU, 40, line, width, true)
+	canvas.draw_arc(center, r, 0.0, TAU, 40, Color(color, 0.14 * alpha * pulse), width * 3.5, false)
+	canvas.draw_arc(center, r, 0.0, TAU, 40, line, width, false)
 	var spin: float = -time * 0.4
 	for i: int in CURSE_THORNS:
 		var angle: float = spin + TAU * i / CURSE_THORNS
