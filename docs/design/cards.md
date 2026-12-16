@@ -40,6 +40,8 @@ Además, una carta está **activa** mientras dura su efecto (p. ej. los 5 s de F
 | Fuego rápido | `rapid_fire` | 1 | 2 | 6 s | Ataque | Común | +75 % velocidad de ataque, 5 s |
 | Cinta de munición | `ammo_belt` | 1 | 3 | 3 s | Ataque | Común | +40 % velocidad de ataque, 2,5 s |
 | Munición pesada | `heavy_rounds` | 1 | 1 | — | Ataque | Común | +1 de daño, 8 s |
+| Pulso EMP | `emp_burst` | 1 | 1 | — | Defensa | Común | Empuja lejos las balas enemigas en un radio grande (320 px), a la mitad de velocidad |
+| Repulsor | `repulsor` | 0 | 3 | 6 s | Defensa | Común | Frena las balas enemigas cercanas (200 px) a un 35 % de su velocidad, sin desviarlas |
 | Reparación de campo | `field_repairs` | 1 | 2 | 12 s | Defensa | Poco común | Repara 1 de casco |
 | Parche de casco | `patch_hull` | 2 | 1 | — | Defensa | Poco común | Repara 1 de casco |
 | Lente de enfoque | `focus_lens` | 2 | 2 | 8 s | Ataque | Poco común | +1,5 de daño, 4 s |
@@ -62,12 +64,12 @@ Las 5 de Maniobra a Bobina de riel salen de objetos de solo stats que se quitan 
 
 Idea de diseño: las de varios usos son «herramientas» que se quedan en la mano y ocupan el hueco; las de un uso rotan el mazo más rápido. Una carta de 3 usos baratos compite con robar algo mejor.
 
-**Mazo inicial (8):** 2 Fuego rápido, 1 Cinta de munición, 2 Munición pesada, 2 Propulsores, 1 Parche de casco.
+**Mazo inicial (8, solo comunes, issue #106):** 2 Fuego rápido, 1 Cinta de munición, 1 Munición pesada, 2 Propulsores, 1 Repulsor, 1 Pulso EMP. El mazo arranca sencillo; las cartas de relleno (Propulsores, Repulsor) se repiten y el Pulso EMP es el salvavidas de un uso de los primeros pisos. Pulso EMP (empuja) y Repulsor (frena) tocan balas enemigas (una regla) aunque son comunes: excepción pedida por Juan, porque solo las apartan o frenan un momento.
 
 ## Recompensa de fin de piso
 - Siempre das dinero y minerales (la cantidad la decide quien integre el piso).
-- Eliges 1 de 3 cartas distintas del grupo de recompensas, con peso por rareza que depende del progreso de la run (`CardPool.PROGRESS_ANCHORS`): sin raras hasta ~piso 5, después suben hasta ~20 % por carta en el piso 20 (pico de poder ~75 % de la run); máximo 1 rara por oferta. Tienda y bonus de eventos usan la misma curva; las cartas de decisiones siguen con peso plano.
-  En 3000 pruebas, la rara salió en el 15 % de las pantallas.
+- Eliges 1 de 3 cartas distintas del grupo de recompensas, con peso por rareza que depende del progreso de la run (`CardPool.PROGRESS_ANCHORS`): pisos 1-2 casi solo comunes (~90 %), las poco comunes suben poco a poco, las raras se desbloquean en el piso 5 (`RARE_UNLOCK_PROGRESS`) y suben hasta ~20 % por carta en el piso 20 (pico de poder ~75 % de la run); máximo 1 rara por oferta. Tienda y bonus de eventos usan la misma curva; las cartas de decisiones siguen con peso plano.
+- Garantía (`CardRarityPity`, solo en la recompensa de fin de piso): desde el piso 5, tras 3 ofertas seguidas sin rara, la siguiente trae una rara en un lugar al azar. Con eso toda run ve su primera rara como tarde en el piso 8.
 - O saltas la carta y recibes +15 de dinero.
 
 ## Cómo añadir una carta

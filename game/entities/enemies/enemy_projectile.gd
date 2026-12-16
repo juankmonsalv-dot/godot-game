@@ -43,6 +43,21 @@ func launch(start_position: Vector2, direction: Vector2, speed: float, damage: i
 	_set_active(true)
 
 
+## Sends the bullet straight away from `center`, at its speed times
+## `speed_scale` (EMP cards push bullets out instead of deleting them).
+func repel(center: Vector2, speed_scale: float) -> void:
+	var away: Vector2 = global_position - center
+	if away.is_zero_approx():
+		away = _velocity if not _velocity.is_zero_approx() else Vector2.RIGHT
+	_velocity = away.normalized() * _velocity.length() * maxf(0.0, speed_scale)
+	rotation = away.angle()
+
+
+## Multiplies the bullet's speed by `speed_scale`, keeping its direction.
+func slow(speed_scale: float) -> void:
+	_velocity *= maxf(0.0, speed_scale)
+
+
 ## Removes the bullet without hitting anything.
 func expire() -> void:
 	if not is_active:

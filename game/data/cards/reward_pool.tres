@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CardPool" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="CardPool" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://systems/cards/card_data.gd" id="1_ad5rk"]
 [ext_resource type="Resource" path="res://data/cards/rapid_fire.tres" id="2_nxrmk"]
@@ -24,7 +24,9 @@
 [ext_resource type="Resource" path="res://data/cards/emergency_shield.tres" id="23_emergency_shield"]
 [ext_resource type="Resource" path="res://data/cards/power_surge.tres" id="24_power_surge"]
 [ext_resource type="Resource" path="res://data/cards/heat_flare.tres" id="25_heat_flare"]
+[ext_resource type="Resource" path="res://data/cards/emp_burst.tres" id="26_emp_burst"]
+[ext_resource type="Resource" path="res://data/cards/repulsor.tres" id="27_repulsor"]
 
 [resource]
 script = ExtResource("8_bxd6x")
-cards = Array[ExtResource("1_ad5rk")]([ExtResource("2_nxrmk"), ExtResource("3_30o5j"), ExtResource("4_h855t"), ExtResource("5_err6o"), ExtResource("6_328yg"), ExtResource("7_fbheq"), ExtResource("10_ammo_belt"), ExtResource("11_emergency_boost"), ExtResource("12_field_repairs"), ExtResource("13_focus_lens"), ExtResource("14_overdrive"), ExtResource("15_maneuver"), ExtResource("16_rail_coil"), ExtResource("17_heavy_slug"), ExtResource("18_phase_shift"), ExtResource("19_ballast"), ExtResource("20_prism_burst"), ExtResource("21_borrowed_beam"), ExtResource("22_swarm"), ExtResource("23_emergency_shield"), ExtResource("24_power_surge"), ExtResource("25_heat_flare")])
+cards = Array[ExtResource("1_ad5rk")]([ExtResource("2_nxrmk"), ExtResource("3_30o5j"), ExtResource("4_h855t"), ExtResource("5_err6o"), ExtResource("6_328yg"), ExtResource("7_fbheq"), ExtResource("10_ammo_belt"), ExtResource("11_emergency_boost"), ExtResource("12_field_repairs"), ExtResource("13_focus_lens"), ExtResource("14_overdrive"), ExtResource("15_maneuver"), ExtResource("16_rail_coil"), ExtResource("17_heavy_slug"), ExtResource("18_phase_shift"), ExtResource("19_ballast"), ExtResource("20_prism_burst"), ExtResource("21_borrowed_beam"), ExtResource("22_swarm"), ExtResource("23_emergency_shield"), ExtResource("24_power_surge"), ExtResource("25_heat_flare"), ExtResource("26_emp_burst"), ExtResource("27_repulsor")])

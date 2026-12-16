@@ -53,6 +53,8 @@ const SPAWN_MARGIN: float = 48.0
 @export var treasure_min_rarity: ItemData.Rarity = ItemData.Rarity.UPGRADE
 
 var _rng := RandomNumberGenerator.new()
+## Guarantees a rare card reward after a few offers without one (this run only).
+var _card_pity := CardRarityPity.new()
 var _is_game_over: bool = false
 var _beat_boss: bool = false
 ## Bonus earned by this floor's event (null = none or failed).
@@ -367,7 +369,8 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 	var money: int = roundi((float(10 + 5 * floor_number) * multiplier * _inventory.money_multiplier
 			+ float(extra_money)) * event_money_factor)
 	var minerals: int = roundi(float(2 + floor_number) * multiplier * _inventory.minerals_multiplier) + extra_minerals
-	_reward_screen.show_reward(reward_pool, money, minerals, _rng, CardPool.progress_for_floor(floor_number))
+	_reward_screen.show_reward(reward_pool, money, minerals, _rng, CardPool.progress_for_floor(floor_number),
+			_card_pity)
 
 
 ## Event reward: random cards from the reward pool, straight into the deck.

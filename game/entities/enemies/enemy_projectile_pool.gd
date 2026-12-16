@@ -3,6 +3,8 @@ extends Node2D
 ## Creates enemy bullets once and reuses them, so shooting never allocates
 ## nodes during play. The WaveSpawner owns one and hands it to every enemy.
 
+## Every pool joins this group, so cards can reach enemy bullets without a spawner reference.
+const GROUP: StringName = &"enemy_projectile_pools"
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/enemies/enemy_projectile.tscn")
 
 ## Bullets created up front so the first volley does not stutter.
@@ -30,6 +32,7 @@ var _free: Array[EnemyProjectile] = []
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	for i: int in prewarm_count:
 		_free.append(_create())
 
@@ -70,6 +73,24 @@ func clear_in_radius(center: Vector2, radius: float) -> int:
 			projectile.expire()
 			removed += 1
 	return removed
+
+
+## Pushes the bullets in flight within `radius` of `center` (global) straight
+## away from it, at their speed times `speed_scale`. With `push` false they
+## keep their direction and are only slowed. Returns how many changed.
+func repel_in_radius(center: Vector2, radius: float, speed_scale: float, push: bool = true) -> int:
+	var radius_squared: float = radius * radius
+	var moved: int = 0
+	for child: Node in get_children():
+		var projectile: EnemyProjectile = child as EnemyProjectile
+		if projectile != null and projectile.is_active \
+				and projectile.global_position.distance_squared_to(center) <= radius_squared:
+			if push:
+				projectile.repel(center, speed_scale)
+			else:
+				projectile.slow(speed_scale)
+			moved += 1
+	return moved
 
 
 func _create() -> EnemyProjectile:
