@@ -20,7 +20,8 @@ func _initialize() -> void:
 	RunMap.auto_pick = true
 	var run: Node = (load("res://levels/run/run.tscn") as PackedScene).instantiate()
 	var floors: Array[WaveData] = run.floors.duplicate()
-	run.floors = []  # no waves: the sim moves the floors itself
+	var no_floors: Array[WaveData] = []
+	run.floors = no_floors  # no waves: the sim moves the floors itself
 	var reward_pool: CardPool = run.reward_pool
 	var item_pool: ItemPool = run.item_pool
 	var per_offer: int = run.items_per_offer
@@ -32,6 +33,7 @@ func _initialize() -> void:
 	var inv: ItemInventory = run.get_node("ItemInventory")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
+	print("run loaded")
 	await create_timer(1.0).timeout
 	for n: int in range(0, 20):
 		if n > 0:
@@ -53,6 +55,7 @@ func _initialize() -> void:
 			if not choices.is_empty():
 				inv.add_item(choices[rng.randi() % choices.size()])
 			gs.call(&"advance_floor")
+		print("floor ", n)
 		if n in SHOTS:
 			hand.start_floor()
 			await create_timer(2.0).timeout
