@@ -5,7 +5,8 @@ extends SceneTree
 ## Run (needs a display): godot --path game --resolution 1280x720 -s res://tests/run/run_journey_sim.gd -- <out_dir>
 
 ## Screenshot after finishing these floors (0 = run start).
-const SHOTS: Array[int] = [0, 3, 7, 10, 14, 17, 19]
+const SHOTS: Array[int] = [0, 7, 17]
+const GIF_FRAMES: int = 36  # 3 s at 12 fps
 const BOSS_FLOORS: Array[int] = [7, 14]
 
 var _log: PackedStringArray = []
@@ -58,8 +59,20 @@ func _initialize() -> void:
 		print("floor ", n)
 		if n in SHOTS:
 			hand.start_floor()
-			await create_timer(2.0).timeout
-			root.get_viewport().get_texture().get_image().save_png("%s/after_floor_%02d.png" % [out, n])
+			await create_timer(1.0).timeout
+			Input.action_press(&"shoot")
+			var size: Vector2 = Vector2(root.get_visible_rect().size)
+			for i: int in GIF_FRAMES:
+				var ev := InputEventMouseMotion.new()
+				var a: float = float(i) / float(GIF_FRAMES) * TAU
+				ev.position = size * 0.5 + Vector2(cos(a), sin(a)) * 350.0
+				ev.global_position = ev.position
+				Input.parse_input_event(ev)
+				await create_timer(1.0 / 12.0).timeout
+				var img: Image = root.get_viewport().get_texture().get_image()
+				img.resize(480, 270, Image.INTERPOLATE_BILINEAR)
+				img.save_png("%s/f%02d_%03d.png" % [out, n, i])
+			Input.action_release(&"shoot")
 			var by: Array[int] = [0, 0, 0, 0]
 			var names: PackedStringArray = []
 			for it: ItemData in inv.items:
