@@ -33,6 +33,9 @@ const DUST: float = 0.85
 const CALM_DIM: float = 0.3
 const CALM_DESATURATE: float = 0.3
 
+## Off turns the calm zone off everywhere (before/after captures).
+static var calm_enabled: bool = true
+
 ## Optional: switches to each floor's stage when a wave starts.
 @export var spawner: WaveSpawner
 
@@ -232,6 +235,11 @@ func _process(_delta: float) -> void:
 
 
 func _update_calm() -> void:
+	if not calm_enabled:
+		_focus = null
+		_view_material.set_shader_parameter(&"dim", 0.0)
+		_view_material.set_shader_parameter(&"desaturate", 0.0)
+		return
 	if not is_instance_valid(_focus):
 		_focus = get_tree().get_first_node_in_group(&"player") as Node2D
 		if _focus == null:
