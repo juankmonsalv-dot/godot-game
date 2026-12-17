@@ -134,12 +134,12 @@ func _draw() -> void:
 		var sway: float = sin(_age * 4.0 - k) * radius * 0.25
 		var size: float = radius * (0.5 - 0.1 * k)
 		var tail: Dictionary = PixelDesigns.leech_tail(color)
-		PixelShipArt.get_custom("leech_tail|" + key, tail, size * float(tail.span), Color.TRANSPARENT) \
+		PixelShipArt.get_custom("leech_tail|" + key, tail, size * float(tail.span), PixelArt.ENEMY_EDGE) \
 				.draw_at(self, Vector2(-radius * (0.7 + 0.45 * k), sway), 0.0, tint)
 	if glowing:
 		draw_circle(Vector2.ZERO, radius * 1.25 * wobble, Color(color, 0.25))
 	var body: Dictionary = PixelDesigns.leech_body(color)
-	PixelShipArt.get_custom("leech_body|" + key, body, radius * float(body.span)) \
+	PixelShipArt.get_custom("leech_body|" + key, body, radius * float(body.span), PixelArt.ENEMY_EDGE) \
 			.draw_at(self, Vector2.ZERO, 0.0, tint, Vector2(wobble, 1.0 / wobble))
 	# The nucleus near the mouth shines (HDR).
 	draw_circle(Vector2(radius * 0.45, 0.0), radius * 0.1, ShipArt.glow(Color.WHITE if glowing else color, self, 0.6))

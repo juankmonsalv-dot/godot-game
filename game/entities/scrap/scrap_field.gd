@@ -45,7 +45,7 @@ var _carry: float = 0.0
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_chunk = PixelShipArt.get_custom("scrap_chunk", PixelDesigns.scrap_chunk(COLOR), 12.0)
+	_chunk = PixelShipArt.get_custom("scrap_chunk", PixelDesigns.scrap_chunk(COLOR), 12.0, PixelArt.NEUTRAL_EDGE)
 	_rng.randomize()
 	set_process(false)
 

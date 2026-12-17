@@ -173,7 +173,7 @@ func _draw() -> void:
 	var r: float = radius
 	var ship: Dictionary = PixelDesigns.simple_ship(PackedVector2Array([Vector2(1.3, 0.0), Vector2(-1.0, -0.8),
 			Vector2(-0.4, 0.0), Vector2(-1.0, 0.8)]), color, [[Vector2(0.35, 0.0), 0.2]])
-	PixelShipArt.get_custom("fugitive|" + color.to_html(), ship, r * float(ship.span)) \
+	PixelShipArt.get_custom("fugitive|" + color.to_html(), ship, r * float(ship.span), PixelArt.NEUTRAL_EDGE) \
 			.draw_at(self, Vector2.ZERO, 0.0, Color(2.6, 2.6, 2.6) if _flash_left > 0.0 else Color.WHITE)
 	draw_circle(Vector2(-r * 0.9, 0.0), r * 0.35 if _sprint_left > 0.0 else r * 0.2, Color(2.0, 1.0, 0.2))
 	# Health bar and the escape countdown ring, drawn upright.

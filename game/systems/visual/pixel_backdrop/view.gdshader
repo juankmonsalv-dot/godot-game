@@ -9,7 +9,22 @@ vec3 linear_to_srgb(vec3 c) {
 	return mix(high, low, vec3(lessThan(c, vec3(0.0031308))));
 }
 
+// Calm zone around the ship (issue #121): the backdrop gets darker and greyer near `focus`
+// (screen UV) and is untouched far from it, so ships and bullets stand out where the action is.
+uniform vec2 focus = vec2(0.5, 0.5);
+uniform float aspect = 1.7778;
+uniform float dim : hint_range(0.0, 1.0) = 0.0;
+uniform float desaturate : hint_range(0.0, 1.0) = 0.0;
+// Radius of the calm zone in screen heights: full effect inside `inner`, none past `outer`.
+uniform float inner = 0.05;
+uniform float outer = 0.6;
+
 void fragment() {
 	vec4 texel = texture(TEXTURE, UV);
-	COLOR = vec4(linear_to_srgb(max(texel.rgb, vec3(0.0))), texel.a);
+	vec3 rgb = linear_to_srgb(max(texel.rgb, vec3(0.0)));
+	float d = length((UV - focus) * vec2(aspect, 1.0));
+	float calm = 1.0 - smoothstep(inner, outer, d);
+	float grey = dot(rgb, vec3(0.299, 0.587, 0.114));
+	rgb = mix(rgb, vec3(grey), desaturate * calm);
+	COLOR = vec4(rgb * (1.0 - dim * calm), texel.a);
 }
