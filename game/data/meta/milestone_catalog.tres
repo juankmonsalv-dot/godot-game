@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://systems/meta/milestone_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://systems/meta/milestone_data.gd" id="2_milestone"]
+[ext_resource type="Script" path="res://systems/meta/stat_condition.gd" id="3_stat"]
+
+[sub_resource type="Resource" id="c_first_run"]
+script = ExtResource("3_stat")
+stat = &"runs_finished"
+target = 1
+
+[sub_resource type="Resource" id="m_first_run"]
+script = ExtResource("2_milestone")
+id = &"first_run"
+title = "Primer vuelo"
+description = "Termina tu primera partida."
+condition = SubResource("c_first_run")
+
+[sub_resource type="Resource" id="c_first_boss"]
+script = ExtResource("3_stat")
+stat = &"bosses_killed"
+target = 1
+
+[sub_resource type="Resource" id="m_first_boss"]
+script = ExtResource("2_milestone")
+id = &"first_boss"
+title = "Cazador de jefes"
+description = "Vence a tu primer jefe."
+condition = SubResource("c_first_boss")
+
+[sub_resource type="Resource" id="c_floor_5"]
+script = ExtResource("3_stat")
+stat = &"best_floor"
+target = 5
+
+[sub_resource type="Resource" id="m_floor_5"]
+script = ExtResource("2_milestone")
+id = &"floor_5"
+title = "Rumbo profundo"
+description = "Llega al piso 5."
+condition = SubResource("c_floor_5")
+
+[sub_resource type="Resource" id="c_hundred_kills"]
+script = ExtResource("3_stat")
+stat = &"enemies_killed"
+target = 100
+
+[sub_resource type="Resource" id="m_hundred_kills"]
+script = ExtResource("2_milestone")
+id = &"hundred_kills"
+title = "Cien bajas"
+description = "Destruye 100 enemigos."
+condition = SubResource("c_hundred_kills")
+
+[resource]
+script = ExtResource("1_catalog")
+milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills")])
