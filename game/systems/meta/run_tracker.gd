@@ -13,6 +13,8 @@ extends Node
 var bosses_this_run: int = 0
 ## Stage the run started on (Game.start_stage when the tracker starts).
 var start_stage: int = 1
+## Ship of the run (Game.selected_ship), for ship_bosses_<id>. Empty = none.
+var ship_id: StringName = &""
 var _profile: Node
 var _finished: bool = false
 
@@ -38,6 +40,7 @@ func _ready() -> void:
 	if game != null:
 		start_stage = maxi(1, int(game.get(&"start_stage")))
 	if ship != null and ship.id != &"":
+		ship_id = ship.id
 		_profile.add_stat(ProfileStats.ship_runs(ship.id))
 
 
@@ -68,6 +71,8 @@ func _on_boss_defeated(boss: BossData, _position: Vector2) -> void:
 	if boss != null:
 		_profile.add_stat(ProfileStats.boss(boss.id))
 	_profile.add_stat(ProfileStats.stage_boss(start_stage + bosses_this_run - 1))
+	if ship_id != &"":
+		_profile.add_stat(ProfileStats.ship_bosses(ship_id))
 	_profile.save_if_dirty()
 
 
