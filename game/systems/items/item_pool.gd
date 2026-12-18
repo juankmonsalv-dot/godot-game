@@ -18,6 +18,10 @@ const LEGENDARY: int = ItemData.Rarity.LEGENDARY
 ## Boss rewards and "Botín de jefe": only key or legendary items.
 @export var boss_rarity_weights: PackedFloat32Array = PackedFloat32Array([0.0, 0.0, 75.0, 25.0])
 @export var items: Array[ItemData] = []
+## Item ids (StringName -> true) that never show up in offers: items the
+## profile has not unlocked yet (Profile.get_locked_ids("item:")). Set by the
+## run when it starts and cleared when it ends; empty = every item is in.
+var locked_ids: Dictionary = {}
 
 
 ## Weights used on `stage` (1-based). Stage 0 or unknown = rarity_weights.
@@ -28,7 +32,20 @@ func get_weights(stage: int = 0) -> PackedFloat32Array:
 	return rarity_weights
 
 
-## Items of one tier, in catalog order.
+func is_locked(id: StringName) -> bool:
+	return locked_ids.has(id)
+
+
+## Items that can show up now (catalog minus locked_ids), in catalog order.
+func get_available_items() -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	for item: ItemData in items:
+		if item != null and not locked_ids.has(item.id):
+			result.append(item)
+	return result
+
+
+## Items of one tier, in catalog order (locked ones included).
 func get_items_of_rarity(tier: int) -> Array[ItemData]:
 	var result: Array[ItemData] = []
 	for item: ItemData in items:
@@ -38,7 +55,8 @@ func get_items_of_rarity(tier: int) -> Array[ItemData]:
 
 
 ## Picks up to `count` different items, skipping any whose id is in
-## `excluded_ids` (items the player already has) and any below `min_rarity`.
+## `excluded_ids` (items the player already has), any locked (locked_ids) and
+## any below `min_rarity`.
 ## `stage` chooses the tier weights. At most `max_legendary` legendaries.
 func pick_random(count: int, rng: RandomNumberGenerator, excluded_ids: Array[StringName] = [],
 		min_rarity: ItemData.Rarity = ItemData.Rarity.FILLER, stage: int = 0,
@@ -66,7 +84,7 @@ func pick_weighted(count: int, rng: RandomNumberGenerator, weights: PackedFloat3
 	for t: int in tier_count:
 		tiers[t] = []
 	for item: ItemData in items:
-		if item == null or item.rarity < low or excluded_ids.has(item.id):
+		if item == null or item.rarity < low or excluded_ids.has(item.id) or locked_ids.has(item.id):
 			continue
 		var bucket: Array = tiers[clampi(item.rarity, 0, tier_count - 1)]
 		if not bucket.has(item):

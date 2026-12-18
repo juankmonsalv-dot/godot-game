@@ -146,6 +146,23 @@ func get_unlocks(prefix: String = "") -> Array[String]:
 	return ids
 
 
+## Ids with `prefix` that a milestone of the catalog still has to unlock
+## (e.g. "item:" → items not in the run's pool yet). Reached milestones count
+## as unlocked even if the save predates their unlocks.
+func get_locked(prefix: String) -> Array[String]:
+	if catalog == null:
+		return []
+	return catalog.get_locked(prefix, _milestones, _unlocks)
+
+
+## get_locked(prefix) without the prefix, as StringName -> true.
+func get_locked_ids(prefix: String) -> Dictionary:
+	var ids: Dictionary = {}
+	for unlock_id: String in get_locked(prefix):
+		ids[StringName(unlock_id.substr(prefix.length()))] = true
+	return ids
+
+
 func get_cores() -> int:
 	return _cores
 

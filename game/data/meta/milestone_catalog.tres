@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://systems/meta/milestone_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://systems/meta/milestone_data.gd" id="2_milestone"]
@@ -15,6 +15,7 @@ id = &"first_run"
 title = "Primer vuelo"
 description = "Termina tu primera partida."
 condition = SubResource("c_first_run")
+unlocks = PackedStringArray("item:compound_interest", "item:foundry", "item:gamble", "item:trophy", "item:hunter_scope", "item:momentum")
 
 [sub_resource type="Resource" id="c_first_boss"]
 script = ExtResource("3_stat")
@@ -27,6 +28,7 @@ id = &"first_boss"
 title = "Cazador de jefes"
 description = "Vence a tu primer jefe."
 condition = SubResource("c_first_boss")
+unlocks = PackedStringArray("item:boss_loot", "item:giant_slayer", "item:orbit_ring", "item:orbit_missiles")
 
 [sub_resource type="Resource" id="c_floor_5"]
 script = ExtResource("3_stat")
@@ -39,6 +41,7 @@ id = &"floor_5"
 title = "Rumbo profundo"
 description = "Llega al piso 5."
 condition = SubResource("c_floor_5")
+unlocks = PackedStringArray("item:merchant_compass", "item:elite_route", "item:merchant_partner", "item:elite_magnet", "item:double_wave")
 
 [sub_resource type="Resource" id="c_hundred_kills"]
 script = ExtResource("3_stat")
@@ -51,7 +54,60 @@ id = &"hundred_kills"
 title = "Cien bajas"
 description = "Destruye 100 enemigos."
 condition = SubResource("c_hundred_kills")
+unlocks = PackedStringArray("item:arc_coil", "item:discharge", "item:volatile_rounds", "item:beam_emitter")
+
+[sub_resource type="Resource" id="c_collector"]
+script = ExtResource("3_stat")
+stat = &"items_taken"
+target = 30
+
+[sub_resource type="Resource" id="m_collector"]
+script = ExtResource("2_milestone")
+id = &"collector"
+title = "Coleccionista"
+description = "Toma 30 objetos en total."
+condition = SubResource("c_collector")
+unlocks = PackedStringArray("item:overclocked_cell", "item:hot_start", "item:recycler", "item:boomerang", "item:lead_shield")
+
+[sub_resource type="Resource" id="c_thousand_kills"]
+script = ExtResource("3_stat")
+stat = &"enemies_killed"
+target = 1000
+
+[sub_resource type="Resource" id="m_thousand_kills"]
+script = ExtResource("2_milestone")
+id = &"thousand_kills"
+title = "Mil bajas"
+description = "Destruye 1000 enemigos."
+condition = SubResource("c_thousand_kills")
+unlocks = PackedStringArray("item:frenzy", "item:minelayer", "item:overcharge_core", "item:lead_storm", "item:shrapnel_core")
+
+[sub_resource type="Resource" id="c_veteran"]
+script = ExtResource("3_stat")
+stat = &"runs_finished"
+target = 5
+
+[sub_resource type="Resource" id="m_veteran"]
+script = ExtResource("2_milestone")
+id = &"veteran"
+title = "Veterano"
+description = "Termina 5 partidas."
+condition = SubResource("c_veteran")
+unlocks = PackedStringArray("item:glass_cannon", "item:echo", "item:duplicator", "item:titan_dna")
+
+[sub_resource type="Resource" id="c_dark_pact"]
+script = ExtResource("3_stat")
+stat = &"stage_boss_2"
+target = 1
+
+[sub_resource type="Resource" id="m_dark_pact"]
+script = ExtResource("2_milestone")
+id = &"dark_pact"
+title = "Pacto oscuro"
+description = "Vence al jefe de la etapa 2."
+condition = SubResource("c_dark_pact")
+unlocks = PackedStringArray("item:abyss_echoes", "item:broken_clock", "item:scrap_hunger", "item:inverted_gravity", "item:hunter_mark", "item:tyrant_crown", "item:void_eye", "item:dark_twin", "item:void_contract", "item:blood_pact", "item:radiation")
 
 [resource]
 script = ExtResource("1_catalog")
-milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills")])
+milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact")])
