@@ -6,6 +6,8 @@ extends Area2D
 ## never touch an invisible enemy.
 ## Abilities that need other enemies (dropping mines or escorts, healing) are
 ## asked to the spawner through signals; the enemy never creates nodes.
+## This class is the facade: it keeps the state and public API, and hands the
+## logic to four helpers (EnemyMovement, EnemyWeapons, EnemyAbilities, EnemyDrawer).
 
 ## Emitted once when the enemy leaves play. The spawner returns it to the pool.
 signal died(enemy: Enemy, killed_by_player: bool)
@@ -131,6 +133,11 @@ var _hit_flash: float = 0.0
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
+var _movement: EnemyMovement = EnemyMovement.new(self)
+var _weapons: EnemyWeapons = EnemyWeapons.new(self)
+var _abilities: EnemyAbilities = EnemyAbilities.new(self)
+var _drawer: EnemyDrawer = EnemyDrawer.new(self)
+
 
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # crisp pixel art sprite
@@ -222,7 +229,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_aim = (-offset).normalized() if offset != Vector2.ZERO else Vector2.RIGHT
 	_heading = _aim
 	if data.behavior == EnemyData.Behavior.TRACE:
-		_heading = _axis_towards(_aim)
+		_heading = EnemyMovement.axis_towards(_aim)
 		rotation = _heading.angle()
 	queue_redraw()
 	_set_active(true)
@@ -242,7 +249,7 @@ var _tidal_damage: float = 0.0
 func take_damage(raw_amount: float) -> void:
 	if not is_active or raw_amount <= 0.0 or _is_ghost:
 		return
-	if data.guard_degrees > 0.0 and _is_guarded():
+	if data.guard_degrees > 0.0 and _abilities.is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
 		queue_redraw()
 		Sfx.play_at(&"hit_guard", global_position)
@@ -362,133 +369,10 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_target):
 		return
 	_age += delta
-	if affix != null and affix.kamikaze:
-		_kamikaze_dive(delta)
-	else:
-		match data.behavior:
-			EnemyData.Behavior.CHASE:
-				_chase(delta)
-			EnemyData.Behavior.ORBIT:
-				_orbit(delta)
-			EnemyData.Behavior.RANGED:
-				if _beam_left > 0.0:
-					_update_beam(delta)
-				else:
-					_hold_range(delta)
-					_update_fire(delta)
-			EnemyData.Behavior.DASH:
-				_dash(delta)
-			EnemyData.Behavior.BLINK:
-				_blink(delta)
-			EnemyData.Behavior.TRACE:
-				_trace(delta)
-	if _well_id >= 0:
-		GravityField.update_well(_well_id, global_position, data.pull_strength)
-	elif GravityField.well_count > 0 and not (affix != null and affix.nature_immune):
-		global_position += GravityField.pull_at(global_position) * (delta * TIDAL_PULL_SCALE)
-		if GravityField.is_swallowed(global_position):
-			# The horizon crushes instead of deleting: tough enemies survive
-			# a brush with it, weak ones do not.
-			_tidal_damage += float(max_health) * TIDAL_DAMAGE_FRACTION * delta
-			var whole: int = int(_tidal_damage)
-			if whole > 0:
-				_tidal_damage -= float(whole)
-				health -= whole
-				modulate = HIT_FLASH_COLOR
-				_hit_flash = HIT_FLASH_TIME
-				if health <= 0:
-					destroy()
-					return
-	_update_abilities(delta)
-
-
-func _chase(delta: float) -> void:
-	var direction: Vector2 = global_position.direction_to(_target.global_position)
-	if data.turn_rate > 0.0:
-		_heading = _turn_towards(_heading, direction, data.turn_rate * delta)
-		direction = _heading
-	var velocity: Vector2 = direction * data.speed * _speed_scale
-	if data.weave_amplitude > 0.0:
-		# Derivative of a sine sway: moves `weave_amplitude` px to each side.
-		var omega: float = TAU * data.weave_frequency
-		velocity += direction.orthogonal() * cos(_age * omega) * data.weave_amplitude * omega
-	_move(velocity * delta)
-
-
-func _orbit(delta: float) -> void:
-	_orbit_radius = maxf(_orbit_radius - data.orbit_close_in_speed * delta, 0.0)
-	_orbit_angle += data.orbit_angular_speed * _speed_scale * delta
-	var desired: Vector2 = _target.global_position + Vector2.from_angle(_orbit_angle) * _orbit_radius
-	_move(global_position.move_toward(desired, data.speed * _speed_scale * delta) - global_position)
-
-
-## RANGED: approach when too far, back off when too close, always strafe.
-func _hold_range(delta: float) -> void:
-	var to_target: Vector2 = _target.global_position - global_position
-	var distance: float = to_target.length()
-	var direction: Vector2 = to_target / distance if distance > 0.0 else Vector2.RIGHT
-	var radial: float = 0.0
-	if distance > data.preferred_distance + data.distance_tolerance:
-		radial = 1.0
-	elif distance < data.preferred_distance - data.distance_tolerance:
-		radial = -1.0
-	var velocity: Vector2 = direction * radial * data.speed * _speed_scale
-	velocity += direction.orthogonal() * _strafe_sign * data.strafe_speed * _speed_scale
-	var desired: Vector2 = global_position + velocity * delta
-	var clamped: Vector2 = _clamp_to_bounds(desired)
-	if not clamped.is_equal_approx(desired):
-		_strafe_sign = -_strafe_sign  # Hit the edge: slide the other way.
-	global_position = clamped
-	if data.aim_line and _is_charging:
-		rotation = _aim.angle()  # Locked on the line it is about to fire along.
-	else:
-		rotation = direction.angle()  # Always faces (aims at) the target.
-
-
-func _update_fire(delta: float) -> void:
-	if _projectiles == null:
+	_movement.update(delta)
+	if not _movement.update_gravity(delta):
 		return
-	var in_range: bool = global_position.distance_squared_to(_target.global_position) <= data.fire_range * data.fire_range
-	if not in_range:
-		# Out of range: wait, and show the full windup again once back in range.
-		_fire_cooldown = maxf(_fire_cooldown, data.fire_windup)
-		_set_charging(false)
-		return
-	_fire_cooldown -= delta
-	var charging: bool = _fire_cooldown <= data.fire_windup
-	if charging and not _is_charging:
-		# Lined shots lock now and fire after the rest of the windup.
-		_aim = _aim_direction(maxf(_fire_cooldown, 0.0) if data.aim_line else 0.0)
-	_set_charging(charging)
-	if _fire_cooldown <= 0.0:
-		_fire()
-		_fire_cooldown += _fire_interval
-		_set_charging(false)
-
-
-func _fire() -> void:
-	if data.has_beam():
-		_beam_left = data.beam_duration
-		Sfx.play_variant_at(&"enemy_beam", data.id, global_position)
-		_beam_angle = _aim.angle()
-		# Sweeps towards where the target went while the line was showing.
-		var to_target: Vector2 = global_position.direction_to(_target.global_position)
-		_beam_sign = 1.0 if _aim.angle_to(to_target) >= 0.0 else -1.0
-		rotation = _beam_angle
-		queue_redraw()
-		return
-	var count: int = data.burst_count
-	Sfx.play_variant_at(&"enemy_shot", data.id, global_position)
-	if data.ring_pattern:
-		for i: int in count:
-			_shoot(Vector2.from_angle(_spin_angle + TAU * float(i) / float(count)), data.projectile_speed)
-		_spin_angle = wrapf(_spin_angle + deg_to_rad(data.spin_degrees_per_shot), 0.0, TAU)
-		return
-	var aim: Vector2 = _aim if data.aim_line else _aim_direction(0.0)
-	var spread: float = deg_to_rad(data.burst_spread_degrees)
-	for i: int in count:
-		var t: float = 0.0 if count == 1 else float(i) / float(count - 1) - 0.5
-		_shoot(aim.rotated(t * spread), data.projectile_speed)
+	_abilities.update(delta)
 
 
 ## `base` damage times the floor multiplier, rounded; never below 1 if `base` hurts.
@@ -498,485 +382,8 @@ func get_scaled_damage(base: int) -> int:
 	return maxi(1, roundi(float(base) * _damage_scale))
 
 
-## Towards the target or, for predictive enemies, towards where the target will
-## be when a bullet fired `delay` seconds from now reaches it (straight-line guess).
-func _aim_direction(delay: float) -> Vector2:
-	var target_position: Vector2 = _target.global_position
-	if not _predictive or not (_target is CharacterBody2D):
-		return global_position.direction_to(target_position)
-	var target_velocity: Vector2 = (_target as CharacterBody2D).velocity
-	var bullet_speed: float = data.projectile_speed * _projectile_speed_scale * _projectiles.speed_factor
-	var start: Vector2 = target_position + target_velocity * delay
-	var flight: float = _intercept_time(start - global_position, target_velocity, bullet_speed)
-	return global_position.direction_to(start + target_velocity * flight)
-
-
-## Time for a bullet at `speed` from the origin to meet a point at `offset`
-## moving at `velocity`. Without a solution (target outruns the bullet), the
-## time to reach where it is now. Capped so far shots do not aim wildly.
-static func _intercept_time(offset: Vector2, velocity: Vector2, speed: float) -> float:
-	const MAX_LEAD_TIME: float = 1.5
-	if speed <= 0.0:
-		return 0.0
-	var fallback: float = minf(offset.length() / speed, MAX_LEAD_TIME)
-	var a: float = velocity.length_squared() - speed * speed
-	var b: float = 2.0 * offset.dot(velocity)
-	var c: float = offset.length_squared()
-	var t: float = -1.0
-	if absf(a) < 0.001:
-		if b < 0.0:
-			t = -c / b
-	else:
-		var disc: float = b * b - 4.0 * a * c
-		if disc >= 0.0:
-			var root: float = sqrt(disc)
-			var t1: float = (-b - root) / (2.0 * a)
-			var t2: float = (-b + root) / (2.0 * a)
-			if t1 > 0.0 and t2 > 0.0:
-				t = minf(t1, t2)
-			elif t1 > 0.0 or t2 > 0.0:
-				t = maxf(t1, t2)
-	if t <= 0.0:
-		return fallback
-	return minf(t, MAX_LEAD_TIME)
-
-
-func _shoot(direction: Vector2, speed: float) -> void:
-	speed *= _projectile_speed_scale
-	_projectiles.fire(global_position + direction * _radius, direction, speed,
-			get_scaled_damage(data.projectile_damage), data.projectile_lifetime, data.projectile_color)
-
-
-## Sweepers: stand still while the laser turns, then go back to strafing.
-func _update_beam(delta: float) -> void:
-	_beam_left -= delta
-	_beam_angle += deg_to_rad(data.beam_sweep_degrees) * _beam_sign * delta
-	rotation = _beam_angle
-	var direction: Vector2 = Vector2.from_angle(_beam_angle)
-	var start: Vector2 = global_position + direction * _radius
-	_hurt_if_near_segment(start, global_position + direction * data.beam_length,
-			data.beam_width * 0.5, data.projectile_damage)
-	queue_redraw()
-	if _beam_left <= 0.0:
-		_beam_left = 0.0
-		_fire_cooldown = _fire_interval
-
-
-## Kamikaze variant: dives at the target, speeding up, with a turning limit
-## so a late sidestep makes it overshoot and loop back.
-func _kamikaze_dive(delta: float) -> void:
-	_kamikaze_time += delta
-	var ramp: float = clampf(_kamikaze_time / affix.kamikaze_ramp_time, 0.0, 1.0)
-	var speed: float = data.speed * lerpf(1.0, affix.kamikaze_top_speed, ramp) * _speed_scale
-	var direction: Vector2 = global_position.direction_to(_target.global_position)
-	_heading = _turn_towards(_heading, direction, affix.kamikaze_turn_rate * delta)
-	_move(_heading * speed * delta)
-	queue_redraw()  # The core pulses faster as it speeds up.
-
-
-## TRACE: straight lines; every trace_turn_interval (or at a wall) it turns
-## 90° to the side where the target is.
-func _trace(delta: float) -> void:
-	_trace_timer -= delta
-	if _trace_timer <= 0.0:
-		_trace_turn()
-	var desired: Vector2 = global_position + _heading * data.speed * _speed_scale * delta
-	var clamped: Vector2 = _clamp_to_bounds(desired)
-	if not clamped.is_equal_approx(desired):
-		_trace_turn()
-	global_position = clamped
-	rotation = _heading.angle()
-
-
-func _trace_turn() -> void:
-	_trace_timer = data.trace_turn_interval
-	var to_target: Vector2 = _target.global_position - global_position
-	var side: Vector2 = _heading.orthogonal()
-	_heading = side if side.dot(to_target) >= 0.0 else -side
-	_lay_trail_point()  # Keeps the corner sharp.
-
-
-## The axis (right, left, down, up) closest to `direction`.
-func _axis_towards(direction: Vector2) -> Vector2:
-	if absf(direction.x) >= absf(direction.y):
-		return Vector2.RIGHT if direction.x >= 0.0 else Vector2.LEFT
-	return Vector2.DOWN if direction.y >= 0.0 else Vector2.UP
-
-
-func _turn_towards(from: Vector2, to: Vector2, max_angle: float) -> Vector2:
-	var angle: float = from.angle_to(to)
-	return from.rotated(clampf(angle, -max_angle, max_angle))
-
-
-## Front guard: the ship is within guard_degrees of where it faces.
-func _is_guarded() -> bool:
-	if not is_instance_valid(_target):
-		return false
-	var to_target: Vector2 = global_position.direction_to(_target.global_position)
-	return Vector2.from_angle(rotation).dot(to_target) >= _guard_cos
-
-
-## Beams, fences and trails: hurts the target if it is within `half_width`
-## of the segment a-b (with its own radius), at most every HAZARD_HIT_COOLDOWN.
-func _hurt_if_near_segment(a: Vector2, b: Vector2, half_width: float, amount: int) -> bool:
-	if _hazard_cooldown > 0.0 or amount <= 0:
-		return false
-	var point: Vector2 = _target.global_position
-	var closest: Vector2 = Geometry2D.get_closest_point_to_segment(point, a, b)
-	var reach: float = half_width + TARGET_RADIUS
-	if point.distance_squared_to(closest) > reach * reach:
-		return false
-	if _target.has_method(&"take_damage"):
-		_target.call(&"take_damage", get_scaled_damage(amount))
-	_hazard_cooldown = HAZARD_HIT_COOLDOWN
-	return true
-
-
-## DASH: approach, stop and mark the line, charge along it, drift a moment.
-func _dash(delta: float) -> void:
-	match _dash_state:
-		DashState.APPROACH:
-			_chase(delta)
-			var reach: float = data.dash_range
-			if global_position.distance_squared_to(_target.global_position) <= reach * reach:
-				_aim = global_position.direction_to(_target.global_position)
-				rotation = _aim.angle()
-				_dash_state = DashState.WINDUP
-				_dash_timer = data.dash_windup
-				Sfx.play_at(&"enemy_dash_windup", global_position)
-				queue_redraw()
-		DashState.WINDUP:
-			_dash_timer -= delta
-			queue_redraw()  # The line fills up as the charge gets closer.
-			if _dash_timer <= 0.0:
-				_dash_state = DashState.DASH
-				_dash_left = data.dash_distance
-				Sfx.play_at(&"enemy_dash", global_position)
-				queue_redraw()
-		DashState.DASH:
-			var step: float = minf(data.dash_speed * _speed_scale * delta, _dash_left)
-			_dash_left -= step
-			var desired: Vector2 = global_position + _aim * step
-			var clamped: Vector2 = _clamp_to_bounds(desired)
-			global_position = clamped
-			if _dash_left <= 0.0 or not clamped.is_equal_approx(desired):
-				_dash_state = DashState.RECOVER
-				_dash_timer = data.dash_recover
-		DashState.RECOVER:
-			_dash_timer -= delta
-			var direction: Vector2 = global_position.direction_to(_target.global_position)
-			_move(direction * data.speed * 0.3 * _speed_scale * delta)
-			if _dash_timer <= 0.0:
-				_dash_state = DashState.APPROACH
-
-
-## BLINK: drift closer; near the end of each interval mark a spot next to the
-## target, stand still glowing, then appear there.
-func _blink(delta: float) -> void:
-	_blink_timer -= delta
-	if _is_blink_marked:
-		if _blink_timer <= 0.0:
-			global_position = _blink_destination
-			Sfx.play_at(&"enemy_blink", global_position)
-			rotation = global_position.direction_to(_target.global_position).angle()
-			_is_blink_marked = false
-			_blink_timer = data.blink_interval
-			if data.blink_fires:
-				_fire_cooldown = data.fire_windup + BLINK_RECOVER
-			queue_redraw()
-		return
-	if data.blink_fires:
-		_update_fire(delta)
-	if _blink_timer <= data.blink_windup:
-		var away: Vector2 = Vector2.from_angle(randf() * TAU) * data.blink_distance
-		_blink_destination = _clamp_to_bounds(_target.global_position + away)
-		_is_blink_marked = true
-		queue_redraw()
-		return
-	if data.blink_interval - _blink_timer > BLINK_RECOVER:
-		_chase(delta)
-
-
-func _update_abilities(delta: float) -> void:
-	if _hazard_cooldown > 0.0:
-		_hazard_cooldown -= delta
-	if data.phases():
-		_update_phase(delta)
-	if data.links():
-		_update_link(delta)
-	if data.leaves_trail():
-		_update_trail()
-	if _guard_flash > 0.0:
-		_guard_flash -= delta
-		queue_redraw()
-	if data.shield_max > 0 and shield < data.shield_max:
-		_shield_wait -= delta
-		if _shield_wait <= 0.0:
-			_shield_progress += data.shield_regen_rate * delta
-			if _shield_progress >= 1.0:
-				var gained: int = int(_shield_progress)
-				_shield_progress -= float(gained)
-				shield = mini(data.shield_max, shield + gained)
-				queue_redraw()
-	if data.spawns_enemies() and (data.spawn_limit == 0 or _spawned < data.spawn_limit):
-		_spawn_timer -= delta
-		if _spawn_timer <= 0.0:
-			_spawn_timer += data.spawn_interval
-			var count: int = data.spawn_count
-			if data.spawn_limit > 0:
-				count = mini(count, data.spawn_limit - _spawned)
-			_spawned += count
-			spawn_requested.emit(data.spawn_enemy, count, global_position)
-		if data.look == EnemyData.Look.POD and _spawn_timer <= SPAWN_WARN_TIME:
-			queue_redraw()  # Tubes glow before a launch.
-	if data.heals():
-		_heal_timer -= delta
-		if _heal_timer <= 0.0:
-			_heal_timer += data.heal_interval
-			_heal_flash = HEAL_FLASH_TIME
-			heal_requested.emit(self, global_position, data.heal_radius, data.heal_amount)
-		if _heal_flash > 0.0:
-			_heal_flash -= delta
-			queue_redraw()
-	if data.jams_cards() or data.drains_energy():
-		_tick_card_attacks(delta)
-	if data.lifetime > 0.0:
-		_life_left -= delta
-		if _life_left <= MINE_WARN_TIME or data.look == EnemyData.Look.MINE:
-			queue_redraw()
-		if _life_left <= 0.0:
-			_die(false)
-
-
-## Phasers: solid for phase_solid_time, ghost for phase_ghost_time. A ghost
-## leaves the enemies layer, so bullets and homing never see it.
-func _update_phase(delta: float) -> void:
-	_phase_timer -= delta
-	if _is_ghost and _phase_timer <= PHASE_WARN_TIME:
-		queue_redraw()  # Flickers before turning solid.
-	if _phase_timer > 0.0:
-		return
-	_set_ghost(not _is_ghost)
-
-
-func _set_ghost(value: bool) -> void:
-	_is_ghost = value
-	_phase_timer = data.phase_ghost_time if value else data.phase_solid_time
-	_ghost_speed = data.phase_ghost_speed if value else 1.0
-	_speed_scale = _base_speed_scale * _speed_factor * _ghost_speed
-	set_deferred(&"collision_layer", 0 if value else ENEMY_LAYER)
-	queue_redraw()
-
-
-## Linkers: find a free partner of the same type, keep apart from it and hurt
-## the target where the fence between them crosses it.
-func _update_link(delta: float) -> void:
-	if _partner == null:
-		_link_search -= delta
-		if _link_search <= 0.0:
-			_link_search = LINK_SEARCH_INTERVAL
-			_find_partner()
-		return
-	var offset: Vector2 = _partner.global_position - global_position
-	var distance: float = offset.length()
-	if distance > data.link_range * LINK_BREAK_FACTOR:
-		_unlink()
-		return
-	if distance < data.link_spacing and distance > 0.0:
-		global_position = _clamp_to_bounds(global_position - offset / distance * data.speed * 0.6 * _speed_scale * delta)
-	if get_instance_id() < _partner.get_instance_id():
-		# One of the pair owns the fence: it checks hits and draws it.
-		_hurt_if_near_segment(global_position, _partner.global_position, LINK_WIDTH * 0.5, data.link_damage)
-		queue_redraw()
-
-
-func _find_partner() -> void:
-	var best: Enemy = null
-	var best_distance: float = data.link_range * data.link_range
-	for other: Enemy in _linkers:
-		if other == self or other._partner != null or other.data != data:
-			continue
-		var distance: float = global_position.distance_squared_to(other.global_position)
-		if distance <= best_distance:
-			best = other
-			best_distance = distance
-	if best != null:
-		_partner = best
-		best._partner = self
-		queue_redraw()
-		best.queue_redraw()
-
-
-func _unlink() -> void:
-	if _partner != null:
-		_partner._partner = null
-		_partner._link_search = LINK_SEARCH_INTERVAL
-		_partner.queue_redraw()
-		_partner = null
-	_link_search = LINK_SEARCH_INTERVAL
-	queue_redraw()
-
-
-## Tracers: lays a point every TRAIL_STEP pixels, forgets old ones and
-## hurts the target where the trail crosses it.
-func _update_trail() -> void:
-	if _trail_points.is_empty() or _trail_points[_trail_points.size() - 1].distance_squared_to(global_position) >= TRAIL_STEP * TRAIL_STEP:
-		_lay_trail_point()
-	var expire: float = _age - data.trail_duration
-	var old: int = 0
-	while old < _trail_times.size() and _trail_times[old] < expire:
-		old += 1
-	if old > 0:
-		_trail_points = _trail_points.slice(old)
-		_trail_times = _trail_times.slice(old)
-	queue_redraw()
-	if _hazard_cooldown > 0.0:
-		return
-	# The whole trail is behind it: a target further than its length is safe.
-	var reach: float = data.speed * _speed_scale * data.trail_duration + TRAIL_WIDTH + TARGET_RADIUS
-	if global_position.distance_squared_to(_target.global_position) > reach * reach:
-		return
-	# The newest segments are right behind the body: skip them, contact covers it.
-	for i: int in _trail_points.size() - 2:
-		if _hurt_if_near_segment(_trail_points[i], _trail_points[i + 1], TRAIL_WIDTH * 0.5, data.trail_damage):
-			break
-
-
-func _lay_trail_point() -> void:
-	if data.leaves_trail():
-		_trail_points.append(global_position)
-		_trail_times.append(_age)
-
-
-func _move(motion: Vector2) -> void:
-	global_position += motion
-	if motion.length_squared() > MIN_MOVE_SQUARED:
-		rotation = motion.angle()
-
-
-func _clamp_to_bounds(point: Vector2) -> Vector2:
-	if not move_bounds.has_area():
-		return point
-	return point.clamp(move_bounds.position, move_bounds.end)
-
-
-func _set_charging(value: bool) -> void:
-	if _is_charging != value:
-		_is_charging = value
-		queue_redraw()
-
-
 func _draw() -> void:
-	if data == null:
-		return
-	var r: float = _radius
-	_draw_hazards()
-	_draw_warnings(r)
-	var alpha: float = 1.0
-	if data.lifetime > 0.0 and _life_left <= MINE_WARN_TIME:
-		alpha = 0.35 + 0.65 * absf(sin(_age * 12.0))  # About to vanish.
-	if _is_ghost:
-		alpha = 0.18
-		if _phase_timer <= PHASE_WARN_TIME:
-			alpha = 0.2 + 0.6 * absf(sin(_age * 30.0))  # About to turn solid.
-	_art.draw(self, alpha, _core_color())
-	if affix != null:
-		_draw_affix(r)
-	match data.look:
-		EnemyData.Look.BULWARK:
-			var guard: float = deg_to_rad(data.guard_degrees)
-			var shield_color: Color = Color.WHITE if _guard_flash > 0.0 else Color(0.5, 0.9, 1.0, 0.9)
-			draw_arc(Vector2.ZERO, r * 1.4, -guard, guard, 16, ShipArt.glow(shield_color, self, 0.75), 4.0 if _guard_flash > 0.0 else 3.0)
-		EnemyData.Look.MAGNET:
-			var spin: float = _age * 3.0
-			draw_arc(Vector2.ZERO, r * 1.6, spin, spin + PI * 0.6, 12, Color(data.color, 0.6), 2.0)
-			draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(data.color, 0.6), 2.0)
-	if _is_charging:  # Any shooter glows while it charges a shot.
-		draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(data.projectile_color, self), 2.0)
-	if is_marked:
-		draw_arc(Vector2.ZERO, r * 1.8, 0.0, TAU, 24, Color(1.0, 0.85, 0.2), 3.0)
-		draw_circle(Vector2.ZERO, r * 0.3, Color(1.0, 0.85, 0.2))
-	if shield > 0 and shield_cap > 0:
-		var fraction: float = clampf(float(shield) / float(shield_cap), 0.0, 1.0)
-		draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)
-
-
-## Colour of the glowing cores: it shows the state (charging, hot, linked).
-## Transparent = the enemy's own colour.
-func _core_color() -> Color:
-	match data.look:
-		EnemyData.Look.TURRET:
-			return Color.WHITE if _is_charging else Color.TRANSPARENT
-		EnemyData.Look.BOMB:
-			return data.projectile_color
-		EnemyData.Look.MINE:
-			var pulse: float = 0.5 + 0.5 * sin(_age * (14.0 if _life_left <= MINE_WARN_TIME else 5.0))
-			return data.color.lerp(Color.WHITE, pulse)
-		EnemyData.Look.MEDIC:
-			return Color.WHITE
-		EnemyData.Look.LINKER:
-			return Color.WHITE if _partner != null else data.color.darkened(0.5)
-		EnemyData.Look.POD:
-			return data.projectile_color if _spawn_timer <= SPAWN_WARN_TIME else data.color.darkened(0.4)
-	return Color.TRANSPARENT
-
-
-## Variant marks (the sprite's outline is already in the variant's colour): sparks
-## (Overcharged) or a hot core that pulses faster as it speeds up (Kamikaze).
-func _draw_affix(r: float) -> void:
-	if affix.nature_immune:
-		draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, Color(affix.aura_color, 0.8), 2.5)
-		draw_arc(Vector2.ZERO, r * 1.2, _age * 1.5, _age * 1.5 + PI, 12, affix.aura_color, 2.0)
-	elif affix.kamikaze:
-		var pulse: float = 0.5 + 0.5 * sin(_age * (8.0 + 16.0 * minf(_kamikaze_time / affix.kamikaze_ramp_time, 1.0)))
-		draw_circle(Vector2.ZERO, r * 0.4, affix.aura_color.lerp(Color.WHITE, pulse))
-	elif affix.speed_multiplier > 1.0:
-		var spark: float = fmod(_age * 7.0, TAU)
-		draw_arc(Vector2.ZERO, r * 1.3, spark, spark + 0.9, 6, affix.aura_color, 2.0)
-		draw_arc(Vector2.ZERO, r * 1.3, spark + PI, spark + PI + 0.9, 6, affix.aura_color, 2.0)
-
-
-## Beams, fences and trails: drawn in global coordinates, under everything.
-func _draw_hazards() -> void:
-	if _beam_left > 0.0:
-		var flicker: float = 0.8 + 0.2 * sin(_age * 40.0)
-		draw_line(Vector2(_radius, 0.0), Vector2(data.beam_length, 0.0), Color(data.projectile_color, 0.45 * flicker), data.beam_width * 1.8)
-		draw_line(Vector2(_radius, 0.0), Vector2(data.beam_length, 0.0), Color(1.0, 1.0, 1.0, 0.9 * flicker), data.beam_width * 0.4)
-	if _partner != null and get_instance_id() < _partner.get_instance_id():
-		var end: Vector2 = to_local(_partner.global_position)
-		var pulse: float = 0.6 + 0.4 * sin(_age * 10.0)
-		draw_line(Vector2.ZERO, end, Color(data.color, 0.35 * pulse), LINK_WIDTH * 2.5)
-		draw_line(Vector2.ZERO, end, Color(1.0, 1.0, 1.0, 0.8 * pulse), LINK_WIDTH * 0.5)
-	if _trail_points.size() >= 2:
-		draw_set_transform_matrix(global_transform.affine_inverse())
-		var points: PackedVector2Array = _trail_points.duplicate()
-		points.append(global_position)
-		draw_polyline(points, Color(data.color, 0.35), TRAIL_WIDTH * 2.0)
-		draw_polyline(points, Color(data.color.lightened(0.5), 0.9), TRAIL_WIDTH * 0.5)
-		draw_set_transform_matrix(Transform2D.IDENTITY)
-
-
-## Lines and circles that warn about the next move. Drawn under the body.
-func _draw_warnings(r: float) -> void:
-	if data.behavior == EnemyData.Behavior.DASH and _dash_state == DashState.WINDUP:
-		var fill: float = 1.0 - clampf(_dash_timer / maxf(data.dash_windup, 0.001), 0.0, 1.0)
-		var warn: Color = data.color
-		warn.a = 0.15 + 0.45 * fill
-		# Rotation is locked on the charge direction: forward is +x.
-		draw_line(Vector2(r, 0.0), Vector2(data.dash_distance, 0.0), warn, r * 1.6)
-	if data.aim_line and _is_charging:
-		var line: Color = data.projectile_color
-		line.a = 0.7
-		var length: float = data.beam_length if data.has_beam() else data.fire_range
-		draw_line(Vector2(r, 0.0), Vector2(length, 0.0), line, 1.5)
-	if _is_blink_marked:
-		var local: Vector2 = (_blink_destination - global_position).rotated(-rotation)
-		draw_arc(local, r * 1.6, 0.0, TAU, 24, data.color, 2.5)
-		draw_circle(local, r * 0.5, Color(data.color, 0.4))
-		draw_circle(Vector2.ZERO, r * 1.3, Color(data.color, 0.25))
-	if _heal_flash > 0.0:
-		var heal_color := Color(0.4, 1.0, 0.6, 0.6 * _heal_flash / HEAL_FLASH_TIME)
-		draw_arc(Vector2.ZERO, data.heal_radius, 0.0, TAU, 48, heal_color, 3.0)
+	_drawer.draw()
 
 
 func _on_contact(other: Node2D) -> void:
@@ -985,7 +392,7 @@ func _on_contact(other: Node2D) -> void:
 	if other.has_method(&"take_damage"):
 		other.call(&"take_damage", get_scaled_damage(_contact_damage))
 	if affix != null and affix.kamikaze:
-		_release_burst(affix.kamikaze_burst_count)  # Explodes on impact.
+		_weapons.release_burst(affix.kamikaze_burst_count)  # Explodes on impact.
 	_die(false)
 
 
@@ -996,18 +403,9 @@ func _die(killed_by_player: bool) -> void:
 			count += affix.death_burst_bonus
 			if affix.kamikaze:
 				count += affix.kamikaze_burst_count
-		_release_burst(count)
+		_weapons.release_burst(count)
 	_set_active(false)
 	died.emit(self, killed_by_player)
-
-
-## Bullets in a ring around it (death bursts, kamikaze explosions).
-func _release_burst(count: int) -> void:
-	if count <= 0 or _projectiles == null:
-		return
-	var start: float = randf() * TAU
-	for i: int in count:
-		_shoot(Vector2.from_angle(start + TAU * float(i) / float(count)), data.death_burst_speed)
 
 
 func _set_active(value: bool) -> void:
@@ -1023,7 +421,7 @@ func _set_active(value: bool) -> void:
 	_hit_flash = 0.0
 	modulate = Color.WHITE
 	if _partner != null:
-		_unlink()
+		_abilities.unlink()
 	_linkers.erase(self)
 	if _well_id >= 0:
 		GravityField.remove_well(_well_id)
@@ -1039,25 +437,18 @@ func _whole_damage(raw_amount: float) -> int:
 	return whole
 
 
-## Jammers lock a random card; siphons drain energy. Both only work near the ship.
+# Shortcuts kept for tests that poke the helpers' logic directly.
+func _aim_direction(delay: float) -> Vector2:
+	return _weapons.aim_direction(delay)
+
+
+static func _intercept_time(offset: Vector2, velocity: Vector2, speed: float) -> float:
+	return EnemyWeapons.intercept_time(offset, velocity, speed)
+
+
+func _blink(delta: float) -> void:
+	_movement.blink(delta)
+
+
 func _tick_card_attacks(delta: float) -> void:
-	if not is_instance_valid(_target):
-		return
-	var hand: CardHand = get_tree().get_first_node_in_group(&"card_hand") as CardHand
-	if hand == null:
-		return
-	var distance: float = global_position.distance_to(_target.global_position)
-	if data.drains_energy() and distance <= data.drain_range:
-		hand.add_energy(-data.drain_rate * delta)
-	if data.jams_cards():
-		_jam_timer -= delta
-		if _jam_timer <= 0.0 and distance <= data.jam_range:
-			_jam_timer = data.jam_interval
-			var free: Array[int] = []
-			for slot: int in hand.hand_size:
-				if slot < hand.hand.size() and hand.hand[slot] != null and not hand.is_slot_jammed(slot):
-					free.append(slot)
-			if not free.is_empty():
-				hand.jam_slot(free[randi() % free.size()], data.jam_seconds)
-		elif _jam_timer <= 0.0:
-			_jam_timer = 0.2
+	_abilities.tick_card_attacks(delta)
