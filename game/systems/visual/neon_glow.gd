@@ -14,6 +14,11 @@ extends WorldEnvironment
 
 func _ready() -> void:
 	var palette: NeonPalette = NeonPalette.current()
+	if OS.has_feature("web"):
+		# Web (WebGL 2, Compatibility): no HDR 2D, and glow passes are the
+		# heaviest cost on phones. Keep only the background colour.
+		RenderingServer.set_default_clear_color(palette.background)
+		return
 	get_viewport().use_hdr_2d = true
 	var env := Environment.new()
 	env.background_mode = Environment.BG_CANVAS

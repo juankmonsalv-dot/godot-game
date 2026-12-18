@@ -33,3 +33,8 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 - **Texto pequeño en celular**: la interfaz está pensada para 1600×900; en un teléfono horizontal se lee pero es chica.
 - **Rendimiento**: en celulares de gama baja puede bajar de 60 FPS en pisos con muchas balas. Si pasa, la primera palanca es reducir partículas/glow cuando `OS.has_feature("web")`.
 - Godot imprime un error inofensivo (`!is_inside_tree()` en `can_process`) al tocar *Jugar* en pantallas táctiles; no afecta la partida.
+
+## Rendimiento en celular (PR de seguimiento)
+- `display/window/dpi/allow_hidpi.web=false`: en web se dibuja a la resolución CSS, no a la física (un celular con densidad 3 pinta 9 veces menos píxeles). El texto se ve algo más borroso.
+- `NeonGlow` no activa el glow en web (`OS.has_feature("web")`).
+- Medido en Chromium por software (celular horizontal, densidad 3): de 2,6 a 25,8 FPS.
