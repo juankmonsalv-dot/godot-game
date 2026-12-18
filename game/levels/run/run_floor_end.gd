@@ -101,7 +101,7 @@ func _offer_items() -> bool:
 		for item: ItemData in bonus:
 			owned.append(item.id)
 		choices.append_array(bonus)
-	var count: int = items_per_offer + (1 if _beat_boss else 0) - choices.size()
+	var count: int = items_per_offer + _inventory.offer_bonus_items + (1 if _beat_boss else 0) - choices.size()
 	if _event_reward != null:
 		count += _event_reward.bonus_items
 	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned, ItemData.Rarity.FILLER,

@@ -186,6 +186,7 @@ Cambian la ruta (balizas, portales, mapa de la etapa), la tienda y el botín de 
 | Sonda (`probe`) | Relleno | Al empezar cada etapa, uno de los primeros portales ya muestra a dónde lleva. |
 | Diezmo (`tithe`) | Relleno | +20 % de dinero (premios de piso y chatarra); todos los precios de la tienda +10 %. |
 | Ganzúa (`lockpick`) | Relleno | Los Tesoros dejan elegir entre 2 objetos. |
+| ADN titánico (`titan_dna`) | Legendario | Al acabar cada oleada (normal, élite o jefe) se elige entre 1 objeto más: 3 cartas en vez de 2 (`RouteEffect.offer_bonus_items`). |
 | Brújula de mercader (`merchant_compass`) | Mejora | Entre los portales siempre hay uno a Mercader o Taller, y se ve cuál es. Si no lo hay, un lugar se convierte (primero una oleada normal, una élite como último recurso; Taller si vienes de un Mercader). |
 | Ruta élite (`elite_route`) | Mejora | +1 Oleada élite en cada mapa de etapa (en la actual, más allá de los portales que ya ves) y los élites dan 1 objeto más para elegir. |
 | Socio del mercader (`merchant_partner`) | Mejora | Una vez por etapa, un objeto de la tienda cuesta 0 $ (sale "GRATIS · Socio"). Si no lo compras, espera a la siguiente tienda de la etapa. |

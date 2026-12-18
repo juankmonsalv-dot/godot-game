@@ -475,6 +475,19 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.solid(coin)
 			s.bright([0.08, -0.48, 0.35, -0.95, 0.55, -0.72])
 			s.detail_ring(0.0, -0.4, 0.3, 14)
+		&"titan_dna":
+			# Double helix: two strands twisting around bright rungs.
+			var strand_a: Array = []
+			var strand_b: Array = []
+			for i: int in 13:
+				var y: float = lerpf(-0.9, 0.9, i / 12.0)
+				var x: float = sin(i / 12.0 * TAU * 1.25) * 0.45
+				strand_a.append_array([x, y])
+				strand_b.append_array([-x, y])
+				if i % 2 == 1:
+					s.bright([x * 0.85, y, -x * 0.85, y])
+			s.line(strand_a).line(strand_b)
+			s.dot(0.0, -0.9, 0.09).dot(0.0, 0.9, 0.09)
 		&"lockpick":
 			# Padlock with a pick in its keyhole.
 			s.arc(-0.15, -0.25, 0.38, 180.0, 360.0)

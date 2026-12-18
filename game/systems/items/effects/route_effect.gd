@@ -30,6 +30,9 @@ extends ItemEffect
 @export_range(0, 3) var treasure_bonus_items: int = 0
 ## Elite places give this many more items to choose from.
 @export_range(0, 3) var elite_bonus_items: int = 0
+## Every item choice after a wave (normal, elite, boss) shows this many more
+## cards (ADN titánico).
+@export_range(0, 3) var offer_bonus_items: int = 0
 
 
 func attach(inventory: ItemInventory) -> void:
@@ -39,6 +42,7 @@ func attach(inventory: ItemInventory) -> void:
 	inventory.free_shop_items_per_stage += free_shop_items_per_stage
 	inventory.treasure_bonus_items += treasure_bonus_items
 	inventory.elite_bonus_items += elite_bonus_items
+	inventory.offer_bonus_items += offer_bonus_items
 	if not inventory.is_inside_tree():
 		return
 	for node: Node in inventory.get_tree().get_nodes_in_group(RunMap.GROUP):

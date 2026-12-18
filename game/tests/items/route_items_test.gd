@@ -333,6 +333,17 @@ func _test_in_run() -> void:
 	_check(offer.get_choices().size() == 2, "Ganzúa: the treasure offers 2 items (%d)" % offer.get_choices().size())
 	offer.clear()
 
+	# ADN titánico: 3 items after a wave instead of 2.
+	run.call(&"_offer_items")
+	await process_frame
+	_check(offer.get_choices().size() == 2, "without ADN titánico a wave offers 2 items (%d)" % offer.get_choices().size())
+	offer.clear()
+	inventory.add_item(_item("titan_dna"))
+	run.call(&"_offer_items")
+	await process_frame
+	_check(offer.get_choices().size() == 3, "ADN titánico: a wave offers 3 items (%d)" % offer.get_choices().size())
+	offer.clear()
+
 	# Ruta élite: elites give one more item to choose from.
 	inventory.add_item(_item("elite_route"))
 	_check(map.extra_elites == 1 and inventory.elite_bonus_items == 1, "Ruta élite reaches the map and the loot")
