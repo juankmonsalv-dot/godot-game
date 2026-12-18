@@ -24,6 +24,9 @@ Cada turno relee todo lo que ya está en el contexto, así que lo que entra pron
 - Capturas solo las finales, a escala 1 y recortadas; no abras GIFs para verificar.
 - Hilo corto: si el issue pasa de ~60-80 turnos, pártelo y deja una nota de relevo en el issue.
 - Para integrar ramas usa `git merge` + pruebas y `git diff --stat`; lee diffs solo si hay conflicto o fallo.
+- No abras `game/data/audio/sound_bank.tres` ni `game/tests/pixel_hd/pixel_hd.gd` (enormes): para añadir un sonido, agrega la entrada al final sin leer el resto.
+- Los archivos de diseños (`*_designs.gd`: naves, iconos, pixel art) se consultan con `grep -n` por id y se lee solo ese bloque.
+- `game/levels/run/run.gd` está partido por fases del piso: `run_state.gd` (exports y estado), `run_floor_start.gd` (inicio del piso, tipos de nodo), `run_floor_end.gd` (fin de oleada, botín, objetos) y `run.gd` (preparación y fin de partida). Abre solo la fase que toques.
 
 ## Estructura de `game/`
 - Se agrupa **por pieza**: escena (`.tscn`), script (`.gd`) y recursos de una pieza viven juntos.

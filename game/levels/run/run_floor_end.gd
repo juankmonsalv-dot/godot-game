@@ -1,0 +1,161 @@
+extends "res://levels/run/run_floor_start.gd"
+## Run, part 3 of 4: during and after the wave. Rewards (card, money, minerals),
+## the item offer (boss, elite and event bonuses, Duplicador) and the pick that
+## starts the next floor.
+
+
+func _on_wave_started(_wave: WaveData) -> void:
+	_hud.hide_banner()
+	var theme: EnemyTheme = _spawner.current_theme
+	if theme != null:
+		var text: String = "Flota: %s" % theme.display_name
+		_hud.show_banner(text)
+		await get_tree().create_timer(2.5).timeout
+		if _hud.get_banner_text() == text:
+			_hud.hide_banner()
+
+
+func _on_wave_cleared(_wave: WaveData) -> void:
+	if _is_game_over:
+		return
+	if _route != null:
+		_route.stop_beacons()
+	if _node != null and _node.type == MapNode.Type.SHOP:
+		_events.end_floor()
+		_floor_event = null
+		_hud.hide_banner()
+		_finish_peaceful_floor()
+		return
+	_event_reward = _decisions.end_floor(_events.end_floor())
+	if _map != null and _node != null:
+		_map.floor_finished.emit(_node, true)
+	if _node != null and _node.type == MapNode.Type.ELITE and elite_reward != null:
+		var reward: EventReward = elite_reward.duplicate() as EventReward
+		reward.bonus_items += _inventory.elite_bonus_items
+		reward.merge(_event_reward)
+		_event_reward = reward
+	_card_hand.end_floor()
+	var floor_number: int = GameState.floor_number
+	_beat_boss = _get_floor_wave().has_boss() and (_node == null or _node.type == MapNode.Type.BOSS)
+	var multiplier: float = float(boss_loot_multiplier if _beat_boss else 1)
+	var extra_money: int = 0
+	var extra_minerals: int = 0
+	var event_money_factor: float = 1.0
+	if _event_reward != null:
+		multiplier *= _event_reward.loot_multiplier
+		extra_money = _event_reward.money
+		extra_minerals = _event_reward.minerals
+		_grant_bonus_cards(_event_reward.bonus_cards)
+	if _floor_event != null:
+		if _event_succeeded:
+			event_money_factor = _inventory.event_money_multiplier
+		else:
+			extra_money += _inventory.failed_event_money
+	_floor_event = null
+	get_tree().paused = true
+	var money: int = roundi((float(10 + 5 * floor_number) * multiplier * _inventory.money_multiplier
+			+ float(extra_money)) * event_money_factor)
+	var minerals: int = roundi(float(2 + floor_number) * multiplier * _inventory.minerals_multiplier) + extra_minerals
+	_reward_screen.show_reward(reward_pool, money, minerals, _rng, CardPool.progress_for_floor(floor_number),
+			_card_pity)
+
+
+## Event reward: random cards from the reward pool, straight into the deck.
+func _grant_bonus_cards(count: int) -> void:
+	if reward_pool == null or count <= 0:
+		return
+	for card: CardData in reward_pool.pick_random(count, _rng, CardPool.progress_for_floor(GameState.floor_number)):
+		_card_hand.add_card_to_collection(card)
+
+
+func _on_reward_claimed(card: CardData, money: int, minerals: int) -> void:
+	get_tree().paused = false
+	_card_hand.add_card_to_collection(card)
+	GameState.add_loot(money, minerals)
+	GameState.advance_floor()
+	if not _offer_items():
+		_start_floor()
+
+
+## Lays out the item choice. Returns false when there is nothing left to offer.
+func _offer_items() -> bool:
+	if item_pool == null or items_per_offer <= 0:
+		return false
+	var owned: Array[StringName] = _inventory.get_owned_ids()
+	var choices: Array[ItemData] = []
+	# The floor already advanced: use the stage of the floor that comes next.
+	var stage: int = _get_floor_wave().stage
+	if _beat_boss and _inventory.boss_bonus_items > 0:
+		_grant_bonus_items(_inventory.boss_bonus_items, owned)
+		owned = _inventory.get_owned_ids()
+	if _beat_boss:
+		# Boss reward: one key/legendary item (if any is left) plus the usual choice.
+		choices = item_pool.pick_boss(1, _rng, owned)
+		for item: ItemData in choices:
+			owned.append(item.id)
+	if _event_reward != null and _event_reward.bonus_items > 0:
+		# Event reward: extra items of at least the reward's rarity when possible.
+		var bonus: Array[ItemData] = item_pool.pick_random(
+				_event_reward.bonus_items, _rng, owned, _event_reward.bonus_item_min_rarity, stage,
+				_legendaries_left(choices))
+		for item: ItemData in bonus:
+			owned.append(item.id)
+		choices.append_array(bonus)
+	var count: int = items_per_offer + (1 if _beat_boss else 0) - choices.size()
+	if _event_reward != null:
+		count += _event_reward.bonus_items
+	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned, ItemData.Rarity.FILLER,
+			stage, _legendaries_left(choices)))
+	_event_reward = null
+	if choices.is_empty():
+		return false
+	_hud.show_banner("Jefe: recoge un objeto" if _beat_boss else "Recoge un objeto")
+	_item_offer.offer(choices, _player.global_position)
+	return true
+
+
+## At most one legendary per item offer: 1 if `choices` has none yet, else 0.
+func _legendaries_left(choices: Array[ItemData]) -> int:
+	for item: ItemData in choices:
+		if item.rarity == ItemData.Rarity.LEGENDARY:
+			return 0
+	return 1
+
+
+## Boss loot items: free key/legendary items, added straight to the inventory.
+func _grant_bonus_items(count: int, owned: Array[StringName]) -> void:
+	for item: ItemData in item_pool.pick_boss(count, _rng, owned, count):
+		_inventory.add_item(item)
+		_hud.show_item_toast(item)
+
+
+func _on_event_finished(_event_data: EventData, success: bool) -> void:
+	_event_succeeded = success
+
+
+func _on_enemy_died(_enemy_data: EnemyData, death_position: Vector2, killed_by_player: bool) -> void:
+	if killed_by_player:
+		_scrap.drop_from_kill(death_position)
+
+
+func _on_item_chosen(item: ItemData) -> void:
+	if _choosing_duplicate:
+		_choosing_duplicate = false
+		_inventory.duplicate_item(item)
+		_hud.show_item_toast(item, true)
+		_start_floor()
+		return
+	_inventory.add_item(item)
+	_hud.show_item_toast(item)
+	if not _pending_duplicate.is_empty():
+		# Duplicador: the next pick chooses which owned item counts twice.
+		_choosing_duplicate = true
+		_hud.show_banner("Duplicador: elige objeto")
+		_item_offer.offer(_pending_duplicate, _player.global_position)
+		_pending_duplicate = []
+		return
+	_start_floor()
+
+
+func _on_duplicate_requested(choices: Array[ItemData]) -> void:
+	_pending_duplicate = choices
