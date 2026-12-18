@@ -60,6 +60,8 @@ var is_dead: bool = false
 var projectile_modifiers: Array[ProjectileModifier] = []
 ## False while something else is the weapon (the laser): clicking fires no bullets.
 var bullet_weapon_enabled: bool = true
+## Touch aim (TouchControls): when not zero the ship faces this way instead of the mouse.
+var aim_direction: Vector2 = Vector2.ZERO
 ## Called in order before a hit lands: func(amount: int) -> int returns the
 ## damage left. Items use it to block or soften hits (shield, last spark).
 var damage_filters: Array[Callable] = []
@@ -92,7 +94,10 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	_move(delta)
-	look_at(get_global_mouse_position())
+	if aim_direction != Vector2.ZERO:
+		look_at(global_position + aim_direction)
+	else:
+		look_at(get_global_mouse_position())
 	_update_shooting(delta)
 	if _intangible_left > 0.0:
 		_intangible_left -= delta
