@@ -15,6 +15,14 @@ const SPAWN_MARGIN: float = 48.0
 ## Loot multiplier after beating a boss.
 @export var boss_loot_multiplier: int = 2
 
+@export_group("Stages and boss keys")
+## Boss keys: the first kill of a stage's boss ends the run and opens the next stage.
+@export var stage_keys: StageKeyCatalog = preload("res://data/meta/stage_keys.tres")
+## Starting on a later stage (Game.start_stage) gives, per stage skipped:
+@export_range(0, 6) var start_items_per_stage: int = 3
+@export_range(0, 6) var start_cards_per_stage: int = 2
+@export_range(0, 1000) var start_money_per_stage: int = 120
+
 @export_group("Route map")
 ## The event played on shop nodes (the merchant). Event nodes never pick it.
 @export var shop_event: EventData
@@ -51,6 +59,10 @@ var _base_event_chance: float = 0.0
 ## Map node being played (null = no map).
 var _node: MapNode
 var _last_node_event_id: StringName = &""
+## Stage this run started on (1, or an open later stage).
+var _start_stage: int = 1
+## Shown when a boss drops its key (created then).
+var _key_screen: KeyFoundScreen
 ## Created the first time a workshop node is played.
 var _workshop_screen: WorkshopScreen
 

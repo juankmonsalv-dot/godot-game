@@ -1,5 +1,6 @@
 extends "res://levels/run/run_floor_start.gd"
 ## Run, part 3 of 4: during and after the wave. Rewards (card, money, minerals),
+## a first boss kill that drops a stage key (ends the run),
 ## the item offer (boss, elite and event bonuses, Duplicador) and the pick that
 ## starts the next floor.
 
@@ -37,6 +38,8 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 	_card_hand.end_floor()
 	var floor_number: int = GameState.floor_number
 	_beat_boss = _get_floor_wave().has_boss() and (_node == null or _node.type == MapNode.Type.BOSS)
+	if _beat_boss and _try_finish_with_key(_get_floor_wave().stage):
+		return  # first kill of this boss: the key ends the run
 	var multiplier: float = float(boss_loot_multiplier if _beat_boss else 1)
 	var extra_money: int = 0
 	var extra_minerals: int = 0
@@ -158,3 +161,40 @@ func _on_item_chosen(item: ItemData) -> void:
 
 func _on_duplicate_requested(choices: Array[ItemData]) -> void:
 	_pending_duplicate = choices
+
+
+## First kill of a stage's boss: its key ends the run (saved, stage opened) and
+## the pilot goes back to the menu. Returns false when the boss drops no key
+## or the profile already has it: the run goes on.
+func _try_finish_with_key(stage: int) -> bool:
+	if stage_keys == null or _is_game_over:
+		return false
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	var key: StageKeyData = stage_keys.key_to_award(profile, stage)
+	if key == null or profile == null:
+		return false
+	stage_keys.award(profile, key)
+	_stop_run()
+	_hud.hide_banner()
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker != null:
+		tracker.finish_run()
+	var boss: BossData = _get_floor_wave().boss
+	_key_screen = KeyFoundScreen.new()
+	add_child(_key_screen)
+	_key_screen.closed.connect(Game.change_screen.bind("main_menu"))
+	_key_screen.show_key(key, boss.display_name if boss != null else "Jefe")
+	return true
+
+
+func _stop_run() -> void:
+	_is_game_over = true
+	_pause_menu.close()
+	_pause_menu.enabled = false
+	if _map != null:
+		_map.cancel()
+	_events.stop()
+	_spawner.stop_wave()
+	_item_offer.clear()
+	_scrap.clear()
+	_card_hand.end_floor()

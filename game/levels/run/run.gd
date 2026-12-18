@@ -30,7 +30,8 @@ extends "res://levels/run/run_floor_end.gd"
 
 func _ready() -> void:
 	_rng.randomize()
-	GameState.reset()
+	_start_stage = _pick_start_stage()
+	GameState.reset(StageKeyCatalog.first_floor_of_stage(floors, _start_stage) if _start_stage > 1 else 1)
 	PixelShipArt.warm_up(get_tree())  # bake the pixel art ships a few frames ahead of the waves
 	_apply_arena_bounds(_arena.get_bounds())
 	_arena.bounds_changed.connect(_apply_arena_bounds)
@@ -57,7 +58,34 @@ func _ready() -> void:
 		_base_event_chance = 0.0
 		_decisions.chance = 0.0
 	_apply_ship(Game.selected_ship)
+	_grant_start_bonus()
 	_start_floor()
+
+
+## Game.start_stage if the profile has opened it, else 1.
+func _pick_start_stage() -> int:
+	var stage: int = Game.start_stage
+	if stage <= 1 or stage_keys == null:
+		return 1
+	if not stage_keys.is_stage_open(get_node_or_null(^"/root/Profile"), stage):
+		return 1
+	return stage
+
+
+## Starting on a later stage: items, cards and money for the stages skipped.
+func _grant_start_bonus() -> void:
+	var skipped: int = _start_stage - 1
+	if skipped <= 0:
+		return
+	GameState.add_loot(start_money_per_stage * skipped, 0)
+	if reward_pool != null:
+		var progress: float = CardPool.progress_for_floor(GameState.floor_number)
+		for card: CardData in reward_pool.pick_random(start_cards_per_stage * skipped, _rng, progress):
+			_card_hand.add_card_to_collection(card)
+	if item_pool != null:
+		for item: ItemData in item_pool.pick_random(start_items_per_stage * skipped, _rng,
+				_inventory.get_owned_ids(), ItemData.Rarity.FILLER, _start_stage):
+			_inventory.add_item(item)
 
 
 ## The ship picked on the selection screen: stats, weapon, deck and ability
@@ -97,7 +125,7 @@ func _apply_arena_bounds(bounds: Rect2) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _is_game_over:
+	if not _is_game_over or _key_screen != null:
 		return
 	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -106,14 +134,5 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_player_died() -> void:
-	_is_game_over = true
-	_pause_menu.close()
-	_pause_menu.enabled = false
-	if _map != null:
-		_map.cancel()
-	_events.stop()
-	_spawner.stop_wave()
-	_item_offer.clear()
-	_scrap.clear()
-	_card_hand.end_floor()
+	_stop_run()
 	_hud.show_game_over(GameState.floor_number)

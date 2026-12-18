@@ -2,6 +2,8 @@ extends Control
 ## Ship selection before a run: one card per ship of the catalog (stats,
 ## weapon, ability, deck). Picking one stores it in Game.selected_ship and
 ## starts the run. Esc / Volver goes back to the main menu.
+## Above the ships, the stages: locked ones show a padlock and the boss key
+## that opens them; picking an open one sets Game.start_stage.
 
 const CARD_SIZE: Vector2 = Vector2(300.0, 540.0)
 const PREVIEW_HEIGHT: float = 100.0
@@ -11,9 +13,13 @@ const BAR_MAX_HP: float = 9.0
 const BAR_MAX_SPEED: float = 380.0
 const BAR_MAX_DPS: float = 30.0
 
+const STAGE_SIZE: Vector2 = Vector2(300.0, 92.0)
+
 @export var catalog: ShipCatalog = preload("res://data/ships/ship_catalog.tres")
+@export var stage_keys: StageKeyCatalog = preload("res://data/meta/stage_keys.tres")
 
 var _buttons: Array[Button] = []
+var _stage_buttons: Array[Button] = []
 
 @onready var _cards: HBoxContainer = %Cards
 @onready var _back_button: Button = %BackButton
@@ -21,6 +27,7 @@ var _buttons: Array[Button] = []
 
 func _ready() -> void:
 	_back_button.pressed.connect(_go_back)
+	_add_stage_row()
 	for ship: ShipData in catalog.ships:
 		if ship != null:
 			_add_card(ship)
@@ -39,6 +46,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func get_ship_buttons() -> Array[Button]:
 	return _buttons
+
+
+func get_stage_buttons() -> Array[Button]:
+	return _stage_buttons
+
+
+## Picks the start stage (ignored if it is locked).
+func pick_stage(stage: int) -> void:
+	if stage_keys != null and not stage_keys.is_stage_open(get_node_or_null(^"/root/Profile"), stage):
+		return
+	Game.start_stage = stage
+	for i: int in _stage_buttons.size():
+		_stage_buttons[i].set_pressed_no_signal(i + 1 == stage)
 
 
 func pick(ship: ShipData) -> void:
@@ -95,6 +115,57 @@ func _add_card(ship: ShipData) -> void:
 		_add_label(box, "Mazo inicial: %d cartas" % ship.starter_deck.cards.size(), 13, Color(1, 1, 1, 0.6))
 	if button.disabled:
 		_add_label(box, "Bloqueada: " + ship.unlock_hint, 14, Color(1, 0.8, 0.3))
+
+
+func _add_stage_row() -> void:
+	if stage_keys == null:
+		return
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	if not stage_keys.is_stage_open(profile, Game.start_stage):
+		Game.start_stage = 1
+	var row := HBoxContainer.new()
+	row.name = "Stages"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 16)
+	_cards.get_parent().add_child(row)
+	_cards.get_parent().move_child(row, _cards.get_index())
+	var group := ButtonGroup.new()
+	for stage: int in range(1, StageKeyCatalog.STAGE_COUNT + 1):
+		var key: StageKeyData = stage_keys.for_stage(stage)
+		var open: bool = stage_keys.is_stage_open(profile, stage)
+		var button := Button.new()
+		button.name = "Stage%d" % stage
+		button.custom_minimum_size = STAGE_SIZE
+		button.toggle_mode = true
+		button.button_group = group
+		button.disabled = not open
+		button.button_pressed = stage == Game.start_stage
+		button.pressed.connect(pick_stage.bind(stage))
+		row.add_child(button)
+		_stage_buttons.append(button)
+		var line := HBoxContainer.new()
+		line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_theme_constant_override(&"separation", 10)
+		button.add_child(line)
+		var color: Color = key.color if key != null else Color(0.4, 0.9, 1.0)
+		if key != null:
+			var icon := KeyIcon.new()
+			icon.color = color
+			icon.locked = not open
+			icon.custom_minimum_size = Vector2(60.0, 60.0)
+			icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			line.add_child(icon)
+		var text := VBoxContainer.new()
+		text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		text.add_theme_constant_override(&"separation", 0)
+		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(text)
+		_add_label(text, "ETAPA %d" % stage, 20, color if open else Color(1, 1, 1, 0.45)).custom_minimum_size.x = 200.0
+		_add_label(text, "Pisos " + stage_keys.floors_text(stage), 13, Color(1, 1, 1, 0.7 if open else 0.4)).custom_minimum_size.x = 200.0
+		if key != null:
+			var note: String = key.display_name if open else "Falta: " + key.display_name
+			_add_label(text, note, 12, Color(color, 0.85) if open else Color(1, 0.8, 0.3)).custom_minimum_size.x = 200.0
 
 
 func _add_label(parent: Control, text: String, size: int, color: Color, centered: bool = false) -> Label:
