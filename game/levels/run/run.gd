@@ -31,6 +31,7 @@ extends "res://levels/run/run_floor_end.gd"
 func _ready() -> void:
 	_rng.randomize()
 	_start_stage = _pick_start_stage()
+	_lock_items()
 	GameState.reset(StageKeyCatalog.first_floor_of_stage(floors, _start_stage) if _start_stage > 1 else 1)
 	PixelShipArt.warm_up(get_tree())  # bake the pixel art ships a few frames ahead of the waves
 	_apply_arena_bounds(_arena.get_bounds())
@@ -60,6 +61,23 @@ func _ready() -> void:
 	_apply_ship(Game.selected_ship)
 	_grant_start_bonus()
 	_start_floor()
+
+
+func _exit_tree() -> void:
+	if item_pool != null:
+		item_pool.locked_ids = {}
+
+
+## Items the profile has not unlocked stay out of every offer (wave, boss,
+## shop, events...). Test mode plays with every item.
+func _lock_items() -> void:
+	if item_pool == null:
+		return
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	if Game.is_test_mode or profile == null:
+		item_pool.locked_ids = {}
+	else:
+		item_pool.locked_ids = profile.get_locked_ids("item:")
 
 
 ## Game.start_stage if the profile has opened it, else 1.
