@@ -45,7 +45,7 @@ func _refresh_test_button() -> void:
 
 
 func _on_play_pressed() -> void:
-	Game.change_screen("run")
+	Game.change_screen("ship_select")
 
 
 func _on_options_pressed() -> void:

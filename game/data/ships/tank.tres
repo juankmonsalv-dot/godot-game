@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="ShipData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/ship_data.gd" id="1_ship"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/ships/tank_deck.tres" id="4_deck"]
+
+[ext_resource type="Script" path="res://systems/ships/abilities/shockwave_ability.gd" id="5_ab"]
+
+[sub_resource type="Resource" id="double_barrel"]
+script = ExtResource("2_mod")
+extra_barrels = 1
+
+[sub_resource type="Resource" id="ability"]
+script = ExtResource("5_ab")
+id = &"shockwave"
+display_name = "Onda de choque"
+description = "Una onda alrededor de la nave daña a los enemigos cercanos y borra sus balas."
+cooldown = 8.0
+color = Color(1.0, 0.7, 0.3, 1)
+radius = 230.0
+damage = 12
+clears_bullets = true
+
+[resource]
+script = ExtResource("1_ship")
+id = &"tank"
+display_name = "Tanque"
+description = "Fortaleza volante: lenta, pero cada disparo de su cañón doble pesa."
+advantage = "Mucho casco y balas grandes de mucho daño"
+disadvantage = "Lenta y dispara despacio"
+weapon_name = "Cañón doble pesado"
+design = &"gunship"
+color = Color(1.0, 0.7, 0.3, 1)
+max_hp = 8
+move_speed = 200.0
+acceleration = 1200.0
+damage = 4.5
+attack_speed = 1.5
+projectile_speed = 650.0
+projectile_lifetime = 1.5
+projectile_size = 1.4
+projectile_modifiers = Array[ExtResource("2_mod")]([SubResource("double_barrel")])
+starting_items = Array[ExtResource("3_item")]([])
+starter_deck = ExtResource("4_deck")
+energy_regen_multiplier = 1.0
+ability = SubResource("ability")
+unlocked_by_default = true
+unlock_hint = "Disponible desde el inicio"

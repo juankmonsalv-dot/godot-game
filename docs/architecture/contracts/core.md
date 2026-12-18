@@ -3,14 +3,14 @@
 Índice y reglas: [README.md](README.md).
 
 ## Autoload `Game` (`game/autoload/game.gd`)
-- `func change_screen(screen_name: String) -> void`: cambia a una pantalla de `Game.SCREENS` (`"main_menu"`, `"run"`). Quita la pausa y sale del modo Test.
+- `func change_screen(screen_name: String) -> void`: cambia a una pantalla de `Game.SCREENS` (`"main_menu"`, `"ship_select"`, `"run"`). Quita la pausa y sale del modo Test.
 - `signal screen_changed(screen_name: String)`: se emite después de cambiar. `current_screen` dice dónde estamos (`"test"` en modo Test).
 - `func start_test() -> bool`: abre la escena de `test_config` con el panel de depuración encima (`is_test_mode = true`). Devuelve `false` si no hay escena configurada o no existe.
 - `test_config: TestLaunchConfig`, cargado de `game/tests/test_launch/test_launch.tres` (`scene_path`, `button_text`, `note`). Para probar otra cosa se edita ese recurso.
 - `func quit() -> void`.
 
 ## Menú principal (`game/ui/menus/main_menu/main_menu.tscn`, escena principal)
-Jugar → `Game.change_screen("run")`; Opciones → `OptionsMenu`; Salir → `Game.quit()`; Test → `Game.start_test()` (si está vacío, aviso en pantalla).
+Jugar → `Game.change_screen("ship_select")` (elige nave, guarda `Game.selected_ship: ShipData` y abre `"run"`; `null` = la nave de `player.tscn` tal cual); Opciones → `OptionsMenu`; Salir → `Game.quit()`; Test → `Game.start_test()` (si está vacío, aviso en pantalla).
 Estilo compartido: `game/ui/menus/neon_theme.tres` (variaciones `TestButton`, `DebugButton`, `DebugPanel`).
 
 ## Autoload `Settings` (`game/autoload/settings.gd`)
@@ -30,6 +30,7 @@ Estado de la run en curso. Decisión: el dinero y los minerales viven aquí porq
 | `move_up` / `move_down` / `move_left` / `move_right` | W S A D y flechas (tecla física, sirve en cualquier distribución de teclado) |
 | `shoot` | clic izquierdo (mantener = ráfaga) |
 | `card_1` / `card_2` / `card_3` | Q / E / R |
+| `ship_ability` | Espacio / clic derecho (habilidad propia de la nave) |
 
 Ningún script crea acciones en tiempo de ejecución: si falta una, se añade aquí y en `project.godot`.
 

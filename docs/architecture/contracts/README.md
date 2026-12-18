@@ -9,6 +9,7 @@ Acuerdos entre piezas: señales, autoloads, grupos y métodos públicos que otra
 | [core.md](core.md) | Autoloads `Game`, `Settings`, `GameState`; menú principal; acciones de control; capas físicas |
 | [player.md](player.md) | Nave `Player`, balas del jugador, cualquier cosa que reciba daño |
 | [waves.md](waves.md) | Oleadas (`game/systems/waves/`) y jefes (`game/entities/bosses/`) |
+| [ships.md](ships.md) | Naves jugables (`game/systems/ships/`): datos, habilidad, selección |
 | [cards.md](cards.md) | Cartas y pantalla de recompensa |
 | [items.md](items.md) | Objetos, chatarra y efectos de piso |
 | [run.md](run.md) | Partida (`game/levels/run/run.tscn`) |

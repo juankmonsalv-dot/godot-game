@@ -56,7 +56,19 @@ func _ready() -> void:
 		# add a chance of a random event on wave nodes).
 		_base_event_chance = 0.0
 		_decisions.chance = 0.0
+	_apply_ship(Game.selected_ship)
 	_start_floor()
+
+
+## The ship picked on the selection screen: stats, weapon, deck and ability
+## (ShipLoadout). Without one the Player scene plays as it is.
+func _apply_ship(ship: ShipData) -> void:
+	var controller: ShipAbilityController = ShipLoadout.apply(ship, _player, _card_hand,
+			_inventory, _spawner)
+	if controller != null:
+		var indicator := AbilityIndicator.new()
+		_hud.add_child(indicator)
+		indicator.bind(controller)
 
 
 func _bind_events() -> void:

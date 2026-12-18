@@ -157,6 +157,14 @@ func is_intangible() -> bool:
 	return _intangible_left > 0.0
 
 
+## Call after changing the base stats from outside (ShipLoadout): full hull
+## and the bullet speed that Balas cinéticas compare to.
+func refresh_base_stats() -> void:
+	_base_projectile_speed = projectile_speed
+	hp = max_hp
+	hp_changed.emit(hp, max_hp)
+
+
 func heal(amount: int) -> void:
 	if is_dead or amount <= 0:
 		return

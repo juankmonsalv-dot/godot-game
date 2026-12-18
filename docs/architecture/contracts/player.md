@@ -5,6 +5,7 @@
 ## Nave `Player` (`game/entities/player/player.tscn`, grupo `player`)
 - Stats modificables en tiempo real: `max_hp`, `hp`, `move_speed`, `acceleration`, `damage`, `attack_speed` (disparos por segundo), `projectile_speed`, `projectile_lifetime`, `invulnerability_time`.
 - `func take_damage(amount: int) -> void`, `func heal(amount: int) -> void`.
+- `refresh_base_stats()`: tras cambiar los stats base desde fuera (`ShipLoadout`): casco lleno y velocidad base de bala para Balas cinéticas.
 - Señales: `hp_changed(hp: int, max_hp: int)`, `died()`, `shot_fired()`.
 - `projectile_parent`: nodo donde se crean las balas (si está vacío, la escena actual).
 - Balas: `projectile_modifiers: Array[ProjectileModifier]`, `add_projectile_modifier()`, `remove_projectile_modifier()`, `get_projectile_stats() -> ProjectileStats`.

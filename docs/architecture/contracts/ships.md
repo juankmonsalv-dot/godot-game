@@ -1,0 +1,19 @@
+# Contratos: Naves jugables
+
+Índice y reglas: [README.md](README.md). Diseño: [docs/design/ships.md](../../design/ships.md).
+
+## Datos (`game/systems/ships/`, `game/data/ships/`)
+- `ShipData` (recurso): `id`, textos (`display_name`, `description`, `advantage`, `disadvantage`, `weapon_name`), aspecto (`design` de `ShipDesigns.PLAYER_IDS`, `color`), stats base del `Player` (`max_hp`, `move_speed`, `acceleration`, `damage`, `attack_speed`, `projectile_speed`, `projectile_lifetime`, `projectile_size`; daño en la escala ×3 de `Balance`), `projectile_modifiers` del casco, `starting_items: Array[ItemData]`, `starter_deck: CardPool`, `energy_regen_multiplier`, `ability: ShipAbility`, `unlocked_by_default`, `unlock_hint`.
+- `ShipCatalog` (`data/ships/ship_catalog.tres`, `Game.SHIP_CATALOG_PATH`): `ships`, `get_ship(id)`, `get_unlocked()`. Nave nueva = `.tres` nuevo + una línea en el catálogo.
+
+## Aplicar una nave
+- `ShipLoadout.apply(ship, player, card_hand = null, inventory = null, spawner = null) -> ShipAbilityController`. Llamar antes de que la `CardHand` reparta (en `run.gd`, antes del primer piso). Los objetos iniciales entran por `ItemInventory.add_item` (cuentan como poseídos).
+
+## Habilidad propia
+- `ShipAbility` (recurso): `id`, `display_name`, `description`, `cooldown`, `color`, `activate(controller) -> bool`, `get_sound_id()` = `ship_ability_<id>` (obligatorio en el banco de sonidos).
+- Tipos: `DashAbility`, `ShockwaveAbility`, `CardEffectsAbility` (lista de `CardEffect`, usa los `StatBuffs` de la `CardHand`).
+- `ShipAbilityController` (hijo de `Player`, grupo `ship_ability_controller`): acción `ship_ability`; `try_activate() -> bool`, `is_ready()`, `get_cooldown_left()`, `get_cooldown_ratio()`, `get_buffs()`. Señales `ability_used(ability)`, `ability_ready(ability)`. No gasta energía de cartas.
+- HUD: `AbilityIndicator` (`game/ui/hud/`), `bind(controller)`.
+
+## Selección
+- `game/ui/menus/ship_select/ship_select.tscn` (pantalla `"ship_select"`): una tarjeta por nave del catálogo; elegir guarda `Game.selected_ship` y abre `"run"`; Esc/Volver vuelve al menú.

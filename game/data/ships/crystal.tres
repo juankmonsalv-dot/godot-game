@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="ShipData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/ship_data.gd" id="1_ship"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/ships/crystal_deck.tres" id="4_deck"]
+
+[ext_resource type="Script" path="res://systems/ships/abilities/card_effects_ability.gd" id="5_ab"]
+[ext_resource type="Script" path="res://systems/cards/effects/intangible_effect.gd" id="7_phase"]
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="8_effect"]
+
+[sub_resource type="Resource" id="phase"]
+script = ExtResource("7_phase")
+seconds = 1.5
+
+[sub_resource type="Resource" id="ability"]
+script = ExtResource("5_ab")
+id = &"phase"
+display_name = "Refracción"
+description = "Durante 1,5 s eres intangible: las balas y los enemigos te atraviesan."
+cooldown = 8.0
+color = Color(0.7, 0.6, 1.0, 1)
+effects = Array[ExtResource("8_effect")]([SubResource("phase")])
+
+[resource]
+script = ExtResource("1_ship")
+id = &"crystal"
+display_name = "Cristal"
+description = "Un cañón de vidrio: borra enemigos de un tiro, pero se rompe con casi nada."
+advantage = "Daño enorme por disparo"
+disadvantage = "Casi sin casco (2)"
+weapon_name = "Cañón de cristal"
+design = &"phantom"
+color = Color(0.7, 0.6, 1.0, 1)
+max_hp = 2
+move_speed = 260.0
+acceleration = 1700.0
+damage = 7.5
+attack_speed = 3.5
+projectile_speed = 820.0
+projectile_lifetime = 1.4
+projectile_size = 1.1
+projectile_modifiers = Array[ExtResource("2_mod")]([])
+starting_items = Array[ExtResource("3_item")]([])
+starter_deck = ExtResource("4_deck")
+energy_regen_multiplier = 1.0
+ability = SubResource("ability")
+unlocked_by_default = true
+unlock_hint = "Disponible desde el inicio"
