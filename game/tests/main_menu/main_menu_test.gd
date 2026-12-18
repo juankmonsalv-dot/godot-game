@@ -95,6 +95,9 @@ func _process(_delta: float) -> bool:
 			_press(scene, "PlayButton")
 			_wait = 5
 		7:
+			# The ship dives into the portal first: wait for the run.
+			if scene.name == "MainMenu":
+				return false
 			if scene.name != "Run" or game.get("current_screen") != "run":
 				return _fail("Play did not open the run")
 			print("main_menu_test: OK")
