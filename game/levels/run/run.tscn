@@ -1,4 +1,4 @@
-[gd_scene load_steps=60 format=3]
+[gd_scene load_steps=61 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -60,6 +60,7 @@
 [ext_resource type="Resource" path="res://data/shop/shop_config.tres" id="39_shop_config"]
 [ext_resource type="PackedScene" path="res://ui/menus/shop/shop_screen.tscn" id="40_shop_screen"]
 [ext_resource type="Script" path="res://systems/quests/quest_director.gd" id="41_quests"]
+[ext_resource type="PackedScene" path="res://ui/touch_controls/touch_controls.tscn" id="42_touch"]
 
 [sub_resource type="Resource" id="elite_reward"]
 script = ExtResource("37_reward")
@@ -186,3 +187,5 @@ decisions = NodePath("../DecisionDirector")
 inventory = NodePath("../ItemInventory")
 item_pool = ExtResource("14_items")
 hud = NodePath("../RunHud")
+
+[node name="TouchControls" parent="." instance=ExtResource("42_touch")]
