@@ -37,6 +37,7 @@ func launch(start_position: Vector2, direction: Vector2, speed: float, damage: i
 	_velocity = direction.normalized() * speed
 	_damage = damage
 	_lifetime = lifetime
+	color = warm(color)
 	if _color != color:
 		_color = color
 		queue_redraw()
@@ -89,11 +90,19 @@ func _physics_process(delta: float) -> void:
 		expire()
 
 
+## Enemy bullets are always warm (red, orange, yellow, pink) so they never look like the
+## player's cool shots (issue #121): cool colours from the data turn red-orange.
+static func warm(color: Color) -> Color:
+	if color.h > 0.15 and color.h < 0.8:
+		return Color.from_hsv(0.02, maxf(color.s, 0.7), maxf(color.v, 0.95), color.a)
+	return color
+
+
 func _draw() -> void:
-	# Soft halo, then a pixel art orb tinted above 1 so it blooms.
-	draw_circle(Vector2.ZERO, RADIUS * 2.0, Color(_color, 0.18))
+	# Soft warm halo, then a pixel art orb (dark outline + bright ring) tinted above 1 so it blooms.
+	draw_circle(Vector2.ZERO, RADIUS * 2.4, Color(_color, 0.22))
 	var orb: Dictionary = PixelDesigns.enemy_orb(_color)
-	PixelShipArt.get_custom("enemy_orb|" + _color.to_html(), orb, RADIUS * float(orb.span)) \
+	PixelShipArt.get_custom("enemy_orb|" + _color.to_html(), orb, RADIUS * float(orb.span), _color.lightened(0.35)) \
 			.draw_at(self, Vector2.ZERO, 0.0, Color(1.5, 1.5, 1.5))
 
 

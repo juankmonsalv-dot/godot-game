@@ -195,10 +195,11 @@ static func turret_barrel(color: Color, length: float, width: float) -> Dictiona
 static func player_bolt(color: Color) -> Dictionary:
 	var span: float = 30.0
 	var map := func(p: Vector2) -> Vector2: return Vector2(0.5 + p.y / span, 0.5 - p.x / span)
-	var body := PackedVector2Array([map.call(Vector2(10.0, 0.0)), map.call(Vector2(3.0, -3.5)),
-			map.call(Vector2(-14.0, 0.0)), map.call(Vector2(3.0, 3.5))])
-	var core := PackedVector2Array([map.call(Vector2(8.0, 0.0)), map.call(Vector2(3.0, -1.6)),
-			map.call(Vector2(-7.0, 0.0)), map.call(Vector2(3.0, 1.6))])
+	# A thin needle (issue #121: the player's shots are cool and slim, enemy shots warm and round).
+	var body := PackedVector2Array([map.call(Vector2(11.0, 0.0)), map.call(Vector2(4.0, -2.2)),
+			map.call(Vector2(-14.0, 0.0)), map.call(Vector2(4.0, 2.2))])
+	var core := PackedVector2Array([map.call(Vector2(9.0, 0.0)), map.call(Vector2(4.0, -1.0)),
+			map.call(Vector2(-8.0, 0.0)), map.call(Vector2(4.0, 1.0))])
 	return {
 		"parts": [_part(ramp_for(color, 1.0, 1.2), 0.6, [body])],
 		"paints": [{"polys": [core], "color": Color.WHITE}],
@@ -207,13 +208,14 @@ static func player_bolt(color: Color) -> Dictionary:
 	}
 
 
-## An enemy orb, `radius` world units: a coloured ball with a white-hot middle.
+## An enemy orb, `radius` world units: a warm ball with a white-hot middle (bigger than its
+## hitbox so it reads well; the edge ring comes from PixelArt.edges).
 static func enemy_orb(color: Color) -> Dictionary:
 	return {
 		"parts": [_part(ramp_for(color, 1.0, 1.25), 1.0, [], [Rect2(0.1, 0.1, 0.8, 0.8)])],
-		"paints": [{"ellipses": [Rect2(0.34, 0.34, 0.32, 0.32)], "color": Color.WHITE}],
+		"paints": [{"ellipses": [Rect2(0.3, 0.3, 0.4, 0.4)], "color": Color("#fff4d8")}],
 		"rim": color.lightened(0.5),
-		"span": 2.4,
+		"span": 2.8,
 	}
 
 

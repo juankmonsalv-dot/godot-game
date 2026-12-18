@@ -1,6 +1,7 @@
 extends SceneTree
 ## Screenshots of the real run in pixel art, one per stage, for PRs.
 ## Run: godot --path game --resolution 1920x1080 -s res://tests/pixel_gallery/run_capture.gd -- --out=/abs/dir
+## Optional --edge=dark|light|double picks PixelArt.edge_style (issue #121 comparisons).
 
 const SHOTS: Array[int] = [110, 200, 290]
 ## Extra shot with route props (beacon, portal, scrap) next to the ship.
@@ -15,6 +16,8 @@ func _initialize() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out = arg.trim_prefix("--out=")
+		elif arg.begins_with("--edge="):
+			PixelArt.edge_style = ["dark", "light", "double"].find(arg.trim_prefix("--edge=")) as PixelArt.EdgeStyle
 	RunMap.auto_pick = true
 	_srgb.resize(256)
 	for i: int in 256:

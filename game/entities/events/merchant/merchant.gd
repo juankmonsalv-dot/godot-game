@@ -124,7 +124,7 @@ func _draw() -> void:
 			Vector2(-1.0, 0.7), Vector2(-0.7, 0.0), Vector2(-1.0, -0.7), Vector2(0.4, -0.7)]), color, [[Vector2(0.35, 0.0), 0.22]],
 			[PackedVector2Array([Vector2(-0.2, 0.55), Vector2(-0.8, 0.55), Vector2(-0.8, 0.85), Vector2(-0.2, 0.85)]),
 			PackedVector2Array([Vector2(-0.2, -0.55), Vector2(-0.8, -0.55), Vector2(-0.8, -0.85), Vector2(-0.2, -0.85)])])
-	PixelShipArt.get_custom("merchant|" + color.to_html(), ship, r * float(ship.span)) \
+	PixelShipArt.get_custom("merchant|" + color.to_html(), ship, r * float(ship.span), PixelArt.NEUTRAL_EDGE) \
 			.draw_at(self, Vector2.ZERO, 0.0, Color(2.4, 2.4, 2.4) if _flash > 0.0 else Color.WHITE)
 	var lantern: float = 0.5 + 0.5 * sin(_time * 4.0)
 	draw_circle(Vector2(-r * 0.6, r * 0.7), 5.0, Color(1.0, 0.85, 0.3, lantern))

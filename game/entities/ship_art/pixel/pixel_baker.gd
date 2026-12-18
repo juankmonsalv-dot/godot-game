@@ -21,7 +21,10 @@ const DARKEN: float = 0.55
 ## Returns an RGBA image of (size + 2)² pixels: `size` is the ship length, plus 1 pixel of outline on
 ## each side. `facing` is the angle in radians the nose points to (0 = right, like Node2D.rotation).
 ## `outline` replaces the dark outline colour (variant marks); transparent = default.
-static func bake(design: Dictionary, size: int, facing: float, outline: Color = Color.TRANSPARENT) -> Image:
+## `halo`, if not transparent, adds a second ring of 1 pixel outside the dark outline (the image
+## grows to size + 4): it keeps ships readable over the dark backdrop (issue #121).
+static func bake(design: Dictionary, size: int, facing: float, outline: Color = Color.TRANSPARENT,
+		halo: Color = Color.TRANSPARENT) -> Image:
 	var n: int = size
 	var canvas: int = n + 2
 	var count: int = canvas * canvas
@@ -123,7 +126,25 @@ static func bake(design: Dictionary, size: int, facing: float, outline: Color = 
 			if _solid(filled, canvas, x + 1, y) or _solid(filled, canvas, x - 1, y) \
 					or _solid(filled, canvas, x, y + 1) or _solid(filled, canvas, x, y - 1):
 				image.set_pixel(x, y, OUTLINE if outline.a == 0.0 else outline)
+	if halo.a > 0.0:
+		image = add_ring(image, halo)
 	return image
+
+
+## Returns `image` grown by 1 pixel on each side, with a ring of `colour` around everything solid.
+static func add_ring(image: Image, colour: Color) -> Image:
+	var canvas: int = image.get_width() + 2
+	var grown := Image.create(canvas, canvas, false, Image.FORMAT_RGBA8)
+	grown.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ONE)
+	var filled := _alpha_mask(grown)
+	for y: int in canvas:
+		for x: int in canvas:
+			if filled[y * canvas + x]:
+				continue
+			if _solid(filled, canvas, x + 1, y) or _solid(filled, canvas, x - 1, y) \
+					or _solid(filled, canvas, x, y + 1) or _solid(filled, canvas, x, y - 1):
+				grown.set_pixel(x, y, colour)
+	return grown
 
 
 ## How far inside the shape `point` is (in unit lengths), or 0 when outside.

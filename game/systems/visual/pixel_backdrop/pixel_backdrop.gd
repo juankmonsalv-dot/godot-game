@@ -28,6 +28,13 @@ const STATION: float = 0.3
 const NEAR_STARS: float = 0.35
 const ROCKS: float = 0.45
 const DUST: float = 0.85
+## Calm zone around the player's ship (issue #121): how much the backdrop darkens and loses
+## colour there. 0 turns it off.
+const CALM_DIM: float = 0.3
+const CALM_DESATURATE: float = 0.3
+
+## Off turns the calm zone off everywhere (before/after captures).
+static var calm_enabled: bool = true
 
 ## Optional: switches to each floor's stage when a wave starts.
 @export var spawner: WaveSpawner
@@ -56,6 +63,9 @@ var _origin: Vector2 = Vector2.ZERO
 var _fade: float = 1.0
 var _travel_tween: Tween
 var _nebula_from: Dictionary = {}
+var _view_material := ShaderMaterial.new()
+## Node the calm zone follows (the first node in group "player" when not set).
+var _focus: Node2D
 
 
 func _ready() -> void:
@@ -86,9 +96,10 @@ func _ready() -> void:
 	_sub.add_child(_rocks)
 	_sub.add_child(_dust)
 
-	var view_material := ShaderMaterial.new()
-	view_material.shader = VIEW_SHADER
-	_view.material = view_material
+	_view_material.shader = VIEW_SHADER
+	_view_material.set_shader_parameter(&"dim", CALM_DIM)
+	_view_material.set_shader_parameter(&"desaturate", CALM_DESATURATE)
+	_view.material = _view_material
 	_view.texture = _sub.get_texture()
 	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_view.stretch_mode = TextureRect.STRETCH_SCALE
@@ -194,6 +205,7 @@ func _layout() -> void:
 	_view.position = Vector2.ZERO
 	_view.size = Vector2(_sub.size * _pixel) / _stretch
 	_nebula.size = Vector2(_sub.size)
+	_view_material.set_shader_parameter(&"aspect", float(window.x) / maxf(float(window.y), 1.0))
 
 
 func _process(_delta: float) -> void:
@@ -219,3 +231,22 @@ func _process(_delta: float) -> void:
 		var rock: Sprite2D = _rocks.get_child(i)
 		rock.position = at.floor()
 		rock.visible = at.x < size.x + margin.x and at.y < size.y + margin.y
+	_update_calm()
+
+
+func _update_calm() -> void:
+	if not calm_enabled:
+		_focus = null
+		_view_material.set_shader_parameter(&"dim", 0.0)
+		_view_material.set_shader_parameter(&"desaturate", 0.0)
+		return
+	if not is_instance_valid(_focus):
+		_focus = get_tree().get_first_node_in_group(&"player") as Node2D
+		if _focus == null:
+			_view_material.set_shader_parameter(&"dim", 0.0)
+			_view_material.set_shader_parameter(&"desaturate", 0.0)
+			return
+		_view_material.set_shader_parameter(&"dim", CALM_DIM)
+		_view_material.set_shader_parameter(&"desaturate", CALM_DESATURATE)
+	var screen: Vector2 = get_viewport().canvas_transform * _focus.global_position
+	_view_material.set_shader_parameter(&"focus", screen / get_viewport().get_visible_rect().size)

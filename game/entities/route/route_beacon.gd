@@ -82,7 +82,7 @@ func _draw() -> void:
 			var t: float = fmod(_time * 0.6 + float(i) * 0.5, 1.0)
 			draw_arc(Vector2.ZERO, r * t, 0.0, TAU, 48, Color(color, 0.35 * (1.0 - t)), 1.5, true)
 	# Pixel art pad with a blinking lamp in the middle (the lamp blooms).
-	PixelShipArt.get_custom("beacon_pad", PixelDesigns.beacon_pad(), 84.0) \
+	PixelShipArt.get_custom("beacon_pad", PixelDesigns.beacon_pad(), 84.0, PixelArt.NEUTRAL_EDGE) \
 			.draw_at(self, Vector2.ZERO, 0.0, Color(1.0, 1.0, 1.0, _appear))
 	draw_circle(Vector2.ZERO, 3.0 + 2.0 * pulse, palette.glow(color))
 	if progress > 0.0 and not is_captured:

@@ -32,7 +32,8 @@ const SCENE_PATH: String = "res://entities/player/player_projectile.tscn"
 ## How strongly gravity wells bend the bullet (drift added per second).
 const GRAVITY_BEND: float = 2.0
 ## Base colour of the pixel art bolt (warm yellow, like the old neon one).
-const BOLT_COLOR := Color(1.0, 0.85, 0.35)
+## Cool and thin, so it never looks like the warm round enemy bullets (issue #121).
+const BOLT_COLOR := Color(0.45, 0.85, 1.0)
 
 ## Loaded on the first fragment (a script cannot preload its own scene).
 static var _scene: PackedScene

@@ -114,7 +114,7 @@ func _draw() -> void:
 		tint = Color(0.45, 0.45, 0.5, 0.6)  # wreck
 	elif _flash > 0.0:
 		tint = Color(2.2, 1.0, 0.9)
-	PixelShipArt.get_custom("distressed_ship", ship, r * float(ship.span)).draw_at(self, Vector2.ZERO, 0.0, tint)
+	PixelShipArt.get_custom("distressed_ship", ship, r * float(ship.span), PixelArt.NEUTRAL_EDGE).draw_at(self, Vector2.ZERO, 0.0, tint)
 	if not is_finished and fmod(_time, 0.8) < 0.4:
 		draw_circle(Vector2(-r * 0.1, 0), 6.0, HURT_COLOR)
 	# Health bar.

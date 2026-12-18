@@ -18,12 +18,15 @@ var rect: Rect2
 var vector: ShipArt
 
 
-static func get_art(design_id: StringName, radius: float, outline: Color = Color.TRANSPARENT) -> PixelShipArt:
-	var key: String = "%s|%d|%s" % [design_id, roundi(radius * 10.0), outline.to_html() if outline.a > 0.0 else ""]
+## The edge is cool for the player and warm for enemies (PixelArt.edges); `mark` (variant aura)
+## replaces that colour.
+static func get_art(design_id: StringName, radius: float, mark: Color = Color.TRANSPARENT) -> PixelShipArt:
+	var side: Color = PixelArt.PLAYER_EDGE if design_id == &"player" else PixelArt.ENEMY_EDGE
+	var key: String = "%s|%d|%s|%d" % [design_id, roundi(radius * 10.0), mark.to_html() if mark.a > 0.0 else "", PixelArt.edge_style]
 	var art: PixelShipArt = _cache.get(key)
 	if art == null:
 		art = PixelShipArt.new()
-		art._build(design_id, radius, outline)
+		art._build(design_id, radius, PixelArt.edges(side, mark))
 		_cache[key] = art
 	return art
 
@@ -40,12 +43,13 @@ static func warm_up(tree: SceneTree) -> void:
 
 ## A sprite baked from any PixelDesigns-style design (boss parts, props), cached under `key`.
 ## The texture covers `world_size` units; `vector` stays null (no cores or engines on top).
-static func get_custom(key: String, design: Dictionary, world_size: float, outline: Color = Color.TRANSPARENT) -> PixelShipArt:
-	var full_key: String = "custom|%s|%d|%s" % [key, roundi(world_size * 10.0), outline.to_html() if outline.a > 0.0 else ""]
+## `side` is its edge colour (PixelArt.ENEMY_EDGE, NEUTRAL_EDGE...); transparent = dark outline only.
+static func get_custom(key: String, design: Dictionary, world_size: float, side: Color = Color.TRANSPARENT) -> PixelShipArt:
+	var full_key: String = "custom|%s|%d|%s|%d" % [key, roundi(world_size * 10.0), side.to_html() if side.a > 0.0 else "", PixelArt.edge_style]
 	var art: PixelShipArt = _cache.get(full_key)
 	if art == null:
 		art = PixelShipArt.new()
-		art._bake(design, PixelArt.texels(world_size), outline)
+		art._bake(design, PixelArt.texels(world_size), PixelArt.edges(side))
 		_cache[full_key] = art
 	return art
 
@@ -55,13 +59,13 @@ static func clear_cache() -> void:
 	_cache.clear()
 
 
-func _build(design_id: StringName, radius: float, outline: Color) -> void:
-	_bake(PixelDesigns.get_design(design_id), PixelArt.texels(PixelDesigns.world_size(design_id, radius)), outline)
+func _build(design_id: StringName, radius: float, edges: Array[Color]) -> void:
+	_bake(PixelDesigns.get_design(design_id), PixelArt.texels(PixelDesigns.world_size(design_id, radius)), edges)
 	vector = ShipArt.get_art(design_id, radius)
 
 
-func _bake(design: Dictionary, texels: int, outline: Color) -> void:
-	var image: Image = PixelBaker.bake(design, texels, 0.0, outline)
+func _bake(design: Dictionary, texels: int, edges: Array[Color]) -> void:
+	var image: Image = PixelBaker.bake(design, texels, 0.0, edges[0], edges[1])
 	texture = ImageTexture.create_from_image(image)
 	var size: float = image.get_width() * PixelArt.TEXEL
 	rect = Rect2(Vector2(-size, -size) * 0.5, Vector2(size, size))

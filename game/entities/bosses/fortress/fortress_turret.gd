@@ -37,9 +37,9 @@ func _draw() -> void:
 	var barrel_width: float = 0.25 if is_core else 0.4
 	var key: String = "%s|%s" % [color.to_html(), is_core]
 	var barrel: Dictionary = PixelDesigns.turret_barrel(color, barrel_length, barrel_width)
-	PixelShipArt.get_custom("turret_barrel|" + key, barrel, radius * float(barrel.span)).draw_at(self, Vector2.ZERO, aim_angle, tint)
+	PixelShipArt.get_custom("turret_barrel|" + key, barrel, radius * float(barrel.span), PixelArt.ENEMY_EDGE).draw_at(self, Vector2.ZERO, aim_angle, tint)
 	var base: Dictionary = PixelDesigns.turret_base(color, is_core)
-	PixelShipArt.get_custom("turret_base|" + key, base, radius * float(base.span)) \
+	PixelShipArt.get_custom("turret_base|" + key, base, radius * float(base.span), PixelArt.ENEMY_EDGE) \
 			.draw_at(self, Vector2.ZERO, _age * (0.6 if is_core else 0.0), tint)
 	var heart_size: float = radius * (0.3 if not is_core else 0.38)
 	draw_circle(Vector2.ZERO, heart_size * 0.45, ShipArt.glow(Color.WHITE if charging else color, self, 0.6))
