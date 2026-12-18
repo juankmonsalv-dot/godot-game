@@ -58,6 +58,8 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 @export var arrive_time: float = 0.6
 ## How far into the new arena the ship glides before the player has control.
 @export var arrive_depth: float = 360.0
+## Trip screen over the tunnel (TravelOverlay): floor ahead, destination and a tip.
+@export var travel_screen: bool = true
 
 var rng := RandomNumberGenerator.new()
 var beacons: Array[RouteBeacon] = []
@@ -247,6 +249,8 @@ func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> v
 	dive.parallel().tween_property(player, ^"scale", ship_scale * 0.15, dive_time)
 	await dive.finished
 	player.visible = false
+	if travel_screen:
+		_show_travel_screen(out, node, revealed)
 	# The next arena opens past the gap, the way the gate faced.
 	var bounds: Rect2 = arena.get_bounds()
 	var span: float = absf(out.x) * bounds.size.x + absf(out.y) * bounds.size.y
@@ -291,6 +295,17 @@ func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> v
 	close.tween_property(exit_gate, ^"modulate:a", 0.0, 0.6)
 	close.tween_callback(exit_gate.queue_free)
 	travel_finished.emit()
+
+
+## The trip screen lasts the tunnel's own time: it hides the arena swap, adds no wait.
+func _show_travel_screen(out: Vector2, node: MapNode, revealed: bool) -> void:
+	var overlay := TravelOverlay.new()
+	overlay.direction = out
+	var state: Node = get_node_or_null(^"/root/GameState")
+	overlay.floor_number = int(state.get(&"floor_number")) if state != null else 0
+	overlay.destination = node.get_display_name() if revealed and node != null else ""
+	add_child(overlay)
+	overlay.play(tunnel_time)
 
 
 ## A gate that is only drawn (the ends of the tunnel).

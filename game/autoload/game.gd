@@ -30,6 +30,8 @@ var selected_ship: ShipData
 var _debug_panel: CanvasLayer
 ## Browser-only warm-up, run-start cover and adaptive resolution (null on a PC).
 var _web: WebPerformance
+## Run-start loading screen while it is up (null otherwise).
+var _loading: LoadingScreen
 
 
 func _ready() -> void:
@@ -44,13 +46,25 @@ func _ready() -> void:
 
 
 ## Goes to one of SCREENS ("main_menu", "run"). Leaves test mode.
+## "run" opens behind a loading screen (LoadingScreen): the change happens a few
+## frames later, once the run is loaded; current_screen updates then.
 func change_screen(screen_name: String) -> void:
 	var path: String = SCREENS.get(screen_name, "")
 	if path.is_empty():
 		push_error("Game: unknown screen '%s'" % screen_name)
 		return
+	if screen_name == "run" and _loading != null:
+		return  # a run is already on its way
 	_set_test_mode(false)
+	if screen_name == "run":
+		_load_run(path)
+		return
 	_go_to(path, screen_name)
+
+
+## True while the run-start loading screen is up.
+func is_loading() -> bool:
+	return _loading != null
 
 
 ## Opens the scene in test_config with the debug panel on top. Returns false
@@ -74,12 +88,33 @@ func quit() -> void:
 	get_tree().quit()
 
 
+func _load_run(path: String) -> void:
+	get_tree().paused = false
+	_loading = LoadingScreen.new()
+	add_child(_loading)
+	await _loading.load_scene(path, selected_ship, _go_to_packed.bind("run"))
+	_loading = null
+
+
 func _go_to(path: String, screen_name: String) -> void:
 	get_tree().paused = false
 	var error: Error = get_tree().change_scene_to_file(path)
 	if error != OK:
 		push_error("Game: could not open '%s' (%s)" % [path, error_string(error)])
 		return
+	_entered(screen_name)
+
+
+func _go_to_packed(packed: PackedScene, screen_name: String) -> void:
+	get_tree().paused = false
+	var error: Error = get_tree().change_scene_to_packed(packed)
+	if error != OK:
+		push_error("Game: could not open '%s' (%s)" % [screen_name, error_string(error)])
+		return
+	_entered(screen_name)
+
+
+func _entered(screen_name: String) -> void:
 	current_screen = screen_name
 	if _web != null:
 		_web.on_screen_changed(screen_name)

@@ -7,8 +7,7 @@ extends Node
 ##    for seconds (measured: ~0.5 s loading run.tscn + ~1.2 s of bakes on a desktop CPU,
 ##    several times that in a phone browser). The run's own PixelShipArt.warm_up then finds
 ##    everything cached.
-## 2) Run-start cover: the first frames of a run compile shaders and upload textures; a black
-##    cover hides those frames and fades out.
+## 2) Run-start cover: now the LoadingScreen (ui/loading/) that Game shows on every platform.
 ## 3) Adaptive resolution (light mode only, without ?scale=): the page starts the canvas at
 ##    RENDER_HEIGHTS[0] pixels on its short side (sharp on a phone), and this node steps down
 ##    a level while the steady FPS stays under MIN_FPS. A step that does not help (a phone
@@ -26,8 +25,6 @@ const SAMPLE_SECONDS: float = 2.0
 const SETTLE_SECONDS: float = 3.0
 ## A frame longer than this is a loading hitch, not steady load.
 const HITCH_SECONDS: float = 0.25
-const COVER_FRAMES: int = 4
-const COVER_FADE: float = 0.35
 
 ## Scene paths to load ahead (Game passes its run and ship selection screens).
 var preload_paths: Array[String] = []
@@ -48,30 +45,10 @@ func _ready() -> void:
 	_warm_up()
 
 
-## Game calls this on every screen change: a new screen restarts the FPS sample, and the run
-## gets its first, heavy frames hidden behind a fading black cover.
-func on_screen_changed(screen_name: String) -> void:
+## Game calls this on every screen change: a new screen restarts the FPS sample.
+func on_screen_changed(_screen_name: String) -> void:
 	_fps_before_step = 0.0
 	_restart_sample()
-	if screen_name == "run":
-		_cover_run_start()
-
-
-func _cover_run_start() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 120
-	var rect := ColorRect.new()
-	rect.color = Color.BLACK
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(rect)
-	add_child(layer)
-	for i: int in COVER_FRAMES:
-		await get_tree().process_frame
-	var tween: Tween = rect.create_tween()
-	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.tween_property(rect, "color:a", 0.0, COVER_FADE)
-	tween.tween_callback(layer.queue_free)
 
 
 ## True when a step down raised the FPS enough to keep it.

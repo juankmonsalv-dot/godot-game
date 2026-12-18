@@ -3,7 +3,7 @@
 Índice y reglas: [README.md](README.md).
 
 ## Autoload `Game` (`game/autoload/game.gd`)
-- `func change_screen(screen_name: String) -> void`: cambia a una pantalla de `Game.SCREENS` (`"main_menu"`, `"ship_select"`, `"run"`). Quita la pausa y sale del modo Test.
+- `func change_screen(screen_name: String) -> void`: cambia a una pantalla de `Game.SCREENS` (`"main_menu"`, `"ship_select"`, `"run"`). Quita la pausa y sale del modo Test. `"run"` se abre detrás de la pantalla de carga (`LoadingScreen`): el cambio llega unos cuadros después y `current_screen` cambia entonces; otra llamada a `"run"` mientras carga se ignora. `func is_loading() -> bool` dice si la pantalla de carga está arriba.
 - `signal screen_changed(screen_name: String)`: se emite después de cambiar. `current_screen` dice dónde estamos (`"test"` en modo Test).
 - `func start_test() -> bool`: abre la escena de `test_config` con el panel de depuración encima (`is_test_mode = true`). Devuelve `false` si no hay escena configurada o no existe.
 - `test_config: TestLaunchConfig`, cargado de `game/tests/test_launch/test_launch.tres` (`scene_path`, `button_text`, `note`). Para probar otra cosa se edita ese recurso.
