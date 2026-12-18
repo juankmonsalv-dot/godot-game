@@ -23,6 +23,7 @@ func _run() -> void:
 	await _test_notice()
 	_test_catalog()
 	await _test_run_tracker()
+	await _test_options_reset()
 	_clean()
 	if _failures == 0:
 		print("profile_test: OK")
@@ -148,6 +149,28 @@ func _test_run_tracker() -> void:
 	_check(profile.has_milestone(&"first_run"), "real catalog: first run milestone")
 	world.free()
 	profile.reset()
+	profile.file_path = profile.DEFAULT_PATH
+	profile.load_profile()
+
+
+func _test_options_reset() -> void:
+	var profile: Node = root.get_node_or_null(^"Profile")
+	if profile == null:
+		return
+	profile.file_path = TEST_PATH
+	profile.show_notices = false
+	profile.load_profile()
+	profile.add_stat(&"runs_started", 2)
+	var menu: OptionsMenu = (load("res://ui/menus/options/options_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu.open()
+	_check(menu.reset_button.visible, "options show the reset button outside a run")
+	menu.reset_button.pressed.emit()
+	_check(profile.get_stat(&"runs_started") == 2, "first press only asks for confirmation")
+	menu.reset_button.pressed.emit()
+	_check(profile.get_stat(&"runs_started") == 0 and menu.reset_button.disabled, "second press wipes the progress")
+	menu.free()
 	profile.file_path = profile.DEFAULT_PATH
 	profile.load_profile()
 
