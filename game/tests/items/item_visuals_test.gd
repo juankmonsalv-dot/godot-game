@@ -103,6 +103,7 @@ func _test_offer_dismisses_others() -> void:
 	var world := Node2D.new()
 	root.add_child(world)
 	var offer := ItemOffer.new()
+	offer.use_cards = false
 	world.add_child(offer)
 	var items: Array[ItemData] = [SWARM_BAIT, TWIN_BARREL]
 	offer.offer(items, Vector2.ZERO)

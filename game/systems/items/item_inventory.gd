@@ -34,6 +34,8 @@ var free_shop_items_per_stage: int = 0
 var treasure_bonus_items: int = 0
 ## Extra items offered after an elite node (run.gd reads it).
 var elite_bonus_items: int = 0
+## Extra items in every item choice after a wave (ADN titánico; run.gd reads it).
+var offer_bonus_items: int = 0
 
 var items: Array[ItemData] = []
 ## Ids of items whose effect counts twice (Duplicador).

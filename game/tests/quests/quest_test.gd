@@ -248,10 +248,8 @@ func _finish_wave(run: Node) -> void:
 			spawner.call(&"finish_wave")
 		if reward.visible:
 			reward.get_node("%Choices").get_child(0).emit_signal(&"pressed")
-		if offer.is_open and not offer.get_pickups().is_empty():
-			# Fly out and back in: a pickup under the ship is not taken by itself.
-			var spot: Vector2 = offer.get_pickups()[0].global_position
-			player.global_position = spot + Vector2(0.0, 300.0) if player.global_position == spot else spot
+		if offer.is_open and not offer.get_choices().is_empty():
+			offer.choose(0)
 		if route.is_choosing and not route.portals.is_empty():
 			break
 		await process_frame
