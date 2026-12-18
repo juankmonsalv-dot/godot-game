@@ -11,6 +11,8 @@ extends Node
 @export var player: Player
 @export var inventory: ItemInventory
 @export var card_hand: CardHand
+## Offered items count as seen in the codex.
+@export var item_offer: ItemOffer
 
 ## Bosses beaten in this run: the n-th one closes stage start_stage + n - 1.
 var bosses_this_run: int = 0
@@ -40,6 +42,8 @@ func _ready() -> void:
 		player.died.connect(_on_player_died)
 	if inventory != null:
 		inventory.item_added.connect(_on_item_added)
+	if item_offer != null:
+		item_offer.offered.connect(_on_items_offered)
 	var state: Node = get_node_or_null(^"/root/GameState")
 	if state != null:
 		state.floor_changed.connect(_on_floor_changed)
@@ -138,11 +142,15 @@ func _count_boss(boss: BossData, _position: Vector2) -> void:
 
 
 func _on_enemy_spawned(enemy: Enemy) -> void:
+	if enemy.data != null:
+		CodexCatalog.mark_seen(_profile, CodexCatalog.ENEMY, enemy.data.id)
 	if not enemy.damaged.is_connected(_add_damage):
 		enemy.damaged.connect(_add_damage)
 
 
 func _on_boss_spawned(boss: Boss) -> void:
+	if boss.data != null:
+		CodexCatalog.mark_seen(_profile, CodexCatalog.BOSS, boss.data.id)
 	var last: Array[int] = [boss.health]
 	boss.health_changed.connect(func(health: int, _max_health: int) -> void:
 		if health < last[0]:
@@ -180,9 +188,11 @@ func _on_milestone_reached(milestone: MilestoneData) -> void:
 		summary.milestones.append(milestone)
 
 
-func _on_enemy_died(_data: EnemyData, _position: Vector2, killed_by_player: bool) -> void:
+func _on_enemy_died(data: EnemyData, _position: Vector2, killed_by_player: bool) -> void:
 	if killed_by_player:
 		_profile.add_stat(ProfileStats.ENEMIES_KILLED)
+		if data != null:
+			_profile.add_stat(ProfileStats.enemy_kills(data.id))
 
 
 func _on_boss_defeated(boss: BossData, _position: Vector2) -> void:
@@ -202,8 +212,17 @@ func _on_floor_changed(floor_number: int) -> void:
 	_profile.set_stat_max(ProfileStats.BEST_FLOOR, floor_number)
 
 
-func _on_item_added(_item: ItemData) -> void:
+func _on_item_added(item: ItemData) -> void:
 	_profile.add_stat(ProfileStats.ITEMS_TAKEN)
+	if item != null:
+		_profile.add_stat(ProfileStats.item_taken(item.id))
+		CodexCatalog.mark_seen(_profile, CodexCatalog.ITEM, item.id)
+
+
+func _on_items_offered(items: Array[ItemData]) -> void:
+	for item: ItemData in items:
+		if item != null:
+			CodexCatalog.mark_seen(_profile, CodexCatalog.ITEM, item.id)
 
 
 func _on_player_died() -> void:
