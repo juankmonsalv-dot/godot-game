@@ -73,9 +73,9 @@ func _on_play_pressed() -> void:
 	if _leaving:
 		return
 	_leaving = true
-	# The ship dives into the portal, then the run starts.
+	# The ship dives into the portal, then the ship selection opens.
 	await _map.dive_into_portal()
-	Game.change_screen("run")
+	Game.change_screen("ship_select")
 
 
 func _on_options_pressed() -> void:

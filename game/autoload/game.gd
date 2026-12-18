@@ -7,7 +7,10 @@ signal screen_changed(screen_name: String)
 const SCREENS: Dictionary = {
 	"main_menu": "res://ui/menus/main_menu/main_menu.tscn",
 	"run": "res://levels/run/run.tscn",
+	"ship_select": "res://ui/menus/ship_select/ship_select.tscn",
 }
+## Every playable ship (selection screen).
+const SHIP_CATALOG_PATH: String = "res://data/ships/ship_catalog.tres"
 ## Screen name used while a test scene from the Test button is open.
 const TEST_SCREEN: String = "test"
 ## What the Test button opens. Edit this resource to test something else.
@@ -20,6 +23,9 @@ var current_screen: String = ""
 ## True while a scene opened by the Test button is running.
 var is_test_mode: bool = false
 var test_config: TestLaunchConfig
+## Ship picked on the selection screen for the next run. null = the Player
+## scene's own stats (tests, opening run.tscn directly).
+var selected_ship: ShipData
 
 var _debug_panel: CanvasLayer
 

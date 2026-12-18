@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ShipData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/ship_data.gd" id="1_ship"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/ships/fighter_deck.tres" id="4_deck"]
+
+[ext_resource type="Script" path="res://systems/ships/abilities/dash_ability.gd" id="5_ab"]
+
+[sub_resource type="Resource" id="ability"]
+script = ExtResource("5_ab")
+id = &"dash"
+display_name = "Impulso"
+description = "Sales disparada hacia donde te mueves y eres intangible un instante."
+cooldown = 2.5
+color = Color(0.4, 1.0, 0.7, 1)
+dash_speed = 1000.0
+intangible_seconds = 0.25
+
+[resource]
+script = ExtResource("1_ship")
+id = &"fighter"
+display_name = "Caza"
+description = "Nave ligera y nerviosa: esquiva lo que otras naves tendrían que aguantar."
+advantage = "Muy rápida y dispara muy seguido"
+disadvantage = "Poco casco y balas delgadas de poco daño"
+weapon_name = "Ametralladora ligera"
+design = &"interceptor"
+color = Color(0.4, 1.0, 0.7, 1)
+max_hp = 3
+move_speed = 340.0
+acceleration = 2400.0
+damage = 2.0
+attack_speed = 7.0
+projectile_speed = 900.0
+projectile_lifetime = 1.1
+projectile_size = 0.7
+projectile_modifiers = Array[ExtResource("2_mod")]([])
+starting_items = Array[ExtResource("3_item")]([])
+starter_deck = ExtResource("4_deck")
+energy_regen_multiplier = 1.0
+ability = SubResource("ability")
+unlocked_by_default = true
+unlock_hint = "Disponible desde el inicio"

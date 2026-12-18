@@ -1,0 +1,79 @@
+class_name ShipAbilityController
+extends Node
+## Runs the ship's own ability: listens to the "ship_ability" action (Espacio /
+## clic derecho), keeps the cooldown and plays its sound. ShipLoadout adds it
+## as a child of the Player, so it stops when the ship dies.
+
+signal ability_used(ability: ShipAbility)
+signal ability_ready(ability: ShipAbility)
+
+const ACTION: StringName = &"ship_ability"
+const GROUP: StringName = &"ship_ability_controller"
+
+var ability: ShipAbility
+var player: Player
+## Optional: StatBuffs come from it (card-like effects); the Tanque's wave needs the spawner.
+var card_hand: CardHand
+var spawner: WaveSpawner
+
+var _cooldown_left: float = 0.0
+## Fallback when there is no CardHand (sandboxes, tests).
+var _own_buffs: StatBuffs
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	if player == null:
+		player = get_parent() as Player
+
+
+func _process(delta: float) -> void:
+	if _cooldown_left <= 0.0:
+		return
+	_cooldown_left -= delta
+	if _cooldown_left <= 0.0:
+		_cooldown_left = 0.0
+		ability_ready.emit(ability)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(ACTION) and not event.is_echo():
+		if try_activate():
+			get_viewport().set_input_as_handled()
+
+
+## Uses the ability if it is ready. Returns true when it fired.
+func try_activate() -> bool:
+	if not is_ready() or player == null or player.is_dead:
+		return false
+	if not ability.activate(self):
+		return false
+	_cooldown_left = ability.cooldown
+	Sfx.play_at(ability.get_sound_id(), player.global_position)
+	ability_used.emit(ability)
+	return true
+
+
+func is_ready() -> bool:
+	return ability != null and _cooldown_left <= 0.0
+
+
+func get_cooldown_left() -> float:
+	return _cooldown_left
+
+
+## 0 = ready, 1 = just used.
+func get_cooldown_ratio() -> float:
+	if ability == null or ability.cooldown <= 0.0:
+		return 0.0
+	return clampf(_cooldown_left / ability.cooldown, 0.0, 1.0)
+
+
+func get_buffs() -> StatBuffs:
+	if card_hand != null and card_hand.get_buffs() != null:
+		return card_hand.get_buffs()
+	if _own_buffs == null:
+		_own_buffs = StatBuffs.new()
+		_own_buffs.name = "AbilityBuffs"
+		add_child(_own_buffs)
+	return _own_buffs

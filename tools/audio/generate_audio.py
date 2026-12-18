@@ -1940,6 +1940,49 @@ EXTRA_SOUNDS += [
     ("solar_stripe", sfx_solar_stripe, "sfx", "SFX", -12.0, 0.05, 2, 0.3, False),
 ]
 
+def sfx_ship_ability_dash() -> np.ndarray:
+    # Caza "Impulso": fast rising whoosh with a bright tail.
+    n = int(0.4 * SR)
+    whoosh = bandpass(noise(n), 900, 5000) * env_adsr(n, 0.01, 0.08, 0.3, 0.25) * 0.5
+    rise = zap(300, 1800, 0.22, triangle, curve=0.6) * 0.35
+    return mix(whoosh, at(rise, 0.0, n))
+
+
+def sfx_ship_ability_shockwave() -> np.ndarray:
+    # Tanque "Onda de choque": heavy boom and a rolling low sweep.
+    n = int(0.9 * SR)
+    boom = at(zap(140, 35, 0.5, sine) * 0.8, 0.0, n)
+    rumble = lowpass(noise(n), 400) * env_exp(n, 0.35) * 0.5
+    ring = at(zap(900, 200, 0.4, triangle, curve=0.5) * 0.2, 0.02, n)
+    return mix(boom, rumble, ring)
+
+
+def sfx_ship_ability_overcharge() -> np.ndarray:
+    # Láser "Sobrecarga": electric charge that climbs and buzzes.
+    n = int(0.7 * SR)
+    climb = zap(200, 1400, 0.55, saw, curve=0.8) * 0.3
+    buzz = square(sweep(60, 120, n)) * env_adsr(n, 0.05, 0.1, 0.5, 0.3) * 0.12
+    crackle = highpass(noise(n), 4000) * env_adsr(n, 0.2, 0.1, 0.3, 0.2) * 0.15
+    return mix(at(climb, 0.0, n), lowpass(buzz, 2000), crackle)
+
+
+def sfx_ship_ability_phase() -> np.ndarray:
+    # Cristal "Refracción": glassy shimmer chord that fades.
+    n = int(0.8 * SR)
+    env = env_exp(n, 0.4, attack=0.01)
+    chord = (sine(1320, n) + sine(1760, n) * 0.7 + sine(2640, n) * 0.4) * env * 0.25
+    shimmer = highpass(noise(n), 6000) * env * 0.08
+    return echo(mix(chord, shimmer), 0.09, 0.35)
+
+
+EXTRA_SOUNDS += [
+    ("ship_ability_dash", sfx_ship_ability_dash, "sfx", "SFX", -8.0, 0.05, 2, 0.1, False),
+    ("ship_ability_shockwave", sfx_ship_ability_shockwave, "sfx", "SFX", -6.0, 0.03, 2, 0.1, False),
+    ("ship_ability_overcharge", sfx_ship_ability_overcharge, "sfx", "SFX", -8.0, 0.0, 1, 0.1, False),
+    ("ship_ability_phase", sfx_ship_ability_phase, "sfx", "SFX", -8.0, 0.0, 1, 0.1, False),
+]
+
+
 EXTRA_MUSIC = {
     # Second versions of the stage tracks (other chords and grooves).
     "music_stage1__b": dict(seed=22, bpm=100, bars=16, intensity=1,
