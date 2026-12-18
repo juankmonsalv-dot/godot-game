@@ -26,3 +26,8 @@ static func boss(boss_id: StringName) -> StringName:
 ## Runs started with one ship (ShipData.id).
 static func ship_runs(ship_id: StringName) -> StringName:
 	return StringName("ship_runs_%s" % ship_id)
+
+
+## Best value of one run with one ship (RunSummary.FLOOR, KILLS, DAMAGE).
+static func ship_best(ship_id: StringName, stat: StringName) -> StringName:
+	return StringName("best_%s_%s" % [stat, ship_id])

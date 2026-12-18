@@ -19,7 +19,14 @@ Progreso permanente entre runs. Se guarda en `user://profile.json` (JSON con `ve
 - `MilestoneCatalog.evaluate(stats, reached) -> Array[MilestoneData]`.
 
 ## `RunTracker` (`game/systems/meta/run_tracker.gd`, nodo en `run.tscn`)
-Escucha `WaveSpawner` (`enemy_died` del jugador, `boss_defeated`, `wave_cleared`), `Player.died`, `ItemInventory.item_added` y `GameState.floor_changed`, y suma en el perfil: `runs_started`, `ship_runs_<nave>`, `enemies_killed`, `bosses_killed`, `boss_<id>`, `stage_boss_<n>` (el n-ésimo jefe de una run cierra la etapa n), `floors_cleared`, `items_taken`, `best_floor`, `runs_finished`. `start_stage` = `Game.start_stage` (el jefe n de una run que empezó en la etapa e cierra la etapa e+n−1). `finish_run()` cuenta el final una sola vez, revisa milestones y guarda (al morir o al soltar una clave de jefe).
+Escucha `WaveSpawner` (`enemy_died` del jugador, `boss_defeated`, `wave_cleared`), `Player.died`, `ItemInventory.item_added` y `GameState.floor_changed`, y suma en el perfil: `runs_started`, `ship_runs_<nave>`, `enemies_killed`, `bosses_killed`, `boss_<id>`, `stage_boss_<n>` (el n-ésimo jefe de una run cierra la etapa n), `floors_cleared`, `items_taken`, `best_floor`, `runs_finished`. `start_stage` = `Game.start_stage` (el jefe n de una run que empezó en la etapa e cierra la etapa e+n−1). `finish_run(reason) -> RunSummary` cuenta el final una sola vez, revisa milestones y récords y guarda (al morir o al soltar una clave de jefe).
+
+## Resumen del run (`RunSummary`, `RunSummaryScreen`)
+- `RunSummary` (`game/systems/meta/run_summary.gd`): `reason` (`DEATH`, `KEY`, `VICTORY`), `ship`, `start_stage`, `stage`, `floor_number`, `time` (segundos jugados, sin pausas), `kills`, `bosses` (nombres), `damage_dealt`, `damage_taken`, `cards_played`, `money_earned`, `minerals_earned`, `items`, `records`, `milestones` (logrados en la run). `RunTracker.summary` se va llenando y se completa en `finish_run`.
+- Daño hecho: señal `Enemy.damaged(amount)` (vida perdida tras escudos) y bajadas de `Boss.health_changed`. Dinero/minerales: subidas de `GameState.loot_changed`. Cartas: `CardHand.card_played` (export `card_hand` del tracker).
+- Récords por nave: `ProfileStats.ship_best(nave, RunSummary.FLOOR | KILLS | DAMAGE)` → stat `best_<stat>_<nave>`. Si la run lo supera, va en `summary.records` ("¡Nuevo récord!").
+- `RunSummaryScreen` (`game/ui/meta/`, CanvasLayer en código, sobre la arena congelada): `show_summary(summary)`, `is_open()`, `signal closed()`. La run lo abre con `_show_summary(reason)` al morir y tras cerrar `KeyFoundScreen`; Enter/Esc vuelve al menú. Sin `RunTracker` cae a la línea de game over del HUD. Victoria: aún no hay final de juego que lo llame.
+- Prueba: `tests/meta/run_summary_test.gd`.
 
 ## Claves de jefe y etapas (`game/systems/meta/`, datos `game/data/meta/stage_keys.tres`)
 - `StageKeyData`: `id` (se guarda como `key:<id>`: no renombrar), `display_name`, `description`, `boss_stage` (etapa cuyo jefe la suelta), `opens_stage`, `color`. Hoy: `stage_2` "Baliza de la Madre" (jefe 1) y `stage_3` "Baliza de la Fortaleza" (jefe 2).

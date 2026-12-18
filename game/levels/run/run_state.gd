@@ -63,6 +63,7 @@ var _last_node_event_id: StringName = &""
 var _start_stage: int = 1
 ## Shown when a boss drops its key (created then).
 var _key_screen: KeyFoundScreen
+var _summary_screen: RunSummaryScreen
 ## Created the first time a workshop node is played.
 var _workshop_screen: WorkshopScreen
 
