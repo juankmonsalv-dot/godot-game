@@ -1,0 +1,28 @@
+class_name ProfileStats
+extends RefCounted
+## Stat ids kept in the profile (Profile.get_stat). Counters only grow; "best_"
+## stats keep the highest value (Profile.set_stat_max).
+## Per-id stats are built with the helpers below.
+
+const RUNS_STARTED: StringName = &"runs_started"
+const RUNS_FINISHED: StringName = &"runs_finished"
+const ENEMIES_KILLED: StringName = &"enemies_killed"
+const BOSSES_KILLED: StringName = &"bosses_killed"
+const FLOORS_CLEARED: StringName = &"floors_cleared"
+const ITEMS_TAKEN: StringName = &"items_taken"
+const BEST_FLOOR: StringName = &"best_floor"
+
+
+## Bosses killed that closed stage n (the n-th boss of a run).
+static func stage_boss(stage: int) -> StringName:
+	return StringName("stage_boss_%d" % stage)
+
+
+## Kills of one boss (BossData.id).
+static func boss(boss_id: StringName) -> StringName:
+	return StringName("boss_%s" % boss_id)
+
+
+## Runs started with one ship (ShipData.id).
+static func ship_runs(ship_id: StringName) -> StringName:
+	return StringName("ship_runs_%s" % ship_id)

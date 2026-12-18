@@ -15,6 +15,7 @@ Game="*res://autoload/game.gd"
 GameState="*res://autoload/game_state.gd"
 Settings="*res://autoload/settings.gd"
 Audio="*res://autoload/audio.gd"
+Profile="*res://autoload/profile.gd"
 
 [display]
 
