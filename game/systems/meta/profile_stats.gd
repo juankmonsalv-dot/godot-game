@@ -11,6 +11,10 @@ const BOSSES_KILLED: StringName = &"bosses_killed"
 const FLOORS_CLEARED: StringName = &"floors_cleared"
 const ITEMS_TAKEN: StringName = &"items_taken"
 const BEST_FLOOR: StringName = &"best_floor"
+## Runs that beat the last stage's boss.
+const RUNS_WON: StringName = &"runs_won"
+## Núcleos earned in runs (floors, bosses, wins), all time.
+const CORES_EARNED: StringName = &"cores_earned"
 
 
 ## Bosses killed that closed stage n.
@@ -26,3 +30,13 @@ static func boss(boss_id: StringName) -> StringName:
 ## Runs started with one ship (ShipData.id).
 static func ship_runs(ship_id: StringName) -> StringName:
 	return StringName("ship_runs_%s" % ship_id)
+
+
+## Runs won with one ship.
+static func ship_wins(ship_id: StringName) -> StringName:
+	return StringName("ship_wins_%s" % ship_id)
+
+
+## Bosses beaten without taking damage during the fight, with one ship.
+static func flawless_boss(ship_id: StringName) -> StringName:
+	return StringName("flawless_boss_%s" % ship_id)

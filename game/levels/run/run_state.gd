@@ -19,6 +19,8 @@ const SPAWN_MARGIN: float = 48.0
 ## Boss keys: the first kill of a stage's boss ends the run and opens the next stage.
 @export var stage_keys: StageKeyCatalog = preload("res://data/meta/stage_keys.tres")
 ## Starting on a later stage (Game.start_stage) gives, per stage skipped:
+## Beating the last stage's boss wins the run (Núcleos, VictoryScreen, back to the menu).
+@export var end_on_final_boss: bool = true
 @export_range(0, 6) var start_items_per_stage: int = 3
 @export_range(0, 6) var start_cards_per_stage: int = 2
 @export_range(0, 1000) var start_money_per_stage: int = 120

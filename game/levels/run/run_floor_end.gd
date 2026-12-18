@@ -40,6 +40,8 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 	_beat_boss = _get_floor_wave().has_boss() and (_node == null or _node.type == MapNode.Type.BOSS)
 	if _beat_boss and _try_finish_with_key(_get_floor_wave().stage):
 		return  # first kill of this boss: the key ends the run
+	if _beat_boss and _try_finish_with_victory(_get_floor_wave().stage):
+		return
 	var multiplier: float = float(boss_loot_multiplier if _beat_boss else 1)
 	var extra_money: int = 0
 	var extra_minerals: int = 0
@@ -185,6 +187,33 @@ func _try_finish_with_key(stage: int) -> bool:
 	_key_screen.closed.connect(Game.change_screen.bind("main_menu"))
 	_key_screen.show_key(key, boss.display_name if boss != null else "Jefe")
 	return true
+
+
+## The last stage's boss fell: the run is won and the pilot goes home.
+func _try_finish_with_victory(stage: int) -> bool:
+	if not end_on_final_boss or _is_game_over or stage < _last_stage():
+		return false
+	_stop_run()
+	_hud.hide_banner()
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	var cores: int = 0
+	if tracker != null:
+		tracker.win_run()
+		cores = tracker.cores_earned
+	var boss: BossData = _get_floor_wave().boss
+	var screen := VictoryScreen.new()
+	add_child(screen)
+	screen.closed.connect(Game.change_screen.bind("main_menu"))
+	screen.show_victory(boss.display_name if boss != null else "Jefe", GameState.floor_number, cores)
+	return true
+
+
+func _last_stage() -> int:
+	var last: int = 1
+	for wave: WaveData in floors:
+		if wave != null:
+			last = maxi(last, wave.stage)
+	return last
 
 
 func _stop_run() -> void:
