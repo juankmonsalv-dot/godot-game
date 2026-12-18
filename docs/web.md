@@ -41,14 +41,21 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 
 ## Modo ligero solo en celular
 En celulares y tablets (Android, iPhone, iPad) la página activa un **modo ligero**; en PC no cambia nada.
-- **Resolución de render al 75 %**: el script de cabecera (`html/head_include` del preset) dibuja el canvas al 75 % y lo estira a la pantalla. La entrada táctil sigue cayendo en su sitio (Godot escala las coordenadas).
-- **Mitad de partículas**: `NeonFx` usa la mitad de emisores, partículas, anillos y destellos; las ilustraciones de decisión, la mitad de partículas.
+- **Resolución adaptativa**: el script de cabecera (`html/head_include` del preset) dibuja el canvas a **720 px en el lado corto** (nunca más que la densidad real de la pantalla) y lo estira a la pantalla. Antes se dibujaba al 75 % del tamaño CSS (~290 px de alto en un teléfono con densidad 3) y por eso se veía borroso.
+  `WebPerformance` (`game/systems/visual/web_performance.gd`) mide los FPS cada 2 s; si se quedan por debajo de 45 baja un escalón (720 → 540 → 400 → el 75 % de antes). Si bajar no sube los FPS al menos un 10 % (p. ej. un iPhone en ahorro de batería, limitado a 30), deshace el paso y se detiene. La entrada táctil sigue cayendo en su sitio.
+- **Mitad de partículas**: `NeonFx` usa la mitad de emisores, partículas, anillos y destellos; las ilustraciones de decisión, la mitad de partículas. (Hasta este PR no se activaba: `JavaScriptBridge.eval` devuelve los booleanos como enteros y la comparación fallaba en silencio.)
 - **Glow**: ya estaba apagado en toda la web (WebGL 2 no tiene HDR 2D).
 - Todo pasa por `PerformanceProfile` (`game/systems/visual/performance_profile.gd`).
+
+## Arranque de la partida en web
+`WebPerformance` (solo en web, PC y celular) quita el trabón al tocar *Jugar*:
+- Medio segundo después de abrir el menú carga `run.tscn` y la selección de nave, y hornea el pixel art de todas las naves (una por cuadro). Medido en el navegador: ~0,45 s de carga + ~2,2 s de horneado que antes caían al empezar la partida.
+- Los primeros cuadros de la partida (compilación de shaders, subida de texturas) quedan detrás de una cortinilla negra que se desvanece en 0,35 s.
 
 ### Medir antes y después
 Añadir parámetros a la URL del juego:
 - `?fps=1` muestra un contador (FPS medio, peor cuadro y modo) también en la partida normal.
 - `?light=0` apaga el modo ligero en el celular (para comparar); `?light=1` lo fuerza en el PC.
-- `?scale=0.5` cambia la resolución del modo ligero (entre 0.4 y 1).
+- `?scale=0.5` fija la resolución del modo ligero (desde 0.4 hasta la densidad de la pantalla, p. ej. `?scale=2`) y apaga la adaptativa.
+- El contador muestra la altura real del canvas, p. ej. `ligero 720p (211 %)`.
 Ejemplo: `.../index.html?fps=1&light=0` y luego `...?fps=1`. En modo Test, la pestaña de estadísticas (F11) también dice si el modo ligero está activo.
