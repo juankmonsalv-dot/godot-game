@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="mod"]
+script = ExtResource("2_mod")
+extra_projectiles = 2
+spread_degrees = 10.0
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_3"
+display_name = "Prisma"
+description = "Variante del arma: 3 balas en abanico, −45 % de daño cada una."
+branch = 1
+tier = 3
+cost = 35
+damage_multiplier = 0.55
+projectile_modifier = SubResource("mod")

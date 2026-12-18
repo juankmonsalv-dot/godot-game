@@ -42,6 +42,10 @@ extends Resource
 @export_range(0.25, 3.0, 0.05) var energy_regen_multiplier: float = 1.0
 @export var ability: ShipAbility
 
+@export_group("Talents")
+## Talent tree (meta progression): 3 branches x 3 tiers. ShipTalents.
+@export var talents: Array[TalentNode] = []
+
 @export_group("Unlock")
 ## False = locked until unlock_hint is met (meta progression, not built yet).
 @export var unlocked_by_default: bool = true
