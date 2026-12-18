@@ -50,7 +50,7 @@ En celulares y tablets (Android, iPhone, iPad) la página activa un **modo liger
 ## Arranque de la partida en web
 `WebPerformance` (solo en web, PC y celular) quita el trabón al tocar *Jugar*:
 - Medio segundo después de abrir el menú carga `run.tscn` y la selección de nave, y hornea el pixel art de todas las naves (una por cuadro). Medido en el navegador: ~0,45 s de carga + ~2,2 s de horneado que antes caían al empezar la partida.
-- Los primeros cuadros de la partida (compilación de shaders, subida de texturas) quedan detrás de una cortinilla negra que se desvanece en 0,35 s.
+- Los primeros cuadros de la partida (compilación de shaders, subida de texturas) quedan detrás de la pantalla de carga de la partida (ver abajo).
 
 ### Medir antes y después
 Añadir parámetros a la URL del juego:
@@ -59,3 +59,8 @@ Añadir parámetros a la URL del juego:
 - `?scale=0.5` fija la resolución del modo ligero (desde 0.4 hasta la densidad de la pantalla, p. ej. `?scale=2`) y apaga la adaptativa.
 - El contador muestra la altura real del canvas, p. ej. `ligero 720p (211 %)`.
 Ejemplo: `.../index.html?fps=1&light=0` y luego `...?fps=1`. En modo Test, la pestaña de estadísticas (F11) también dice si el modo ligero está activo.
+
+## Pantallas de carga (issue #141)
+- **Apertura de la página (solo web)**: el script de cabecera (`html/head_include` del preset) cambia el logo y la barra de Godot por una pantalla en pixel art: nave, "PROYECTO OLEADA", barra por bloques con % y MB descargados, "Arrancando el motor..." al terminar la descarga y una pista que cambia cada 4 s. Las pistas de la web son una copia corta de `game/ui/loading/loading_tips.gd`.
+- **Al tocar Jugar (todas las plataformas)**: `LoadingScreen` (`game/ui/loading/`) muestra la nave elegida, la barra y una pista mientras carga `run.tscn` y hornea el pixel art de las naves; cambia de escena detrás y se desvanece tras 4 cuadros. No espera nada artificial: en web, con todo precargado en el menú, es casi instantánea.
+- **Viaje por portal (todas las plataformas)**: `TravelOverlay` cubre el túnel entre arenas (piso que viene, destino o "Destino desconocido", pista) y dura exactamente `RouteDirector.tunnel_time`. Se apaga con `RouteDirector.travel_screen = false`.
