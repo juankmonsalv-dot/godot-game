@@ -55,9 +55,8 @@ var current_wave: WaveData
 ## Floors roll an enemy theme and add its squads (the run turns it on; tests
 ## and sandboxes get exactly the squads their wave lists).
 var themes_enabled: bool = false
-## Enemy theme of the running floor and the threat it may still add.
+## Enemy theme of the running floor (WaveRolls rolls it).
 var current_theme: EnemyTheme
-var _theme_budget_left: int = 0
 var alive_count: int = 0
 var is_running: bool = false
 ## The boss on the field, if any.
@@ -66,6 +65,10 @@ var timeline_mode: TimelineMode = TimelineMode.ONCE
 ## While true, an empty field does not emit wave_cleared (a floor event ends
 ## the floor with finish_wave()). The EventDirector sets it per floor.
 var hold_clear: bool = false
+## Set by EventDirector for the floor's event: this variant appears with
+## this chance on any enemy that has none.
+var event_affix: EnemyAffix
+var event_affix_chance: float = 0.0
 
 @export_group("Item effects")
 ## Extra speed factor for regular enemies (EMP slows them). Changing it also
@@ -106,6 +109,10 @@ var _boss_pending: bool = false
 ## Repeats of the timeline still to come this floor (extra_timeline_runs).
 var _runs_left: int = 0
 var _wave_number: int = 1
+## Theme, variant and difficulty rolls (wave_rolls.gd).
+var _rolls: WaveRolls
+## Splits, drops, heals and minions that enemies ask for (enemy_requests.gd).
+var _requests: EnemyRequests
 
 
 func _ready() -> void:
@@ -113,6 +120,8 @@ func _ready() -> void:
 		_rng.seed = rng_seed
 	else:
 		_rng.randomize()
+	_rolls = WaveRolls.new(self, _rng)
+	_requests = EnemyRequests.new(self, _rng)
 	_projectiles = EnemyProjectilePool.new()
 	_projectiles.name = &"EnemyProjectiles"
 	_projectiles.speed_factor = enemy_projectile_speed_factor
@@ -124,7 +133,10 @@ func _ready() -> void:
 
 func start_wave(wave: WaveData, target: Node2D, mode: TimelineMode = TimelineMode.ONCE) -> void:
 	stop_wave()
-	_roll_theme(wave, mode)
+	var rolled: bool = _rolls.roll_theme(wave, mode)
+	current_theme = _rolls.theme
+	if rolled:
+		theme_rolled.emit(current_theme)
 	current_wave = wave
 	timeline_mode = mode
 	_target = target
@@ -264,7 +276,7 @@ func _process(delta: float) -> void:
 		if spawn.interval > 0.0:
 			due = mini(spawn.times, int((_elapsed - spawn.start_time) / spawn.interval) + 1)
 		while _spawned_times[i] < due:
-			_spawn_squad(_themed(spawn.pick_squad(_rng)))
+			_spawn_squad(_rolls.themed(spawn.pick_squad(_rng)))
 			var extra_chance: float = extra_squad_chance + DifficultyModifiers.extra_squad_chance
 			if extra_chance > 0.0 and _rng.randf() < extra_chance:
 				_spawn_squad(spawn.pick_squad(_rng))
@@ -284,32 +296,6 @@ func _process(delta: float) -> void:
 		_check_cleared()
 
 
-## Picks the floor's theme and threat budget (regular timeline floors only).
-func _roll_theme(wave: WaveData, mode: TimelineMode) -> void:
-	current_theme = null
-	_theme_budget_left = 0
-	if not themes_enabled or mode != TimelineMode.ONCE or wave.has_boss() or wave.get_total_squads() == 0:
-		return
-	current_theme = ThemeCatalog.pick_theme(wave.stage, _rng)
-	var floor_number: int = 1
-	var state: Node = get_node_or_null(^"/root/GameState")
-	if state != null:
-		floor_number = int(state.get(&"floor_number"))
-	_theme_budget_left = ThemeCatalog.budget_for(wave.stage, floor_number)
-	theme_rolled.emit(current_theme)
-
-
-## Sometimes swaps a timeline squad for one of the floor's theme, within budget.
-func _themed(squad: SquadData) -> SquadData:
-	if current_theme == null or _theme_budget_left <= 0 or _rng.randf() >= ThemeCatalog.THEME_CHANCE:
-		return squad
-	var themed: SquadData = ThemeCatalog.pick_squad(current_theme, _theme_budget_left, _rng)
-	if themed == null:
-		return squad
-	_theme_budget_left -= EnemyTheme.squad_threat(themed)
-	return themed
-
-
 func _spawn_squad(squad: SquadData) -> void:
 	var center: Vector2 = _pick_spawn_position()
 	var total: int = squad.get_size()
@@ -319,7 +305,7 @@ func _spawn_squad(squad: SquadData) -> void:
 			# Sunflower layout: even spacing for any squad size.
 			var radius: float = squad.spread * sqrt((float(index) + 0.5) / float(total))
 			var offset: Vector2 = Vector2.from_angle(float(index) * GOLDEN_ANGLE) * radius
-			var affix: EnemyAffix = member.affix if member.affix != null else _roll_affix()
+			var affix: EnemyAffix = member.affix if member.affix != null else _rolls.roll_affix(current_wave)
 			_spawn_enemy(member.enemy, _clamp_to_bounds(center + offset), affix)
 			index += 1
 	squad_spawned.emit(squad, center)
@@ -331,7 +317,7 @@ func _spawn_boss(boss_data: BossData) -> void:
 		push_error("WaveSpawner: boss scene of '%s' is not a Boss" % boss_data.id)
 		return
 	boss.setup(boss_data, _target, _projectiles, spawn_bounds)
-	boss.minions_requested.connect(_on_minions_requested)
+	boss.minions_requested.connect(_requests.on_minions_requested)
 	boss.defeated.connect(_on_boss_defeated)
 	add_child(boss)
 	var spawn_position: Vector2 = boss.clamp_to_arena(_pick_spawn_position(), boss_data.arena_margin)
@@ -348,42 +334,13 @@ func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAf
 			current_wave.enemy_health_multiplier * DifficultyModifiers.enemy_health,
 			current_wave.enemy_speed_multiplier * DifficultyModifiers.enemy_speed,
 			current_wave.enemy_damage_multiplier * DifficultyModifiers.enemy_damage, affix)
-	_apply_difficulty(enemy)
+	_rolls.apply_difficulty(enemy, current_wave)
 	if enemy_speed_factor != 1.0:
 		enemy.set_speed_factor(enemy_speed_factor)
 	if first_shot_delay_factor != 1.0:
 		enemy.delay_first_shot(first_shot_delay_factor)
 	alive_count += 1
 	enemy_spawned.emit(enemy)
-
-
-## Predictive aim, bullet speed and fire rate (DifficultyModifiers, issue #63).
-func _apply_difficulty(enemy: Enemy) -> void:
-	var fire_rate: float = DifficultyModifiers.get_fire_rate(current_wave)
-	var projectile_speed: float = DifficultyModifiers.get_projectile_speed(current_wave)
-	var chance: float = DifficultyModifiers.get_predictive_chance(current_wave)
-	var predictive: bool = chance > 0.0 and _rng.randf() < chance
-	if predictive or fire_rate != 1.0 or projectile_speed != 1.0:
-		enemy.set_difficulty(fire_rate, projectile_speed, predictive)
-
-
-## The floor's own variant roll, then the items' extra chance.
-## Set by EventDirector for the floor's event: this variant appears with
-## this chance on any enemy that has none.
-var event_affix: EnemyAffix
-var event_affix_chance: float = 0.0
-
-
-func _roll_affix() -> EnemyAffix:
-	if event_affix != null and _rng.randf() < event_affix_chance:
-		return event_affix
-	var affix: EnemyAffix = current_wave.roll_affix(_rng)
-	if affix != null or extra_affix_chance <= 0.0:
-		return affix
-	var choices: Array[EnemyAffix] = current_wave.affixes if not current_wave.affixes.is_empty() else extra_affixes
-	if choices.is_empty() or _rng.randf() >= extra_affix_chance:
-		return null
-	return choices[_rng.randi() % choices.size()]
 
 
 ## A random point on the ring around the target, inside spawn_bounds if set.
@@ -421,8 +378,8 @@ func _create_enemy() -> Enemy:
 	var enemy: Enemy = ENEMY_SCENE.instantiate() as Enemy
 	add_child(enemy)
 	enemy.died.connect(_on_enemy_died)
-	enemy.spawn_requested.connect(_on_enemy_spawn_requested)
-	enemy.heal_requested.connect(_on_enemy_heal_requested)
+	enemy.spawn_requested.connect(_requests.on_spawn_requested)
+	enemy.heal_requested.connect(_requests.on_heal_requested)
 	return enemy
 
 
@@ -432,62 +389,11 @@ func _on_enemy_died(enemy: Enemy, killed_by_player: bool) -> void:
 	# Children first, and before the parent goes back to the pool: the wave can
 	# never look cleared in between, and the parent node is not reused for them.
 	if killed_by_player and is_running and enemy_data.splits():
-		_spawn_split(enemy_data, death_position)
+		_requests.spawn_split(enemy_data, death_position)
 	_pool.append(enemy)
 	alive_count -= 1
 	enemy_died.emit(enemy_data, death_position, killed_by_player)
 	_check_cleared()
-
-
-## Drops `split_count` children evenly around the death point.
-func _spawn_split(parent: EnemyData, center: Vector2) -> void:
-	_spawn_ring(parent.split_into, parent.split_count, center, parent.radius)
-
-
-## `count` enemies evenly spaced on a circle of `radius` around `center`.
-func _spawn_ring(enemy_data: EnemyData, count: int, center: Vector2, radius: float) -> void:
-	var start_angle: float = _rng.randf() * TAU
-	for i: int in count:
-		var offset: Vector2 = Vector2.from_angle(start_angle + TAU * float(i) / float(count)) * radius
-		_spawn_enemy(enemy_data, _clamp_to_bounds(center + offset))
-
-
-## Carriers and mine layers: deferred, the enemy asks during a physics step.
-func _on_enemy_spawn_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:
-	if enemy_data != null and count > 0:
-		_spawn_from_enemy.call_deferred(enemy_data, count, center)
-
-
-func _spawn_from_enemy(enemy_data: EnemyData, count: int, center: Vector2) -> void:
-	if not is_running:
-		return
-	if count == 1:
-		_spawn_enemy(enemy_data, _clamp_to_bounds(center))
-	else:
-		_spawn_ring(enemy_data, count, center, enemy_data.radius * 2.5)
-
-
-func _on_enemy_heal_requested(source: Enemy, center: Vector2, radius: float, amount: int) -> void:
-	var radius_squared: float = radius * radius
-	for child: Node in get_children():
-		var enemy: Enemy = child as Enemy
-		if enemy != null and enemy != source and enemy.is_active \
-				and enemy.global_position.distance_squared_to(center) <= radius_squared:
-			if source.data.heal_as_shield:
-				enemy.grant_shield(amount, source.data.shield_grant_cap)
-			else:
-				enemy.heal(amount)
-
-
-func _on_minions_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:
-	if enemy_data != null and count > 0:
-		# Deferred: the boss may ask in the middle of a physics step.
-		_spawn_minions.call_deferred(enemy_data, count, center)
-
-
-func _spawn_minions(enemy_data: EnemyData, count: int, center: Vector2) -> void:
-	if is_running and current_boss != null:
-		_spawn_ring(enemy_data, count, center, enemy_data.radius * 2.0)
 
 
 ## The boss ends the floor: its minions and the squads still to come go away.

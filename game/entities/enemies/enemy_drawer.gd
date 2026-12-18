@@ -1,0 +1,131 @@
+class_name EnemyDrawer
+extends RefCounted
+## How an Enemy looks: its pixel art, glowing core, variant marks, shields,
+## warning lines and hazards (beams, fences, trails). Called from Enemy._draw,
+## so every draw_* call goes to the enemy's canvas. State lives on the Enemy (`e`).
+
+## The enemy being drawn.
+var e: Enemy
+
+
+func _init(enemy: Enemy) -> void:
+	e = enemy
+
+
+func draw() -> void:
+	var data: EnemyData = e.data
+	if data == null:
+		return
+	var r: float = e._radius
+	draw_hazards()
+	draw_warnings(r)
+	var alpha: float = 1.0
+	if data.lifetime > 0.0 and e._life_left <= Enemy.MINE_WARN_TIME:
+		alpha = 0.35 + 0.65 * absf(sin(e._age * 12.0))  # About to vanish.
+	if e._is_ghost:
+		alpha = 0.18
+		if e._phase_timer <= Enemy.PHASE_WARN_TIME:
+			alpha = 0.2 + 0.6 * absf(sin(e._age * 30.0))  # About to turn solid.
+	e._art.draw(e, alpha, core_color())
+	if e.affix != null:
+		draw_affix(r)
+	match data.look:
+		EnemyData.Look.BULWARK:
+			var guard: float = deg_to_rad(data.guard_degrees)
+			var shield_color: Color = Color.WHITE if e._guard_flash > 0.0 else Color(0.5, 0.9, 1.0, 0.9)
+			e.draw_arc(Vector2.ZERO, r * 1.4, -guard, guard, 16, ShipArt.glow(shield_color, e, 0.75), 4.0 if e._guard_flash > 0.0 else 3.0)
+		EnemyData.Look.MAGNET:
+			var spin: float = e._age * 3.0
+			e.draw_arc(Vector2.ZERO, r * 1.6, spin, spin + PI * 0.6, 12, Color(data.color, 0.6), 2.0)
+			e.draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(data.color, 0.6), 2.0)
+	if e._is_charging:  # Any shooter glows while it charges a shot.
+		e.draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(data.projectile_color, e), 2.0)
+	if e.is_marked:
+		e.draw_arc(Vector2.ZERO, r * 1.8, 0.0, TAU, 24, Color(1.0, 0.85, 0.2), 3.0)
+		e.draw_circle(Vector2.ZERO, r * 0.3, Color(1.0, 0.85, 0.2))
+	if e.shield > 0 and e.shield_cap > 0:
+		var fraction: float = clampf(float(e.shield) / float(e.shield_cap), 0.0, 1.0)
+		e.draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)
+
+
+## Colour of the glowing cores: it shows the state (charging, hot, linked).
+## Transparent = the enemy's own colour.
+func core_color() -> Color:
+	var data: EnemyData = e.data
+	match data.look:
+		EnemyData.Look.TURRET:
+			return Color.WHITE if e._is_charging else Color.TRANSPARENT
+		EnemyData.Look.BOMB:
+			return data.projectile_color
+		EnemyData.Look.MINE:
+			var pulse: float = 0.5 + 0.5 * sin(e._age * (14.0 if e._life_left <= Enemy.MINE_WARN_TIME else 5.0))
+			return data.color.lerp(Color.WHITE, pulse)
+		EnemyData.Look.MEDIC:
+			return Color.WHITE
+		EnemyData.Look.LINKER:
+			return Color.WHITE if e._partner != null else data.color.darkened(0.5)
+		EnemyData.Look.POD:
+			return data.projectile_color if e._spawn_timer <= Enemy.SPAWN_WARN_TIME else data.color.darkened(0.4)
+	return Color.TRANSPARENT
+
+
+## Variant marks (the sprite's outline is already in the variant's colour): sparks
+## (Overcharged) or a hot core that pulses faster as it speeds up (Kamikaze).
+func draw_affix(r: float) -> void:
+	var affix: EnemyAffix = e.affix
+	var age: float = e._age
+	if affix.nature_immune:
+		e.draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, Color(affix.aura_color, 0.8), 2.5)
+		e.draw_arc(Vector2.ZERO, r * 1.2, age * 1.5, age * 1.5 + PI, 12, affix.aura_color, 2.0)
+	elif affix.kamikaze:
+		var pulse: float = 0.5 + 0.5 * sin(age * (8.0 + 16.0 * minf(e._kamikaze_time / affix.kamikaze_ramp_time, 1.0)))
+		e.draw_circle(Vector2.ZERO, r * 0.4, affix.aura_color.lerp(Color.WHITE, pulse))
+	elif affix.speed_multiplier > 1.0:
+		var spark: float = fmod(age * 7.0, TAU)
+		e.draw_arc(Vector2.ZERO, r * 1.3, spark, spark + 0.9, 6, affix.aura_color, 2.0)
+		e.draw_arc(Vector2.ZERO, r * 1.3, spark + PI, spark + PI + 0.9, 6, affix.aura_color, 2.0)
+
+
+## Beams, fences and trails: drawn in global coordinates, under everything.
+func draw_hazards() -> void:
+	var data: EnemyData = e.data
+	if e._beam_left > 0.0:
+		var flicker: float = 0.8 + 0.2 * sin(e._age * 40.0)
+		e.draw_line(Vector2(e._radius, 0.0), Vector2(data.beam_length, 0.0), Color(data.projectile_color, 0.45 * flicker), data.beam_width * 1.8)
+		e.draw_line(Vector2(e._radius, 0.0), Vector2(data.beam_length, 0.0), Color(1.0, 1.0, 1.0, 0.9 * flicker), data.beam_width * 0.4)
+	if e._partner != null and e.get_instance_id() < e._partner.get_instance_id():
+		var end: Vector2 = e.to_local(e._partner.global_position)
+		var pulse: float = 0.6 + 0.4 * sin(e._age * 10.0)
+		e.draw_line(Vector2.ZERO, end, Color(data.color, 0.35 * pulse), Enemy.LINK_WIDTH * 2.5)
+		e.draw_line(Vector2.ZERO, end, Color(1.0, 1.0, 1.0, 0.8 * pulse), Enemy.LINK_WIDTH * 0.5)
+	if e._trail_points.size() >= 2:
+		e.draw_set_transform_matrix(e.global_transform.affine_inverse())
+		var points: PackedVector2Array = e._trail_points.duplicate()
+		points.append(e.global_position)
+		e.draw_polyline(points, Color(data.color, 0.35), Enemy.TRAIL_WIDTH * 2.0)
+		e.draw_polyline(points, Color(data.color.lightened(0.5), 0.9), Enemy.TRAIL_WIDTH * 0.5)
+		e.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## Lines and circles that warn about the next move. Drawn under the body.
+func draw_warnings(r: float) -> void:
+	var data: EnemyData = e.data
+	if data.behavior == EnemyData.Behavior.DASH and e._dash_state == Enemy.DashState.WINDUP:
+		var fill: float = 1.0 - clampf(e._dash_timer / maxf(data.dash_windup, 0.001), 0.0, 1.0)
+		var warn: Color = data.color
+		warn.a = 0.15 + 0.45 * fill
+		# Rotation is locked on the charge direction: forward is +x.
+		e.draw_line(Vector2(r, 0.0), Vector2(data.dash_distance, 0.0), warn, r * 1.6)
+	if data.aim_line and e._is_charging:
+		var line: Color = data.projectile_color
+		line.a = 0.7
+		var length: float = data.beam_length if data.has_beam() else data.fire_range
+		e.draw_line(Vector2(r, 0.0), Vector2(length, 0.0), line, 1.5)
+	if e._is_blink_marked:
+		var local: Vector2 = (e._blink_destination - e.global_position).rotated(-e.rotation)
+		e.draw_arc(local, r * 1.6, 0.0, TAU, 24, data.color, 2.5)
+		e.draw_circle(local, r * 0.5, Color(data.color, 0.4))
+		e.draw_circle(Vector2.ZERO, r * 1.3, Color(data.color, 0.25))
+	if e._heal_flash > 0.0:
+		var heal_color := Color(0.4, 1.0, 0.6, 0.6 * e._heal_flash / Enemy.HEAL_FLASH_TIME)
+		e.draw_arc(Vector2.ZERO, data.heal_radius, 0.0, TAU, 48, heal_color, 3.0)
