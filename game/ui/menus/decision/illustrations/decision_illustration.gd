@@ -176,7 +176,7 @@ func text(pos: Vector2, value: String, size: int, color: Color, align: Horizonta
 func add_particles(stage: Node2D, pos: Vector2, amount: int, lifetime: float, color: Color) -> CPUParticles2D:
 	var particles := CPUParticles2D.new()
 	particles.position = pos
-	particles.amount = amount
+	particles.amount = PerformanceProfile.particles(amount)
 	particles.lifetime = lifetime
 	particles.preprocess = lifetime
 	particles.texture = _get_dot_texture()

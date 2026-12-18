@@ -32,6 +32,8 @@ var _debug_panel: CanvasLayer
 
 func _ready() -> void:
 	test_config = load(TEST_CONFIG_PATH) as TestLaunchConfig
+	if PerformanceProfile.wants_fps_counter():
+		add_child(FpsCounter.new())
 	_detect_start_screen.call_deferred()
 
 

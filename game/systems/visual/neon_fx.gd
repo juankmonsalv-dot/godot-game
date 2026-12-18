@@ -11,6 +11,7 @@ extends Node2D
 ## Performance: particles are a fixed pool of GPUParticles2D emitters reused
 ## round-robin; rings, flashes and numbers live in packed arrays drawn by
 ## this node and its overlay. Nothing creates nodes during play.
+## Light mode (phones, PerformanceProfile): half the emitters, particles, rings and flashes.
 
 const EXPLOSION_POOL: int = 14
 const SPARK_POOL: int = 18
@@ -58,6 +59,8 @@ var _flash_age := PackedFloat32Array()
 var _flash_color := PackedColorArray()
 
 var _overlay: NeonFxOverlay
+var _max_rings: int = MAX_RINGS
+var _max_flashes: int = MAX_FLASHES
 var _trauma: float = 0.0
 var _shake_time: float = 0.0
 var _hit_stop_left: float = 0.0
@@ -129,10 +132,14 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var dot: Texture2D = NeonFxTextures.dot()
 	var streak: Texture2D = NeonFxTextures.streak()
-	for i: int in EXPLOSION_POOL:
-		_explosions.append(_make_emitter(NeonFxTextures.explosion_material(), streak, EXPLOSION_AMOUNT, 0.6))
-	for i: int in SPARK_POOL:
-		_sparks.append(_make_emitter(NeonFxTextures.spark_material(), streak, SPARK_AMOUNT, 0.3))
+	_max_rings = PerformanceProfile.particles(MAX_RINGS)
+	_max_flashes = PerformanceProfile.particles(MAX_FLASHES)
+	for i: int in PerformanceProfile.particles(EXPLOSION_POOL):
+		_explosions.append(_make_emitter(NeonFxTextures.explosion_material(), streak,
+				PerformanceProfile.particles(EXPLOSION_AMOUNT), 0.6))
+	for i: int in PerformanceProfile.particles(SPARK_POOL):
+		_sparks.append(_make_emitter(NeonFxTextures.spark_material(), streak,
+				PerformanceProfile.particles(SPARK_AMOUNT, 3), 0.3))
 	_overlay = NeonFxOverlay.new()
 	add_child(_overlay)
 	if player != null:
@@ -201,7 +208,7 @@ func _make_trail(texture: Texture2D) -> GPUParticles2D:
 	var trail := GPUParticles2D.new()
 	trail.process_material = NeonFxTextures.trail_material()
 	trail.texture = texture
-	trail.amount = 40
+	trail.amount = PerformanceProfile.particles(40)
 	trail.lifetime = 0.35
 	trail.local_coords = false
 	trail.position = Vector2(-14.0, 0.0)
@@ -237,7 +244,7 @@ func _spawn_sparks(at: Vector2, color: Color, direction: Vector2) -> void:
 
 
 func _add_ring(at: Vector2, color: Color, radius: float) -> void:
-	if _ring_pos.size() >= MAX_RINGS:
+	if _ring_pos.size() >= _max_rings:
 		_remove_ring(0)
 	_ring_pos.append(at)
 	_ring_radius.append(radius)
@@ -247,7 +254,7 @@ func _add_ring(at: Vector2, color: Color, radius: float) -> void:
 
 
 func _add_flash(at: Vector2, size: float, color: Color) -> void:
-	if _flash_pos.size() >= MAX_FLASHES:
+	if _flash_pos.size() >= _max_flashes:
 		_remove_flash(0)
 	_flash_pos.append(at)
 	_flash_size.append(size)
