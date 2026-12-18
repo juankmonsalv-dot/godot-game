@@ -38,3 +38,17 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 - `display/window/dpi/allow_hidpi.web=false`: en web se dibuja a la resolución CSS, no a la física (un celular con densidad 3 pinta 9 veces menos píxeles). El texto se ve algo más borroso.
 - `NeonGlow` no activa el glow en web (`OS.has_feature("web")`).
 - Medido en Chromium por software (celular horizontal, densidad 3): de 2,6 a 25,8 FPS.
+
+## Modo ligero solo en celular
+En celulares y tablets (Android, iPhone, iPad) la página activa un **modo ligero**; en PC no cambia nada.
+- **Resolución de render al 75 %**: el script de cabecera (`html/head_include` del preset) dibuja el canvas al 75 % y lo estira a la pantalla. La entrada táctil sigue cayendo en su sitio (Godot escala las coordenadas).
+- **Mitad de partículas**: `NeonFx` usa la mitad de emisores, partículas, anillos y destellos; las ilustraciones de decisión, la mitad de partículas.
+- **Glow**: ya estaba apagado en toda la web (WebGL 2 no tiene HDR 2D).
+- Todo pasa por `PerformanceProfile` (`game/systems/visual/performance_profile.gd`).
+
+### Medir antes y después
+Añadir parámetros a la URL del juego:
+- `?fps=1` muestra un contador (FPS medio, peor cuadro y modo) también en la partida normal.
+- `?light=0` apaga el modo ligero en el celular (para comparar); `?light=1` lo fuerza en el PC.
+- `?scale=0.5` cambia la resolución del modo ligero (entre 0.4 y 1).
+Ejemplo: `.../index.html?fps=1&light=0` y luego `...?fps=1`. En modo Test, la pestaña de estadísticas (F11) también dice si el modo ligero está activo.

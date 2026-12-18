@@ -27,6 +27,8 @@ func build_text() -> String:
 			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
 	lines.append("Nodos %d · velocidad ×%s" % [
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), str(Engine.time_scale)])
+	lines.append("Modo ligero: %s" % ("sí, render %d %%" % roundi(PerformanceProfile.render_scale() * 100.0)
+			if PerformanceProfile.is_light() else "no"))
 	if tools == null:
 		return "\n".join(lines)
 	var spawner: WaveSpawner = tools.get_spawner()
