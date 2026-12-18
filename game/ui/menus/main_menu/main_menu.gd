@@ -8,6 +8,9 @@ extends Control
 
 const TOAST_TIME: float = 2.5
 
+## Boss keys found so far, shown top left (normal items never show here).
+@export var stage_keys: StageKeyCatalog = preload("res://data/meta/stage_keys.tres")
+
 @onready var _play_button: Button = %PlayButton
 @onready var _options_button: Button = %OptionsButton
 @onready var _quit_button: Button = %QuitButton
@@ -33,6 +36,7 @@ func _ready() -> void:
 		_style_place(buttons[i], colors[i])
 	_toast.modulate.a = 0.0
 	_refresh_test_button()
+	_add_key_shelf()
 	_play_button.grab_focus()
 	var labels: Array[Control] = []
 	labels.assign(buttons)
@@ -53,6 +57,42 @@ func _style_place(button: Button, color: Color) -> void:
 		button.add_theme_color_override(state, bright)
 	button.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
 	button.add_theme_constant_override(&"outline_size", 6)
+
+
+## Top-left shelf with every boss key: found ones lit with their name, the
+## rest dim with a padlock.
+func _add_key_shelf() -> void:
+	if stage_keys == null or stage_keys.keys.is_empty():
+		return
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	var shelf := VBoxContainer.new()
+	shelf.name = "KeyShelf"
+	shelf.position = Vector2(28.0, 24.0)
+	shelf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shelf)
+	var title := Label.new()
+	title.text = "CLAVES"
+	title.add_theme_font_size_override(&"font_size", 14)
+	title.add_theme_color_override(&"font_color", Color(1, 1, 1, 0.55))
+	shelf.add_child(title)
+	for key: StageKeyData in stage_keys.keys:
+		var found: bool = stage_keys.has_key(profile, key)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shelf.add_child(row)
+		var icon := KeyIcon.new()
+		icon.color = key.color
+		icon.locked = not found
+		icon.custom_minimum_size = Vector2(36.0, 36.0)
+		row.add_child(icon)
+		var label := Label.new()
+		label.text = key.display_name if found else "??? · etapa %d" % key.opens_stage
+		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		label.add_theme_font_size_override(&"font_size", 15)
+		label.add_theme_color_override(&"font_color", key.color if found else Color(1, 1, 1, 0.35))
+		label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+		label.add_theme_constant_override(&"outline_size", 4)
+		row.add_child(label)
 
 
 func _refresh_test_button() -> void:

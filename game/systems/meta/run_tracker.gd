@@ -9,8 +9,10 @@ extends Node
 @export var player: Player
 @export var inventory: ItemInventory
 
-## Bosses beaten in this run: the n-th one closes stage n.
+## Bosses beaten in this run: the n-th one closes stage start_stage + n - 1.
 var bosses_this_run: int = 0
+## Stage the run started on (Game.start_stage when the tracker starts).
+var start_stage: int = 1
 var _profile: Node
 var _finished: bool = false
 
@@ -33,6 +35,8 @@ func _ready() -> void:
 	_profile.add_stat(ProfileStats.RUNS_STARTED)
 	var game: Node = get_node_or_null(^"/root/Game")
 	var ship: ShipData = game.get(&"selected_ship") as ShipData if game != null else null
+	if game != null:
+		start_stage = maxi(1, int(game.get(&"start_stage")))
 	if ship != null and ship.id != &"":
 		_profile.add_stat(ProfileStats.ship_runs(ship.id))
 
@@ -42,7 +46,7 @@ func _exit_tree() -> void:
 		_profile.save_if_dirty()  # left to the menu mid-run
 
 
-## End of the run (death now; a win later): counts it, checks milestones once
+## End of the run (death, or a boss key that sends the pilot home): counts it, checks milestones once
 ## more and saves.
 func finish_run() -> void:
 	if _finished or _profile == null:
@@ -63,7 +67,7 @@ func _on_boss_defeated(boss: BossData, _position: Vector2) -> void:
 	_profile.add_stat(ProfileStats.BOSSES_KILLED)
 	if boss != null:
 		_profile.add_stat(ProfileStats.boss(boss.id))
-	_profile.add_stat(ProfileStats.stage_boss(bosses_this_run))
+	_profile.add_stat(ProfileStats.stage_boss(start_stage + bosses_this_run - 1))
 	_profile.save_if_dirty()
 
 

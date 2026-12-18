@@ -13,7 +13,7 @@ const ITEMS_TAKEN: StringName = &"items_taken"
 const BEST_FLOOR: StringName = &"best_floor"
 
 
-## Bosses killed that closed stage n (the n-th boss of a run).
+## Bosses killed that closed stage n.
 static func stage_boss(stage: int) -> StringName:
 	return StringName("stage_boss_%d" % stage)
 
