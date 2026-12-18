@@ -28,12 +28,18 @@ var test_config: TestLaunchConfig
 var selected_ship: ShipData
 
 var _debug_panel: CanvasLayer
+## Browser-only warm-up, run-start cover and adaptive resolution (null on a PC).
+var _web: WebPerformance
 
 
 func _ready() -> void:
 	test_config = load(TEST_CONFIG_PATH) as TestLaunchConfig
 	if PerformanceProfile.wants_fps_counter():
 		add_child(FpsCounter.new())
+	if OS.has_feature("web"):
+		_web = WebPerformance.new()
+		_web.preload_paths = [SCREENS["run"], SCREENS["ship_select"]]
+		add_child(_web)
 	_detect_start_screen.call_deferred()
 
 
@@ -75,6 +81,8 @@ func _go_to(path: String, screen_name: String) -> void:
 		push_error("Game: could not open '%s' (%s)" % [path, error_string(error)])
 		return
 	current_screen = screen_name
+	if _web != null:
+		_web.on_screen_changed(screen_name)
 	screen_changed.emit(screen_name)
 
 

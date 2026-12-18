@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Small FPS readout in the top-left corner, above everything. Game adds it when the page URL
 ## has ?fps=1 (PerformanceProfile.wants_fps_counter), so it works on a phone in the normal game.
 ## Shows the average FPS over half a second, the worst frame in that time, and whether light
-## mode is on with its render scale.
+## mode is on with its canvas height and render scale.
 
 const REFRESH_SECONDS: float = 0.5
 
@@ -39,6 +39,6 @@ func _process(delta: float) -> void:
 
 
 static func build_text(fps: float, worst_ms: float) -> String:
-	var mode: String = "ligero %d %%" % roundi(PerformanceProfile.render_scale() * 100.0) \
-			if PerformanceProfile.is_light() else "normal"
+	var mode: String = "ligero %dp (%d %%)" % [DisplayServer.window_get_size().y,
+			roundi(PerformanceProfile.render_scale() * 100.0)] if PerformanceProfile.is_light() else "normal"
 	return "%d FPS · peor %.0f ms · %s" % [roundi(fps), worst_ms, mode]

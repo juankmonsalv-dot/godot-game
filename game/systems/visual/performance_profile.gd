@@ -5,12 +5,14 @@ extends RefCounted
 ##
 ## Who decides: the page's head script (game/export_presets.cfg, html/head_include) looks at
 ## the browser (Android, iPhone, iPad) and the URL, sets window.__lightMode and, when on,
-## draws the canvas at window.__renderScale (75 %) and stretches it to the screen.
+## sizes the canvas (window.__renderScale, from window.__renderHeight) and stretches it to the screen.
 ## Godot reads that flag here, so both halves always agree.
 ##
 ## URL switches, to measure before/after on any device:
 ##   ?light=1  force light mode (also on a PC browser) · ?light=0  force it off
-##   ?scale=0.5  render scale in light mode (0.4-1.0, default 0.75)
+##   ?scale=0.5  fixed render scale in light mode (0.4 up to the screen density); without it
+##               the page aims at 720 px on the short side and WebPerformance lowers that
+##               while the FPS stays low
 ##   ?fps=1  small FPS counter in the corner (also in the normal game, not only Test)
 ## Native Android/iOS builds count as light too. Everything here is read once and cached.
 
@@ -39,9 +41,12 @@ static func particles(amount: int, minimum: int = 1) -> int:
 	return maxi(minimum, roundi(amount * particle_scale()))
 
 
-## Canvas resolution share set by the page (1.0 off the web or out of light mode).
+## Canvas resolution share of the CSS size set by the page (1.0 off the web or out of light
+## mode). Read live: WebPerformance can lower it while playing.
 static func render_scale() -> float:
 	_check()
+	if _light and OS.has_feature("web"):
+		_render_scale = float(JavaScriptBridge.eval("Number(window.__renderScale) || 1", true))
 	return _render_scale
 
 
@@ -70,5 +75,7 @@ static func _check() -> void:
 		_light = OS.has_feature("mobile")
 
 
+## JavaScriptBridge.eval hands JS booleans back as ints on 4.3, and `int == true` is a runtime
+## error (that silently kept light mode off), so the page answers 1 or 0.
 static func _js_bool(expression: String) -> bool:
-	return JavaScriptBridge.eval(expression, true) == true
+	return int(JavaScriptBridge.eval("(%s) ? 1 : 0" % expression, true)) == 1
