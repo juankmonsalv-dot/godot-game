@@ -5,7 +5,7 @@
 ## Objetos (`game/systems/items/`)
 - Datos: `ItemData` (id, nombre, descripción, rareza, color, `stat_modifiers: Array[StatModifier]`, `projectile_modifiers: Array[ProjectileModifier]`, `attachments: Array[PackedScene]` = escenas que se añaden como hijas de la nave) → catálogo `ItemPool.pick_random(count, rng, excluded_ids, min_rarity = COMMON)`.
 - `ItemInventory` (`player`): `add_item(item)` lo aplica a la nave al momento → `signal item_added(item)`; `has_item(id)`, `get_owned_ids()`.
-- `ItemOffer`: `offer(items, center)` pone los objetos en fila en la arena (`bounds` los mantiene dentro), `clear()`, `is_open` → `signal item_chosen(item)` cuando la nave recoge uno; los demás desaparecen.
+- `ItemOffer`: `offer(items, center, título = "Elige un objeto")`, `clear()`, `is_open`, `get_choices()`, `choose(índice)` (pruebas, depuración) → `signal item_chosen(item)`. Con `use_cards = true` (por defecto, la partida) muestra `ItemChoiceScreen` (`game/ui/menus/item_choice/`): cartas grandes que llenan ~90 % de la pantalla, se elige con clic, toque, tecla 1-4 o flechas + Enter, y el árbol queda en pausa hasta elegir (`get_screen()`). Con `use_cards = false` pone los objetos en fila en la arena (`bounds` los mantiene dentro) y la nave vuela sobre uno; los demás desaparecen.
 - `ItemPickup` (`game/entities/items/`): `signal collected(pickup)`, `collect()`.
 
 ## Chatarra y efectos de piso (objetos de economía)

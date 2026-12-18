@@ -330,7 +330,7 @@ func _test_in_run() -> void:
 	inventory.add_item(_item("lockpick"))
 	run.call(&"_open_treasure")
 	await process_frame
-	_check(offer.get_pickups().size() == 2, "Ganzúa: the treasure offers 2 items (%d)" % offer.get_pickups().size())
+	_check(offer.get_choices().size() == 2, "Ganzúa: the treasure offers 2 items (%d)" % offer.get_choices().size())
 	offer.clear()
 
 	# Ruta élite: elites give one more item to choose from.

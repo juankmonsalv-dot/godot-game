@@ -76,13 +76,10 @@ func _test_run_flow() -> void:
 	node.type = MapNode.Type.TREASURE
 	screen.choose(node)
 	var offer: ItemOffer = run.get_node("ItemOffer")
-	await _wait_for(func() -> bool: return offer.is_open and not offer.get_pickups().is_empty(), 3.0)
-	_check(offer.is_open and offer.get_pickups().size() == 1, "a treasure node lays one free item")
+	await _wait_for(func() -> bool: return offer.is_open and not offer.get_choices().is_empty(), 3.0)
+	_check(offer.is_open and offer.get_choices().size() == 1, "a treasure node offers one free item")
 	_check(not spawner.is_running, "the treasure has no wave")
-	if not offer.get_pickups().is_empty():
-		# Fly out and back in: a pickup under the ship is not taken by itself.
-		var spot: Vector2 = offer.get_pickups()[0].global_position
-		player.global_position = spot + Vector2(0.0, 300.0) if player.global_position == spot else spot
+	offer.choose(0)
 	await _wait_for(func() -> bool: return screen.is_open, 5.0)
 	_check(inventory.get_owned_ids().size() == items_before + 1, "the item is taken")
 	_check(int(state.get(&"floor_number")) == 3 and screen.is_open, "after the treasure the map opens for floor 3")

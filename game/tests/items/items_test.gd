@@ -289,6 +289,7 @@ func _test_pickup_choice() -> void:
 	var player: Player = PLAYER_SCENE.instantiate()
 	world.add_child(player)
 	var offer := ItemOffer.new()
+	offer.use_cards = false
 	world.add_child(offer)
 	var chosen: Array[ItemData] = []
 	offer.item_chosen.connect(func(item: ItemData) -> void: chosen.append(item))

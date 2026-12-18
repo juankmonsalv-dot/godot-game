@@ -141,9 +141,8 @@ func _open_treasure() -> void:
 	if choices.is_empty():
 		_start_floor()
 		return
-	_hud.show_banner("Tesoro: recoge el objeto" if choices.size() == 1
-			else "Tesoro: recoge un objeto gratis")
-	_item_offer.offer(choices, _player.global_position)
+	_item_offer.offer(choices, _player.global_position, "Tesoro: toma el objeto" if choices.size() == 1
+			else "Tesoro: elige un objeto gratis")
 
 
 ## Decision and shop nodes: no reward screen or item offer, straight to the map.

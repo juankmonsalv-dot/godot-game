@@ -60,14 +60,16 @@ func _process(_delta: float) -> bool:
 		_rewards_seen += 1
 		reward.get_node("%Choices").get_child(0).emit_signal(&"pressed")
 	if item_offer.is_open and _frames % 30 == 0:
-		if paused:
-			return _fail("game should run while items are offered")
+		if not paused:
+			return _fail("game should wait paused while the item cards are up")
 		if spawner.is_running:
 			return _fail("next wave started before an item was taken")
-		# Fly into the first item: the real pickup has to notice the ship.
-		# Fly out and back in: a pickup under the ship is not taken by itself.
-		var spot: Vector2 = item_offer.get_pickups()[0].global_position
-		player.global_position = spot + Vector2(0.0, 300.0) if player.global_position == spot else spot
+		if not item_offer.get_screen().visible:
+			return _fail("item cards not shown")
+		# Click the first card: the real button press picks it.
+		var card: ItemChoiceCard = item_offer.get_screen().get_cards()[0]
+		if not card.disabled:
+			card.emit_signal(&"pressed")
 	if game_state.get(&"floor_number") == TARGET_FLOOR and not player.is_dead:
 		player.invulnerability_time = 0.0
 		player.take_damage(player.hp)
@@ -78,8 +80,8 @@ func _process(_delta: float) -> bool:
 		var expected_items: int = TARGET_FLOOR - 2
 		if inventory.items.size() != expected_items:
 			return _fail("expected %d items, got %d" % [expected_items, inventory.items.size()])
-		if not item_offer.get_pickups().is_empty():
-			return _fail("items left in the arena after game over")
+		if not item_offer.get_choices().is_empty():
+			return _fail("item choice left open after game over")
 		print("OK: %d rewards, %d items, deck %d cards, money %d" % [_rewards_seen, inventory.items.size(), hand.collection.size(), game_state.get(&"money")])
 		return true
 	if _frames > MAX_FRAMES:

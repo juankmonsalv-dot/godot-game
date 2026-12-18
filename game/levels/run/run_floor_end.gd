@@ -109,8 +109,8 @@ func _offer_items() -> bool:
 	_event_reward = null
 	if choices.is_empty():
 		return false
-	_hud.show_banner("Jefe: recoge un objeto" if _beat_boss else "Recoge un objeto")
-	_item_offer.offer(choices, _player.global_position)
+	_item_offer.offer(choices, _player.global_position,
+			"Jefe derrotado: elige un objeto" if _beat_boss else "Oleada superada: elige un objeto")
 	return true
 
 
@@ -150,8 +150,7 @@ func _on_item_chosen(item: ItemData) -> void:
 	if not _pending_duplicate.is_empty():
 		# Duplicador: the next pick chooses which owned item counts twice.
 		_choosing_duplicate = true
-		_hud.show_banner("Duplicador: elige objeto")
-		_item_offer.offer(_pending_duplicate, _player.global_position)
+		_item_offer.offer(_pending_duplicate, _player.global_position, "Duplicador: elige el objeto que cuenta doble")
 		_pending_duplicate = []
 		return
 	_start_floor()
