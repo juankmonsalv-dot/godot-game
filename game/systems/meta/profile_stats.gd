@@ -50,3 +50,13 @@ static func flawless_boss(ship_id: StringName) -> StringName:
 ## Best value of one run with one ship (RunSummary.FLOOR, KILLS, DAMAGE).
 static func ship_best(ship_id: StringName, stat: StringName) -> StringName:
 	return StringName("best_%s_%s" % [stat, ship_id])
+
+
+## Kills of one enemy type (EnemyData.id), by the player.
+static func enemy_kills(enemy_id: StringName) -> StringName:
+	return StringName("kills_%s" % enemy_id)
+
+
+## Times one item (ItemData.id) was taken.
+static func item_taken(item_id: StringName) -> StringName:
+	return StringName("item_%s" % item_id)
