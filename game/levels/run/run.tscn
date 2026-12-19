@@ -191,8 +191,9 @@ hud = NodePath("../RunHud")
 
 [node name="TouchControls" parent="." instance=ExtResource("42_touch")]
 
-[node name="RunTracker" type="Node" parent="." node_paths=PackedStringArray("spawner", "player", "inventory")]
+[node name="RunTracker" type="Node" parent="." node_paths=PackedStringArray("spawner", "player", "inventory", "card_hand")]
 script = ExtResource("43_tracker")
 spawner = NodePath("../WaveSpawner")
 player = NodePath("../Player")
 inventory = NodePath("../ItemInventory")
+card_hand = NodePath("../CardHand")

@@ -1,6 +1,6 @@
 extends "res://levels/run/run_floor_start.gd"
 ## Run, part 3 of 4: during and after the wave. Rewards (card, money, minerals),
-## a first boss kill that drops a stage key (ends the run),
+## a first boss kill that drops a stage key (ends the run), the end-of-run summary,
 ## the item offer (boss, elite and event bonuses, Duplicador) and the pick that
 ## starts the next floor.
 
@@ -178,13 +178,28 @@ func _try_finish_with_key(stage: int) -> bool:
 	_hud.hide_banner()
 	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
 	if tracker != null:
-		tracker.finish_run()
+		tracker.finish_run(RunSummary.Reason.KEY)
 	var boss: BossData = _get_floor_wave().boss
 	_key_screen = KeyFoundScreen.new()
 	add_child(_key_screen)
-	_key_screen.closed.connect(Game.change_screen.bind("main_menu"))
+	_key_screen.closed.connect(func() -> void:
+		_key_screen.queue_free()
+		_show_summary(RunSummary.Reason.KEY))
 	_key_screen.show_key(key, boss.display_name if boss != null else "Jefe")
 	return true
+
+
+## End-of-run summary over the frozen arena (RunSummaryScreen); Enter goes
+## back to the menu. Without a RunTracker, the HUD's plain game over line.
+func _show_summary(reason: RunSummary.Reason) -> void:
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker == null:
+		_hud.show_game_over(GameState.floor_number)
+		return
+	_summary_screen = RunSummaryScreen.new()
+	add_child(_summary_screen)
+	_summary_screen.closed.connect(Game.change_screen.bind("main_menu"))
+	_summary_screen.show_summary(tracker.finish_run(reason))
 
 
 func _stop_run() -> void:

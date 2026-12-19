@@ -15,6 +15,8 @@ signal died(enemy: Enemy, killed_by_player: bool)
 signal spawn_requested(enemy_data: EnemyData, count: int, center: Vector2)
 ## Wants every other enemy within `radius` of `center` healed by `amount`.
 signal heal_requested(source: Enemy, center: Vector2, radius: float, amount: int)
+## Health lost to a hit (after shields), for run stats.
+signal damaged(amount: int)
 
 enum DashState { APPROACH, WINDUP, DASH, RECOVER }
 
@@ -267,6 +269,7 @@ func take_damage(raw_amount: float) -> void:
 	if amount <= 0:
 		return
 	NeonFx.damage_number(self, mini(amount, health))
+	damaged.emit(mini(amount, health))
 	health -= amount
 	if health <= 0:
 		_die(true)
