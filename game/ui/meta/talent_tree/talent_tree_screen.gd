@@ -124,6 +124,7 @@ func _node_button(node: TalentNode, color: Color) -> Button:
 	button.custom_minimum_size = NODE_SIZE
 	button.pressed.connect(func() -> void: buy(node))
 	var box := VBoxContainer.new()
+	box.name = "Box"
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override(&"separation", 2)
@@ -141,7 +142,7 @@ func _refresh() -> void:
 	_reset_button.disabled = ShipTalents.get_spent(profile, ship) == 0
 	for node: TalentNode in _node_buttons:
 		var button: Button = _node_buttons[node]
-		var state: Label = button.get_node(^"VBoxContainer/State") as Label
+		var state: Label = button.get_node(^"Box/State") as Label
 		var owned: bool = ShipTalents.is_owned(profile, ship, node)
 		var reachable: bool = ShipTalents.is_reachable(profile, ship, node)
 		button.disabled = not ShipTalents.can_buy(profile, ship, node)
