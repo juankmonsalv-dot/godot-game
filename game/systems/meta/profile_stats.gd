@@ -27,6 +27,11 @@ static func boss(boss_id: StringName) -> StringName:
 	return StringName("boss_%s" % boss_id)
 
 
+## Bosses killed with one ship (ShipData.id).
+static func ship_bosses(ship_id: StringName) -> StringName:
+	return StringName("ship_bosses_%s" % ship_id)
+
+
 ## Runs started with one ship (ShipData.id).
 static func ship_runs(ship_id: StringName) -> StringName:
 	return StringName("ship_runs_%s" % ship_id)

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DecisionPool" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="DecisionPool" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://systems/decisions/decision_pool.gd" id="pool"]
 [ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
@@ -13,7 +13,10 @@
 [ext_resource type="Resource" path="res://data/decisions/ship_graveyard.tres" id="e_ship_graveyard"]
 [ext_resource type="Resource" path="res://data/decisions/overloaded_reactor.tres" id="e_overloaded_reactor"]
 [ext_resource type="Resource" path="res://data/decisions/derelict_ship.tres" id="e_derelict_ship"]
+[ext_resource type="Resource" path="res://data/decisions/card_smuggler.tres" id="e_card_smuggler"]
+[ext_resource type="Resource" path="res://data/decisions/cloning_bay.tres" id="e_cloning_bay"]
+[ext_resource type="Resource" path="res://data/decisions/smuggler_beacon.tres" id="e_smuggler_beacon"]
 
 [resource]
 script = ExtResource("pool")
-events = Array[ExtResource("event")]([ExtResource("e_black_market"), ExtResource("e_pirate_toll"), ExtResource("e_bounty_contract"), ExtResource("e_orbital_casino"), ExtResource("e_drifting_pod"), ExtResource("e_back_alley_clinic"), ExtResource("e_void_altar"), ExtResource("e_rogue_ai"), ExtResource("e_ship_graveyard"), ExtResource("e_overloaded_reactor"), ExtResource("e_derelict_ship")])
+events = Array[ExtResource("event")]([ExtResource("e_black_market"), ExtResource("e_pirate_toll"), ExtResource("e_bounty_contract"), ExtResource("e_orbital_casino"), ExtResource("e_drifting_pod"), ExtResource("e_back_alley_clinic"), ExtResource("e_void_altar"), ExtResource("e_rogue_ai"), ExtResource("e_ship_graveyard"), ExtResource("e_overloaded_reactor"), ExtResource("e_derelict_ship"), ExtResource("e_card_smuggler"), ExtResource("e_cloning_bay"), ExtResource("e_smuggler_beacon")])

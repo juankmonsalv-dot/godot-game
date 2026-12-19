@@ -22,6 +22,8 @@ const REWARDS_PATH: String = "res://data/meta/core_rewards.tres"
 var bosses_this_run: int = 0
 ## Stage the run started on (Game.start_stage when the tracker starts).
 var start_stage: int = 1
+## Ship of the run (Game.selected_ship), for ship_bosses_<id>. Empty = none.
+var ship_id: StringName = &""
 ## This run so far; complete after finish_run().
 var summary := RunSummary.new()
 ## Núcleos earned in this run (for the run summary).
@@ -29,7 +31,6 @@ var cores_earned: int = 0
 ## Bosses beaten in this run without taking damage during their fight.
 var flawless_bosses: int = 0
 var won: bool = false
-var ship_id: StringName = &""
 var _boss_fight: bool = false
 var _hit_in_boss: bool = false
 var _profile: Node
@@ -260,6 +261,8 @@ func _on_boss_defeated(boss: BossData, _position: Vector2) -> void:
 	_boss_fight = false
 	_give_cores(rewards.for_boss(stage) if rewards != null else 0)
 	_profile.check_milestones(snapshot())
+	if ship_id != &"":
+		_profile.add_stat(ProfileStats.ship_bosses(ship_id))
 	_profile.save_if_dirty()
 
 

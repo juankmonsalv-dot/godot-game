@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=47 format=3]
+[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=61 format=3]
 
 [ext_resource type="Script" path="res://systems/meta/milestone_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://systems/meta/milestone_data.gd" id="2_milestone"]
@@ -291,6 +291,104 @@ condition = SubResource("c_master_crystal")
 cores = 15
 color = Color(1, 0.55, 0.9, 1)
 
+[sub_resource type="Resource" id="c_ship_tank"]
+script = ExtResource("3_stat")
+stat = &"ship_bosses_fighter"
+target = 1
+
+[sub_resource type="Resource" id="m_ship_tank"]
+script = ExtResource("2_milestone")
+id = &"ship_tank"
+title = "Piloto de caza"
+description = "Vence a un jefe con el Caza. Abre el Tanque y la carta Ráfaga de as del Caza."
+condition = SubResource("c_ship_tank")
+unlocks = PackedStringArray("ship:tank", "card:ace_rush")
+color = Color(0.35, 0.85, 1, 1)
+
+[sub_resource type="Resource" id="c_ship_laser"]
+script = ExtResource("3_stat")
+stat = &"ship_bosses_tank"
+target = 1
+
+[sub_resource type="Resource" id="m_ship_laser"]
+script = ExtResource("2_milestone")
+id = &"ship_laser"
+title = "Muro de acero"
+description = "Vence a un jefe con el Tanque. Abre el Láser y la carta Blindaje reactivo del Tanque."
+condition = SubResource("c_ship_laser")
+unlocks = PackedStringArray("ship:laser", "card:reactive_plating")
+color = Color(1, 0.6, 0.25, 1)
+
+[sub_resource type="Resource" id="c_ship_crystal"]
+script = ExtResource("3_stat")
+stat = &"stage_boss_2"
+target = 1
+
+[sub_resource type="Resource" id="m_ship_crystal"]
+script = ExtResource("2_milestone")
+id = &"ship_crystal"
+title = "Rompefortalezas"
+description = "Vence al jefe de la etapa 2. Abre el Cristal."
+condition = SubResource("c_ship_crystal")
+unlocks = PackedStringArray("ship:crystal")
+color = Color(0.75, 0.5, 1, 1)
+
+[sub_resource type="Resource" id="c_laser_ace"]
+script = ExtResource("3_stat")
+stat = &"ship_bosses_laser"
+target = 1
+
+[sub_resource type="Resource" id="m_laser_ace"]
+script = ExtResource("2_milestone")
+id = &"laser_ace"
+title = "Haz certero"
+description = "Vence a un jefe con el Láser. Abre su carta Foco total."
+condition = SubResource("c_laser_ace")
+unlocks = PackedStringArray("card:total_focus")
+color = Color(1, 0.3, 0.45, 1)
+
+[sub_resource type="Resource" id="c_crystal_ace"]
+script = ExtResource("3_stat")
+stat = &"ship_bosses_crystal"
+target = 1
+
+[sub_resource type="Resource" id="m_crystal_ace"]
+script = ExtResource("2_milestone")
+id = &"crystal_ace"
+title = "Filo de cristal"
+description = "Vence a un jefe con el Cristal. Abre su carta Refracción prismática."
+condition = SubResource("c_crystal_ace")
+unlocks = PackedStringArray("card:prismatic_refraction")
+color = Color(0.6, 1, 0.95, 1)
+
+[sub_resource type="Resource" id="c_explorer"]
+script = ExtResource("3_stat")
+stat = &"runs_finished"
+target = 3
+
+[sub_resource type="Resource" id="m_explorer"]
+script = ExtResource("2_milestone")
+id = &"explorer"
+title = "Explorador"
+description = "Termina 3 partidas. Abre los eventos Contrabandista de cartas y Bahía de clonación."
+condition = SubResource("c_explorer")
+unlocks = PackedStringArray("event:card_smuggler", "event:cloning_bay")
+color = Color(1, 0.3, 0.9, 1)
+
+[sub_resource type="Resource" id="c_long_haul"]
+script = ExtResource("3_stat")
+stat = &"floors_cleared"
+target = 25
+
+[sub_resource type="Resource" id="m_long_haul"]
+script = ExtResource("2_milestone")
+id = &"long_haul"
+title = "Ruta larga"
+description = "Limpia 25 pisos en total. Abre la misión Ruta del contrabando."
+condition = SubResource("c_long_haul")
+unlocks = PackedStringArray("event:smuggler_beacon")
+color = Color(1, 0.78, 0.2, 1)
+
 [resource]
 script = ExtResource("1_catalog")
-milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_build_lightning"), SubResource("m_build_lead"), SubResource("m_build_smart"), SubResource("m_build_cursed"), SubResource("m_build_tycoon"), SubResource("m_flawless_fighter"), SubResource("m_master_fighter"), SubResource("m_flawless_tank"), SubResource("m_master_tank"), SubResource("m_flawless_laser"), SubResource("m_master_laser"), SubResource("m_flawless_crystal"), SubResource("m_master_crystal")])
+milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_ship_tank"), SubResource("m_ship_laser"), SubResource("m_ship_crystal"), SubResource("m_laser_ace"), SubResource("m_crystal_ace"), SubResource("m_explorer"), SubResource("m_long_haul"), SubResource("m_build_lightning"), SubResource("m_build_lead"), SubResource("m_build_smart"), SubResource("m_build_cursed"), SubResource("m_build_tycoon"), SubResource("m_flawless_fighter"), SubResource("m_master_fighter"), SubResource("m_flawless_tank"), SubResource("m_master_tank"), SubResource("m_flawless_laser"), SubResource("m_master_laser"), SubResource("m_flawless_crystal"), SubResource("m_master_crystal")])
