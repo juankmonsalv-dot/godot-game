@@ -16,7 +16,8 @@ const SPAWN_MARGIN: float = 48.0
 @export var boss_loot_multiplier: int = 2
 
 @export_group("Stages and boss keys")
-## Boss keys: the first kill of a stage's boss ends the run and opens the next stage.
+## Boss keys: the first kill of a stage's boss saves its key (the next stage opens
+## for later runs) and the run goes on.
 @export var stage_keys: StageKeyCatalog = preload("res://data/meta/stage_keys.tres")
 ## Starting on a later stage (Game.start_stage) gives, per stage skipped:
 ## Beating the last stage's boss wins the run (Núcleos, VictoryScreen, back to the menu).

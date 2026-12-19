@@ -158,7 +158,7 @@ func _test_available() -> void:
 func _test_run_flow() -> void:
 	var run: Node = (load(RUN_SCENE) as PackedScene).instantiate()
 	(run.get_node("RunMap") as RunMap).map_seed = 99
-	run.set(&"stage_keys", null)  # boss keys end a run on a first kill: tests/meta/ covers them
+	run.set(&"stage_keys", null)  # a first boss kill shows the key screen (waits for Enter): tests/meta/ covers it
 	var route: RouteDirector = run.get_node("RouteDirector")
 	route.beacon_delay = 0.3
 	route.capture_time = 0.3

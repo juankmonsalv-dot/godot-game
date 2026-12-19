@@ -1,7 +1,7 @@
 class_name KeyFoundScreen
 extends CanvasLayer
-## End of a run whose boss dropped a key: shows the key, what it says and the
-## stage it opens. Accept or Esc emits `closed` (the run goes back to the menu).
+## A boss dropped its key: shows the key, what it says and the stage it opens
+## for later runs. Accept or Esc emits `closed` (the run goes on).
 ## Built in code; works while the tree is paused.
 
 signal closed()
@@ -38,9 +38,9 @@ func show_key(key: StageKeyData, boss_name: String) -> void:
 	_add_label(box, "Hallado en sus entrañas: %s" % key.display_name, 30, key.color)
 	_add_label(box, key.description, 17, Color(1, 1, 1, 0.85))
 	_add_label(box, "Etapa %d desbloqueada" % key.opens_stage, 26, Color(0.5, 1.0, 0.6))
-	_add_label(box, "Las coordenadas te devuelven a la base. La próxima partida puede empezar en la etapa %d." % key.opens_stage,
+	_add_label(box, "La run sigue. Desde ahora, tus partidas pueden empezar en la etapa %d." % key.opens_stage,
 			15, Color(1, 1, 1, 0.65))
-	_add_label(box, "Enter: volver al menú", 15, Color(1, 1, 1, 0.5))
+	_add_label(box, "Enter: continuar", 15, Color(1, 1, 1, 0.5))
 	box.modulate.a = 0.0
 	create_tween().tween_property(box, "modulate:a", 1.0, 0.6)
 

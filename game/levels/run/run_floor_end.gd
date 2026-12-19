@@ -1,6 +1,6 @@
 extends "res://levels/run/run_floor_start.gd"
 ## Run, part 3 of 4: during and after the wave. Rewards (card, money, minerals),
-## a first boss kill that drops a stage key (ends the run), the end-of-run summary,
+## a first boss kill that drops a stage key (shown, the run goes on), the end-of-run summary,
 ## the item offer (boss, elite and event bonuses, Duplicador) and the pick that
 ## starts the next floor.
 
@@ -38,10 +38,16 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 	_card_hand.end_floor()
 	var floor_number: int = GameState.floor_number
 	_beat_boss = _get_floor_wave().has_boss() and (_node == null or _node.type == MapNode.Type.BOSS)
-	if _beat_boss and _try_finish_with_key(_get_floor_wave().stage):
-		return  # first kill of this boss: the key ends the run
 	if _beat_boss and _try_finish_with_victory(_get_floor_wave().stage):
 		return
+	if _beat_boss and _try_award_key(_get_floor_wave().stage):
+		return  # first kill of this boss: the key screen resumes the floor's end
+	_reward_floor()
+
+
+## Loot of a cleared floor: money, minerals and the card reward screen.
+func _reward_floor() -> void:
+	var floor_number: int = GameState.floor_number
 	var multiplier: float = float(boss_loot_multiplier if _beat_boss else 1)
 	var extra_money: int = 0
 	var extra_minerals: int = 0
@@ -165,10 +171,11 @@ func _on_duplicate_requested(choices: Array[ItemData]) -> void:
 	_pending_duplicate = choices
 
 
-## First kill of a stage's boss: its key ends the run (saved, stage opened) and
-## the pilot goes back to the menu. Returns false when the boss drops no key
-## or the profile already has it: the run goes on.
-func _try_finish_with_key(stage: int) -> bool:
+## First kill of a stage's boss: its key is saved (next stage opened for later
+## runs) and shown over the paused arena; Enter closes it and the run goes on
+## with the floor's rewards. Returns false when the boss drops no key or the
+## profile already has it.
+func _try_award_key(stage: int) -> bool:
 	if stage_keys == null or _is_game_over:
 		return false
 	var profile: Node = get_node_or_null(^"/root/Profile")
@@ -176,19 +183,25 @@ func _try_finish_with_key(stage: int) -> bool:
 	if key == null or profile == null:
 		return false
 	stage_keys.award(profile, key)
-	_stop_run()
 	_hud.hide_banner()
-	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
-	if tracker != null:
-		tracker.finish_run(RunSummary.Reason.KEY)
+	get_tree().paused = true
+	_pause_menu.enabled = false
 	var boss: BossData = _get_floor_wave().boss
 	_key_screen = KeyFoundScreen.new()
 	add_child(_key_screen)
-	_key_screen.closed.connect(func() -> void:
-		_key_screen.queue_free()
-		_show_summary(RunSummary.Reason.KEY))
+	_key_screen.closed.connect(_on_key_screen_closed)
 	_key_screen.show_key(key, boss.display_name if boss != null else "Jefe")
 	return true
+
+
+func _on_key_screen_closed() -> void:
+	_key_screen.queue_free()
+	_key_screen = null
+	get_tree().paused = false
+	if _is_game_over:
+		return
+	_pause_menu.enabled = true
+	_reward_floor()
 
 
 ## The last stage's boss fell: the run is won and the pilot goes home.
