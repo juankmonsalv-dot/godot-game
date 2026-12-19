@@ -146,7 +146,7 @@ El detalle de cada línea está en su `.tres`. En los pisos de jefe, vencerlo te
 
 ## Probar
 - `game/tests/enemy_sandbox/enemy_sandbox.tscn` (F6): teclas 1-0 llaman a un enemigo de la página (Mayús + número = 3), Tab cambia de página (empieza en la de los más nuevos), V elige variante (normal, Sobrecargado, Kamikaze, Titán), C limpia, H repara.
-- `game/tests/wave_test/wave_test.tscn` (F6): los 20 pisos; N / B saltan al piso siguiente / anterior.
+- `game/tests/wave_sandbox/wave_sandbox.tscn` (F6): los 20 pisos; N / B saltan al piso siguiente / anterior.
 - Pruebas automáticas: `godot --headless --path game -s res://tests/gameplay/enemy_roster_test.gd` y `res://tests/gameplay/enemy_variants_test.gd` (enemigos nuevos, variantes y carga de ~200).
 
 ## Ritmo (decisión de Juan)

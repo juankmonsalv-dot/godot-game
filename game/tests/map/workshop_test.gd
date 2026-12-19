@@ -48,17 +48,23 @@ func _test_run_flow() -> void:
 	var run: Node = (load("res://levels/run/run.tscn") as PackedScene).instantiate()
 	root.add_child(run)
 	current_scene = run
-	var screen: MapScreen = run.get_node("MapScreen")
+	# Since #86 the route is picked by portals in the arena wall (RouteDirector),
+	# not the map screen: the map screen only shows for the star map (M key).
+	var director: RouteDirector = run.get_node("RouteDirector")
 	var spawner: WaveSpawner = run.get_node("WaveSpawner")
 	var state: Node = root.get_node("GameState")
 	var player: Player = run.get_node("Player")
-	await _wait_for(func() -> bool: return screen.is_open, 3.0)
+	(run.get_node("EventDirector") as EventDirector).event_chance = 0.0
+	run.get_node("DecisionDirector").set(&"chance", 0.0)
+	# Floor 1 is always a plain combat wave (stage start, no pick): clear it
+	# fast and claim the reward so floor 2's portals open.
+	await _play_floor_1(run, director)
 
 	# Workshop node: pauses, no wave, repairing ends the floor.
 	player.hp = 1
-	var node: MapNode = screen.get_view().available[0]
+	var node: MapNode = director.portals[0].node
 	node.type = MapNode.Type.WORKSHOP
-	screen.choose(node)
+	director.choose(node)
 	await _wait_for(func() -> bool: return run.get_node_or_null("WorkshopScreen") != null, 2.0)
 	var workshop: WorkshopScreen = run.get_node_or_null("WorkshopScreen")
 	_check(workshop != null and workshop.is_open and paused, "a workshop node opens the workshop (paused)")
@@ -66,25 +72,60 @@ func _test_run_flow() -> void:
 	if workshop != null:
 		workshop.choose_repair()
 	_check(player.hp == 1 + (run.get(&"workshop") as Workshop).get_repair_amount(player.max_hp), "repair heals the hull")
-	await _wait_for(func() -> bool: return screen.is_open, 3.0)
-	_check(int(state.get(&"floor_number")) == 2 and screen.is_open, "after the workshop the map opens for floor 2")
+	await _wait_for(func() -> bool: return not director.portals.is_empty(), 3.0)
+	_check(int(state.get(&"floor_number")) == 3 and not director.portals.is_empty(), "after the workshop the map opens for floor 3")
 
 	# Treasure node: one free item in the arena, picking it opens the next floor.
 	var inventory: ItemInventory = run.get_node("ItemInventory")
 	var items_before: int = inventory.get_owned_ids().size()
-	node = screen.get_view().available[0]
+	node = director.portals[0].node
 	node.type = MapNode.Type.TREASURE
-	screen.choose(node)
+	director.choose(node)
 	var offer: ItemOffer = run.get_node("ItemOffer")
 	await _wait_for(func() -> bool: return offer.is_open and not offer.get_choices().is_empty(), 3.0)
 	_check(offer.is_open and offer.get_choices().size() == 1, "a treasure node offers one free item")
 	_check(not spawner.is_running, "the treasure has no wave")
 	offer.choose(0)
-	await _wait_for(func() -> bool: return screen.is_open, 5.0)
+	await _wait_for(func() -> bool: return not director.portals.is_empty(), 5.0)
 	_check(inventory.get_owned_ids().size() == items_before + 1, "the item is taken")
-	_check(int(state.get(&"floor_number")) == 3 and screen.is_open, "after the treasure the map opens for floor 3")
+	_check(int(state.get(&"floor_number")) == 4 and not director.portals.is_empty(), "after the treasure the map opens for floor 4")
 	run.queue_free()
 	await process_frame
+
+
+## Floor 1 has no pick (stage start): a plain combat wave on its own timeline
+## (squads trickle in over real in-game seconds). RunMap.auto_pick forces its
+## type to COMBAT and skips the portal wait; 10x time scale (like
+## run_smoke_test) gets through its timeline in far fewer frames. Switched
+## back to normal before floor 2 so the portal picks behave like the real game.
+func _play_floor_1(run: Node, director: RouteDirector) -> void:
+	RunMap.auto_pick = true
+	Engine.time_scale = 10.0
+	var spawner: WaveSpawner = run.get_node("WaveSpawner")
+	var hand: CardHand = run.get_node("CardHand")
+	var reward: RewardScreen = run.get_node("RewardScreen")
+	var item_offer: ItemOffer = run.get_node("ItemOffer")
+	var frames: int = 0
+	while director.portals.is_empty() and frames < 1200:
+		frames += 1
+		await process_frame
+		if spawner.is_running:
+			for child: Node in spawner.get_children():
+				var enemy: Enemy = child as Enemy
+				if enemy != null and enemy.is_active:
+					enemy.take_damage(999)
+			hand.energy = hand.max_energy
+			hand.draw_delay = 0.0
+			for slot: int in hand.hand_size:
+				if hand.play_slot(slot):
+					break
+		if reward.visible:
+			RunMap.auto_pick = false
+			reward.get_node("%Choices").get_child(0).emit_signal(&"pressed")
+		if item_offer.is_open and not item_offer.get_choices().is_empty():
+			item_offer.choose(0)
+	Engine.time_scale = 1.0
+	_check(frames < 1200 and not director.portals.is_empty(), "floor 1 resolves into floor 2's portals")
 
 
 func _wait_for(condition: Callable, seconds: float) -> void:
