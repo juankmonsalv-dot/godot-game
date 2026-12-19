@@ -29,6 +29,8 @@ var _milestones: Dictionary = {}
 ## unlock id (String) -> true
 var _unlocks: Dictionary = {}
 var _cores: int = 0
+## Daily missions state (MissionBoard owns the format).
+var _missions: Dictionary = {}
 var _dirty: bool = false
 var _notice: MilestoneNotice
 
@@ -94,11 +96,16 @@ func get_reached_milestones() -> Array[String]:
 
 
 ## Grants every milestone whose condition is now met. Returns them. Also called
-## at the end of a run (RunTracker) in case a condition reads something else.
-func check_milestones() -> Array[MilestoneData]:
+## by RunTracker after a boss and at the end of a run with `run` = a snapshot of
+## that run (RunTracker.snapshot()), which BuildCondition reads as stats["_run"].
+func check_milestones(run: Dictionary = {}) -> Array[MilestoneData]:
 	if catalog == null:
 		return []
-	var reached: Array[MilestoneData] = catalog.evaluate(_stats, _milestones)
+	var stats: Dictionary = _stats
+	if not run.is_empty():
+		stats = _stats.duplicate()
+		stats["_run"] = run
+	var reached: Array[MilestoneData] = catalog.evaluate(stats, _milestones)
 	for milestone: MilestoneData in reached:
 		grant_milestone(milestone)
 	if not reached.is_empty():
@@ -181,6 +188,16 @@ func spend_cores(amount: int) -> bool:
 	return true
 
 
+## Daily missions state (MissionBoard reads and writes it).
+func get_missions() -> Dictionary:
+	return _missions.duplicate(true)
+
+
+func set_missions(data: Dictionary) -> void:
+	_missions = data.duplicate(true)
+	_dirty = true
+
+
 # --- Saving --------------------------------------------------------------
 
 func save_if_dirty() -> void:
@@ -249,6 +266,7 @@ func _to_dict() -> Dictionary:
 		"milestones": _milestones,
 		"unlocks": get_unlocks(),
 		"cores": _cores,
+		"missions": _missions,
 	}
 
 
@@ -269,6 +287,8 @@ func _from_dict(data: Dictionary) -> void:
 		for id: Variant in unlocks:
 			_unlocks[String(id)] = true
 	_cores = maxi(0, int(data.get("cores", 0)))
+	var missions: Variant = data.get("missions", {})
+	_missions = (missions as Dictionary).duplicate(true) if missions is Dictionary else {}
 
 
 func _show_notice(milestone: MilestoneData) -> void:

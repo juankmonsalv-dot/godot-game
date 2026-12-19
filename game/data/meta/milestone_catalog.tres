@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=34 format=3]
+[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=61 format=3]
 
 [ext_resource type="Script" path="res://systems/meta/milestone_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://systems/meta/milestone_data.gd" id="2_milestone"]
 [ext_resource type="Script" path="res://systems/meta/stat_condition.gd" id="3_stat"]
+[ext_resource type="Script" path="res://systems/meta/build_condition.gd" id="4_build"]
 
 [sub_resource type="Resource" id="c_first_run"]
 script = ExtResource("3_stat")
@@ -108,6 +109,188 @@ description = "Vence al jefe de la etapa 2."
 condition = SubResource("c_dark_pact")
 unlocks = PackedStringArray("item:abyss_echoes", "item:broken_clock", "item:scrap_hunger", "item:inverted_gravity", "item:hunter_mark", "item:tyrant_crown", "item:void_eye", "item:dark_twin", "item:void_contract", "item:blood_pact", "item:radiation")
 
+[sub_resource type="Resource" id="c_build_lightning"]
+script = ExtResource("4_build")
+items = PackedStringArray("beam_emitter", "arc_coil", "discharge", "overcharge_core", "capacitor")
+min_items = 3
+
+[sub_resource type="Resource" id="m_build_lightning"]
+script = ExtResource("2_milestone")
+id = &"build_lightning"
+title = "Tormenta eléctrica"
+description = "Termina una partida con 3 de estos: Láser continuo, Cadena eléctrica, Descarga, Núcleo sobrecargado, Carga."
+condition = SubResource("c_build_lightning")
+cores = 10
+color = Color(0.4, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="c_build_lead"]
+script = ExtResource("4_build")
+items = PackedStringArray("twin_barrel", "split_prism", "rear_guard", "lead_storm", "shrapnel_core")
+min_items = 3
+
+[sub_resource type="Resource" id="m_build_lead"]
+script = ExtResource("2_milestone")
+id = &"build_lead"
+title = "Lluvia de plomo"
+description = "Termina una partida con 3 de estos: Doble cañón, Prisma divisor, Disparo trasero, Tormenta de plomo, Núcleo de metralla."
+condition = SubResource("c_build_lead")
+cores = 8
+color = Color(0.4, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="c_build_smart"]
+script = ExtResource("4_build")
+items = PackedStringArray("seeker_chip", "ricochet", "boomerang", "orbit_ring", "tungsten_tip", "minelayer")
+min_items = 3
+
+[sub_resource type="Resource" id="m_build_smart"]
+script = ExtResource("2_milestone")
+id = &"build_smart"
+title = "Balas con cerebro"
+description = "Termina una partida con 3 de estos: Chip buscador, Rebote, Bumerán, Anillo orbital, Punta de tungsteno, Minador."
+condition = SubResource("c_build_smart")
+cores = 8
+color = Color(0.4, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="c_build_cursed"]
+script = ExtResource("4_build")
+items = PackedStringArray("abyss_echoes", "broken_clock", "scrap_hunger", "inverted_gravity", "hunter_mark", "tyrant_crown", "void_eye", "dark_twin", "void_contract", "blood_pact", "radiation")
+min_items = 3
+
+[sub_resource type="Resource" id="m_build_cursed"]
+script = ExtResource("2_milestone")
+id = &"build_cursed"
+title = "Pacto con el diablo"
+description = "Termina una partida con 3 objetos malditos."
+condition = SubResource("c_build_cursed")
+cores = 12
+color = Color(0.4, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="c_build_tycoon"]
+script = ExtResource("4_build")
+items = PackedStringArray("compound_interest", "safe_box", "coupon", "tithe", "coin_pouch")
+min_items = 3
+
+[sub_resource type="Resource" id="m_build_tycoon"]
+script = ExtResource("2_milestone")
+id = &"build_tycoon"
+title = "Magnate"
+description = "Termina una partida con 3 de estos: Interés compuesto, Caja fuerte, Cupón, Diezmo, Monedero."
+condition = SubResource("c_build_tycoon")
+cores = 5
+color = Color(0.4, 0.9, 1, 1)
+
+[sub_resource type="Resource" id="c_flawless_fighter"]
+script = ExtResource("3_stat")
+stat = &"flawless_boss_fighter"
+target = 1
+
+[sub_resource type="Resource" id="m_flawless_fighter"]
+script = ExtResource("2_milestone")
+id = &"flawless_fighter"
+title = "Intocable: Caza"
+description = "Vence a un jefe sin recibir daño con el Caza."
+condition = SubResource("c_flawless_fighter")
+cores = 10
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_master_fighter"]
+script = ExtResource("3_stat")
+stat = &"ship_wins_fighter"
+target = 1
+
+[sub_resource type="Resource" id="m_master_fighter"]
+script = ExtResource("2_milestone")
+id = &"master_fighter"
+title = "Maestría: Caza"
+description = "Gana una partida con el Caza."
+condition = SubResource("c_master_fighter")
+cores = 15
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_flawless_tank"]
+script = ExtResource("3_stat")
+stat = &"flawless_boss_tank"
+target = 1
+
+[sub_resource type="Resource" id="m_flawless_tank"]
+script = ExtResource("2_milestone")
+id = &"flawless_tank"
+title = "Intocable: Tanque"
+description = "Vence a un jefe sin recibir daño con el Tanque."
+condition = SubResource("c_flawless_tank")
+cores = 10
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_master_tank"]
+script = ExtResource("3_stat")
+stat = &"ship_wins_tank"
+target = 1
+
+[sub_resource type="Resource" id="m_master_tank"]
+script = ExtResource("2_milestone")
+id = &"master_tank"
+title = "Maestría: Tanque"
+description = "Gana una partida con el Tanque."
+condition = SubResource("c_master_tank")
+cores = 15
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_flawless_laser"]
+script = ExtResource("3_stat")
+stat = &"flawless_boss_laser"
+target = 1
+
+[sub_resource type="Resource" id="m_flawless_laser"]
+script = ExtResource("2_milestone")
+id = &"flawless_laser"
+title = "Intocable: Láser"
+description = "Vence a un jefe sin recibir daño con el Láser."
+condition = SubResource("c_flawless_laser")
+cores = 10
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_master_laser"]
+script = ExtResource("3_stat")
+stat = &"ship_wins_laser"
+target = 1
+
+[sub_resource type="Resource" id="m_master_laser"]
+script = ExtResource("2_milestone")
+id = &"master_laser"
+title = "Maestría: Láser"
+description = "Gana una partida con el Láser."
+condition = SubResource("c_master_laser")
+cores = 15
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_flawless_crystal"]
+script = ExtResource("3_stat")
+stat = &"flawless_boss_crystal"
+target = 1
+
+[sub_resource type="Resource" id="m_flawless_crystal"]
+script = ExtResource("2_milestone")
+id = &"flawless_crystal"
+title = "Intocable: Cristal"
+description = "Vence a un jefe sin recibir daño con el Cristal."
+condition = SubResource("c_flawless_crystal")
+cores = 10
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_master_crystal"]
+script = ExtResource("3_stat")
+stat = &"ship_wins_crystal"
+target = 1
+
+[sub_resource type="Resource" id="m_master_crystal"]
+script = ExtResource("2_milestone")
+id = &"master_crystal"
+title = "Maestría: Cristal"
+description = "Gana una partida con el Cristal."
+condition = SubResource("c_master_crystal")
+cores = 15
+color = Color(1, 0.55, 0.9, 1)
+
 [sub_resource type="Resource" id="c_ship_tank"]
 script = ExtResource("3_stat")
 stat = &"ship_bosses_fighter"
@@ -208,4 +391,4 @@ color = Color(1, 0.78, 0.2, 1)
 
 [resource]
 script = ExtResource("1_catalog")
-milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_ship_tank"), SubResource("m_ship_laser"), SubResource("m_ship_crystal"), SubResource("m_laser_ace"), SubResource("m_crystal_ace"), SubResource("m_explorer"), SubResource("m_long_haul")])
+milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_ship_tank"), SubResource("m_ship_laser"), SubResource("m_ship_crystal"), SubResource("m_laser_ace"), SubResource("m_crystal_ace"), SubResource("m_explorer"), SubResource("m_long_haul"), SubResource("m_build_lightning"), SubResource("m_build_lead"), SubResource("m_build_smart"), SubResource("m_build_cursed"), SubResource("m_build_tycoon"), SubResource("m_flawless_fighter"), SubResource("m_master_fighter"), SubResource("m_flawless_tank"), SubResource("m_master_tank"), SubResource("m_flawless_laser"), SubResource("m_master_laser"), SubResource("m_flawless_crystal"), SubResource("m_master_crystal")])

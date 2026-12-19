@@ -104,6 +104,7 @@ func _build_grid(summary: RunSummary) -> GridContainer:
 		["Cartas jugadas", summary.cards_played, _palette.secondary, false],
 		["Dinero", summary.money_earned, _palette.accent, false],
 		["Minerales", summary.minerals_earned, _palette.accent, false],
+		["Núcleos", summary.cores, _palette.secondary, false],
 		["Piso", summary.floor_number, _palette.heal, summary.is_record(RunSummary.FLOOR)],
 	]
 	for row: Array in rows:

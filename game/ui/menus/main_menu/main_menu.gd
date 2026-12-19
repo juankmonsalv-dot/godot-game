@@ -40,6 +40,7 @@ func _ready() -> void:
 	_toast.modulate.a = 0.0
 	_refresh_test_button()
 	_add_key_shelf()
+	add_child(MissionPanel.new())
 	_play_button.grab_focus()
 	var labels: Array[Control] = []
 	labels.assign(buttons)
