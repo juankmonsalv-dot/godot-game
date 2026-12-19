@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="Resource" path="res://data/quests/smuggler_route.tres" id="quest"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/pirate_toll/pirate_toll_illustration.tscn" id="art"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Cargas el contenedor sellado. La baliza marca el primer punto de la ruta.
+
+Misión: Ruta del contrabando (sigue los portales marcados)"
+conditions = Array[ExtResource("cond")]([])
+start_quest = ExtResource("quest")
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("choice")
+label = "Aceptar el encargo"
+hint = "Empieza una misión de 3 pasos en los próximos pisos. Si llegas al final, obtienes un objeto legendario. Si tomas otro portal, pierdes la carga."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1")])
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Vendes las coordenadas de la baliza a una patrulla. Alguien va a tener un mal día."
+money = 50
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("choice")
+label = "Vender la ubicación"
+hint = "+50 de dinero."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_2")])
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Apagas el receptor. La baliza sigue pitando a tu espalda."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("choice")
+label = "Irse"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_3")])
+
+[resource]
+script = ExtResource("event")
+id = &"smuggler_beacon"
+title = "Baliza de contrabandistas"
+text = "Una baliza camuflada emite en una frecuencia pirata: un contenedor sellado espera a un piloto dispuesto a cruzar tres sectores sin hacer preguntas."
+color = Color(1, 0.78, 0.2, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3")])
+illustration = ExtResource("art")
+min_floor = 2
+max_floor = 16
+weight = 1.5

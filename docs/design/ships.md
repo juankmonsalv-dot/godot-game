@@ -15,3 +15,13 @@ El Láser recarga la energía de cartas un 25 % más lento (`energy_regen_multip
 - Naves futuras: Enjambre, Mercader, Fantasma, Minero, Reactor, Cultista.
 - Desbloqueo por vencer jefes o retos: el campo `unlocked_by_default`/`unlock_hint` ya existe; falta la meta progresión que lo guarde.
 - Botón táctil para la habilidad en la versión web.
+
+## Desbloqueo (decidido por Juan: "cadena por nave")
+| Nave | Cómo se abre | Carta rara propia (entra al pozo solo con esa nave) |
+|---|---|---|
+| Caza | Libre | Ráfaga de as: 6 s, +40 % velocidad y +50 % cadencia (2 usos, recarga 15 s). Se abre al vencer un jefe con el Caza. |
+| Tanque | Vence a un jefe con el Caza | Blindaje reactivo: repara 1 y bloquea 2 golpes (1 uso). Se abre al vencer un jefe con el Tanque. |
+| Láser | Vence a un jefe con el Tanque | Foco total: 6 s, +80 % daño y +40 % alcance (2 usos, recarga 18 s). Se abre al vencer un jefe con el Láser. |
+| Cristal | Vence al jefe de la etapa 2 | Refracción prismática: 1,5 s intangible + 5 s de abanico de 3 balas (1 uso). Se abre al vencer un jefe con el Cristal. |
+
+Cifras de las cartas sin confirmar. Eventos que se abren con milestones: Contrabandista de cartas y Bahía de clonación (Explorador: 3 partidas), Baliza de contrabandistas → misión "Ruta del contrabando" (escolta, contacto en tienda, aduana élite; premio Prisma divisor) con Ruta larga (25 pisos).
