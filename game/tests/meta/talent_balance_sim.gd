@@ -5,13 +5,13 @@ extends SceneTree
 ## reached; fails if the full tree adds more than MAX_FLOOR_GAIN on average.
 ## Only combat floors and bosses (RunMap.auto_pick), no random events.
 ## Slow (minutes): not part of the quick tests.
-## Run: godot --headless --path game -s res://tests/meta/talent_balance_sim.gd [-- runs=6 ship=tank]
+## Run: godot --headless --path game -s res://tests/meta/talent_balance_sim.gd [-- runs=6 ship=tank nodes=hull_1,arsenal_3]
 
 const SHIPS_PATH: String = "res://data/ships/ship_catalog.tres"
 const MAX_FLOOR_GAIN: float = 1.0
 const TIME_SCALE: float = 8.0
 ## Game seconds before a run is cut (counts as the floor it is on).
-const MAX_RUN_SECONDS: float = 1500.0
+const MAX_RUN_SECONDS: float = 1200.0
 const KITE_DISTANCE: float = 330.0
 
 var runs: int = 6
@@ -25,12 +25,16 @@ var _home: Vector2 = Vector2.ZERO
 var _strafe: float = 1.0
 var _profile: Node
 var _only: StringName = &""
+## Debug: the "tree" runs own only these node ids.
+var _nodes: PackedStringArray = []
 
 
 func _initialize() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("runs="):
 			runs = maxi(1, int(arg.substr(5)))
+		elif arg.begins_with("nodes="):
+			_nodes = arg.substr(6).split(",")
 		elif arg.begins_with("ship="):
 			_only = StringName(arg.substr(5))
 	RunMap.auto_pick = true
@@ -46,6 +50,7 @@ func _initialize() -> void:
 		for full: bool in [false, true]:
 			for i: int in runs:
 				_queue.append([ship, full])
+	physics_frame.connect(_on_physics_frame)
 	_next_run.call_deferred()
 
 
@@ -57,7 +62,7 @@ func _next_run() -> void:
 	var ship: Variant = _current[0]
 	for node: Variant in ship.talents:
 		var id: String = ShipTalents.unlock_id(ship, node)
-		if _current[1]:
+		if _current[1] and (_nodes.is_empty() or _nodes.has(String(node.id))):
 			_profile.unlock(id)
 		else:
 			_profile.relock(id)
@@ -67,12 +72,17 @@ func _next_run() -> void:
 	change_scene_to_file("res://levels/run/run.tscn")
 
 
-func _process(delta: float) -> bool:
+## Game time from physics steps: a slow machine plays the same run, slower.
+func _on_physics_frame() -> void:
+	if not _current.is_empty() and not paused:
+		_run_time += Engine.time_scale / Engine.physics_ticks_per_second
+
+
+func _process(_delta: float) -> bool:
 	var run: Node = current_scene
 	if run == null or _current.is_empty() or run.name != "Run":
 		return false
 	_frames += 1
-	_run_time += delta * TIME_SCALE
 	var player: Player = run.get_node("Player")
 	var floor_number: int = root.get_node("GameState").get(&"floor_number")
 	if _frames == 2:
@@ -83,6 +93,14 @@ func _process(delta: float) -> bool:
 		_finish(floor_number)
 		return false
 	_pilot(run, player)
+	if OS.has_environment("SIM_DEBUG") and _frames % 1500 == 0:
+		var alive: int = 0
+		for child: Node in run.get_node("WaveSpawner").get_children():
+			if child is Enemy and (child as Enemy).is_active:
+				alive += 1
+		print("dbg t=%.0f floor=%d paused=%s hp=%d pos=%s enemies=%d running=%s offer=%s" % [_run_time, floor_number,
+				paused, player.hp, player.global_position, alive, run.get_node("WaveSpawner").is_running,
+				run.get_node("ItemOffer").is_open])
 	return false
 
 

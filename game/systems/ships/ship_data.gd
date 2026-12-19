@@ -29,6 +29,8 @@ extends Resource
 @export var projectile_speed: float = 780.0
 @export var projectile_lifetime: float = 1.4
 @export var projectile_size: float = 1.0
+## Seconds without taking damage after a hit.
+@export var invulnerability_time: float = 0.5
 
 @export_group("Weapon")
 ## Permanent bullet changes of the hull (Tanque: double barrel). Not items.

@@ -105,6 +105,7 @@ static func apply_to_ship(ship: ShipData, nodes: Array[TalentNode]) -> ShipData:
 	copy.ability = ability
 	for node: TalentNode in nodes:
 		copy.max_hp += node.max_hp_add
+		copy.invulnerability_time += node.invulnerability_add
 		copy.move_speed *= node.move_speed_multiplier
 		copy.damage *= node.damage_multiplier
 		copy.attack_speed *= node.attack_speed_multiplier

@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1_node")
 id = &"hull_3"
-display_name = "Cristal templado"
-description = "+1 de casco."
+display_name = "Facetas"
+description = "Refracción recarga 20 % más rápido."
 branch = 0
 tier = 3
 cost = 35
-max_hp_add = 1
+ability_cooldown_multiplier = 0.8

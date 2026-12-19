@@ -76,7 +76,7 @@ func _test_apply() -> void:
 			full.append(node)
 		var talented: Variant = ShipTalents.apply_to_ship(ship, full)
 		_check(talented != ship, "%s: a copy" % ship.id)
-		_check(talented.max_hp > base_hp, "%s: more hull" % ship.id)
+		_check(talented.invulnerability_time > ship.invulnerability_time, "%s: longer invulnerability" % ship.id)
 		_check(ship.max_hp == base_hp and ship.ability.cooldown == base_cooldown, "%s: catalog untouched" % ship.id)
 		_check(ShipTalents.get_start_money(full) == 40, "%s: start money" % ship.id)
 		_check(talented.ability != ship.ability, "%s: own ability copy" % ship.id)

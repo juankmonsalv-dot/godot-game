@@ -18,6 +18,8 @@ enum Branch { HULL, ARSENAL, LOGISTICS }
 
 @export_group("Stats")
 @export var max_hp_add: int = 0
+## Seconds added to the invulnerability after a hit.
+@export var invulnerability_add: float = 0.0
 @export var move_speed_multiplier: float = 1.0
 @export var damage_multiplier: float = 1.0
 @export var attack_speed_multiplier: float = 1.0
