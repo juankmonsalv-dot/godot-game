@@ -3,6 +3,10 @@ extends Resource
 ## Every decision event the director may pick (game/data/decisions/decision_pool.tres).
 
 @export var events: Array[DecisionEventData] = []
+## Event ids the profile has not unlocked yet ("event:<id>"), as StringName ->
+## true: they never show up. run.gd fills it at the start of a run and empties
+## it on exit; test mode leaves it empty.
+var locked_ids: Dictionary = {}
 
 
 ## Weighted pick among the events allowed before this floor, skipping the ones
@@ -13,7 +17,7 @@ func pick(floor_number: int, rng: RandomNumberGenerator,
 	var candidates: Array[DecisionEventData] = []
 	var total: float = 0.0
 	for event: DecisionEventData in events:
-		if event != null and not seen_ids.has(event.id) and event.can_appear_on(floor_number) \
+		if event != null and not seen_ids.has(event.id) and not locked_ids.has(event.id) and event.can_appear_on(floor_number) \
 				and (not cursed_only or has_curse_option(event)):
 			candidates.append(event)
 			total += event.weight

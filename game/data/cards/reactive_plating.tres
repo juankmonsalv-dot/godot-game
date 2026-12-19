@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/shield_card_effect.gd" id="shield"]
+[ext_resource type="Script" path="res://systems/cards/effects/heal_effect.gd" id="heal"]
+
+[sub_resource type="Resource" id="Resource_reactive_plating_0"]
+script = ExtResource("shield")
+blocks = 2
+
+[sub_resource type="Resource" id="Resource_reactive_plating_1"]
+script = ExtResource("heal")
+amount = 1
+
+[resource]
+script = ExtResource("card")
+id = &"reactive_plating"
+display_name = "Blindaje reactivo"
+description = "Carta del Tanque. Repara 1 de casco y bloquea los 2 próximos golpes de este piso."
+cost = 3
+card_type = 1
+rarity = 2
+effects = Array[ExtResource("eff")]([SubResource("Resource_reactive_plating_0"), SubResource("Resource_reactive_plating_1")])
+uses = 1
+cooldown = 0.0

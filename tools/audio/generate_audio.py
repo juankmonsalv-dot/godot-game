@@ -1983,6 +1983,72 @@ EXTRA_SOUNDS += [
 ]
 
 
+# --- Unlockable content (meta progression) -----------------------------------
+
+def sfx_card_ace_rush() -> np.ndarray:
+    # Caza "Ráfaga de as": fast rising whoosh with two quick blips.
+    n = int(0.7 * SR)
+    rise = at(zap(300, 1800, 0.3, saw, curve=0.6) * 0.25, 0.05, n)
+    blips = at(chime([midi_hz(84), midi_hz(91)], 0.08, 0.07, square, 0.1) * 0.2, 0.3, n)
+    return mix(card_whoosh(), lowpass(rise, 5000), blips)
+
+
+def sfx_card_reactive_plating() -> np.ndarray:
+    # Tanque "Blindaje reactivo": heavy metal clank and a low hum.
+    n = int(0.9 * SR)
+    clank = at(bandpass(noise(int(0.06 * SR)), 600, 3000) * 0.8, 0.06, n)
+    hum = sine(sweep(70, 90, n)) * env_adsr(n, 0.05, 0.1, 0.6, 0.4) * 0.35
+    return mix(card_whoosh(), clank, at(drum_kick() * 0.5, 0.06, n), hum)
+
+
+def sfx_card_total_focus() -> np.ndarray:
+    # Láser "Foco total": narrowing high whine that locks on.
+    n = int(0.8 * SR)
+    whine = at(zap(2400, 900, 0.45, triangle, curve=0.5) * 0.25, 0.05, n)
+    lock = at(chime([midi_hz(93)], 0.15, 0.0, sine, 0.12) * 0.3, 0.5, n)
+    return mix(card_whoosh(), whine, lock)
+
+
+def sfx_card_prismatic_refraction() -> np.ndarray:
+    # Cristal "Refracción prismática": glass arpeggio with shimmer.
+    n = int(0.9 * SR)
+    arp = at(chime([midi_hz(m) for m in (84, 88, 91, 96)], 0.12, 0.06, sine, 0.25) * 0.3, 0.05, n)
+    shimmer = highpass(noise(n), 6500) * env_exp(n, 0.3, attack=0.02) * 0.07
+    return echo(mix(card_whoosh(), arp, shimmer), 0.08, 0.3)
+
+
+def sfx_dec_card_smuggler() -> np.ndarray:
+    total = int(1.8 * SR)
+    shuffle = sum(at(bandpass(noise(int(0.03 * SR)), 2000, 8000) * 0.5, i * 0.07, total) for i in range(6))
+    chord = at(stinger_pad([57, 60, 64, 67], 1.2, 2400, 0.05) * 0.5, 0.45, total)
+    return shuffle + chord + reverb(chord, 1.0) * 0.25
+
+
+def sfx_dec_cloning_bay() -> np.ndarray:
+    total = int(2.0 * SR)
+    bubbles = sum(at(sonar_ping(500 + 120 * i) * 0.25, 0.2 + i * 0.22, total) for i in range(4))
+    pad = at(stinger_pad([60, 64, 67, 71], 1.4, 1800, 0.3) * 0.45, 0.3, total)
+    return bubbles + pad
+
+
+def sfx_dec_smuggler_beacon() -> np.ndarray:
+    total = int(2.0 * SR)
+    beeps = sum(at(chime([midi_hz(81)], 0.08, 0.0, square, 0.08) * 0.25, t, total) for t in (0.0, 0.15, 0.3, 0.75, 0.9))
+    sting = at(stinger_pad([48, 51, 55, 58], 1.2, 2200, 0.05) * 0.6, 0.5, total)
+    return beeps + sting + reverb(sting, 1.1) * 0.25
+
+
+EXTRA_SOUNDS += [
+    ("card_play_ace_rush", sfx_card_ace_rush, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_reactive_plating", sfx_card_reactive_plating, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_total_focus", sfx_card_total_focus, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_prismatic_refraction", sfx_card_prismatic_refraction, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("decision_open_card_smuggler", sfx_dec_card_smuggler, "sfx", "UI", -6.0, 0.0, 1, 0.5, False),
+    ("decision_open_cloning_bay", sfx_dec_cloning_bay, "sfx", "UI", -6.0, 0.0, 1, 0.5, False),
+    ("decision_open_smuggler_beacon", sfx_dec_smuggler_beacon, "sfx", "UI", -6.0, 0.0, 1, 0.5, False),
+]
+
+
 EXTRA_MUSIC = {
     # Second versions of the stage tracks (other chords and grooves).
     "music_stage1__b": dict(seed=22, bpm=100, bars=16, intensity=1,
