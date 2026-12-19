@@ -195,6 +195,12 @@ func _make_tile(entry: Dictionary) -> Button:
 	icon.entry = entry
 	icon.seen = seen
 	tile.add_child(icon)
+	if not seen:
+		var mark: Label = _label("?", 26, Color(_palette.text_dim, 0.8))
+		mark.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		mark.position -= Vector2(16.0, 32.0)
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_child(mark)
 	tile.focus_entered.connect(_show_detail.bind(entry, seen))
 	tile.mouse_entered.connect(tile.grab_focus)
 	return tile

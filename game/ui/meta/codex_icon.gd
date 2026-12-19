@@ -4,7 +4,7 @@ extends Control
 ## pixel ship of an enemy, boss or player ship, or an item's icon in its rarity
 ## mount. `seen = false` turns it into a dark silhouette.
 
-const SILHOUETTE := Color(0.24, 0.3, 0.5, 1.0)
+const SILHOUETTE := Color(0.36, 0.44, 0.7, 1.0)
 
 var entry: Dictionary = {}:
 	set(value):
