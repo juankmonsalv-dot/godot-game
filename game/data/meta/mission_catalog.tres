@@ -1,0 +1,105 @@
+[gd_resource type="Resource" script_class="MissionCatalog" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://systems/meta/mission_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://systems/meta/mission_data.gd" id="2_mission"]
+
+[sub_resource type="Resource" id="kills_80"]
+script = ExtResource("2_mission")
+id = &"kills_80"
+title = "Destruye %d enemigos"
+stat = &"enemies_killed"
+amount = 80
+cores = 3
+
+[sub_resource type="Resource" id="kills_200"]
+script = ExtResource("2_mission")
+id = &"kills_200"
+title = "Destruye %d enemigos"
+stat = &"enemies_killed"
+amount = 200
+cores = 5
+
+[sub_resource type="Resource" id="floors_6"]
+script = ExtResource("2_mission")
+id = &"floors_6"
+title = "Supera %d pisos"
+stat = &"floors_cleared"
+amount = 6
+cores = 3
+
+[sub_resource type="Resource" id="floors_12"]
+script = ExtResource("2_mission")
+id = &"floors_12"
+title = "Supera %d pisos"
+stat = &"floors_cleared"
+amount = 12
+cores = 5
+
+[sub_resource type="Resource" id="boss_1"]
+script = ExtResource("2_mission")
+id = &"boss_1"
+title = "Vence a %d jefe"
+stat = &"bosses_killed"
+amount = 1
+cores = 5
+
+[sub_resource type="Resource" id="items_8"]
+script = ExtResource("2_mission")
+id = &"items_8"
+title = "Recoge %d objetos"
+stat = &"items_taken"
+amount = 8
+cores = 3
+
+[sub_resource type="Resource" id="runs_2"]
+script = ExtResource("2_mission")
+id = &"runs_2"
+title = "Termina %d partidas"
+stat = &"runs_finished"
+amount = 2
+cores = 3
+
+[sub_resource type="Resource" id="cores_15"]
+script = ExtResource("2_mission")
+id = &"cores_15"
+title = "Gana %d Núcleos en partidas"
+stat = &"cores_earned"
+amount = 15
+cores = 4
+
+[sub_resource type="Resource" id="ship_fighter"]
+script = ExtResource("2_mission")
+id = &"ship_fighter"
+title = "Juega %d partida con el Caza"
+stat = &"ship_runs_fighter"
+amount = 1
+cores = 2
+
+[sub_resource type="Resource" id="ship_tank"]
+script = ExtResource("2_mission")
+id = &"ship_tank"
+title = "Juega %d partida con el Tanque"
+stat = &"ship_runs_tank"
+amount = 1
+cores = 2
+
+[sub_resource type="Resource" id="ship_laser"]
+script = ExtResource("2_mission")
+id = &"ship_laser"
+title = "Juega %d partida con el Láser"
+stat = &"ship_runs_laser"
+amount = 1
+cores = 2
+
+[sub_resource type="Resource" id="ship_crystal"]
+script = ExtResource("2_mission")
+id = &"ship_crystal"
+title = "Juega %d partida con el Cristal"
+stat = &"ship_runs_crystal"
+amount = 1
+cores = 2
+
+[resource]
+script = ExtResource("1_catalog")
+missions = Array[ExtResource("2_mission")]([SubResource("kills_80"), SubResource("kills_200"), SubResource("floors_6"), SubResource("floors_12"), SubResource("boss_1"), SubResource("items_8"), SubResource("runs_2"), SubResource("cores_15"), SubResource("ship_fighter"), SubResource("ship_tank"), SubResource("ship_laser"), SubResource("ship_crystal")])
+active_count = 3

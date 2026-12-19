@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="DecisionEventData" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/decision_event_data.gd" id="event"]
+[ext_resource type="Script" path="res://systems/decisions/decision_choice.gd" id="choice"]
+[ext_resource type="Script" path="res://systems/decisions/decision_outcome.gd" id="outcome"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="cond"]
+[ext_resource type="PackedScene" path="res://ui/menus/decision/illustrations/back_alley_clinic/back_alley_clinic_illustration.tscn" id="art"]
+
+[sub_resource type="Resource" id="outcome_1"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Los brazos robóticos imprimen placas nuevas sobre tu casco. Encajan como si siempre hubieran estado ahí."
+hull = 1
+max_hull = 1
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_1"]
+script = ExtResource("choice")
+label = "Clonar el casco"
+hint = "Pagas 80: +1 de casco máximo y lo reparas."
+money_cost = 80
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1")])
+
+[sub_resource type="Resource" id="outcome_2"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "La bahía sella cada grieta. Sales como recién salido del astillero."
+full_repair = true
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_2"]
+script = ExtResource("choice")
+label = "Reparación completa"
+hint = "Pagas 40: casco al máximo."
+money_cost = 40
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_2")])
+
+[sub_resource type="Resource" id="outcome_3"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "El prototipo funciona: tu casco se duplica en capas. +2 de casco máximo."
+max_hull = 2
+hull = 2
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="outcome_4"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "El prototipo falla y funde una placa. Pierdes 1 de casco máximo, pero la bahía te paga 60 por los datos."
+max_hull = -1
+money = 60
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_3"]
+script = ExtResource("choice")
+label = "Probar el prototipo"
+hint = "Gratis. 50 %: +2 de casco máximo. 50 %: -1 de casco máximo y +60 de dinero."
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_3"), SubResource("outcome_4")])
+
+[sub_resource type="Resource" id="outcome_5"]
+script = ExtResource("outcome")
+weight = 1.0
+text = "Las cápsulas de clonación siguen burbujeando cuando te alejas."
+conditions = Array[ExtResource("cond")]([])
+
+[sub_resource type="Resource" id="choice_4"]
+script = ExtResource("choice")
+label = "Irse"
+hint = ""
+outcomes = Array[ExtResource("outcome")]([SubResource("outcome_5")])
+
+[resource]
+script = ExtResource("event")
+id = &"cloning_bay"
+title = "Bahía de clonación"
+text = "Una estación médica abandonada aún tiene energía. Sus cápsulas pueden clonar placas de casco, si confías en máquinas que nadie revisa desde hace años."
+color = Color(0.4, 1, 0.7, 1)
+choices = Array[ExtResource("choice")]([SubResource("choice_1"), SubResource("choice_2"), SubResource("choice_3"), SubResource("choice_4")])
+illustration = ExtResource("art")
+min_floor = 2
+max_floor = 0
+weight = 1.0

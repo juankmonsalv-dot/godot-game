@@ -147,6 +147,40 @@ func add_gold(amount: int) -> String:
 
 # --- Items ------------------------------------------------------------------
 
+## Permanent currency (Núcleos) in the profile.
+func add_cores(amount: int) -> String:
+	var profile: Node = tree.root.get_node_or_null(^"Profile")
+	if profile == null:
+		return "No hay perfil"
+	profile.call(&"add_cores", amount)
+	profile.call(&"save_profile")
+	return "+%d Núcleos (%d)" % [amount, int(profile.call(&"get_cores"))]
+
+
+## Opens every unlock any milestone gives and every boss key / stage, without
+## granting the milestones themselves (their challenges can still be tested).
+func unlock_all() -> String:
+	var profile: Node = tree.root.get_node_or_null(^"Profile")
+	if profile == null:
+		return "No hay perfil"
+	var count: int = 0
+	var catalog: MilestoneCatalog = profile.get(&"catalog") as MilestoneCatalog
+	if catalog != null:
+		for milestone: MilestoneData in catalog.milestones:
+			for unlock_id: String in milestone.unlocks if milestone != null else PackedStringArray():
+				if not profile.call(&"is_unlocked", unlock_id):
+					profile.call(&"unlock", unlock_id)
+					count += 1
+	var keys: StageKeyCatalog = load("res://data/meta/stage_keys.tres") as StageKeyCatalog
+	if keys != null:
+		for key: StageKeyData in keys.keys:
+			if keys.key_to_award(profile, key.boss_stage) != null:
+				keys.award(profile, key)
+				count += 1
+	profile.call(&"save_profile")
+	return "Desbloqueado todo (%d nuevos)" % count
+
+
 func give_item(item: ItemData) -> String:
 	var inventory: ItemInventory = get_inventory()
 	if inventory == null:

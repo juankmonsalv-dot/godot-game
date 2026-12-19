@@ -8,6 +8,8 @@ extends Node2D
 ## then free themselves).
 
 signal item_chosen(item: ItemData)
+## Items put on offer (the codex counts them as seen).
+signal offered(items: Array[ItemData])
 
 const PICKUP_SCENE: PackedScene = preload("res://entities/items/item_pickup.tscn")
 
@@ -38,6 +40,7 @@ func offer(items: Array[ItemData], center: Vector2, title: String = "Elige un ob
 	clear()
 	if items.is_empty():
 		return
+	offered.emit(items)
 	is_open = true
 	if use_cards:
 		_open_cards(items, title)

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/intangible_effect.gd" id="ghost"]
+[ext_resource type="Script" path="res://systems/cards/effects/borrowed_item_effect.gd" id="borrow"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="proj"]
+
+[sub_resource type="Resource" id="Resource_prismatic_refraction_0"]
+script = ExtResource("ghost")
+seconds = 1.5
+
+[sub_resource type="Resource" id="ProjectileModifier_prismatic_refraction_1"]
+script = ExtResource("proj")
+extra_projectiles = 2
+spread_degrees = 14.0
+
+[sub_resource type="Resource" id="Resource_prismatic_refraction_2"]
+script = ExtResource("borrow")
+projectile_modifiers = Array[ExtResource("proj")]([SubResource("ProjectileModifier_prismatic_refraction_1")])
+duration = 5.0
+
+[resource]
+script = ExtResource("card")
+id = &"prismatic_refraction"
+display_name = "Refracción prismática"
+description = "Carta del Cristal. 1,5 s intangible y durante 5 s disparas 3 balas en abanico."
+cost = 3
+card_type = 1
+rarity = 2
+effects = Array[ExtResource("eff")]([SubResource("Resource_prismatic_refraction_0"), SubResource("Resource_prismatic_refraction_2")])
+uses = 1
+cooldown = 0.0

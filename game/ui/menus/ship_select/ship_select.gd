@@ -119,7 +119,7 @@ func _add_card(ship: ShipData) -> void:
 	var button := Button.new()
 	button.custom_minimum_size = CARD_SIZE
 	button.name = String(ship.id)
-	button.disabled = not ship.unlocked_by_default
+	button.disabled = not ShipCatalog.is_open(ship, get_node_or_null(^"/root/Profile"), Game.is_test_mode)
 	button.pressed.connect(pick.bind(ship))
 	column.add_child(button)
 	_buttons.append(button)
@@ -169,6 +169,7 @@ func _add_card(ship: ShipData) -> void:
 		_add_label(box, "Mazo inicial: %d cartas" % ship.starter_deck.cards.size(), 13, Color(1, 1, 1, 0.6))
 	if button.disabled:
 		_add_label(box, "Bloqueada: " + ship.unlock_hint, 14, Color(1, 0.8, 0.3))
+		body.modulate = Color(0.25, 0.25, 0.3, 1.0)
 
 
 func _add_stage_row() -> void:

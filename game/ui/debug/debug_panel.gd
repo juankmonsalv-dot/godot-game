@@ -90,6 +90,8 @@ func _register_actions() -> void:
 	add_action("Borrar balas enemigas", KEY_NONE, tools.clear_enemy_bullets)
 	add_action("Piso abierto", KEY_NONE, _toggle_hold_floor, _hold_floor_label)
 	add_action("Destruir nave", KEY_NONE, tools.kill_player)
+	add_action("+100 Núcleos", KEY_NONE, tools.add_cores.bind(100))
+	add_action("Desbloquear todo", KEY_NONE, tools.unlock_all)
 	add_action("Menú principal", KEY_F10, _back_to_menu)
 
 

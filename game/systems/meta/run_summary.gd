@@ -26,6 +26,8 @@ var damage_taken: int = 0
 var cards_played: int = 0
 var money_earned: int = 0
 var minerals_earned: int = 0
+## Núcleos (permanent currency) earned in this run.
+var cores: int = 0
 var items: Array[ItemData] = []
 ## Stats (FLOOR, KILLS, DAMAGE) that beat this ship's best this run.
 var records: Array[StringName] = []

@@ -1,7 +1,7 @@
 extends Control
 ## Main menu, the project's main scene, drawn as a route map (Juan picked it,
 ## 2026-12-17): Play is the jump portal in the middle, Options, Test and Quit
-## are beacons near the edges. Each place is a plain Button (keyboard, mouse
+## are beacons near the edges, and so is the Codex (CodexScreen). Each place is a plain Button (keyboard, mouse
 ## and touch); MenuMap draws the map around them.
 ## Test opens the scene in res://tests/test_launch/test_launch.tres with the
 ## debug panel (Game.start_test()). With no scene set it shows a warning.
@@ -15,12 +15,14 @@ const TOAST_TIME: float = 2.5
 @onready var _options_button: Button = %OptionsButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _test_button: Button = %TestButton
+@onready var _codex_button: Button = %CodexButton
 @onready var _test_note: Label = %TestNote
 @onready var _toast: Label = %Toast
 @onready var _options_menu: OptionsMenu = $OptionsMenu
 @onready var _map: MenuMap = $Map
 
 var _toast_tween: Tween
+var _codex: CodexScreen
 var _leaving: bool = false
 
 
@@ -30,13 +32,15 @@ func _ready() -> void:
 	_quit_button.pressed.connect(Game.quit)
 	_test_button.pressed.connect(_on_test_pressed)
 	_options_menu.closed.connect(_options_button.grab_focus)
+	_codex_button.pressed.connect(_on_codex_pressed)
 	var colors: Array[Color] = _map.beacon_colors
-	var buttons: Array[Button] = [_play_button, _options_button, _test_button, _quit_button]
+	var buttons: Array[Button] = [_play_button, _options_button, _test_button, _quit_button, _codex_button]
 	for i: int in buttons.size():
 		_style_place(buttons[i], colors[i])
 	_toast.modulate.a = 0.0
 	_refresh_test_button()
 	_add_key_shelf()
+	add_child(MissionPanel.new())
 	_play_button.grab_focus()
 	var labels: Array[Control] = []
 	labels.assign(buttons)
@@ -120,6 +124,15 @@ func _on_play_pressed() -> void:
 
 func _on_options_pressed() -> void:
 	_options_menu.open()
+
+
+func _on_codex_pressed() -> void:
+	if _codex == null:
+		_codex = CodexScreen.new()
+		_codex.name = "CodexScreen"
+		add_child(_codex)
+		_codex.closed.connect(_codex_button.grab_focus)
+	_codex.open()
 
 
 func _on_test_pressed() -> void:

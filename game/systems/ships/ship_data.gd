@@ -41,6 +41,9 @@ extends Resource
 @export_group("Cards")
 @export var starter_deck: CardPool
 ## Card energy regenerates this much faster (0.75 = 25 % slower).
+## Rare cards of this ship: they join the run's reward pool only when flying
+## it, once the profile unlocks them ("card:<id>"; test mode = always).
+@export var signature_cards: Array[CardData] = []
 @export_range(0.25, 3.0, 0.05) var energy_regen_multiplier: float = 1.0
 @export var ability: ShipAbility
 
@@ -50,5 +53,7 @@ extends Resource
 
 @export_group("Unlock")
 ## False = locked until unlock_hint is met (meta progression, not built yet).
+## False = never playable. Otherwise a milestone that gives "ship:<id>" locks
+## the ship until reached (ShipCatalog.is_open).
 @export var unlocked_by_default: bool = true
 @export var unlock_hint: String = ""

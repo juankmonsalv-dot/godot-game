@@ -11,13 +11,30 @@ extends Node
 @export var player: Player
 @export var inventory: ItemInventory
 @export var card_hand: CardHand
+## Offered items count as seen in the codex.
+@export var item_offer: ItemOffer
+## Núcleos per floor / boss / win (default: data/meta/core_rewards.tres).
+@export var rewards: CoreRewards
+## Daily missions paid at the end of the run (default: data/meta/mission_catalog.tres).
+@export var missions: MissionCatalog
+
+const REWARDS_PATH: String = "res://data/meta/core_rewards.tres"
 
 ## Bosses beaten in this run: the n-th one closes stage start_stage + n - 1.
 var bosses_this_run: int = 0
 ## Stage the run started on (Game.start_stage when the tracker starts).
 var start_stage: int = 1
+## Ship of the run (Game.selected_ship), for ship_bosses_<id>. Empty = none.
+var ship_id: StringName = &""
 ## This run so far; complete after finish_run().
 var summary := RunSummary.new()
+## Núcleos earned in this run (for the run summary).
+var cores_earned: int = 0
+## Bosses beaten in this run without taking damage during their fight.
+var flawless_bosses: int = 0
+var won: bool = false
+var _boss_fight: bool = false
+var _hit_in_boss: bool = false
 var _profile: Node
 var _state: Node
 var _finished: bool = false
@@ -32,14 +49,22 @@ func _ready() -> void:
 	_track_summary()
 	if _profile == null:
 		return
+	if rewards == null and ResourceLoader.exists(REWARDS_PATH):
+		rewards = load(REWARDS_PATH) as CoreRewards
+	if missions == null and ResourceLoader.exists(MissionBoard.CATALOG_PATH):
+		missions = load(MissionBoard.CATALOG_PATH) as MissionCatalog
+	MissionBoard.refresh(_profile, missions)
 	if spawner != null:
 		spawner.enemy_died.connect(_on_enemy_died)
 		spawner.boss_defeated.connect(_on_boss_defeated)
 		spawner.wave_cleared.connect(_on_wave_cleared)
+		spawner.boss_spawned.connect(_on_boss_fight_started)
 	if player != null:
 		player.died.connect(_on_player_died)
 	if inventory != null:
 		inventory.item_added.connect(_on_item_added)
+	if item_offer != null:
+		item_offer.offered.connect(_on_items_offered)
 	var state: Node = get_node_or_null(^"/root/GameState")
 	if state != null:
 		state.floor_changed.connect(_on_floor_changed)
@@ -49,6 +74,7 @@ func _ready() -> void:
 	if game != null:
 		start_stage = maxi(1, int(game.get(&"start_stage")))
 	if ship != null and ship.id != &"":
+		ship_id = ship.id
 		_profile.add_stat(ProfileStats.ship_runs(ship.id))
 
 
@@ -79,7 +105,8 @@ func finish_run(reason: RunSummary.Reason = RunSummary.Reason.DEATH) -> RunSumma
 		return summary
 	_check_records()
 	_profile.add_stat(ProfileStats.RUNS_FINISHED)
-	_profile.check_milestones()
+	_profile.check_milestones(snapshot())
+	MissionBoard.check(_profile, missions)
 	_profile.save_profile()
 	return summary
 
@@ -138,11 +165,15 @@ func _count_boss(boss: BossData, _position: Vector2) -> void:
 
 
 func _on_enemy_spawned(enemy: Enemy) -> void:
+	if enemy.data != null:
+		CodexCatalog.mark_seen(_profile, CodexCatalog.ENEMY, enemy.data.id)
 	if not enemy.damaged.is_connected(_add_damage):
 		enemy.damaged.connect(_add_damage)
 
 
 func _on_boss_spawned(boss: Boss) -> void:
+	if boss.data != null:
+		CodexCatalog.mark_seen(_profile, CodexCatalog.BOSS, boss.data.id)
 	var last: Array[int] = [boss.health]
 	boss.health_changed.connect(func(health: int, _max_health: int) -> void:
 		if health < last[0]:
@@ -158,6 +189,8 @@ func _add_damage(amount: int) -> void:
 func _on_hp_changed(hp: int, max_hp: int) -> void:
 	if hp < _last_hp and max_hp == _last_max_hp and not _finished:  # not a ship or item changing max hp
 		summary.damage_taken += _last_hp - hp
+		if _boss_fight:
+			_hit_in_boss = true
 	_last_hp = hp
 	_last_max_hp = max_hp
 
@@ -180,30 +213,91 @@ func _on_milestone_reached(milestone: MilestoneData) -> void:
 		summary.milestones.append(milestone)
 
 
-func _on_enemy_died(_data: EnemyData, _position: Vector2, killed_by_player: bool) -> void:
+## The last stage's boss fell: the run is won (+Núcleos, win stats) and ends.
+func win_run() -> void:
+	if _finished or _profile == null:
+		return
+	won = true
+	_profile.add_stat(ProfileStats.RUNS_WON)
+	if ship_id != &"":
+		_profile.add_stat(ProfileStats.ship_wins(ship_id))
+	_give_cores(rewards.per_win if rewards != null else 0)
+	finish_run(RunSummary.Reason.VICTORY)
+
+
+## What this run looks like now, for BuildCondition (Profile.check_milestones).
+func snapshot() -> Dictionary:
+	var items: Array = []
+	if inventory != null:
+		for id: StringName in inventory.get_owned_ids():
+			items.append(String(id))
+	return {"ship": String(ship_id), "won": won, "items": items, "flawless_bosses": flawless_bosses,
+			"bosses": bosses_this_run}
+
+
+## Pays Núcleos into the profile (never multiplied by items).
+func _give_cores(amount: int) -> void:
+	if amount <= 0:
+		return
+	cores_earned += amount
+	summary.cores = cores_earned
+	_profile.add_cores(amount)
+	_profile.add_stat(ProfileStats.CORES_EARNED, amount)
+
+
+func _on_enemy_died(data: EnemyData, _position: Vector2, killed_by_player: bool) -> void:
 	if killed_by_player:
 		_profile.add_stat(ProfileStats.ENEMIES_KILLED)
+		if data != null:
+			_profile.add_stat(ProfileStats.enemy_kills(data.id))
+
+
+func _on_boss_fight_started(_boss: Boss) -> void:
+	_boss_fight = true
+	_hit_in_boss = false
 
 
 func _on_boss_defeated(boss: BossData, _position: Vector2) -> void:
 	bosses_this_run += 1
+	var stage: int = start_stage + bosses_this_run - 1
 	_profile.add_stat(ProfileStats.BOSSES_KILLED)
 	if boss != null:
 		_profile.add_stat(ProfileStats.boss(boss.id))
-	_profile.add_stat(ProfileStats.stage_boss(start_stage + bosses_this_run - 1))
+	_profile.add_stat(ProfileStats.stage_boss(stage))
+	if _boss_fight and not _hit_in_boss:
+		flawless_bosses += 1
+		if ship_id != &"":
+			_profile.add_stat(ProfileStats.flawless_boss(ship_id))
+	_boss_fight = false
+	_give_cores(rewards.for_boss(stage) if rewards != null else 0)
+	_profile.check_milestones(snapshot())
+	if ship_id != &"":
+		_profile.add_stat(ProfileStats.ship_bosses(ship_id))
 	_profile.save_if_dirty()
 
 
 func _on_wave_cleared(_wave: WaveData) -> void:
 	_profile.add_stat(ProfileStats.FLOORS_CLEARED)
+	_give_cores(rewards.per_floor if rewards != null else 0)
+
+
 
 
 func _on_floor_changed(floor_number: int) -> void:
 	_profile.set_stat_max(ProfileStats.BEST_FLOOR, floor_number)
 
 
-func _on_item_added(_item: ItemData) -> void:
+func _on_item_added(item: ItemData) -> void:
 	_profile.add_stat(ProfileStats.ITEMS_TAKEN)
+	if item != null:
+		_profile.add_stat(ProfileStats.item_taken(item.id))
+		CodexCatalog.mark_seen(_profile, CodexCatalog.ITEM, item.id)
+
+
+func _on_items_offered(items: Array[ItemData]) -> void:
+	for item: ItemData in items:
+		if item != null:
+			CodexCatalog.mark_seen(_profile, CodexCatalog.ITEM, item.id)
 
 
 func _on_player_died() -> void:
