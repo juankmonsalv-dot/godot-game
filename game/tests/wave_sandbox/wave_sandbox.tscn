@@ -1,6 +1,6 @@
 [gd_scene load_steps=25 format=3]
 
-[ext_resource type="Script" path="res://tests/wave_test/wave_test.gd" id="1_test"]
+[ext_resource type="Script" path="res://tests/wave_sandbox/wave_sandbox.gd" id="1_test"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawner.gd" id="2_spawner"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="7_wave"]

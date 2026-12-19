@@ -91,6 +91,6 @@ Para que suene, añade `card_play_<id>` en `tools/audio/generate_audio.py` (ver 
 - Consultas: `get_slot_state`, `get_uses_left`, `get_slot_cooldown`, `get_slot_cooldown_ratio` (1 → 0), `get_slot_draw_ratio`, `get_active_effects()`, `get_card_cost`.
 - `CardData`: `uses`, `cooldown`, `get_effect_duration()`, `get_reuse_text()` («3 usos · recarga 3 s»). `set_slot_card(slot, card)` pone una carta a mano (panel de depuración).
 - Lo temporal que no es un stat (modificadores de bala, armas, escudo) se apunta con `StatBuffs.add_timed(undo, duration)`: se deshace al acabar el tiempo o el piso.
-- Pruebas: `godot --headless --path game -s res://tests/cards/card_depth_test.gd` y `res://tests/cards/combat_cards_test.gd`. Escena `game/tests/cards_test/cards_test.tscn` (F6) muestra usos, recarga y estado de cada hueco en texto.
+- Pruebas: `godot --headless --path game -s res://tests/cards/card_depth_test.gd` y `res://tests/cards/combat_cards_test.gd`. Escena `game/tests/cards_sandbox/cards_sandbox.tscn` (F6) muestra usos, recarga y estado de cada hueco en texto.
 
 Stats que se pueden mejorar (propiedades de la nave): `attack_speed`, `damage`, `move_speed`, `acceleration`, `projectile_speed`, `projectile_lifetime` (alcance) y `projectile_size` (tamaño de bala, 1 = normal).

@@ -59,11 +59,18 @@ func _process(_delta: float) -> bool:
 			config.scene_path = "res://levels/run/run.tscn"
 			game.set("test_config", config)
 			_press(scene, "TestButton")
-			_wait = 60
+			# Short: at 10x time scale the floor's wave can hurt the default
+			# ship fast, and step 3 is the one that makes it unkillable.
+			_wait = 3
 		3:
 			if scene.name != "Run" or not game.get("is_test_mode"):
 				return _fail("Test did not open the run in test mode (%s)" % scene.name)
 			var spawner: WaveSpawner = scene.get_node("WaveSpawner")
+			# This step only presses debug buttons: no fair fight, so a stray
+			# hit at 10x time scale cannot kill the ship before "oleada" is hit.
+			var player: Player = scene.get_node("Player")
+			player.max_hp = 9999
+			player.hp = 9999
 			# The debug panel is optional (ui/debug/ can be deleted).
 			var panel: Node = game.get_node_or_null("DebugPanel")
 			if panel == null:
@@ -95,8 +102,16 @@ func _process(_delta: float) -> bool:
 			_press(scene, "PlayButton")
 			_wait = 5
 		7:
-			# The ship dives into the portal first: wait for the run.
+			# The ship dives into the portal, then the ship select screen (pick
+			# any unlocked ship) opens the run behind the loading screen.
 			if scene.name == "MainMenu":
+				return false
+			if scene.name == "ShipSelect":
+				var buttons: Array[Button] = scene.call("get_ship_buttons")
+				for button: Button in buttons:
+					if not button.disabled:
+						button.pressed.emit()
+						break
 				return false
 			if scene.name != "Run" or game.get("current_screen") != "run":
 				return _fail("Play did not open the run")
