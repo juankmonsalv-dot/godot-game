@@ -14,8 +14,9 @@ var money: int = 0
 var minerals: int = 0
 
 
-func reset() -> void:
-	floor_number = 1
+## `first_floor` > 1 starts the run on a later stage.
+func reset(first_floor: int = 1) -> void:
+	floor_number = maxi(1, first_floor)
 	money = 0
 	minerals = 0
 	state_reset.emit()

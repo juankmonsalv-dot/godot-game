@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShipData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="ShipData" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://systems/ships/ship_data.gd" id="1_ship"]
 [ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
@@ -8,6 +8,19 @@
 [ext_resource type="Script" path="res://systems/ships/abilities/card_effects_ability.gd" id="5_ab"]
 [ext_resource type="Script" path="res://systems/cards/effects/intangible_effect.gd" id="7_phase"]
 [ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="8_effect"]
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="t_node"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_1.tres" id="t_0"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_2.tres" id="t_1"]
+[ext_resource type="Resource" path="res://data/ships/talents/crystal_hull_3.tres" id="t_2"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_1.tres" id="t_3"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_2.tres" id="t_4"]
+[ext_resource type="Resource" path="res://data/ships/talents/crystal_arsenal_3.tres" id="t_5"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_1.tres" id="t_6"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_2.tres" id="t_7"]
+[ext_resource type="Resource" path="res://data/ships/talents/crystal_logistics_3.tres" id="t_8"]
+
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="sig_card_script"]
+[ext_resource type="Resource" path="res://data/cards/prismatic_refraction.tres" id="sig_card"]
 
 [sub_resource type="Resource" id="phase"]
 script = ExtResource("7_phase")
@@ -43,7 +56,9 @@ projectile_size = 1.1
 projectile_modifiers = Array[ExtResource("2_mod")]([])
 starting_items = Array[ExtResource("3_item")]([])
 starter_deck = ExtResource("4_deck")
+signature_cards = Array[ExtResource("sig_card_script")]([ExtResource("sig_card")])
 energy_regen_multiplier = 1.0
 ability = SubResource("ability")
 unlocked_by_default = true
-unlock_hint = "Disponible desde el inicio"
+unlock_hint = "Vence al jefe de la etapa 2 con cualquier nave."
+talents = Array[ExtResource("t_node")]([ExtResource("t_0"), ExtResource("t_1"), ExtResource("t_2"), ExtResource("t_3"), ExtResource("t_4"), ExtResource("t_5"), ExtResource("t_6"), ExtResource("t_7"), ExtResource("t_8")])

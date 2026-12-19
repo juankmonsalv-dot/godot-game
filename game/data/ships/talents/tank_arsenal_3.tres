@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="mod"]
+script = ExtResource("2_mod")
+fragments = 2
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_3"
+display_name = "Metralla"
+description = "Variante del arma: cada impacto suelta 2 fragmentos, −20 % de cadencia."
+branch = 1
+tier = 3
+cost = 20
+attack_speed_multiplier = 0.8
+projectile_modifier = SubResource("mod")

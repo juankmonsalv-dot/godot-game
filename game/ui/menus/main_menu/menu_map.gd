@@ -2,7 +2,7 @@ class_name MenuMap
 extends Control
 ## The main menu drawn as a route map: dotted routes between the menu places,
 ## the jump portal in the middle (Play), beacons near the edges (Options, Test,
-## Quit) and the player's ship orbiting whichever one has focus. The buttons
+## Quit, Codex) and the player's ship orbiting whichever one has focus. The buttons
 ## stay plain Buttons laid out in the scene (keyboard, mouse and touch come for
 ## free): each button's anchor point is the centre of its place on the map.
 
@@ -11,28 +11,29 @@ const MenuBeacon := preload("res://ui/menus/main_menu/menu_beacon.gd")
 const ROUTE_COLOR := Color(0.45, 0.6, 1.0)
 ## Decorative waypoints (fractions of the screen) that make it read as a map.
 const WAYPOINTS: Array[Vector2] = [
-	Vector2(0.31, 0.27), Vector2(0.67, 0.3), Vector2(0.3, 0.66),
-	Vector2(0.17, 0.86), Vector2(0.48, 0.84), Vector2(0.9, 0.2),
+	Vector2(0.31, 0.27), Vector2(0.67, 0.3), Vector2(0.3, 0.62),
+	Vector2(0.46, 0.86), Vector2(0.9, 0.2),
 ]
-## Routes as pairs of indices: 0..3 = places (play, options, test, quit),
-## 4.. = waypoints.
+## Routes as pairs of indices: 0..4 = places (play, options, test, quit, codex),
+## 5.. = waypoints.
 const ROUTES: Array[Vector2i] = [
-	Vector2i(1, 4), Vector2i(4, 0), Vector2i(1, 6), Vector2i(6, 0), Vector2i(0, 5),
-	Vector2i(5, 2), Vector2i(0, 3), Vector2i(6, 7), Vector2i(8, 3), Vector2i(5, 9),
-	Vector2i(9, 2), Vector2i(7, 8),
+	Vector2i(1, 5), Vector2i(5, 0), Vector2i(1, 7), Vector2i(7, 0), Vector2i(0, 6),
+	Vector2i(6, 2), Vector2i(0, 3), Vector2i(7, 4), Vector2i(8, 3), Vector2i(6, 9),
+	Vector2i(9, 2), Vector2i(4, 8),
 ]
 const DOT_STEP: float = 18.0
 const SHIP_SCALE: float = 1.6
 ## Seconds the ship takes to dive into the portal before the run starts.
 const DIVE_TIME: float = 0.55
 
-## Colours of [play, options, test, quit].
+## Colours of [play, options, test, quit, codex].
 @export var beacon_colors: Array[Color] = [
 	Color(1.0, 0.3, 0.9), Color(0.3, 0.9, 1.0), Color(1.0, 0.78, 0.3), Color(0.7, 0.72, 0.9),
+	Color(0.4, 1.0, 0.6),
 ]
 @export var portal_radius: float = 100.0
 
-## Child buttons, play first: [play, options, test, quit].
+## Child buttons, play first: [play, options, test, quit, codex].
 var place_buttons: Array[Button] = []
 
 var _portal: RoutePortal
@@ -48,7 +49,7 @@ var _diving: bool = false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for button_name: String in ["PlayButton", "OptionsButton", "TestButton", "QuitButton"]:
+	for button_name: String in ["PlayButton", "OptionsButton", "TestButton", "QuitButton", "CodexButton"]:
 		place_buttons.append(get_node(button_name) as Button)
 	_portal = RoutePortal.new()
 	_portal.name = "PlayPortal"
@@ -83,7 +84,7 @@ func _ready() -> void:
 	_layout.call_deferred()
 
 
-## Centre of place `index` (0 play, 1 options, 2 test, 3 quit) in map space.
+## Centre of place `index` (0 play, 1 options, 2 test, 3 quit, 4 codex) in map space.
 func get_place_center(index: int) -> Vector2:
 	var button: Button = place_buttons[index]
 	return button.position - Vector2(button.offset_left, button.offset_top)

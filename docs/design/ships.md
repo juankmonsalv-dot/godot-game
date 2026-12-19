@@ -11,7 +11,35 @@ Cada nave tiene ventaja, desventaja, arma inicial, habilidad propia (Espacio o c
 
 El Láser recarga la energía de cartas un 25 % más lento (`energy_regen_multiplier = 0.75`).
 
+## Árbol de talentos (meta progresión)
+Cada nave tiene 3 ramas × 3 nodos que se compran en orden con Núcleos (5, 10 y 20; 105 por nave). Reiniciar el árbol es gratis y devuelve todo. Poder bajo a propósito: el árbol completo no debe subir más de ~1 piso la media alcanzada (`tests/meta/talent_balance_sim.gd`).
+
+Resultado del bot (2026-12-19, media de pisos sin árbol → con árbol completo, 8-15 runs por nave): Caza 3,0 → 2,9; Tanque 5,0 → 5,5; Láser 4,7 → 5,1; Cristal 3,6 → 4,5. El casco extra era lo que más subía la media, por eso el nodo 1 de Casco da invulnerabilidad y no casco.
+
+| Rama | Nodo 1 | Nodo 2 |
+|---|---|---|
+| Casco | +0,3 s de invulnerabilidad tras un golpe | +6 % de velocidad |
+| Arsenal | +6 % de daño | +8 % de cadencia |
+| Logística | +10 % de recarga de energía | +40 $ al empezar |
+
+| Nave | Casco 3 | Arsenal 3 (variante del arma) | Logística 3 |
+|---|---|---|---|
+| Caza | Impulso +0,15 s intangible | Agujas: atraviesan 1 enemigo, −15 % de daño | Impulso recarga −25 % |
+| Tanque | +2 de casco, −5 % de velocidad | Metralla: 2 fragmentos por impacto, −20 % de cadencia | Onda de choque +25 % de radio |
+| Láser | Sobrecarga recarga −20 % | Haz en cadena: salta a 1 enemigo, −15 % de daño | Energía +15 % (media penalización) |
+| Cristal | Refracción recarga −20 % | Prisma: 3 balas en abanico, −45 % de daño cada una | Refracción +0,3 s |
+
 ## Pendiente
 - Naves futuras: Enjambre, Mercader, Fantasma, Minero, Reactor, Cultista.
 - Desbloqueo por vencer jefes o retos: el campo `unlocked_by_default`/`unlock_hint` ya existe; falta la meta progresión que lo guarde.
 - Botón táctil para la habilidad en la versión web.
+
+## Desbloqueo (decidido por Juan: "cadena por nave")
+| Nave | Cómo se abre | Carta rara propia (entra al pozo solo con esa nave) |
+|---|---|---|
+| Caza | Libre | Ráfaga de as: 6 s, +40 % velocidad y +50 % cadencia (2 usos, recarga 15 s). Se abre al vencer un jefe con el Caza. |
+| Tanque | Vence a un jefe con el Caza | Blindaje reactivo: repara 1 y bloquea 2 golpes (1 uso). Se abre al vencer un jefe con el Tanque. |
+| Láser | Vence a un jefe con el Tanque | Foco total: 6 s, +80 % daño y +40 % alcance (2 usos, recarga 18 s). Se abre al vencer un jefe con el Láser. |
+| Cristal | Vence al jefe de la etapa 2 | Refracción prismática: 1,5 s intangible + 5 s de abanico de 3 balas (1 uso). Se abre al vencer un jefe con el Cristal. |
+
+Cifras de las cartas sin confirmar. Eventos que se abren con milestones: Contrabandista de cartas y Bahía de clonación (Explorador: 3 partidas), Baliza de contrabandistas → misión "Ruta del contrabando" (escolta, contacto en tienda, aduana élite; premio Prisma divisor) con Ruta larga (25 pisos).

@@ -92,7 +92,7 @@ func _resolve_forced(event: DecisionEventData, choice: int, outcome_index: int) 
 
 func _test_catalog() -> void:
 	var pool: DecisionPool = load(POOL_PATH)
-	_check(pool != null and pool.events.size() == 11, "catalog: 11 decision events")
+	_check(pool != null and pool.events.size() == 14, "catalog: 14 decision events")
 	var ids: Array[StringName] = []
 	var valid: bool = true
 	for event: DecisionEventData in pool.events:
@@ -108,11 +108,11 @@ func _test_catalog() -> void:
 	rng.seed = 7
 	_check(pool.pick(1, rng) == null, "catalog: nothing before floor 2")
 	var seen: Array[StringName] = []
-	for i: int in 10:
+	for i: int in 12:
 		var picked: DecisionEventData = pool.pick(20, rng, seen)
 		if picked != null:
 			seen.append(picked.id)
-	_check(seen.size() == 10 and pool.pick(20, rng, seen) == null, "catalog: an event is not repeated in a run")
+	_check(seen.size() == 12 and pool.pick(20, rng, seen) == null, "catalog: an event is not repeated in a run")
 
 
 func _test_block_reasons() -> void:

@@ -1,5 +1,6 @@
 extends "res://levels/run/run_floor_start.gd"
 ## Run, part 3 of 4: during and after the wave. Rewards (card, money, minerals),
+## a first boss kill that drops a stage key (ends the run), the end-of-run summary,
 ## the item offer (boss, elite and event bonuses, Duplicador) and the pick that
 ## starts the next floor.
 
@@ -37,6 +38,10 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 	_card_hand.end_floor()
 	var floor_number: int = GameState.floor_number
 	_beat_boss = _get_floor_wave().has_boss() and (_node == null or _node.type == MapNode.Type.BOSS)
+	if _beat_boss and _try_finish_with_key(_get_floor_wave().stage):
+		return  # first kill of this boss: the key ends the run
+	if _beat_boss and _try_finish_with_victory(_get_floor_wave().stage):
+		return
 	var multiplier: float = float(boss_loot_multiplier if _beat_boss else 1)
 	var extra_money: int = 0
 	var extra_minerals: int = 0
@@ -158,3 +163,76 @@ func _on_item_chosen(item: ItemData) -> void:
 
 func _on_duplicate_requested(choices: Array[ItemData]) -> void:
 	_pending_duplicate = choices
+
+
+## First kill of a stage's boss: its key ends the run (saved, stage opened) and
+## the pilot goes back to the menu. Returns false when the boss drops no key
+## or the profile already has it: the run goes on.
+func _try_finish_with_key(stage: int) -> bool:
+	if stage_keys == null or _is_game_over:
+		return false
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	var key: StageKeyData = stage_keys.key_to_award(profile, stage)
+	if key == null or profile == null:
+		return false
+	stage_keys.award(profile, key)
+	_stop_run()
+	_hud.hide_banner()
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker != null:
+		tracker.finish_run(RunSummary.Reason.KEY)
+	var boss: BossData = _get_floor_wave().boss
+	_key_screen = KeyFoundScreen.new()
+	add_child(_key_screen)
+	_key_screen.closed.connect(func() -> void:
+		_key_screen.queue_free()
+		_show_summary(RunSummary.Reason.KEY))
+	_key_screen.show_key(key, boss.display_name if boss != null else "Jefe")
+	return true
+
+
+## The last stage's boss fell: the run is won and the pilot goes home.
+func _try_finish_with_victory(stage: int) -> bool:
+	if not end_on_final_boss or _is_game_over or stage < _last_stage():
+		return false
+	_stop_run()
+	_hud.hide_banner()
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker != null:
+		tracker.win_run()
+	_show_summary(RunSummary.Reason.VICTORY)
+	return true
+
+
+func _last_stage() -> int:
+	var last: int = 1
+	for wave: WaveData in floors:
+		if wave != null:
+			last = maxi(last, wave.stage)
+	return last
+
+
+## End-of-run summary over the frozen arena (RunSummaryScreen); Enter goes
+## back to the menu. Without a RunTracker, the HUD's plain game over line.
+func _show_summary(reason: RunSummary.Reason) -> void:
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker == null:
+		_hud.show_game_over(GameState.floor_number)
+		return
+	_summary_screen = RunSummaryScreen.new()
+	add_child(_summary_screen)
+	_summary_screen.closed.connect(Game.change_screen.bind("main_menu"))
+	_summary_screen.show_summary(tracker.finish_run(reason))
+
+
+func _stop_run() -> void:
+	_is_game_over = true
+	_pause_menu.close()
+	_pause_menu.enabled = false
+	if _map != null:
+		_map.cancel()
+	_events.stop()
+	_spawner.stop_wave()
+	_item_offer.clear()
+	_scrap.clear()
+	_card_hand.end_floor()
