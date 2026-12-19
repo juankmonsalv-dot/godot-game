@@ -16,7 +16,7 @@ const RARITY_COLORS: Array[Color] = [
 	Color(1.0, 0.78, 0.2),    # 4 legendary: neon gold
 ]
 const RARITY_NAMES: Array[String] = ["Relleno", "Mejora", "Clave", "Legendario"]
-## Cursed items: red mount, red text (docs/design/items.md, "Malditos").
+## Cursed items: red mount, red text (docs/design/items-cursed.md).
 const CURSE_COLOR: Color = Color(1.0, 0.16, 0.26)
 
 @export var id: StringName = &""
