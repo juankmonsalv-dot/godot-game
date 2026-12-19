@@ -2,6 +2,9 @@
 .godot/
 *.translation
 build/
+*.uid
 # Sistema
 .DS_Store
 Thumbs.db
+__pycache__/
+*.pyc
