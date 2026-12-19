@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_1"
+display_name = "Calibre"
+description = "+6 % de daño."
+branch = 1
+tier = 1
+cost = 10
+damage_multiplier = 1.06

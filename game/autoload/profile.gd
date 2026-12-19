@@ -143,6 +143,14 @@ func unlock(unlock_id: String) -> void:
 	unlocked.emit(unlock_id)
 
 
+## Takes an unlock back (talent tree reset). Milestones do not re-grant it.
+func relock(unlock_id: String) -> void:
+	if not _unlocks.has(unlock_id):
+		return
+	_unlocks.erase(unlock_id)
+	_dirty = true
+
+
 ## Unlock ids that start with `prefix` ("key:" → every boss key), sorted.
 func get_unlocks(prefix: String = "") -> Array[String]:
 	var ids: Array[String] = []

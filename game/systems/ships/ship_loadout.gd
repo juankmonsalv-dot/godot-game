@@ -17,6 +17,7 @@ static func apply(ship: ShipData, player: Player, card_hand: CardHand = null,
 	player.projectile_speed = ship.projectile_speed
 	player.projectile_lifetime = ship.projectile_lifetime
 	player.projectile_size = ship.projectile_size
+	player.invulnerability_time = ship.invulnerability_time
 	player.refresh_base_stats()
 	var body: ShipBody = player.get_node_or_null(^"Body") as ShipBody
 	if body != null:
