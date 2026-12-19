@@ -143,13 +143,13 @@ func _test_tracker() -> void:
 	await process_frame
 	spawner.wave_cleared.emit(null)
 	_check(tracker.cores_earned == 1 and profile.get_cores() == 1, "1 core per floor")
-	spawner.boss_spawned.emit(null)
+	tracker._on_boss_fight_started(null)
 	spawner.boss_defeated.emit(null, Vector2.ZERO)
 	_check(tracker.cores_earned == 4, "first boss gives 3")
 	_check(profile.get_stat(ProfileStats.flawless_boss(&"tank")) == 1, "boss without damage counts as flawless")
 	_check(profile.has_milestone(&"flawless_tank"), "Intocable: Tanque reached")
 	var cores_before: int = profile.get_cores()
-	spawner.boss_spawned.emit(null)
+	tracker._on_boss_fight_started(null)
 	player.take_damage(1)
 	spawner.boss_defeated.emit(null, Vector2.ZERO)
 	_check(profile.get_cores() - cores_before == 5, "second boss gives 5")
@@ -159,6 +159,7 @@ func _test_tracker() -> void:
 	_check(profile.get_stat(ProfileStats.ship_wins(&"tank")) == 1 and profile.has_milestone(&"master_tank"),
 			"mastery for the ship")
 	_check(profile.get_stat(ProfileStats.CORES_EARNED) == 19, "cores earned in runs: 1+3+5+10")
+	_check(tracker.summary.cores == 19 and tracker.summary.reason == RunSummary.Reason.VICTORY, "summary: cores and victory")
 	world.free()
 	game.set(&"selected_ship", null)
 	profile.reset()

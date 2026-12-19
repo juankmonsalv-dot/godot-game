@@ -40,3 +40,8 @@ static func ship_wins(ship_id: StringName) -> StringName:
 ## Bosses beaten without taking damage during the fight, with one ship.
 static func flawless_boss(ship_id: StringName) -> StringName:
 	return StringName("flawless_boss_%s" % ship_id)
+
+
+## Best value of one run with one ship (RunSummary.FLOOR, KILLS, DAMAGE).
+static func ship_best(ship_id: StringName, stat: StringName) -> StringName:
+	return StringName("best_%s_%s" % [stat, ship_id])
