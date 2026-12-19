@@ -26,6 +26,9 @@ var test_config: TestLaunchConfig
 ## Ship picked on the selection screen for the next run. null = the Player
 ## scene's own stats (tests, opening run.tscn directly).
 var selected_ship: ShipData
+## Stage the next run starts on (selection screen; only open stages, see
+## StageKeyCatalog). 1 = from the first floor.
+var start_stage: int = 1
 
 var _debug_panel: CanvasLayer
 ## Browser-only warm-up, run-start cover and adaptive resolution (null on a PC).

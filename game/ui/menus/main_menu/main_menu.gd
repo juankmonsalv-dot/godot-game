@@ -1,23 +1,28 @@
 extends Control
 ## Main menu, the project's main scene, drawn as a route map (Juan picked it,
 ## 2026-12-17): Play is the jump portal in the middle, Options, Test and Quit
-## are beacons near the edges. Each place is a plain Button (keyboard, mouse
+## are beacons near the edges, and so is the Codex (CodexScreen). Each place is a plain Button (keyboard, mouse
 ## and touch); MenuMap draws the map around them.
 ## Test opens the scene in res://tests/test_launch/test_launch.tres with the
 ## debug panel (Game.start_test()). With no scene set it shows a warning.
 
 const TOAST_TIME: float = 2.5
 
+## Boss keys found so far, shown top left (normal items never show here).
+@export var stage_keys: StageKeyCatalog = preload("res://data/meta/stage_keys.tres")
+
 @onready var _play_button: Button = %PlayButton
 @onready var _options_button: Button = %OptionsButton
 @onready var _quit_button: Button = %QuitButton
 @onready var _test_button: Button = %TestButton
+@onready var _codex_button: Button = %CodexButton
 @onready var _test_note: Label = %TestNote
 @onready var _toast: Label = %Toast
 @onready var _options_menu: OptionsMenu = $OptionsMenu
 @onready var _map: MenuMap = $Map
 
 var _toast_tween: Tween
+var _codex: CodexScreen
 var _leaving: bool = false
 
 
@@ -27,12 +32,15 @@ func _ready() -> void:
 	_quit_button.pressed.connect(Game.quit)
 	_test_button.pressed.connect(_on_test_pressed)
 	_options_menu.closed.connect(_options_button.grab_focus)
+	_codex_button.pressed.connect(_on_codex_pressed)
 	var colors: Array[Color] = _map.beacon_colors
-	var buttons: Array[Button] = [_play_button, _options_button, _test_button, _quit_button]
+	var buttons: Array[Button] = [_play_button, _options_button, _test_button, _quit_button, _codex_button]
 	for i: int in buttons.size():
 		_style_place(buttons[i], colors[i])
 	_toast.modulate.a = 0.0
 	_refresh_test_button()
+	_add_key_shelf()
+	add_child(MissionPanel.new())
 	_play_button.grab_focus()
 	var labels: Array[Control] = []
 	labels.assign(buttons)
@@ -53,6 +61,42 @@ func _style_place(button: Button, color: Color) -> void:
 		button.add_theme_color_override(state, bright)
 	button.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
 	button.add_theme_constant_override(&"outline_size", 6)
+
+
+## Top-left shelf with every boss key: found ones lit with their name, the
+## rest dim with a padlock.
+func _add_key_shelf() -> void:
+	if stage_keys == null or stage_keys.keys.is_empty():
+		return
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	var shelf := VBoxContainer.new()
+	shelf.name = "KeyShelf"
+	shelf.position = Vector2(28.0, 24.0)
+	shelf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shelf)
+	var title := Label.new()
+	title.text = "CLAVES"
+	title.add_theme_font_size_override(&"font_size", 14)
+	title.add_theme_color_override(&"font_color", Color(1, 1, 1, 0.55))
+	shelf.add_child(title)
+	for key: StageKeyData in stage_keys.keys:
+		var found: bool = stage_keys.has_key(profile, key)
+		var row := HBoxContainer.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shelf.add_child(row)
+		var icon := KeyIcon.new()
+		icon.color = key.color
+		icon.locked = not found
+		icon.custom_minimum_size = Vector2(36.0, 36.0)
+		row.add_child(icon)
+		var label := Label.new()
+		label.text = key.display_name if found else "??? · etapa %d" % key.opens_stage
+		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		label.add_theme_font_size_override(&"font_size", 15)
+		label.add_theme_color_override(&"font_color", key.color if found else Color(1, 1, 1, 0.35))
+		label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
+		label.add_theme_constant_override(&"outline_size", 4)
+		row.add_child(label)
 
 
 func _refresh_test_button() -> void:
@@ -80,6 +124,15 @@ func _on_play_pressed() -> void:
 
 func _on_options_pressed() -> void:
 	_options_menu.open()
+
+
+func _on_codex_pressed() -> void:
+	if _codex == null:
+		_codex = CodexScreen.new()
+		_codex.name = "CodexScreen"
+		add_child(_codex)
+		_codex.closed.connect(_codex_button.grab_focus)
+	_codex.open()
 
 
 func _on_test_pressed() -> void:

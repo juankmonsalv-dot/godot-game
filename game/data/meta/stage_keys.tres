@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="StageKeyCatalog" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/meta/stage_key_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://systems/meta/stage_key_data.gd" id="2_key"]
+
+[sub_resource type="Resource" id="k_stage_2"]
+script = ExtResource("2_key")
+id = &"stage_2"
+display_name = "Baliza de la Madre"
+description = "Entre los restos de la Sanguijuela madre late una baliza de salto que se tragó hace siglos. Sus coordenadas apuntan más allá del cinturón."
+boss_stage = 1
+opens_stage = 2
+color = Color(0.55, 1, 0.45, 1)
+
+[sub_resource type="Resource" id="k_stage_3"]
+script = ExtResource("2_key")
+id = &"stage_3"
+display_name = "Baliza de la Fortaleza"
+description = "En el núcleo de la Fortaleza torreta, blindada tres veces, guardaban una baliza de salto. Marca el corazón de las fundiciones."
+boss_stage = 2
+opens_stage = 3
+color = Color(1, 0.6, 0.25, 1)
+
+[resource]
+script = ExtResource("1_catalog")
+keys = Array[ExtResource("2_key")]([SubResource("k_stage_2"), SubResource("k_stage_3")])

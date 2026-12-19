@@ -16,6 +16,7 @@ Acuerdos entre piezas: señales, autoloads, grupos y métodos públicos que otra
 | [events.md](events.md) | Eventos de piso, de objetivos y encuentros |
 | [visual.md](visual.md) | Visual neón (`game/systems/visual/`) |
 | [audio.md](audio.md) | Autoload `Audio` |
+| [meta.md](meta.md) | Autoload `Profile` (progreso permanente), milestones y `RunTracker` |
 | [debug.md](debug.md) | Panel de depuración (`game/ui/debug/`) |
 
 Sin contrato escrito todavía: mapa de ruta, tienda, misiones, decisiones narrativas, pixel art. Quien los toque, que los describa en un archivo nuevo aquí (lo revisa Arquitectura) y añada una fila a esta tabla.

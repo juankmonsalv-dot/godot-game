@@ -74,8 +74,9 @@ func _process(_delta: float) -> bool:
 		player.invulnerability_time = 0.0
 		player.take_damage(player.hp)
 	if player.is_dead and _frames % 30 == 0:
-		if not run.get_node("RunHud/GameOver").visible:
-			return _fail("game over screen not shown")
+		var summary: Node = run.get(&"_summary_screen")
+		if summary == null or not summary.call(&"is_open"):
+			return _fail("run summary screen not shown")
 		# Items are taken after floors 1..3; the ship dies while floor 4's are on offer.
 		var expected_items: int = TARGET_FLOOR - 2
 		if inventory.items.size() != expected_items:

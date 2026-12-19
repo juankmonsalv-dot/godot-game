@@ -30,7 +30,10 @@ extends "res://levels/run/run_floor_end.gd"
 
 func _ready() -> void:
 	_rng.randomize()
-	GameState.reset()
+	_start_stage = _pick_start_stage()
+	_lock_items()
+	_build_card_pool(Game.selected_ship)
+	GameState.reset(StageKeyCatalog.first_floor_of_stage(floors, _start_stage) if _start_stage > 1 else 1)
 	PixelShipArt.warm_up(get_tree())  # bake the pixel art ships a few frames ahead of the waves
 	_apply_arena_bounds(_arena.get_bounds())
 	_arena.bounds_changed.connect(_apply_arena_bounds)
@@ -57,12 +60,93 @@ func _ready() -> void:
 		_base_event_chance = 0.0
 		_decisions.chance = 0.0
 	_apply_ship(Game.selected_ship)
+	_grant_start_bonus()
 	_start_floor()
 
 
+func _exit_tree() -> void:
+	if item_pool != null:
+		item_pool.locked_ids = {}
+	if _decisions != null and _decisions.pool != null:
+		_decisions.pool.locked_ids = {}
+
+
+## Items the profile has not unlocked stay out of every offer (wave, boss,
+## shop, events...). Test mode plays with every item.
+func _lock_items() -> void:
+	if item_pool == null:
+		return
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	if Game.is_test_mode or profile == null:
+		item_pool.locked_ids = {}
+	else:
+		item_pool.locked_ids = profile.get_locked_ids("item:")
+	if _decisions != null and _decisions.pool != null:
+		var all_open: bool = Game.is_test_mode or profile == null
+		_decisions.pool.locked_ids = {} if all_open else profile.get_locked_ids("event:")
+
+
+## The run's own reward pool: the shared one plus the ship's signature cards,
+## minus the cards the profile has not unlocked ("card:"; test mode = all).
+## Shop and decisions use it too. The shared resource is never changed.
+func _build_card_pool(ship: ShipData) -> void:
+	if reward_pool == null:
+		return
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	var locked: Dictionary = {}
+	if not Game.is_test_mode and profile != null:
+		locked = profile.get_locked_ids("card:")
+	var cards: Array[CardData] = reward_pool.cards.duplicate()
+	if ship != null:
+		cards.append_array(ship.signature_cards)
+	var pool := CardPool.new()
+	for card: CardData in cards:
+		if card != null and not locked.has(card.id) and not pool.cards.has(card):
+			pool.cards.append(card)
+	reward_pool = pool
+	if _decisions != null:
+		_decisions.card_pool = pool
+	var shop: Node = get_node_or_null(^"Shop")
+	if shop != null:
+		shop.set(&"card_pool", pool)
+
+
+## Game.start_stage if the profile has opened it, else 1.
+func _pick_start_stage() -> int:
+	var stage: int = Game.start_stage
+	if stage <= 1 or stage_keys == null:
+		return 1
+	if not stage_keys.is_stage_open(get_node_or_null(^"/root/Profile"), stage):
+		return 1
+	return stage
+
+
+## Starting on a later stage: items, cards and money for the stages skipped.
+func _grant_start_bonus() -> void:
+	var skipped: int = _start_stage - 1
+	if skipped <= 0:
+		return
+	GameState.add_loot(start_money_per_stage * skipped, 0)
+	if reward_pool != null:
+		var progress: float = CardPool.progress_for_floor(GameState.floor_number)
+		for card: CardData in reward_pool.pick_random(start_cards_per_stage * skipped, _rng, progress):
+			_card_hand.add_card_to_collection(card)
+	if item_pool != null:
+		for item: ItemData in item_pool.pick_random(start_items_per_stage * skipped, _rng,
+				_inventory.get_owned_ids(), ItemData.Rarity.FILLER, _start_stage):
+			_inventory.add_item(item)
+
+
 ## The ship picked on the selection screen: stats, weapon, deck and ability
-## (ShipLoadout). Without one the Player scene plays as it is.
+## (ShipLoadout), with its talent tree. Without one the Player scene plays as it is.
 func _apply_ship(ship: ShipData) -> void:
+	if ship != null:
+		# Talent tree nodes bought on the profile (meta progression).
+		var talents: Array[TalentNode] = ShipTalents.get_owned(get_node_or_null(^"/root/Profile"), ship)
+		ship = ShipTalents.apply_to_ship(ship, talents)
+		var money: int = ShipTalents.get_start_money(talents)
+		if money > 0:
+			GameState.add_loot(money, 0)
 	var controller: ShipAbilityController = ShipLoadout.apply(ship, _player, _card_hand,
 			_inventory, _spawner)
 	if controller != null:
@@ -97,7 +181,7 @@ func _apply_arena_bounds(bounds: Rect2) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _is_game_over:
+	if not _is_game_over or _key_screen != null or _summary_screen != null:
 		return
 	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -106,14 +190,5 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_player_died() -> void:
-	_is_game_over = true
-	_pause_menu.close()
-	_pause_menu.enabled = false
-	if _map != null:
-		_map.cancel()
-	_events.stop()
-	_spawner.stop_wave()
-	_item_offer.clear()
-	_scrap.clear()
-	_card_hand.end_floor()
-	_hud.show_game_over(GameState.floor_number)
+	_stop_run()
+	_show_summary(RunSummary.Reason.DEATH)

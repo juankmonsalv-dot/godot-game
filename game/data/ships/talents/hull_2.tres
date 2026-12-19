@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_2"
+display_name = "Toberas"
+description = "+6 % de velocidad."
+branch = 0
+tier = 2
+cost = 10
+move_speed_multiplier = 1.06

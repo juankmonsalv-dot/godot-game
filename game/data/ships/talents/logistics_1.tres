@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"logistics_1"
+display_name = "Condensador"
+description = "+10 % de recarga de energía."
+branch = 2
+tier = 1
+cost = 5
+energy_regen_multiplier = 1.1
