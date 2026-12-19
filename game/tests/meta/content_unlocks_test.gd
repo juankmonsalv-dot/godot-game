@@ -19,14 +19,22 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
+	_clean()
 	_test_ship_chain()
 	_test_real_ids()
 	_test_decision_locks()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PATH))
+	_clean()
 	if _failures == 0:
 		print("content_unlocks_test: OK")
 	quit(1 if _failures > 0 else 0)
+
+
+## Removes the test save and its backup: Profile falls back to the .bak, so a
+## leftover one would make the next run start with old unlocks.
+func _clean() -> void:
+	for path: String in [TEST_PATH, TEST_PATH + ".bak"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _test_ship_chain() -> void:
