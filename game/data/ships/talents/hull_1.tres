@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_1"
+display_name = "Blindaje reactivo"
+description = "+0,3 s de invulnerabilidad tras un golpe."
+branch = 0
+tier = 1
+cost = 5
+invulnerability_add = 0.3

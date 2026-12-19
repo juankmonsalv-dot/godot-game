@@ -4,6 +4,8 @@ extends Control
 ## starts the run. Esc / Volver goes back to the main menu.
 ## Above the ships, the stages: locked ones show a padlock and the boss key
 ## that opens them; picking an open one sets Game.start_stage.
+## Under each ship, "Árbol de talentos" opens its TalentTreeScreen; the card
+## shows the stats with the nodes bought.
 
 const CARD_SIZE: Vector2 = Vector2(300.0, 540.0)
 const PREVIEW_HEIGHT: float = 100.0
@@ -20,6 +22,8 @@ const STAGE_SIZE: Vector2 = Vector2(300.0, 92.0)
 
 var _buttons: Array[Button] = []
 var _stage_buttons: Array[Button] = []
+var _tree_buttons: Array[Button] = []
+var _tree: TalentTreeScreen
 
 @onready var _cards: HBoxContainer = %Cards
 @onready var _back_button: Button = %BackButton
@@ -28,9 +32,7 @@ var _stage_buttons: Array[Button] = []
 func _ready() -> void:
 	_back_button.pressed.connect(_go_back)
 	_add_stage_row()
-	for ship: ShipData in catalog.ships:
-		if ship != null:
-			_add_card(ship)
+	_add_cards()
 	if not _buttons.is_empty():
 		_buttons[0].grab_focus()
 	var controls: Array[Control] = []
@@ -39,6 +41,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _tree != null:
+		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_go_back()
@@ -50,6 +54,30 @@ func get_ship_buttons() -> Array[Button]:
 
 func get_stage_buttons() -> Array[Button]:
 	return _stage_buttons
+
+
+func get_tree_buttons() -> Array[Button]:
+	return _tree_buttons
+
+
+## Opens the ship's talent tree over the cards.
+func open_tree(ship: ShipData) -> TalentTreeScreen:
+	if _tree != null:
+		_tree.queue_free()
+	_tree = TalentTreeScreen.new()
+	_tree.name = "TalentTree"
+	add_child(_tree)
+	_tree.open(ship)
+	_tree.closed.connect(_on_tree_closed.bind(ship))
+	return _tree
+
+
+func _on_tree_closed(ship: ShipData) -> void:
+	_tree = null
+	_add_cards()
+	for button: Button in _tree_buttons:
+		if button.name == "Tree_" + String(ship.id):
+			button.grab_focus()
 
 
 ## Picks the start stage (ignored if it is locked).
@@ -70,14 +98,40 @@ func _go_back() -> void:
 	Game.change_screen("main_menu")
 
 
+func _add_cards() -> void:
+	for child: Node in _cards.get_children():
+		_cards.remove_child(child)
+		child.queue_free()
+	_buttons.clear()
+	_tree_buttons.clear()
+	for ship: ShipData in catalog.ships:
+		if ship != null:
+			_add_card(ship)
+
+
 func _add_card(ship: ShipData) -> void:
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	var talents: Array[TalentNode] = ShipTalents.get_owned(profile, ship)
+	var column := VBoxContainer.new()
+	column.name = String(ship.id) + "_column"
+	column.add_theme_constant_override(&"separation", 8)
+	_cards.add_child(column)
 	var button := Button.new()
 	button.custom_minimum_size = CARD_SIZE
 	button.name = String(ship.id)
 	button.disabled = not ShipCatalog.is_open(ship, get_node_or_null(^"/root/Profile"), Game.is_test_mode)
 	button.pressed.connect(pick.bind(ship))
-	_cards.add_child(button)
+	column.add_child(button)
 	_buttons.append(button)
+	if not ship.talents.is_empty():
+		var tree_button := Button.new()
+		tree_button.name = "Tree_" + String(ship.id)
+		tree_button.text = "Árbol de talentos  %d/%d" % [talents.size(), ship.talents.size()]
+		tree_button.disabled = button.disabled
+		tree_button.pressed.connect(open_tree.bind(ship))
+		column.add_child(tree_button)
+		_tree_buttons.append(tree_button)
+	var shown: ShipData = ShipTalents.apply_to_ship(ship, talents)
 
 	var box := VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
@@ -99,11 +153,11 @@ func _add_card(ship: ShipData) -> void:
 
 	_add_label(box, ship.display_name.to_upper(), 26, ship.color, true)
 	_add_label(box, ship.description, 13, Color(1, 1, 1, 0.7))
-	var dps: float = ship.damage * ship.attack_speed
-	for modifier: ProjectileModifier in ship.projectile_modifiers:
-		dps *= 1.0 + modifier.extra_barrels
-	_add_bar(box, "Casco", ship.max_hp / BAR_MAX_HP, str(ship.max_hp), ship.color)
-	_add_bar(box, "Velocidad", ship.move_speed / BAR_MAX_SPEED, str(roundi(ship.move_speed)), ship.color)
+	var dps: float = shown.damage * shown.attack_speed
+	for modifier: ProjectileModifier in shown.projectile_modifiers:
+		dps *= (1.0 + modifier.extra_barrels) * (1.0 + modifier.extra_projectiles) * modifier.damage_multiplier
+	_add_bar(box, "Casco", shown.max_hp / BAR_MAX_HP, str(shown.max_hp), ship.color)
+	_add_bar(box, "Velocidad", shown.move_speed / BAR_MAX_SPEED, str(roundi(shown.move_speed)), ship.color)
 	_add_bar(box, "Daño/s", dps / BAR_MAX_DPS, str(roundi(dps)), ship.color)
 	_add_label(box, "+ " + ship.advantage, 14, Color(0.5, 1.0, 0.6))
 	_add_label(box, "- " + ship.disadvantage, 14, Color(1.0, 0.5, 0.45))
