@@ -36,6 +36,12 @@ Escucha `WaveSpawner` (`enemy_died` del jugador, `boss_defeated`, `wave_cleared`
 - UI: `KeyIcon` (baliza dibujada, `locked` con candado); el menú principal muestra las claves arriba a la izquierda (`KeyShelf`); la selección de nave, la fila de etapas (`get_stage_buttons()`, `pick_stage(n)`).
 - Prueba: `tests/meta/stage_keys_test.gd`. Pruebas que juegan un jefe en `run.tscn` y quieren seguir: `run.stage_keys = null`.
 
+## Codex (`CodexCatalog`, `CodexScreen`)
+- `CodexCatalog` (`game/systems/meta/codex_catalog.gd`, estático): tipos `ENEMY`, `BOSS`, `ITEM`, `SHIP`. `get_entries(tipo)` → diccionarios `{kind, id, name, resource, design}`. Enemigos y jefes salen de `ShipDesigns.ENEMY_IDS / BOSS_IDS`, con el nombre del diseño; objetos, de `res://data/items`; naves, de `ship_catalog.tres`. `mark_seen(profile, tipo, id)` desbloquea `codex:<tipo>:<id>`, `is_seen` (las naves siempre se conocen) y `progress(profile, tipo) -> Vector2i`.
+- Visto: `RunTracker` marca los enemigos (`WaveSpawner.enemy_spawned`), los jefes (`boss_spawned`) y los objetos ofrecidos (`ItemOffer.offered`, señal nueva) o tomados. Stats nuevas: `ProfileStats.enemy_kills(id)` → `kills_<id>` y `item_taken(id)` → `item_<id>`.
+- `CodexScreen` (`game/ui/meta/`, en código): pestañas Enemigos/Jefes/Objetos/Naves, rejilla de `CodexIcon` y ficha a la derecha. Lo no visto es una silueta con "???" (decisión de Juan). La pestaña Naves muestra los récords por nave (partidas, mejor piso, bajas y daño). `open()`, `close()`, `show_kind()` y `signal closed()`. Se abre desde la baliza **Codex** del menú (`%CodexButton`, lugar 4 de `MenuMap`).
+- Prueba: `tests/meta/codex_test.gd`.
+
 ## Naves, cartas y eventos desbloqueables
 - **Naves:** `ShipCatalog.is_open(ship, profile, all_open)` y `get_unlocked(profile, all_open)`: abierta si `unlocked_by_default` y ningún milestone pendiente da `ship:<id>`. La selección de nave usa `Game.is_test_mode` como `all_open`. Estadística `ship_bosses_<nave>` (`ProfileStats.ship_bosses`, la suma `RunTracker`). Cadena: jefe con Caza → Tanque, jefe con Tanque → Láser, jefe de la etapa 2 → Cristal.
 - **Cartas por nave:** `ShipData.signature_cards` (una rara por nave). `run.gd._build_card_pool()` arma el pozo de la run (pozo común + cartas de la nave − bloqueadas `card:`) y lo pasa a `DecisionDirector` y `Shop`; el recurso compartido no se toca. Modo Test = todo abierto.
