@@ -174,7 +174,7 @@ func _apply_arena_bounds(bounds: Rect2) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _is_game_over or _key_screen != null:
+	if not _is_game_over or _key_screen != null or _summary_screen != null:
 		return
 	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -184,4 +184,4 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_player_died() -> void:
 	_stop_run()
-	_hud.show_game_over(GameState.floor_number)
+	_show_summary(RunSummary.Reason.DEATH)

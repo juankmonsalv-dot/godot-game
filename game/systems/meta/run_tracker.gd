@@ -2,12 +2,15 @@ class_name RunTracker
 extends Node
 ## Counts what happens in a run into the Profile autoload (kills, bosses,
 ## floors, items) so milestones can react, and saves at the end of the run.
-## Lives in run.tscn; does nothing if Profile is missing.
+## Also fills `summary` (RunSummary) for the end-of-run screen, and keeps each
+## ship's records (best floor, kills, damage in one run).
+## Lives in run.tscn; the profile part does nothing if Profile is missing.
 ## Contract: docs/architecture/contracts/meta.md
 
 @export var spawner: WaveSpawner
 @export var player: Player
 @export var inventory: ItemInventory
+@export var card_hand: CardHand
 
 ## Bosses beaten in this run: the n-th one closes stage start_stage + n - 1.
 var bosses_this_run: int = 0
@@ -15,12 +18,20 @@ var bosses_this_run: int = 0
 var start_stage: int = 1
 ## Ship of the run (Game.selected_ship), for ship_bosses_<id>. Empty = none.
 var ship_id: StringName = &""
+## This run so far; complete after finish_run().
+var summary := RunSummary.new()
 var _profile: Node
+var _state: Node
 var _finished: bool = false
+var _last_hp: int = -1
+var _last_max_hp: int = -1
+var _last_money: int = 0
+var _last_minerals: int = 0
 
 
 func _ready() -> void:
 	_profile = get_node_or_null(^"/root/Profile")
+	_track_summary()
 	if _profile == null:
 		return
 	if spawner != null:
@@ -49,15 +60,127 @@ func _exit_tree() -> void:
 		_profile.save_if_dirty()  # left to the menu mid-run
 
 
-## End of the run (death, or a boss key that sends the pilot home): counts it, checks milestones once
-## more and saves.
-func finish_run() -> void:
-	if _finished or _profile == null:
-		return
+func _process(delta: float) -> void:
+	summary.time += delta  # pausable: menus and reward screens do not count
+
+
+## End of the run (death, a boss key that sends the pilot home, or a win):
+## counts it, checks milestones and records once more, saves, and completes
+## `summary`. Only the first call counts.
+func finish_run(reason: RunSummary.Reason = RunSummary.Reason.DEATH) -> RunSummary:
+	if _finished:
+		return summary
 	_finished = true
+	set_process(false)
+	summary.reason = reason
+	if _state != null:
+		summary.floor_number = int(_state.get(&"floor_number"))
+	summary.stage = start_stage + bosses_this_run - (0 if reason == RunSummary.Reason.DEATH else 1)
+	if inventory != null:
+		summary.items = inventory.items.duplicate()
+	if _profile == null:
+		return summary
+	_check_records()
 	_profile.add_stat(ProfileStats.RUNS_FINISHED)
 	_profile.check_milestones()
 	_profile.save_profile()
+	return summary
+
+
+func _track_summary() -> void:
+	var game: Node = get_node_or_null(^"/root/Game")
+	if game != null:
+		summary.ship = game.get(&"selected_ship") as ShipData
+		summary.start_stage = maxi(1, int(game.get(&"start_stage")))
+	summary.stage = summary.start_stage
+	_state = get_node_or_null(^"/root/GameState")
+	if _state != null:
+		_last_money = int(_state.get(&"money"))
+		_last_minerals = int(_state.get(&"minerals"))
+		_state.loot_changed.connect(_on_loot_changed)
+	if spawner != null:
+		spawner.enemy_spawned.connect(_on_enemy_spawned)
+		spawner.boss_spawned.connect(_on_boss_spawned)
+		spawner.enemy_died.connect(_count_kill)
+		spawner.boss_defeated.connect(_count_boss)
+	if player != null:
+		_last_hp = player.hp
+		_last_max_hp = player.max_hp
+		player.hp_changed.connect(_on_hp_changed)
+	if card_hand != null:
+		card_hand.card_played.connect(_on_card_played)
+	if _profile != null:
+		_profile.milestone_reached.connect(_on_milestone_reached)
+
+
+## Beats this ship's best floor / kills / damage: marks them in the summary.
+func _check_records() -> void:
+	if summary.ship == null or summary.ship.id == &"":
+		return
+	var values: Dictionary = {
+		RunSummary.FLOOR: summary.floor_number,
+		RunSummary.KILLS: summary.kills,
+		RunSummary.DAMAGE: summary.damage_dealt,
+	}
+	for stat: StringName in values:
+		var id: StringName = ProfileStats.ship_best(summary.ship.id, stat)
+		var value: int = values[stat]
+		if value > 0 and value > _profile.get_stat(id):
+			summary.records.append(stat)
+			_profile.set_stat_max(id, value)
+
+
+func _count_kill(_data: EnemyData, _position: Vector2, killed_by_player: bool) -> void:
+	if killed_by_player and not _finished:
+		summary.kills += 1
+
+
+func _count_boss(boss: BossData, _position: Vector2) -> void:
+	if not _finished:
+		summary.bosses.append(boss.display_name if boss != null else "Jefe")
+
+
+func _on_enemy_spawned(enemy: Enemy) -> void:
+	if not enemy.damaged.is_connected(_add_damage):
+		enemy.damaged.connect(_add_damage)
+
+
+func _on_boss_spawned(boss: Boss) -> void:
+	var last: Array[int] = [boss.health]
+	boss.health_changed.connect(func(health: int, _max_health: int) -> void:
+		if health < last[0]:
+			_add_damage(last[0] - health)
+		last[0] = health)
+
+
+func _add_damage(amount: int) -> void:
+	if not _finished:
+		summary.damage_dealt += amount
+
+
+func _on_hp_changed(hp: int, max_hp: int) -> void:
+	if hp < _last_hp and max_hp == _last_max_hp and not _finished:  # not a ship or item changing max hp
+		summary.damage_taken += _last_hp - hp
+	_last_hp = hp
+	_last_max_hp = max_hp
+
+
+func _on_loot_changed(money: int, minerals: int) -> void:
+	if not _finished:
+		summary.money_earned += maxi(0, money - _last_money)
+		summary.minerals_earned += maxi(0, minerals - _last_minerals)
+	_last_money = money
+	_last_minerals = minerals
+
+
+func _on_card_played(_card: CardData, _slot: int) -> void:
+	if not _finished:
+		summary.cards_played += 1
+
+
+func _on_milestone_reached(milestone: MilestoneData) -> void:
+	if not summary.milestones.has(milestone):
+		summary.milestones.append(milestone)
 
 
 func _on_enemy_died(_data: EnemyData, _position: Vector2, killed_by_player: bool) -> void:
