@@ -9,5 +9,5 @@ display_name = "Postquemador"
 description = "Impulso recarga 25 % más rápido."
 branch = 2
 tier = 3
-cost = 35
+cost = 20
 ability_cooldown_multiplier = 0.75

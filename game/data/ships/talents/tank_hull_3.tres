@@ -9,6 +9,6 @@ display_name = "Coraza pesada"
 description = "+2 de casco, −5 % de velocidad."
 branch = 0
 tier = 3
-cost = 35
+cost = 20
 max_hp_add = 2
 move_speed_multiplier = 0.95

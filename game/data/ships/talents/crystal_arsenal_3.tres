@@ -15,6 +15,6 @@ display_name = "Prisma"
 description = "Variante del arma: 3 balas en abanico, −45 % de daño cada una."
 branch = 1
 tier = 3
-cost = 35
+cost = 20
 damage_multiplier = 0.55
 projectile_modifier = SubResource("mod")

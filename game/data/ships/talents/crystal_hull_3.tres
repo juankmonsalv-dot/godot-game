@@ -9,5 +9,5 @@ display_name = "Facetas"
 description = "Refracción recarga 20 % más rápido."
 branch = 0
 tier = 3
-cost = 35
+cost = 20
 ability_cooldown_multiplier = 0.8

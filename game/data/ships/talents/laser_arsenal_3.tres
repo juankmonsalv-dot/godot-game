@@ -14,6 +14,6 @@ display_name = "Haz en cadena"
 description = "Variante del arma: el haz salta a 1 enemigo más, −15 % de daño."
 branch = 1
 tier = 3
-cost = 35
+cost = 20
 damage_multiplier = 0.85
 projectile_modifier = SubResource("mod")

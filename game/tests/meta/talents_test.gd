@@ -115,7 +115,7 @@ func _test_screen() -> void:
 	screen.get_node_button(second).emit_signal(&"pressed")
 	_check(screen.get_node_button(third).disabled, "screen: not enough cores for tier 3")
 	var refund: int = screen.reset_tree()
-	_check(refund == 30 and profile.get_cores() == 30, "screen: reset refunds (%d, %d)" % [refund, profile.get_cores()])
+	_check(refund == first.cost + second.cost and profile.get_cores() == 30, "screen: reset refunds (%d, %d)" % [refund, profile.get_cores()])
 	var closed: Array[bool] = [false]
 	screen.closed.connect(func() -> void: closed[0] = true)
 	screen.close()

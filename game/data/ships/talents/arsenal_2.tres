@@ -9,5 +9,5 @@ display_name = "Recámara"
 description = "+8 % de cadencia."
 branch = 1
 tier = 2
-cost = 20
+cost = 10
 attack_speed_multiplier = 1.08

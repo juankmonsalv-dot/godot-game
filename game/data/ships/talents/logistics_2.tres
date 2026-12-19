@@ -9,5 +9,5 @@ display_name = "Fondos"
 description = "+40 $ al empezar la partida."
 branch = 2
 tier = 2
-cost = 20
+cost = 10
 start_money = 40

@@ -9,6 +9,6 @@ display_name = "Amplificador"
 description = "Onda de choque con +25 % de radio."
 branch = 2
 tier = 3
-cost = 35
+cost = 20
 ability_property = &"radius"
 ability_property_multiplier = 1.25

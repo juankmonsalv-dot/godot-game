@@ -14,6 +14,6 @@ display_name = "Agujas"
 description = "Variante del arma: las balas atraviesan 1 enemigo, −15 % de daño."
 branch = 1
 tier = 3
-cost = 35
+cost = 20
 damage_multiplier = 0.85
 projectile_modifier = SubResource("mod")

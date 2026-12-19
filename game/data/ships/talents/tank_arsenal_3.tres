@@ -14,6 +14,6 @@ display_name = "Metralla"
 description = "Variante del arma: cada impacto suelta 2 fragmentos, −20 % de cadencia."
 branch = 1
 tier = 3
-cost = 35
+cost = 20
 attack_speed_multiplier = 0.8
 projectile_modifier = SubResource("mod")

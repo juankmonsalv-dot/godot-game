@@ -12,7 +12,7 @@ Cada nave tiene ventaja, desventaja, arma inicial, habilidad propia (Espacio o c
 El Láser recarga la energía de cartas un 25 % más lento (`energy_regen_multiplier = 0.75`).
 
 ## Árbol de talentos (meta progresión)
-Cada nave tiene 3 ramas × 3 nodos que se compran en orden con Núcleos (10, 20 y 35; 195 por nave). Reiniciar el árbol es gratis y devuelve todo. Poder bajo a propósito: el árbol completo no debe subir más de ~1 piso la media alcanzada (`tests/meta/talent_balance_sim.gd`).
+Cada nave tiene 3 ramas × 3 nodos que se compran en orden con Núcleos (5, 10 y 20; 105 por nave). Reiniciar el árbol es gratis y devuelve todo. Poder bajo a propósito: el árbol completo no debe subir más de ~1 piso la media alcanzada (`tests/meta/talent_balance_sim.gd`).
 
 Resultado del bot (2026-12-19, media de pisos sin árbol → con árbol completo, 8-15 runs por nave): Caza 3,0 → 2,9; Tanque 5,0 → 5,5; Láser 4,7 → 5,1; Cristal 3,6 → 4,5. El casco extra era lo que más subía la media, por eso el nodo 1 de Casco da invulnerabilidad y no casco.
 

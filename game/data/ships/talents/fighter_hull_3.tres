@@ -9,6 +9,6 @@ display_name = "Estela fantasma"
 description = "Impulso: +0,15 s intangible."
 branch = 0
 tier = 3
-cost = 35
+cost = 20
 ability_property = &"intangible_seconds"
 ability_property_add = 0.15
