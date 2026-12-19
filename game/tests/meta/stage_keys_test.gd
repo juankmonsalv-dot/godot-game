@@ -1,7 +1,7 @@
 extends SceneTree
 ## Boss keys and stages: the catalog, awarding a key once, start floors, a run
 ## started on stage 2 (floor, start bonus) and a first boss kill that drops a
-## key and ends the run; the stage picker and the menu shelf.
+## key while the run goes on; the stage picker and the menu shelf.
 ## Run: godot --headless --path game -s res://tests/meta/stage_keys_test.gd
 
 const TEST_PATH: String = "user://stage_keys_test.json"
@@ -94,10 +94,19 @@ func _test_run(profile: Node) -> void:
 	_check(int(state.get(&"money")) >= 120, "start bonus money")
 	var inventory: ItemInventory = run.get_node(^"ItemInventory")
 	_check(inventory.get_owned_ids().size() >= 3, "start bonus items")
-	_check(run.call(&"_try_finish_with_key", 2) == true, "first kill of boss 2 ends the run")
+	_check(run.call(&"_try_award_key", 2) == true, "first kill of boss 2 drops its key")
 	_check(profile.is_unlocked("key:stage_3") and profile.is_unlocked("stage:3"), "boss 2's key opens stage 3")
-	_check(run.get_node_or_null(^"KeyFoundScreen") != null or _has_key_screen(run), "key screen shown")
-	_check(run.call(&"_try_finish_with_key", 2) == false, "no second key")
+	_check(_has_key_screen(run) and paused, "key screen shown over the paused arena")
+	_check(run.get(&"_is_game_over") == false, "the key does not end the run")
+	var screen: KeyFoundScreen = run.get(&"_key_screen")
+	screen.closed.emit()
+	await process_frame
+	_check(run.get(&"_key_screen") == null and run.get(&"_is_game_over") == false, "closing the key screen resumes the run")
+	_check(run.get(&"_summary_screen") == null, "no end-of-run summary after a key")
+	var reward: Node = run.get(&"_reward_screen")
+	_check(reward != null and reward.visible, "the floor's reward follows the key")
+	_check(run.call(&"_try_award_key", 2) == false, "no second key")
+	paused = false
 	run.free()
 	game.set(&"start_stage", 1)
 	RunMap.auto_pick = false
