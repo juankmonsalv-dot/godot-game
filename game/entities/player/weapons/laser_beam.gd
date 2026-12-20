@@ -7,7 +7,8 @@ extends Node2D
 ## double barrel and rear shot add beams. Each beam reaches up to the bullets'
 ## range (speed * lifetime) or the first wall. Damage ticks attack_speed times
 ## per second: stats.damage to every enemy on the beam, and an electric arc
-## from the closest one if the ship has one.
+## from the closest one if the ship has one. Beam width follows damage per
+## second (width_for_dps), and parallel barrels spread out to fit their width.
 ## Item synergies: with bounces (Rebote) a beam reflects off walls; with an
 ## electric item (chain_jumps) and two or more beams, arcs link the beam tips
 ## and burn what crosses them with the chain damage.
@@ -17,7 +18,15 @@ const WORLD_MASK: int = 1 << 4
 ## Most enemies one beam can burn per tick.
 const MAX_TARGETS: int = 32
 ## Width of the beam (hit and drawing) for bullets of size 1.
+## Beam width grows with its damage per second (ship damage x tick rate):
+## a beam that burns REFERENCE_DPS is BASE_WIDTH wide (the Laser ship).
 const BASE_WIDTH: float = 10.0
+const REFERENCE_DPS: float = 10.0
+const MIN_WIDTH: float = 3.0
+const MAX_WIDTH: float = 26.0
+## Parallel beams (double barrel) sit this many widths apart, so the glows
+## of two beams never merge into one fat beam.
+const BARREL_GAP_WIDTHS: float = 2.6
 const MAX_LENGTH: float = 1400.0
 const CORE_COLOR: Color = Color(2.2, 2.05, 1.85)
 const GLOW_COLOR: Color = Color(1.0, 0.3, 0.55, 0.45)
@@ -70,6 +79,16 @@ func _exit_tree() -> void:
 	_player.bullet_weapon_enabled = true
 
 
+## Width of a beam that deals `dps` damage per second to each enemy it touches.
+static func width_for_dps(dps: float) -> float:
+	return clampf(BASE_WIDTH * dps / REFERENCE_DPS, MIN_WIDTH, MAX_WIDTH)
+
+
+## Current beam width (px).
+func get_width() -> float:
+	return _width
+
+
 ## True while the beam is out.
 func is_firing() -> bool:
 	return not _beams.is_empty()
@@ -94,14 +113,15 @@ func _physics_process(delta: float) -> void:
 	while _tick_left <= 0.0:
 		ticks += 1
 		_tick_left += interval
-	_width = BASE_WIDTH * stats.size
+	_width = width_for_dps(stats.damage * _player.attack_speed * tick_rate_multiplier)
 	_rect.size.y = _width
 	var length: float = minf(stats.speed * stats.lifetime, MAX_LENGTH)
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
 	_beams.clear()
 	_arcs.clear()
 	var tips := PackedVector2Array()
-	for shot: Transform2D in _player.get_volley(stats):
+	var spacing: float = maxf(Player.BARREL_SPACING, _width * BARREL_GAP_WIDTHS)
+	for shot: Transform2D in _player.get_volley(stats, spacing):
 		var from: Vector2 = shot.origin
 		var direction: Vector2 = shot.x
 		var left: float = length
