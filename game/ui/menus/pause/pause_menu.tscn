@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/menus/pause/pause_menu.gd" id="1_pause"]
 [ext_resource type="Theme" path="res://ui/menus/neon_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://ui/menus/options/options_menu.tscn" id="3_opts"]
+[ext_resource type="Script" path="res://ui/menus/pause/pause_items_panel.gd" id="4_items"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
@@ -66,6 +67,17 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.95, 1, 0.9)
 theme_override_font_sizes/font_size = 18
+
+[node name="ItemsButton" type="Button" parent="Root/Center/Panel/Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Objetos"
+
+[node name="ItemsPanel" type="VBoxContainer" parent="Root/Center/Panel/Layout"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+script = ExtResource("4_items")
 
 [node name="OptionsButton" type="Button" parent="Root/Center/Panel/Layout"]
 unique_name_in_owner = true
