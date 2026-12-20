@@ -31,7 +31,7 @@ Pruebas de muestra tras los cambios (wave_items_test, attack_items_test, items_t
 - Eliminado `docs/design/.gitkeep` (la carpeta ya tiene documentos).
 - `docs/design/visual.md` y `ship-styles.md`: marcados como históricos (neón → pixel art).
 - Fuera del repo: se borraron las capturas de revisión de project-files y 17 artefactos obsoletos. Las 99 ramas remotas ya fusionadas quedan pendientes de borrar a mano (el proxy de los agentes no permite borrar ramas).
-- Hallazgo (issue aparte): la pantalla de carga y `web_performance` aún hornean los diseños vectoriales viejos de los enemigos, y el Codex los muestra en vez del sprite PNG.
+- Hallazgo (issue #188): la pantalla de carga y `web_performance` aún hornean los diseños vectoriales viejos de los enemigos, y el Codex los muestra en vez del sprite PNG.
 
 ## Tareas pendientes
 - [ ] Partir `docs/design/items.md` por catálogo y `*_designs.gd` por grupo (baja prioridad). `enemy.gd`, `wave_spawner.gd` y `run.gd` ya se partieron en el PR 126.
