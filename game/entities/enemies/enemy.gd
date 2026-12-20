@@ -128,6 +128,8 @@ var _guard_flash: float = 0.0
 var _trace_timer: float = 0.0
 ## Trail pieces in global coordinates, oldest first, with the age they were laid.
 var _trail_points: PackedVector2Array = PackedVector2Array()
+## Push from the player's knockback (Player.knockback), fades out quickly.
+var _knockback: Vector2 = Vector2.ZERO
 var _trail_times: PackedFloat32Array = PackedFloat32Array()
 var _well_id: int = -1
 ## Seconds left of the white flash after a hit (NeonFx look).
@@ -246,6 +248,17 @@ const TIDAL_PULL_SCALE: float = 0.55
 ## Share of max health lost per second inside a black hole's horizon.
 const TIDAL_DAMAGE_FRACTION: float = 0.35
 var _tidal_damage: float = 0.0
+## Knockback lost per second, and the strongest push an enemy can carry.
+const KNOCKBACK_DECAY: float = 2400.0
+const KNOCKBACK_MAX: float = 900.0
+
+
+## Shoves the enemy along `velocity` (pixels per second); it fades out in a
+## fraction of a second. Pushes add up but stay under KNOCKBACK_MAX.
+func push(velocity: Vector2) -> void:
+	if not is_active or _is_ghost:
+		return
+	_knockback = (_knockback + velocity).limit_length(KNOCKBACK_MAX)
 
 
 func take_damage(raw_amount: float) -> void:
@@ -373,6 +386,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_age += delta
 	_movement.update(delta)
+	if _knockback != Vector2.ZERO:
+		global_position = _movement.clamp_to_bounds(global_position + _knockback * delta)
+		_knockback = _knockback.move_toward(Vector2.ZERO, KNOCKBACK_DECAY * delta)
 	if not _movement.update_gravity(delta):
 		return
 	_abilities.update(delta)
@@ -413,6 +429,7 @@ func _die(killed_by_player: bool) -> void:
 
 func _set_active(value: bool) -> void:
 	is_active = value
+	_knockback = Vector2.ZERO
 	visible = value
 	set_physics_process(value)
 	# Deferred: shapes cannot change during a physics callback.

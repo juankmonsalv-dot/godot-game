@@ -17,6 +17,9 @@ class Buff:
 	## Set for add_timed() entries (stat is empty then).
 	var undo: Callable
 
+## Timed buffs last this much longer (Player.card_duration_multiplier).
+## CardHand sets it before each card is played.
+var duration_multiplier: float = 1.0
 var _buffs: Array[Buff] = []
 var _timed_count: int = 0
 
@@ -42,7 +45,7 @@ func add_buff(target: Node, stat: StringName, flat: float, percent: float, durat
 	buff.target = target
 	buff.stat = stat
 	buff.delta = delta
-	buff.time_left = duration
+	buff.time_left = scaled_duration(duration)
 	_buffs.append(buff)
 	if duration > 0.0:
 		_timed_count += 1
@@ -50,12 +53,17 @@ func add_buff(target: Node, stat: StringName, flat: float, percent: float, durat
 	buffs_changed.emit()
 
 
+## `duration` stretched by duration_multiplier (0 or less stays "until the floor ends").
+func scaled_duration(duration: float) -> float:
+	return duration * duration_multiplier if duration > 0.0 else duration
+
+
 ## Keeps a temporary change that is not a stat: `undo` is called once, when
 ## `duration` seconds pass (0 or less = until the floor ends) or on clear().
 func add_timed(undo: Callable, duration: float) -> void:
 	var buff := Buff.new()
 	buff.undo = undo
-	buff.time_left = duration
+	buff.time_left = scaled_duration(duration)
 	_buffs.append(buff)
 	if duration > 0.0:
 		_timed_count += 1

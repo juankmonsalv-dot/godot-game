@@ -210,6 +210,8 @@ func play_slot(slot: int) -> bool:
 		card_rejected.emit(slot, &"no_target")
 		return false
 	_set_energy(energy - float(cost))
+	_buffs.duration_multiplier = maxf(0.1, float(target.get(&"card_duration_multiplier"))) \
+			if &"card_duration_multiplier" in target else 1.0
 	card.play(target, _buffs)
 	_start_effect(card)
 	_uses_left[slot] -= 1
@@ -370,7 +372,7 @@ func _draw_into(slot: int) -> void:
 
 
 func _start_effect(card: CardData) -> void:
-	var duration: float = card.get_effect_duration()
+	var duration: float = _buffs.scaled_duration(card.get_effect_duration())
 	if is_zero_approx(duration):
 		return
 	var entry: Dictionary = {

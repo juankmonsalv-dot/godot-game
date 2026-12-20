@@ -1446,6 +1446,15 @@ def sfx_card_repulsor() -> np.ndarray:
     return mix(card_whoosh(0.2), puff, hiss)
 
 
+def sfx_card_overpressure() -> np.ndarray:
+    # Sobrepresión: a pump building pressure, then a low thump.
+    n = int(0.55 * SR)
+    rise = at(zap(180, 520, 0.28, triangle, curve=0.6) * 0.3, 0.0, n)
+    thump = at(zap(140, 45, 0.22, sine, curve=0.4) * 0.6, 0.26, n)
+    hiss = highpass(noise(n), 1800) * env_adsr(n, 0.2, 0.05, 0.2, 0.2) * 0.12
+    return mix(card_whoosh(0.2), rise, thump, hiss)
+
+
 def sfx_card_ready() -> np.ndarray:
     # A card's cooldown ended: short soft double blip.
     total = int(0.18 * SR)
@@ -1853,6 +1862,7 @@ EXTRA_SOUNDS = [
     ("card_play_heat_flare", sfx_card_heat_flare, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_emp_burst", sfx_card_emp_burst, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_play_repulsor", sfx_card_repulsor, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_overpressure", sfx_card_overpressure, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
     ("card_ready", sfx_card_ready, "sfx", "UI", -12.0, 0.05, 3, 0.05, False),
     ("card_jam", sfx_card_jam, "sfx", "SFX", -9.0, 0.0, 1, 0.2, False),
     # Items by rarity (1 relleno, 2 mejora, 3 clave, 4 legendario)

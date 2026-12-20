@@ -55,7 +55,7 @@ id = &"hundred_kills"
 title = "Cien bajas"
 description = "Destruye 100 enemigos."
 condition = SubResource("c_hundred_kills")
-unlocks = PackedStringArray("item:arc_coil", "item:discharge", "item:volatile_rounds", "item:beam_emitter")
+unlocks = PackedStringArray("item:arc_coil", "item:discharge", "item:volatile_rounds", "item:beam_emitter", "item:hollow_charge", "item:short_fuse")
 
 [sub_resource type="Resource" id="c_collector"]
 script = ExtResource("3_stat")
@@ -81,7 +81,7 @@ id = &"thousand_kills"
 title = "Mil bajas"
 description = "Destruye 1000 enemigos."
 condition = SubResource("c_thousand_kills")
-unlocks = PackedStringArray("item:frenzy", "item:minelayer", "item:overcharge_core", "item:lead_storm", "item:shrapnel_core")
+unlocks = PackedStringArray("item:frenzy", "item:minelayer", "item:overcharge_core", "item:lead_storm", "item:shrapnel_core", "item:kinetic_ram")
 
 [sub_resource type="Resource" id="c_veteran"]
 script = ExtResource("3_stat")

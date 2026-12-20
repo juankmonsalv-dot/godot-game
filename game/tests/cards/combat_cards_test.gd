@@ -81,7 +81,7 @@ func _advance(seconds: float) -> void:
 
 func _test_catalog() -> void:
 	var pool: CardPool = load(CARD_DIR + "reward_pool.tres") as CardPool
-	_check(pool.cards.size() == 24, "reward pool has 24 cards (%d)" % pool.cards.size())
+	_check(pool.cards.size() == 25, "reward pool has 25 cards (%d)" % pool.cards.size())
 	for id: StringName in NEW_CARDS:
 		var card: CardData = _load(id)
 		_check(card != null and pool.cards.has(card), "%s exists and is in the reward pool" % id)

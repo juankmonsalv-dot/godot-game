@@ -50,6 +50,10 @@ var inaccuracy_degrees: float = 0.0
 ## See ProjectileModifier.kinetic_ratio (the Player applies it to damage).
 var kinetic_ratio: float = 0.0
 ## Bullet behaviours (orbit, boomerang, mine...). Shared, read-only resources.
+## Push given to an enemy on hit, in pixels per second (Player.knockback).
+var knockback: float = 0.0
+## Size of the blasts these bullets cause (mines), Player.blast_radius_multiplier.
+var blast_radius_multiplier: float = 1.0
 var behaviors: Array[BulletBehavior] = []
 ## Filled by BulletSynergies.resolve(): the behaviour that moves the bullet
 ## (null = straight line) and the ids of the synergies that are on.
@@ -86,6 +90,8 @@ func copy() -> ProjectileStats:
 	other.affix_damage_multiplier = affix_damage_multiplier
 	other.inaccuracy_degrees = inaccuracy_degrees
 	other.kinetic_ratio = kinetic_ratio
+	other.knockback = knockback
+	other.blast_radius_multiplier = blast_radius_multiplier
 	# Behaviours and synergies are read-only once resolved: share them.
 	other.behaviors = behaviors
 	other.motion = motion
