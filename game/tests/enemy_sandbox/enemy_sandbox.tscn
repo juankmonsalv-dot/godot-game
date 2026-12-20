@@ -30,6 +30,14 @@
 [ext_resource type="Resource" path="res://data/enemies/shieldbearer.tres" id="e_shieldbearer"]
 [ext_resource type="Resource" path="res://data/enemies/wraith.tres" id="e_wraith"]
 [ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="6_affix"]
+[ext_resource type="Resource" path="res://data/enemies/ironclad.tres" id="e_ironclad"]
+[ext_resource type="Resource" path="res://data/enemies/ark.tres" id="e_ark"]
+[ext_resource type="Resource" path="res://data/enemies/manta.tres" id="e_manta"]
+[ext_resource type="Resource" path="res://data/enemies/battering_ram.tres" id="e_battering_ram"]
+[ext_resource type="Resource" path="res://data/enemies/wallbreaker.tres" id="e_wallbreaker"]
+[ext_resource type="Resource" path="res://data/enemies/javelin.tres" id="e_javelin"]
+[ext_resource type="Resource" path="res://data/enemies/driller.tres" id="e_driller"]
+[ext_resource type="Resource" path="res://data/enemies/dreadnought.tres" id="e_dreadnought"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a_overcharged"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a_kamikaze"]
 [ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a_titan"]
@@ -41,9 +49,9 @@
 
 [node name="EnemySandbox" type="Node2D"]
 script = ExtResource("1_sandbox")
-enemies = Array[ExtResource("2_enemy")]([ExtResource("e_charger"), ExtResource("e_bomber"), ExtResource("e_warden"), ExtResource("e_blinker"), ExtResource("e_sniper"), ExtResource("e_mine_layer"), ExtResource("e_carrier"), ExtResource("e_medic"), ExtResource("e_spiral_turret"), ExtResource("e_leech"), ExtResource("e_sweeper"), ExtResource("e_linker"), ExtResource("e_phaser"), ExtResource("e_bulwark"), ExtResource("e_missile_pod"), ExtResource("e_tracer"), ExtResource("e_magnet"), ExtResource("e_jammer"), ExtResource("e_siphon"), ExtResource("e_swarmling"), ExtResource("e_scrapper"), ExtResource("e_dead_turret"), ExtResource("e_shieldbearer"), ExtResource("e_wraith"), ExtResource("e_arrow_satellite"), ExtResource("e_dish_antenna"), ExtResource("e_rotor_drone"), ExtResource("e_node_station"), ExtResource("e_laser_spar")])
+enemies = Array[ExtResource("2_enemy")]([ExtResource("e_charger"), ExtResource("e_bomber"), ExtResource("e_warden"), ExtResource("e_blinker"), ExtResource("e_sniper"), ExtResource("e_mine_layer"), ExtResource("e_carrier"), ExtResource("e_medic"), ExtResource("e_spiral_turret"), ExtResource("e_leech"), ExtResource("e_sweeper"), ExtResource("e_linker"), ExtResource("e_phaser"), ExtResource("e_bulwark"), ExtResource("e_missile_pod"), ExtResource("e_tracer"), ExtResource("e_magnet"), ExtResource("e_jammer"), ExtResource("e_siphon"), ExtResource("e_swarmling"), ExtResource("e_scrapper"), ExtResource("e_dead_turret"), ExtResource("e_shieldbearer"), ExtResource("e_wraith"), ExtResource("e_arrow_satellite"), ExtResource("e_dish_antenna"), ExtResource("e_rotor_drone"), ExtResource("e_node_station"), ExtResource("e_laser_spar"), ExtResource("e_ironclad"), ExtResource("e_ark"), ExtResource("e_manta"), ExtResource("e_battering_ram"), ExtResource("e_wallbreaker"), ExtResource("e_javelin"), ExtResource("e_driller"), ExtResource("e_dreadnought")])
 affixes = Array[ExtResource("6_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])
-names = PackedStringArray("Embestidor", "Bombardero", "Acorazado", "Parpadeador", "Francotirador", "Minador", "Nodriza", "Reparador", "Torreta espiral", "Sanguijuela", "Barredor", "Enlazador", "Fantasma de fase", "Bastión", "Lanzamisiles", "Trazador", "Imán", "Interferidor", "Succionador", "Enjambre", "Chatarrero", "Torreta muerta", "Escudero", "Fantasma", "Satélite flecha", "Antena parabólica", "Dron rotor", "Estación nodo", "Viga láser")
+names = PackedStringArray("Embestidor", "Bombardero", "Acorazado", "Parpadeador", "Francotirador", "Minador", "Nodriza", "Reparador", "Torreta espiral", "Sanguijuela", "Barredor", "Enlazador", "Fantasma de fase", "Bastión", "Lanzamisiles", "Trazador", "Imán", "Interferidor", "Succionador", "Enjambre", "Chatarrero", "Torreta muerta", "Escudero", "Fantasma", "Satélite flecha", "Antena parabólica", "Dron rotor", "Estación nodo", "Viga láser", "Acorazado imán", "Arca imán", "Manta artillera", "Ariete", "Rompemuros", "Lancero", "Taladro", "Dreadnought")
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("3_arena")

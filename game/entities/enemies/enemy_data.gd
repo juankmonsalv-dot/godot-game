@@ -269,10 +269,49 @@ enum Look {
 ## retaliate_cooldown seconds (geodes). Off = never.
 @export var retaliate: bool = false
 @export_range(0.0, 5.0) var retaliate_cooldown: float = 0.12
+@export_group("Bullet line")
+## Bullets of a burst leave side by side, this far apart, all in the aim
+## direction (a wall with gaps, mantas) instead of fanning out. 0 = fan.
+@export_range(0.0, 200.0) var burst_line_spacing: float = 0.0
+## Its bullets fly through rocks and walls (lancers).
+@export var projectile_pierces_rocks: bool = false
+
+@export_group("Impact")
+## DASH: bullets it releases in a ring when a charge ends against the arena
+## edge or a rock (wallbreakers). 0 = none.
+@export_range(0, 64) var impact_burst_count: int = 0
+@export_range(10.0, 3000.0) var impact_burst_speed: float = 260.0
+## Breaks every rock it touches, leaving the ship without cover (drills).
+@export var breaks_rocks: bool = false
+
+@export_group("Deflect")
+## Curves the player's bullets away while they are between deflect_inner_radius
+## and deflect_radius of it (degrees per second). Up close it is exposed. 0 = off.
+@export_range(0.0, 2000.0) var deflect_turn_degrees: float = 0.0
+@export_range(0.0, 2000.0) var deflect_radius: float = 260.0
+@export_range(0.0, 2000.0) var deflect_inner_radius: float = 110.0
+
+@export_group("Mounts")
+## Enemies of this type ride on it (dreadnought turrets): they move with it,
+## are shot down one by one and die with it. Empty = none.
+@export var mount_enemy: EnemyData
+@export_range(0, 8) var mount_count: int = 0
+## Distance from its centre to each mount, spread along its length.
+@export_range(0.0, 500.0) var mount_spacing: float = 24.0
+## When a mount is destroyed, the others fire this much more often (×).
+@export_range(1.0, 5.0) var mount_enrage_fire_rate: float = 1.8
 
 
 func splits() -> bool:
 	return split_into != null and split_into != self and split_count > 0
+
+
+func has_mounts() -> bool:
+	return mount_enemy != null and mount_enemy != self and mount_count > 0
+
+
+func deflects() -> bool:
+	return deflect_turn_degrees > 0.0 and deflect_radius > deflect_inner_radius
 
 
 func is_ranged() -> bool:

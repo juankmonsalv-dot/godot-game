@@ -55,6 +55,10 @@ PICKS = {
     # Enemigos nuevos de Máquinas rebeldes (issue 182).
     "arrow_satellite": "r3b-maq-0", "dish_antenna": "r3b-maq-1", "rotor_drone": "r3a-maq-3",
     "node_station": "r3b-maq-3", "laser_spar": "r3b-maq-2",
+    # Enemigos nuevos de Titanes (lote de 23, 2026-12-20).
+    "ironclad": "r3a-tit-0", "ark": "r3b-tit-0", "manta": "r3b-tit-1", "battering_ram": "r3a-tit-3",
+    "wallbreaker": "r4-ariete1", "javelin": "r3b-tit-3", "driller": "r4-taladro", "dreadnought": "r3a-tit-2",
+    "dreadnought_turret": "r1-tit-3",
 }
 
 # Lado mayor del sprite vectorial anterior sin su anillo (texeles), por enemigo.
@@ -70,6 +74,10 @@ OLD_EXTENT = {
     "living_hole": 82, "plasma_sail": 68, "comet": 56, "geode": 82,
     # Nuevos (sin sprite viejo): unas 4,8 veces el radio de colisión.
     "arrow_satellite": 72, "dish_antenna": 96, "rotor_drone": 53, "node_station": 140, "laser_spar": 100,
+    # Nuevos (sin sprite anterior): ~4,4 texeles por unidad de radio.
+    "ironclad": 97, "ark": 97, "manta": 106, "battering_ram": 88,
+    "wallbreaker": 97, "javelin": 79, "driller": 79, "dreadnought": 132,
+    "dreadnought_turret": 48,
 }
 
 

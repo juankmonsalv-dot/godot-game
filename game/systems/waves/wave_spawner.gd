@@ -382,6 +382,7 @@ func _create_enemy() -> Enemy:
 	enemy.spawn_requested.connect(_requests.on_spawn_requested.bind(enemy))
 	enemy.heal_requested.connect(_requests.on_heal_requested)
 	enemy.boost_requested.connect(_requests.on_boost_requested)
+	enemy.mounts_requested.connect(_requests.on_mounts_requested)
 	return enemy
 
 

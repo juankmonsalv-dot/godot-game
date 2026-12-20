@@ -65,6 +65,8 @@ func update(delta: float) -> void:
 	if data.jams_cards() or data.drains_energy():
 		tick_card_attacks(delta)
 	update_new_abilities(delta)
+	if data.breaks_rocks and not AsteroidField.active_fields.is_empty():
+		AsteroidField.break_any(e.global_position, e._radius)
 	if data.lifetime > 0.0:
 		e._life_left -= delta
 		if e._life_left <= Enemy.MINE_WARN_TIME or data.look == EnemyData.Look.MINE:

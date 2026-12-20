@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"battering_ram"
+behavior = 3
+look = 4
+max_health = 24
+speed = 80.0
+contact_damage = 2
+radius = 20.0
+threat = 3
+color = Color(1, 0.8, 0.3, 1)
+theme = &"titans"
+dash_range = 380.0
+dash_windup = 0.8
+dash_speed = 850.0
+dash_distance = 480.0
+dash_recover = 1.0
+guard_degrees = 60.0

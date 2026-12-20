@@ -1046,6 +1046,9 @@ ENEMY_DEATHS = {
     # Máquinas rebeldes (issue 182).
     "arrow_satellite": ("electric", 1.2, 0.35), "dish_antenna": ("electric", 0.75, 0.55),
     "rotor_drone": ("metal", 1.5, 0.25), "node_station": ("boom", 0.65, 0.9), "laser_spar": ("electric", 0.85, 0.5),
+    "ironclad": ("metal", 0.65, 0.75), "ark": ("electric", 0.6, 0.7), "manta": ("boom", 0.7, 0.7),
+    "battering_ram": ("metal", 0.8, 0.6), "wallbreaker": ("boom", 0.65, 0.75), "javelin": ("electric", 1.15, 0.45),
+    "driller": ("metal", 1.2, 0.5), "dreadnought": ("boom", 0.5, 1.0), "dreadnought_turret": ("metal", 1.1, 0.35),
 }
 
 

@@ -43,6 +43,12 @@ func draw() -> void:
 			var spin: float = e._age * 3.0
 			e.draw_arc(Vector2.ZERO, r * 1.6, spin, spin + PI * 0.6, 12, Color(e.accent_color, 0.6), 2.0)
 			e.draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(e.accent_color, 0.6), 2.0)
+	if data.deflects():  # The field that bends the ship's bullets: faint, turning dashes.
+		var turn: float = -e.rotation + e._age * 0.8
+		for i: int in 8:
+			var start: float = turn + TAU * float(i) / 8.0
+			e.draw_arc(Vector2.ZERO, data.deflect_radius, start, start + TAU / 16.0, 6, Color(e.accent_color, 0.3), 2.0)
+		e.draw_arc(Vector2.ZERO, data.deflect_inner_radius, 0.0, TAU, 32, Color(e.accent_color, 0.12), 1.0)
 	if e._is_charging:  # Any shooter glows while it charges a shot.
 		e.draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(e.shot_color, e), 2.0)
 	if e.is_marked:
