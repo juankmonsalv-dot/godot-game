@@ -1,83 +1,165 @@
 class_name ShipTalents
 extends RefCounted
-## Talent trees on the profile: which nodes a ship owns, buying them with
-## cores, the free reset, and putting the owned nodes on the run's ship.
-## Saved as Profile unlocks "talent:<ship id>:<node id>". `profile` is the
-## Profile autoload (Node, so tests can pass their own).
+## Talent trees on the profile, WoW style: 3 branches of 5 rows, nodes with
+## ranks. A row opens with ROW_REQUIREMENTS cores spent in its branch, and a
+## ship takes at most CAP cores in all (a whole tree costs far more: go deep in
+## one branch, a little in the others). Saved as Profile unlocks
+## "talent:<ship id>:<node id>:<rank>". Free reset. `profile` is the Profile
+## autoload (Node, so tests can pass their own).
 
 const PREFIX: String = "talent:"
+## Cores a ship can put in its tree.
+const CAP: int = 80
+## Cores spent in the branch to open row n (index n - 1).
+const ROW_REQUIREMENTS: PackedInt32Array = [0, 10, 20, 30, 40]
+const ROWS: int = 5
+## Old tree (3 nodes per branch, ids ending in _1/_2/_3): cost by tier, refunded.
+const LEGACY_COSTS: Dictionary = {"1": 5, "2": 10, "3": 20}
 
 
-static func unlock_id(ship: ShipData, node: TalentNode) -> String:
-	return "%s%s:%s" % [PREFIX, ship.id, node.id]
+static func unlock_id(ship: ShipData, node: TalentNode, rank: int = 1) -> String:
+	return "%s%s:%s:%d" % [PREFIX, ship.id, node.id, rank]
+
+
+static func get_rank(profile: Node, ship: ShipData, node: TalentNode) -> int:
+	if profile == null or node == null:
+		return 0
+	var rank: int = 0
+	while rank < node.max_rank and profile.is_unlocked(unlock_id(ship, node, rank + 1)):
+		rank += 1
+	return rank
 
 
 static func is_owned(profile: Node, ship: ShipData, node: TalentNode) -> bool:
-	return profile != null and profile.is_unlocked(unlock_id(ship, node))
+	return get_rank(profile, ship, node) > 0
 
 
-## The node of `branch` and `tier`, or null.
-static func get_tier_node(ship: ShipData, branch: int, tier: int) -> TalentNode:
+static func is_maxed(profile: Node, ship: ShipData, node: TalentNode) -> bool:
+	return get_rank(profile, ship, node) >= node.max_rank
+
+
+## The nodes of `branch` and row `tier`, by column.
+static func get_row(ship: ShipData, branch: int, tier: int) -> Array[TalentNode]:
+	var row: Array[TalentNode] = []
 	for node: TalentNode in ship.talents:
 		if node != null and node.branch == branch and node.tier == tier:
-			return node
-	return null
+			row.append(node)
+	row.sort_custom(func(a: TalentNode, b: TalentNode) -> bool: return a.column < b.column)
+	return row
 
 
+## The first node of `branch` and row `tier`, or null.
+static func get_tier_node(ship: ShipData, branch: int, tier: int) -> TalentNode:
+	var row: Array[TalentNode] = get_row(ship, branch, tier)
+	return row[0] if not row.is_empty() else null
+
+
+## One entry per owned rank (a node with 2 ranks is in the list twice), so
+## the stats stack by rank.
 static func get_owned(profile: Node, ship: ShipData) -> Array[TalentNode]:
 	var owned: Array[TalentNode] = []
 	if ship == null:
 		return owned
 	for node: TalentNode in ship.talents:
-		if node != null and is_owned(profile, ship, node):
+		if node == null:
+			continue
+		for rank: int in get_rank(profile, ship, node):
 			owned.append(node)
 	return owned
 
 
-## Not owned yet, the node before it in its branch is, and there are cores.
+## Ranks in the whole tree (for the "x/y" on the ship card).
+static func get_max_ranks(ship: ShipData) -> int:
+	var total: int = 0
+	for node: TalentNode in ship.talents:
+		if node != null:
+			total += node.max_rank
+	return total
+
+
+## Cores the whole tree would cost (more than CAP on purpose).
+static func get_full_cost(ship: ShipData, branch: int = -1) -> int:
+	var total: int = 0
+	for node: TalentNode in ship.talents:
+		if node != null and (branch < 0 or node.branch == branch):
+			total += node.cost * node.max_rank
+	return total
+
+
+## Cores spent on the ship's tree (or only in `branch`).
+static func get_spent(profile: Node, ship: ShipData, branch: int = -1) -> int:
+	var spent: int = 0
+	for node: TalentNode in get_owned(profile, ship):
+		if branch < 0 or node.branch == branch:
+			spent += node.cost
+	return spent
+
+
+static func row_requirement(tier: int) -> int:
+	return ROW_REQUIREMENTS[clampi(tier - 1, 0, ROW_REQUIREMENTS.size() - 1)]
+
+
+## Its row is open: enough cores spent in the branch.
+static func is_reachable(profile: Node, ship: ShipData, node: TalentNode) -> bool:
+	return get_spent(profile, ship, node.branch) >= row_requirement(node.tier)
+
+
+## Next rank fits under CAP.
+static func fits_cap(profile: Node, ship: ShipData, node: TalentNode) -> bool:
+	return get_spent(profile, ship) + node.cost <= CAP
+
+
+## A rank left, its row open, room under CAP, and the cores to pay.
 static func can_buy(profile: Node, ship: ShipData, node: TalentNode) -> bool:
-	if profile == null or node == null or is_owned(profile, ship, node):
+	if profile == null or node == null or is_maxed(profile, ship, node):
 		return false
-	if not is_reachable(profile, ship, node):
+	if not is_reachable(profile, ship, node) or not fits_cap(profile, ship, node):
 		return false
 	return profile.get_cores() >= node.cost
 
 
-## The previous node of the branch is owned (tier 1 always is reachable).
-static func is_reachable(profile: Node, ship: ShipData, node: TalentNode) -> bool:
-	if node.tier <= 1:
-		return true
-	var previous: TalentNode = get_tier_node(ship, node.branch, node.tier - 1)
-	return previous == null or is_owned(profile, ship, previous)
-
-
+## Buys the next rank of `node`.
 static func buy(profile: Node, ship: ShipData, node: TalentNode) -> bool:
 	if not can_buy(profile, ship, node):
 		return false
+	var rank: int = get_rank(profile, ship, node) + 1
 	if not profile.spend_cores(node.cost):
 		return false
-	profile.unlock(unlock_id(ship, node))
+	profile.unlock(unlock_id(ship, node, rank))
 	profile.save_if_dirty()
 	return true
 
 
-## Cores spent on the ship's tree.
-static func get_spent(profile: Node, ship: ShipData) -> int:
-	var spent: int = 0
-	for node: TalentNode in get_owned(profile, ship):
-		spent += node.cost
-	return spent
-
-
-## Free reset: every node back, every core back. Returns the cores refunded.
+## Free reset: every rank back, every core back. Returns the cores refunded.
 static func reset(profile: Node, ship: ShipData) -> int:
 	var refund: int = 0
-	for node: TalentNode in get_owned(profile, ship):
-		refund += node.cost
-		profile.relock(unlock_id(ship, node))
+	for node: TalentNode in ship.talents:
+		if node == null:
+			continue
+		for rank: int in range(get_rank(profile, ship, node), 0, -1):
+			refund += node.cost
+			profile.relock(unlock_id(ship, node, rank))
 	if refund > 0:
 		profile.add_cores(refund)
 		profile.save_if_dirty()
+	return refund
+
+
+## Old tree unlocks ("talent:<ship>:<node>", no rank) are taken back and their
+## cores refunded. Returns the cores refunded.
+static func refund_legacy(profile: Node) -> int:
+	if profile == null:
+		return 0
+	var refund: int = 0
+	for unlock: String in profile.get_unlocks(PREFIX):
+		var parts: PackedStringArray = unlock.split(":")
+		if parts.size() != 3:
+			continue
+		refund += int(LEGACY_COSTS.get(parts[2].get_slice("_", parts[2].get_slice_count("_") - 1), 0))
+		profile.relock(unlock)
+	if refund > 0:
+		profile.add_cores(refund)
+	profile.save_if_dirty()
 	return refund
 
 
@@ -107,6 +189,7 @@ static func apply_to_ship(ship: ShipData, nodes: Array[TalentNode]) -> ShipData:
 		copy.max_hp += node.max_hp_add
 		copy.invulnerability_time += node.invulnerability_add
 		copy.move_speed *= node.move_speed_multiplier
+		copy.acceleration *= node.acceleration_multiplier
 		copy.damage *= node.damage_multiplier
 		copy.attack_speed *= node.attack_speed_multiplier
 		copy.energy_regen_multiplier *= node.energy_regen_multiplier

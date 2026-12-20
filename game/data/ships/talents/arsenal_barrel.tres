@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="mod"]
+script = ExtResource("2_mod")
+speed_multiplier = 1.05
+lifetime_multiplier = 1.05
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_barrel"
+display_name = "Cañón largo"
+description = "+5 % de velocidad y alcance de bala por rango."
+branch = 1
+tier = 1
+column = 2
+max_rank = 3
+cost = 2
+projectile_modifier = SubResource("mod")

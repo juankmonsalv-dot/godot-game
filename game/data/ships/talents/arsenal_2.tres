@@ -6,8 +6,10 @@
 script = ExtResource("1_node")
 id = &"arsenal_2"
 display_name = "Recámara"
-description = "+8 % de cadencia."
+description = "+2,5 % de cadencia por rango."
 branch = 1
-tier = 2
-cost = 10
-attack_speed_multiplier = 1.08
+tier = 1
+column = 1
+max_rank = 3
+cost = 2
+attack_speed_multiplier = 1.025

@@ -1,8 +1,8 @@
 extends SceneTree
 ## Balance check of the talent trees: a simple bot (kites the closest enemy,
 ## aims at it, holds fire, plays cards and the ability) plays RUNS runs per
-## ship without talents and with the full tree. Prints the average floor
-## reached; fails if the full tree adds more than MAX_FLOOR_GAIN on average.
+## ship without talents and with a tree build up to ShipTalents.CAP. Prints the average floor
+## reached; fails if the tree build adds more than MAX_FLOOR_GAIN on average.
 ## Only combat floors and bosses (RunMap.auto_pick), no random events.
 ## Slow (minutes): not part of the quick tests.
 ## Run: godot --headless --path game -s res://tests/meta/talent_balance_sim.gd [-- runs=6 ship=tank nodes=hull_1,arsenal_3]
@@ -60,12 +60,18 @@ func _next_run() -> void:
 		return
 	_current = _queue.pop_front()
 	var ship: Variant = _current[0]
-	for node: Variant in ship.talents:
-		var id: String = ShipTalents.unlock_id(ship, node)
-		if _current[1] and (_nodes.is_empty() or _nodes.has(String(node.id))):
-			_profile.unlock(id)
-		else:
-			_profile.relock(id)
+	ShipTalents.reset(_profile, ship)
+	if _current[1]:
+		# A build up to ShipTalents.CAP: branches in order (deep in the first),
+		# or only the `nodes=` ids.
+		_profile.add_cores(1000)
+		var bought: bool = true
+		while bought:
+			bought = false
+			for node: Variant in ship.talents:
+				if (_nodes.is_empty() or _nodes.has(String(node.id))) and ShipTalents.buy(_profile, ship, node):
+					bought = true
+					break
 	root.get_node("Game").set(&"selected_ship", ship)
 	_run_time = 0.0
 	_frames = 0

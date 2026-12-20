@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_plating"
+display_name = "Placas de casco"
+description = "+1 de casco máximo."
+branch = 0
+tier = 3
+column = 2
+max_rank = 1
+cost = 8
+max_hp_add = 1

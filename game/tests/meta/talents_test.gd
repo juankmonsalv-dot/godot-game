@@ -1,7 +1,9 @@
 extends SceneTree
-## Ship talent trees: every ship has 3 branches x 3 tiers, nodes are bought in
-## order with cores, the reset refunds them, and the owned nodes change a copy
-## of the ship (stats, weapon variant, ability) without touching the catalog.
+## Ship talent trees (WoW style): every ship has 3 branches of 5 rows, rows
+## open with the cores spent in the branch, ranks are bought with cores up to
+## ShipTalents.CAP, the reset and the old tree refund them, and the owned ranks
+## change a copy of the ship (stats, weapon variant, ability) without touching
+## the catalog.
 ## Run: godot --headless --path game -s res://tests/meta/talents_test.gd
 
 const PROFILE_SCRIPT: String = "res://autoload/profile.gd"
@@ -33,16 +35,24 @@ func _ships() -> Array:
 
 func _test_catalog() -> void:
 	for ship: Variant in _ships():
-		_check(ship.talents.size() == 9, "%s has 9 talents" % ship.id)
+		_check(ship.talents.size() == 27, "%s has 27 talents (%d)" % [ship.id, ship.talents.size()])
 		var ids: Dictionary = {}
+		for node: Variant in ship.talents:
+			_check(not ids.has(node.id), "%s talent ids are unique" % ship.id)
+			ids[node.id] = true
+			_check(node.cost > 0 and not node.display_name.is_empty(), "%s %s has cost and name" % [ship.id, node.id])
 		for branch: int in 3:
-			for tier: int in range(1, 4):
-				var node: Variant = ShipTalents.get_tier_node(ship, branch, tier)
-				_check(node != null, "%s has branch %d tier %d" % [ship.id, branch, tier])
-				if node != null:
-					_check(not ids.has(node.id), "%s talent ids are unique" % ship.id)
-					ids[node.id] = true
-					_check(node.cost > 0 and not node.display_name.is_empty(), "%s %s has cost and name" % [ship.id, node.id])
+			var full: int = ShipTalents.get_full_cost(ship, branch)
+			_check(full == 72, "%s branch %d costs 72 (%d)" % [ship.id, branch, full])
+			var capstone: Array = ShipTalents.get_row(ship, branch, 5)
+			_check(capstone.size() == 1, "%s branch %d has one capstone" % [ship.id, branch])
+			# Rows 1-4 are enough to open the capstone.
+			var below: int = 0
+			for tier: int in range(1, 5):
+				for node: Variant in ShipTalents.get_row(ship, branch, tier):
+					below += node.cost * node.max_rank
+			_check(below >= ShipTalents.row_requirement(5), "%s branch %d reaches row 5" % [ship.id, branch])
+		_check(ShipTalents.get_full_cost(ship) > ShipTalents.CAP * 2, "%s: tree can't be completed" % ship.id)
 
 
 func _test_buy_and_reset() -> void:
@@ -50,20 +60,45 @@ func _test_buy_and_reset() -> void:
 	var ship: Variant = _ships()[0]
 	var first: Variant = ShipTalents.get_tier_node(ship, TalentNode.Branch.HULL, 1)
 	var second: Variant = ShipTalents.get_tier_node(ship, TalentNode.Branch.HULL, 2)
-	_check(not ShipTalents.buy(profile, ship, first), "no cores, no node")
-	profile.add_cores(first.cost + second.cost)
-	_check(not ShipTalents.can_buy(profile, ship, second), "tier 2 needs tier 1")
-	_check(ShipTalents.buy(profile, ship, first), "buys tier 1")
-	_check(ShipTalents.is_owned(profile, ship, first), "tier 1 owned")
-	_check(not ShipTalents.buy(profile, ship, first), "a node is bought once")
-	_check(ShipTalents.buy(profile, ship, second), "then tier 2")
-	_check(profile.get_cores() == 0, "cores spent")
-	_check(ShipTalents.get_spent(profile, ship) == first.cost + second.cost, "spent counted")
+	_check(first.max_rank == 3, "row 1 node has 3 ranks")
+	_check(not ShipTalents.buy(profile, ship, first), "no cores, no rank")
+	profile.add_cores(500)
+	_check(not ShipTalents.can_buy(profile, ship, second), "row 2 needs 10 in the branch")
+	_check(ShipTalents.buy(profile, ship, first) and ShipTalents.get_rank(profile, ship, first) == 1, "buys rank 1")
+	_check(ShipTalents.buy(profile, ship, first) and ShipTalents.buy(profile, ship, first), "ranks 2 and 3")
+	_check(not ShipTalents.buy(profile, ship, first), "no rank past the max")
+	_check(ShipTalents.get_owned(profile, ship).size() == 3, "owned lists one entry per rank")
+	var others: Array = ShipTalents.get_row(ship, TalentNode.Branch.HULL, 1)
+	ShipTalents.buy(profile, ship, others[1])
+	ShipTalents.buy(profile, ship, others[1])
+	_check(ShipTalents.get_spent(profile, ship, TalentNode.Branch.HULL) == 10, "10 spent in the branch")
+	_check(ShipTalents.can_buy(profile, ship, second), "row 2 opens at 10")
+	_check(not ShipTalents.can_buy(profile, ship, ShipTalents.get_tier_node(ship, TalentNode.Branch.HULL, 3)), "row 3 still shut")
 	var other: Variant = _ships()[1]
 	_check(ShipTalents.get_owned(profile, other).is_empty(), "trees are per ship")
+	# Fill up to the cap.
+	var guard: int = 0
+	while guard < 200:
+		guard += 1
+		var bought: bool = false
+		for node: Variant in ship.talents:
+			if ShipTalents.buy(profile, ship, node):
+				bought = true
+				break
+		if not bought:
+			break
+	var spent: int = ShipTalents.get_spent(profile, ship)
+	_check(spent <= ShipTalents.CAP and spent > ShipTalents.CAP - 10, "spending stops at the cap (%d)" % spent)
+	var cores: int = profile.get_cores()
 	var refund: int = ShipTalents.reset(profile, ship)
-	_check(refund == first.cost + second.cost and profile.get_cores() == refund, "reset refunds everything")
+	_check(refund == spent and profile.get_cores() == cores + spent, "reset refunds everything")
 	_check(ShipTalents.get_owned(profile, ship).is_empty(), "reset clears the tree")
+	# Old tree unlocks are refunded.
+	profile.unlock("talent:%s:hull_1" % ship.id)
+	profile.unlock("talent:%s:arsenal_3" % ship.id)
+	cores = profile.get_cores()
+	_check(ShipTalents.refund_legacy(profile) == 25 and profile.get_cores() == cores + 25, "old tree refunded")
+	_check(profile.get_unlocks("talent:").is_empty(), "old unlocks removed")
 	profile.queue_free()
 
 
@@ -73,24 +108,31 @@ func _test_apply() -> void:
 		var base_cooldown: float = ship.ability.cooldown
 		var full: Array[TalentNode] = []
 		for node: Variant in ship.talents:
-			full.append(node)
+			for rank: int in node.max_rank:
+				full.append(node)
 		var talented: Variant = ShipTalents.apply_to_ship(ship, full)
 		_check(talented != ship, "%s: a copy" % ship.id)
 		_check(talented.invulnerability_time > ship.invulnerability_time, "%s: longer invulnerability" % ship.id)
+		_check(talented.acceleration > ship.acceleration, "%s: more acceleration" % ship.id)
 		_check(ship.max_hp == base_hp and ship.ability.cooldown == base_cooldown, "%s: catalog untouched" % ship.id)
-		_check(ShipTalents.get_start_money(full) == 40, "%s: start money" % ship.id)
+		_check(ShipTalents.get_start_money(full) == 75, "%s: start money" % ship.id)
 		_check(talented.ability != ship.ability, "%s: own ability copy" % ship.id)
+	var tank: Variant = _find(&"tank")
+	var speed: Variant = ShipTalents.get_row(tank, TalentNode.Branch.HULL, 1)[1]
+	var two: Array[TalentNode] = [speed, speed]
+	_check(is_equal_approx(ShipTalents.apply_to_ship(tank, two).move_speed,
+			tank.move_speed * speed.move_speed_multiplier * speed.move_speed_multiplier), "ranks stack")
 	var fighter: Variant = _find(&"fighter")
-	var dash: Array[TalentNode] = [ShipTalents.get_tier_node(fighter, TalentNode.Branch.HULL, 3)]
+	var dash: Array[TalentNode] = [ShipTalents.get_tier_node(fighter, TalentNode.Branch.HULL, 5)]
 	_check(is_equal_approx(ShipTalents.apply_to_ship(fighter, dash).ability.intangible_seconds,
 			fighter.ability.intangible_seconds + 0.15), "dash lasts longer")
 	var crystal: Variant = _find(&"crystal")
-	var phase: Array[TalentNode] = [ShipTalents.get_tier_node(crystal, TalentNode.Branch.LOGISTICS, 3)]
+	var phase: Array[TalentNode] = [ShipTalents.get_tier_node(crystal, TalentNode.Branch.LOGISTICS, 5)]
 	var copy: Variant = ShipTalents.apply_to_ship(crystal, phase)
 	_check(is_equal_approx(copy.ability.effects[0].seconds, crystal.ability.effects[0].seconds + 0.3),
 			"phase card effect lasts longer")
 	_check(copy.ability.effects[0] != crystal.ability.effects[0], "effects copied")
-	var prism: Array[TalentNode] = [ShipTalents.get_tier_node(crystal, TalentNode.Branch.ARSENAL, 3)]
+	var prism: Array[TalentNode] = [ShipTalents.get_tier_node(crystal, TalentNode.Branch.ARSENAL, 5)]
 	_check(ShipTalents.apply_to_ship(crystal, prism).projectile_modifiers.size()
 			== crystal.projectile_modifiers.size() + 1, "weapon variant adds a modifier")
 
@@ -104,18 +146,22 @@ func _test_screen() -> void:
 	root.add_child(screen)
 	screen.open(ship, profile)
 	await process_frame
+	var background: ColorRect = screen.get_node(^"Background") as ColorRect
+	_check(background != null and background.color.a >= 1.0, "screen: opaque background")
 	var first: Variant = ShipTalents.get_tier_node(ship, TalentNode.Branch.ARSENAL, 1)
 	var second: Variant = ShipTalents.get_tier_node(ship, TalentNode.Branch.ARSENAL, 2)
-	var third: Variant = ShipTalents.get_tier_node(ship, TalentNode.Branch.ARSENAL, 3)
-	_check(not screen.get_node_button(first).disabled, "screen: tier 1 buyable")
-	_check(screen.get_node_button(second).disabled, "screen: tier 2 waits for tier 1")
-	screen.get_node_button(first).emit_signal(&"pressed")
-	_check(ShipTalents.is_owned(profile, ship, first), "screen: click buys")
-	_check(not screen.get_node_button(second).disabled, "screen: tier 2 opens")
-	screen.get_node_button(second).emit_signal(&"pressed")
-	_check(screen.get_node_button(third).disabled, "screen: not enough cores for tier 3")
+	_check(not screen.get_node_button(first).disabled, "screen: row 1 buyable")
+	_check(screen.get_node_button(second).disabled, "screen: row 2 shut")
+	for i: int in 3:
+		screen.get_node_button(first).emit_signal(&"pressed")
+	_check(ShipTalents.get_rank(profile, ship, first) == 3, "screen: clicks buy ranks")
+	_check(screen.get_node_button(first).disabled, "screen: maxed node")
+	var row: Array = ShipTalents.get_row(ship, TalentNode.Branch.ARSENAL, 1)
+	screen.get_node_button(row[1]).emit_signal(&"pressed")
+	screen.get_node_button(row[1]).emit_signal(&"pressed")
+	_check(not screen.get_node_button(second).disabled, "screen: row 2 opens")
 	var refund: int = screen.reset_tree()
-	_check(refund == first.cost + second.cost and profile.get_cores() == 30, "screen: reset refunds (%d, %d)" % [refund, profile.get_cores()])
+	_check(refund == 10 and profile.get_cores() == 30, "screen: reset refunds (%d, %d)" % [refund, profile.get_cores()])
 	var closed: Array[bool] = [false]
 	screen.closed.connect(func() -> void: closed[0] = true)
 	screen.close()

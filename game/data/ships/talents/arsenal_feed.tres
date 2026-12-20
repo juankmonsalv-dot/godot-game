@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_feed"
+display_name = "Alimentador rápido"
+description = "+4 % de cadencia por rango."
+branch = 1
+tier = 4
+column = 1
+max_rank = 2
+cost = 5
+attack_speed_multiplier = 1.04
