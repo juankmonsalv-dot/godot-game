@@ -11,4 +11,6 @@ id = &"titans"
 display_name = "Titanes antiguos"
 stage = 3
 color = Color(1, 0.8, 0.3, 1)
+edge_color = Color(1, 0.541, 0.118, 1)
+projectile_color = Color(1, 0.478, 0.125, 1)
 squads = Array[Resource]([ExtResource("q1"), ExtResource("q2"), ExtResource("q3")])

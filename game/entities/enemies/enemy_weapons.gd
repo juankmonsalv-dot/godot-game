@@ -105,7 +105,7 @@ static func intercept_time(offset: Vector2, velocity: Vector2, speed: float) -> 
 func shoot(direction: Vector2, speed: float) -> void:
 	speed *= e._projectile_speed_scale
 	e._projectiles.fire(e.global_position + direction * e._radius, direction, speed,
-			e.get_scaled_damage(e.data.projectile_damage), e.data.projectile_lifetime, e.data.projectile_color)
+			e.get_scaled_damage(e.data.projectile_damage), e.data.projectile_lifetime, e.shot_color)
 
 
 ## Sweepers: stand still while the laser turns, then go back to strafing.

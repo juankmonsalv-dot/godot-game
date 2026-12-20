@@ -13,6 +13,7 @@ contact_damage = 2
 radius = 18.0
 threat = 3
 color = Color(1, 0.4, 0.8, 1)
+theme = &"derelict"
 strafe_speed = 0.0
 fire_range = 900.0
 fire_interval = 0.3

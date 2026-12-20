@@ -1,0 +1,112 @@
+"""Exporta los sprites de enemigos que eligió Juan (catálogo de temáticas, 2026-12-20).
+
+Uso (desde la raíz del repo):
+    python3 tools/enemy_sprites/export_enemy_sprites.py
+
+Escribe game/assets/textures/enemies/<enemy_id>[_<theme>].png:
+- Sin anillo: el juego pone el anillo con el color de la temática (o el aura del afijo).
+- Mirando a +x (el generador dibuja la nave mirando hacia arriba).
+- Al mismo tamaño en pantalla que el sprite vectorial que reemplaza (OLD_EXTENT, en texeles),
+  así el hitbox no cambia y el enemigo no se ve más grande ni más chico.
+"""
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+from engine import render  # noqa: E402
+from themes import THEMES, P, GAS, GAS2, CRYS  # noqa: E402
+import themes_v3  # noqa: E402
+from themes_v3 import taper, spec  # noqa: E402
+import themes_v4  # noqa: E402
+from themes_v4 import NEBD, PNK, PWH  # noqa: E402
+
+OUT = os.path.join(HERE, "..", "..", "game", "assets", "textures", "enemies")
+
+# Fantasma mejorado sin ojos (r5-fan, fan5.py).
+FANTASMA = spec(56, NEBD, [
+    P(GAS2, [taper(.40, .70, .30, .98, .05, .01), taper(.58, .72, .70, .96, .045, .01)], h=.4, alpha=200, nobevel=True),
+    P(GAS, [("poly", [(.5, .04), (.74, .16), (.82, .42), (.76, .66), (.66, .92), (.56, .76), (.48, .96), (.40, .76),
+                      (.28, .88), (.20, .62), (.18, .36), (.28, .14)])], round=.3),
+    P(GAS2, [("poly", [(.5, .12), (.68, .22), (.72, .44), (.62, .62), (.5, .68), (.38, .62), (.28, .44), (.32, .22)])],
+      h=.6, round=.35, lift=.2),
+    P(CRYS, [("poly", [(.5, .22), (.60, .42), (.5, .60), (.40, .42)])], h=.5, lift=.4, round=.1),
+], [(PNK, [("poly", [(.5, .30), (.56, .42), (.5, .54), (.44, .42)])]),
+    (PWH, [("poly", [(.5, .36), (.53, .42), (.5, .48), (.47, .42)])]),
+    ("#d896ee", [("line", [(.36, .24), (.30, .40)], .015), ("line", [(.66, .30), (.70, .46)], .015)])])
+
+# Elección de Juan: archivo -> id de sprite del catálogo.
+PICKS = {
+    "scrapper": "r1-pir-0", "bomber": "r1-pir-1", "mine_layer": "r1-pir-2", "sniper_pirates": "r1-pir-3",
+    "dead_turret": "r1-der-0", "turret": "r1-der-1", "spiral_turret": "r1-der-2", "missile_pod": "r1-der-3",
+    "sniper": "r1-ord-2", "shieldbearer": "r1-ord-3", "bulwark": "r4-baluarte_arca",
+    "blinker": "r1-cul-0",
+    "jammer": "r4-int_a", "phaser": "r4-prisma", "siphon": "r4-suc", "wraith": "r5-fan",
+    "tracer": "r3a-maq-0", "linker": "r3a-maq-1", "sweeper": "r3a-maq-2",
+    "magnet": "r1-tit-0", "warden": "r1-tit-2", "scatter_turret": "r3a-tit-1",
+}
+
+# Lado mayor del sprite vectorial anterior sin su anillo (texeles), por enemigo.
+OLD_EXTENT = {
+    "scrapper": 61, "bomber": 71, "mine_layer": 63, "sniper": 80, "sniper_pirates": 80,
+    "dead_turret": 79, "turret": 72, "spiral_turret": 100, "missile_pod": 84,
+    "shieldbearer": 63, "bulwark": 82, "blinker": 55,
+    "jammer": 68, "phaser": 71, "siphon": 63, "wraith": 63,
+    "tracer": 48, "linker": 74, "sweeper": 83,
+    "magnet": 73, "warden": 94, "scatter_turret": 97,
+}
+
+
+def catalog() -> dict:
+    out = {}
+    for t in THEMES:
+        for i, sprite in enumerate(t[8]):
+            out[f"r1-{t[0]}-{i}"] = sprite[2]
+    for rows in themes_v3.ROUNDS.values():
+        for j, t in enumerate(rows):
+            for i, sprite in enumerate(t[8]):
+                out[f"r3{'ab'[j]}-{t[0]}-{i}"] = sprite[2]
+    for key, sprite in themes_v4.NEW.items():
+        out[f"r4-{key}"] = sprite[2]
+    out["r5-fan"] = FANTASMA
+    return out
+
+
+def extent(arr: np.ndarray) -> int:
+    ys, xs = np.nonzero(arr[..., 3] > 0)
+    return max(xs.max() - xs.min(), ys.max() - ys.min()) + 1
+
+
+def bake(sprite: dict, target: int) -> np.ndarray:
+    """Renders the sprite with no ring, at the canvas size whose content is closest to `target`."""
+    s = dict(sprite)
+    s["ring"] = None
+    base = s["n"]
+    s["n"] = base
+    ratio = extent(render(s)) / base
+    best = None
+    for n in range(max(8, int(target / ratio) - 3), int(target / ratio) + 4):
+        s["n"] = n
+        arr = render(s)
+        diff = abs(extent(arr) - target)
+        if best is None or diff < best[0]:
+            best = (diff, arr)
+    return best[1]
+
+
+def main() -> None:
+    os.makedirs(OUT, exist_ok=True)
+    sprites = catalog()
+    for name, sid in PICKS.items():
+        arr = bake(sprites[sid], OLD_EXTENT[name])
+        # Facing up -> facing +x (clockwise quarter turn).
+        Image.fromarray(arr, "RGBA").rotate(-90, expand=True).save(os.path.join(OUT, name + ".png"))
+        print(f"{name:16s} {sid:18s} {arr.shape[0]}px")
+
+
+if __name__ == "__main__":
+    main()

@@ -12,4 +12,6 @@ id = &"creatures"
 display_name = "Criaturas"
 stage = 1
 color = Color(0.5, 1, 0.4, 1)
+edge_color = Color(0.776, 0.91, 0.196, 1)
+projectile_color = Color(0.831, 0.941, 0.251, 1)
 squads = Array[Resource]([ExtResource("q1"), ExtResource("q2"), ExtResource("q3"), ExtResource("q4")])

@@ -12,4 +12,6 @@ id = &"pirates"
 display_name = "Control pirata"
 stage = 1
 color = Color(1, 0.6, 0.2, 1)
+edge_color = Color(1, 0.604, 0.18, 1)
+projectile_color = Color(1, 0.69, 0.251, 1)
 squads = Array[Resource]([ExtResource("q1"), ExtResource("q2"), ExtResource("q3"), ExtResource("q4")])

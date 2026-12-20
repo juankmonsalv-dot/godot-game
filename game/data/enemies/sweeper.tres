@@ -13,6 +13,7 @@ contact_damage = 1
 radius = 17.0
 threat = 3
 color = Color(1, 0.2, 0.45, 1)
+theme = &"machines"
 preferred_distance = 380.0
 distance_tolerance = 80.0
 strafe_speed = 40.0

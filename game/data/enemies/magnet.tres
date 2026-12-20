@@ -13,6 +13,7 @@ contact_damage = 1
 radius = 18.0
 threat = 3
 color = Color(0.6, 0.35, 1, 1)
+theme = &"titans"
 preferred_distance = 320.0
 distance_tolerance = 80.0
 strafe_speed = 30.0

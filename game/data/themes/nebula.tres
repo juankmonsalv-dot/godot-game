@@ -12,4 +12,6 @@ id = &"nebula"
 display_name = "Nebulosa"
 stage = 2
 color = Color(0.85, 0.4, 1, 1)
+edge_color = Color(1, 0.478, 0.816, 1)
+projectile_color = Color(1, 0.541, 0.847, 1)
 squads = Array[Resource]([ExtResource("q1"), ExtResource("q2"), ExtResource("q3"), ExtResource("q4")])
