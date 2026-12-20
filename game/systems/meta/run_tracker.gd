@@ -122,6 +122,7 @@ func _track_summary() -> void:
 		_last_money = int(_state.get(&"money"))
 		_last_minerals = int(_state.get(&"minerals"))
 		_state.loot_changed.connect(_on_loot_changed)
+		_state.floor_changed.connect(_log_floor_start)
 	if spawner != null:
 		spawner.enemy_spawned.connect(_on_enemy_spawned)
 		spawner.boss_spawned.connect(_on_boss_spawned)
@@ -149,6 +150,7 @@ func _check_records() -> void:
 	for stat: StringName in values:
 		var id: StringName = ProfileStats.ship_best(summary.ship.id, stat)
 		var value: int = values[stat]
+		summary.previous_best[stat] = _profile.get_stat(id)
 		if value > 0 and value > _profile.get_stat(id):
 			summary.records.append(stat)
 			_profile.set_stat_max(id, value)
@@ -157,6 +159,7 @@ func _check_records() -> void:
 func _count_kill(_data: EnemyData, _position: Vector2, killed_by_player: bool) -> void:
 	if killed_by_player and not _finished:
 		summary.kills += 1
+		summary.log_floor(&"floor_kills", 1)
 
 
 func _count_boss(boss: BossData, _position: Vector2) -> void:
@@ -184,11 +187,18 @@ func _on_boss_spawned(boss: Boss) -> void:
 func _add_damage(amount: int) -> void:
 	if not _finished:
 		summary.damage_dealt += amount
+		summary.log_floor(&"floor_damage_dealt", amount)
+
+
+func _log_floor_start(floor_number: int) -> void:
+	if not _finished:
+		summary.begin_floor(floor_number)
 
 
 func _on_hp_changed(hp: int, max_hp: int) -> void:
 	if hp < _last_hp and max_hp == _last_max_hp and not _finished:  # not a ship or item changing max hp
 		summary.damage_taken += _last_hp - hp
+		summary.log_floor(&"floor_damage_taken", _last_hp - hp)
 		if _boss_fight:
 			_hit_in_boss = true
 	_last_hp = hp

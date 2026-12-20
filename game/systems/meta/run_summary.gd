@@ -32,6 +32,14 @@ var items: Array[ItemData] = []
 ## Stats (FLOOR, KILLS, DAMAGE) that beat this ship's best this run.
 var records: Array[StringName] = []
 var milestones: Array[MilestoneData] = []
+## Per-floor telemetry, one entry per floor played, in order (floor_numbers[i]
+## is its number). Filled by RunTracker; drawn as bars by the report.
+var floor_numbers: PackedInt32Array = []
+var floor_kills: PackedInt32Array = []
+var floor_damage_dealt: PackedInt32Array = []
+var floor_damage_taken: PackedInt32Array = []
+## This ship's best FLOOR / KILLS / DAMAGE before this run (stat -> int).
+var previous_best: Dictionary = {}
 
 
 ## "mm:ss" (or "h:mm:ss") of the run time.
@@ -44,3 +52,28 @@ func time_text() -> String:
 
 func is_record(stat: StringName) -> bool:
 	return records.has(stat)
+
+
+## The ship's best for `stat` before this run (0 if none).
+func best_before(stat: StringName) -> int:
+	return int(previous_best.get(stat, 0))
+
+
+## Starts the telemetry entry of a new floor (one entry per floor number).
+func begin_floor(number: int) -> void:
+	if not floor_numbers.is_empty() and floor_numbers[floor_numbers.size() - 1] == number:
+		return
+	floor_numbers.append(number)
+	floor_kills.append(0)
+	floor_damage_dealt.append(0)
+	floor_damage_taken.append(0)
+
+
+## Adds to the current floor's telemetry (`field`: floor_kills,
+## floor_damage_dealt or floor_damage_taken). Opens floor 1 if none yet.
+func log_floor(field: StringName, amount: int) -> void:
+	if floor_numbers.is_empty():
+		begin_floor(maxi(1, floor_number))
+	var values: PackedInt32Array = get(field)
+	values[values.size() - 1] += amount
+	set(field, values)

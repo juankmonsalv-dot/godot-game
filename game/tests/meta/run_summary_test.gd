@@ -34,6 +34,8 @@ func _run() -> void:
 	_check(first.cards_played == 1, "cards played counted")
 	_check(first.time > 0.0 and first.time_text().length() == 5, "run time")
 	_check(first.reason == RunSummary.Reason.DEATH, "death reason")
+	_check(first.floor_numbers.size() >= 1 and _sum(first.floor_kills) == 3, "kills logged per floor")
+	_check(_sum(first.floor_damage_dealt) == 40 and _sum(first.floor_damage_taken) == first.damage_taken, "damage logged per floor")
 	_check(first.is_record(RunSummary.KILLS) and first.is_record(RunSummary.DAMAGE), "first run sets records")
 	var ship: ShipData = root.get_node(^"Game").get(&"selected_ship") as ShipData
 	if ship != null:
@@ -41,6 +43,7 @@ func _run() -> void:
 	var second: RunSummary = await _play_run(1, 100)
 	_check(not second.is_record(RunSummary.KILLS), "fewer kills is no record")
 	_check(second.is_record(RunSummary.DAMAGE), "more damage is a record")
+	_check(second.best_before(RunSummary.KILLS) == 3 and second.best_before(RunSummary.DAMAGE) == 40, "previous records kept for the report")
 	RunMap.auto_pick = false
 	game.set(&"selected_ship", null)
 	profile.reset()
@@ -78,6 +81,13 @@ func _play_run(kills: int, damage: int) -> RunSummary:
 	var summary: RunSummary = tracker.summary
 	run.free()
 	return summary
+
+
+func _sum(values: PackedInt32Array) -> int:
+	var total: int = 0
+	for v: int in values:
+		total += v
+	return total
 
 
 func _finish() -> void:
