@@ -35,6 +35,11 @@ func update_fire(delta: float) -> void:
 
 func fire() -> void:
 	var data: EnemyData = e.data
+	if data.cloak_alpha > 0.0:
+		e._reveal_left = Enemy.CLOAK_REVEAL_TIME
+	if data.rune_radius > 0.0:
+		place_rune()
+		return
 	if data.has_beam():
 		e._beam_left = data.beam_duration
 		Sfx.play_variant_at(&"enemy_beam", data.id, e.global_position)
@@ -102,7 +107,19 @@ static func intercept_time(offset: Vector2, velocity: Vector2, speed: float) -> 
 	return minf(t, MAX_LEAD_TIME)
 
 
+## Monoliths: a rune circle under the target that blows up after rune_delay.
+func place_rune() -> void:
+	if e._runes.size() >= e.data.rune_max:
+		return
+	Sfx.play_variant_at(&"enemy_shot", e.data.id, e.global_position)
+	e._runes.append(e._target.global_position)
+	e._rune_times.append(e.data.rune_delay)
+	e.queue_redraw()
+
+
 func shoot(direction: Vector2, speed: float) -> void:
+	if e._projectiles == null:
+		return
 	speed *= e._projectile_speed_scale
 	e._projectiles.fire(e.global_position + direction * e._radius, direction, speed,
 			e.get_scaled_damage(e.data.projectile_damage), e.data.projectile_lifetime, e.shot_color)

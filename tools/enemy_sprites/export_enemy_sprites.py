@@ -48,6 +48,10 @@ PICKS = {
     "jammer": "r4-int_a", "phaser": "r4-prisma", "siphon": "r4-suc", "wraith": "r5-fan",
     "tracer": "r3a-maq-0", "linker": "r3a-maq-1", "sweeper": "r3a-maq-2",
     "magnet": "r1-tit-0", "warden": "r1-tit-2", "scatter_turret": "r3a-tit-1",
+    # Enemigos nuevos de Orden, Culto y Nebulosa (issue 183).
+    "centurion": "r1-ord-0", "veiled": "r1-cul-1", "acolyte": "r4-acolito", "monolith": "r4-monolito",
+    "ringed_star": "r3b-neb-0", "anemone": "r3a-neb-1", "living_hole": "r3b-neb-1",
+    "plasma_sail": "r3a-neb-2", "comet": "r3b-neb-2", "geode": "r3b-neb-3",
 }
 
 # Lado mayor del sprite vectorial anterior sin su anillo (texeles), por enemigo.
@@ -58,6 +62,9 @@ OLD_EXTENT = {
     "jammer": 68, "phaser": 71, "siphon": 63, "wraith": 63,
     "tracer": 48, "linker": 74, "sweeper": 83,
     "magnet": 73, "warden": 94, "scatter_turret": 97,
+    # Nuevos: no reemplazan a nadie, tamaño ~4,5 × radio.
+    "centurion": 72, "veiled": 60, "acolyte": 68, "monolith": 90, "ringed_star": 78, "anemone": 76,
+    "living_hole": 82, "plasma_sail": 68, "comet": 56, "geode": 82,
 }
 
 

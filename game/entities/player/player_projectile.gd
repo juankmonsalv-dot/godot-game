@@ -127,7 +127,7 @@ func _physics_process(delta: float) -> void:
 		_count_down(delta)
 		return
 	if GravityField.well_count > 0:
-		velocity += GravityField.pull_at(global_position) * (GRAVITY_BEND * delta)
+		velocity += GravityField.pull_at(global_position, true) * (GRAVITY_BEND * delta)
 		rotation = velocity.angle()
 		if GravityField.is_swallowed(global_position):
 			queue_free()

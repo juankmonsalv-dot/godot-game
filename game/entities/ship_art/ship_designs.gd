@@ -13,10 +13,11 @@ extends RefCounted
 const PLAYER_IDS: Array[StringName] = [&"player", &"interceptor", &"gunship", &"phantom", &"lancer"]
 ## Every enemy in game/data/enemies, in alphabetical order.
 const ENEMY_IDS: Array[StringName] = [
-	&"blinker", &"bomber", &"bulwark", &"carrier", &"charger", &"chaser", &"dead_turret", &"jammer", &"leech",
-	&"leechling", &"linker", &"magnet", &"medic", &"mine", &"mine_layer", &"missile", &"missile_pod",
-	&"orbiter", &"phaser", &"scatter_turret", &"scrapper", &"shieldbearer", &"siphon", &"sniper",
-	&"spiral_turret", &"swarmling", &"sweeper", &"tracer", &"turret", &"warden", &"wraith",
+	&"acolyte", &"anemone", &"blinker", &"bomber", &"bulwark", &"carrier", &"centurion", &"charger", &"chaser",
+	&"comet", &"dead_turret", &"geode", &"jammer", &"leech", &"leechling", &"linker", &"living_hole", &"magnet",
+	&"medic", &"mine", &"mine_layer", &"missile", &"missile_pod", &"monolith", &"orbiter", &"phaser",
+	&"plasma_sail", &"ringed_star", &"scatter_turret", &"scrapper", &"shieldbearer", &"siphon", &"sniper",
+	&"spiral_turret", &"swarmling", &"sweeper", &"tracer", &"turret", &"veiled", &"warden", &"wraith",
 ]
 const BOSS_IDS: Array[StringName] = [&"mother_leech", &"fortress", &"fortress_elite"]
 
@@ -285,6 +286,41 @@ static func _build() -> void:
 	siphon_hull.append(Vector2(0.15, 0.28))
 	_add(&"siphon", "Succionador", Color(0.3, 0.9, 1.0), 15.0, Look.BLOB, siphon_hull, {
 		"panels": [arc(0.6, 0.9, TAU - 0.9, 10)], "cores": [[Vector2(-0.25, 0.0), 0.3]],
+	})
+	# Order, Cult and Nebula, new enemies (issue 183): simple shapes; in play they use their PNG.
+	var pink := Color(1.0, 0.478, 0.816)
+	var violet := Color(0.69, 0.361, 1.0)
+	_add(&"centurion", "Centurión", Color(0.478, 0.659, 1.0), 16.0, Look.MEDIC, mirror([
+		Vector2(1.1, 0.0), Vector2(0.5, -0.45), Vector2(-0.2, -0.95), Vector2(-0.9, -0.6), Vector2(-0.7, 0.0)]), {
+		"cores": [[Vector2(0.1, 0.0), 0.24]],
+	})
+	_add(&"veiled", "Velado", violet, 13.0, Look.PHASER, mirror([
+		Vector2(1.0, 0.0), Vector2(0.2, -0.7), Vector2(-0.9, -0.85), Vector2(-0.5, 0.0)]), {
+		"cores": [[Vector2.ZERO, 0.2]],
+	})
+	_add(&"acolyte", "Acólito", violet, 15.0, Look.LINKER, regular(5, 1.0), {
+		"panels": [regular(5, 0.55, PI / 5.0)] as Array, "cores": [[Vector2.ZERO, 0.25]],
+	})
+	_add(&"monolith", "Monolito rúnico", violet, 20.0, Look.TURRET, regular(4, 1.0, PI / 4.0, Vector2(0.7, 1.2)), {
+		"panels": [regular(4, 0.5, PI / 4.0, Vector2(0.7, 1.2))] as Array, "cores": [[Vector2.ZERO, 0.22]],
+	})
+	_add(&"ringed_star", "Astro anillado", pink, 17.0, Look.MAGNET, regular(10, 0.75), {
+		"parts": [arc(1.3, -0.7, 0.7, 8), arc(1.3, PI - 0.7, PI + 0.7, 8)], "cores": [[Vector2.ZERO, 0.3]],
+	})
+	_add(&"anemone", "Anémona", pink, 17.0, Look.BOMB, star(8, 1.0, 0.55), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"living_hole", "Agujero vivo", pink, 18.0, Look.MAGNET, regular(12, 1.0), {
+		"panels": [regular(12, 0.65)] as Array, "cores": [[Vector2.ZERO, 0.4]],
+	})
+	_add(&"plasma_sail", "Velero de plasma", pink, 15.0, Look.BLOB, mirror([
+		Vector2(1.0, 0.0), Vector2(0.3, -0.9), Vector2(-0.8, -0.7), Vector2(-0.5, 0.0)]), {
+		"cores": [[Vector2(0.2, 0.0), 0.2]],
+	})
+	_add(&"comet", "Cometa", pink, 12.0, Look.TRACER, mirror([
+		Vector2(1.0, 0.0), Vector2(0.4, -0.6), Vector2(-1.2, -0.3), Vector2(-1.5, 0.0)]), {
+		"cores": [[Vector2(0.4, 0.0), 0.3]],
+	})
+	_add(&"geode", "Geoda", pink, 18.0, Look.DIAMOND, regular(6, 1.0), {
+		"panels": [regular(6, 0.55, PI / 6.0)] as Array, "cores": [[Vector2.ZERO, 0.25]],
 	})
 	# Theme enemies, batch 2: simple shapes, colors from their .tres.
 	_add(&"swarmling", "Enjambre", Color(0.75, 1.0, 0.3), 7.0, Look.BLOB, mirror([

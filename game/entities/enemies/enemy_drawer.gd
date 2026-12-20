@@ -26,7 +26,12 @@ func draw() -> void:
 		alpha = 0.18
 		if e._phase_timer <= Enemy.PHASE_WARN_TIME:
 			alpha = 0.2 + 0.6 * absf(sin(e._age * 30.0))  # About to turn solid.
+	elif data.cloak_alpha > 0.0 and not e._is_charging:
+		# Cloaked: a faint shimmer; it fades back in after a shot.
+		var shown: float = clampf(e._reveal_left / Enemy.CLOAK_REVEAL_TIME, 0.0, 1.0)
+		alpha = lerpf(data.cloak_alpha * (0.7 + 0.3 * sin(e._age * 4.0)), 1.0, shown)
 	e._art.draw(e, alpha, core_color())
+	draw_new_looks(r)
 	if e.affix != null:
 		draw_affix(r)
 	match data.look:
@@ -46,6 +51,21 @@ func draw() -> void:
 	if e.shield > 0 and e.shield_cap > 0:
 		var fraction: float = clampf(float(e.shield) / float(e.shield_cap), 0.0, 1.0)
 		e.draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)
+
+
+## Ring arcs (ringed stars) and the swallowed glow (living holes).
+func draw_new_looks(r: float) -> void:
+	var data: EnemyData = e.data
+	if data.ring_guard_degrees > 0.0:
+		var half: float = deg_to_rad(data.ring_guard_degrees)
+		var start: float = e._abilities.ring_angle() - e.rotation
+		var ring_color: Color = Color.WHITE if e._guard_flash > 0.0 else Color(e.accent_color, 0.9)
+		for side: int in 2:
+			var mid: float = start + PI * float(side)
+			e.draw_arc(Vector2.ZERO, r * 1.5, mid - half, mid + half, 14, ShipArt.glow(ring_color, e, 0.75), 4.0)
+	if data.swallows() and e._swallowed > 0:
+		var fill: float = clampf(float(e._swallowed) / float(data.swallow_max), 0.0, 1.0)
+		e.draw_circle(Vector2.ZERO, r * (0.2 + 0.3 * fill), Color(e.shot_color, 0.5 + 0.4 * fill))
 
 
 ## Colour of the glowing cores: it shows the state (charging, hot, linked).
@@ -89,6 +109,23 @@ func draw_affix(r: float) -> void:
 ## Beams, fences and trails: drawn in global coordinates, under everything.
 func draw_hazards() -> void:
 	var data: EnemyData = e.data
+	if data.slow_radius > 0.0:
+		var sway: float = 0.85 + 0.15 * sin(e._age * 2.0)
+		e.draw_circle(Vector2.ZERO, data.slow_radius * sway, Color(e.accent_color, 0.07))
+		e.draw_arc(Vector2.ZERO, data.slow_radius * sway, 0.0, TAU, 48, Color(e.accent_color, 0.3), 2.0)
+	if not e._runes.is_empty():
+		e.draw_set_transform_matrix(e.global_transform.affine_inverse())
+		for i: int in e._runes.size():
+			var fill: float = 1.0 - clampf(e._rune_times[i] / data.rune_delay, 0.0, 1.0)
+			var spin: float = e._age * 2.0
+			e.draw_circle(e._runes[i], data.rune_radius, Color(e.shot_color, 0.08 + 0.25 * fill))
+			e.draw_arc(e._runes[i], data.rune_radius, 0.0, TAU, 40, Color(e.shot_color, 0.8), 2.5)
+			e.draw_arc(e._runes[i], data.rune_radius * fill, 0.0, TAU, 32, Color(e.shot_color, 0.5), 1.5)
+			for k: int in 6:
+				var a: float = spin + TAU * float(k) / 6.0
+				var p: Vector2 = e._runes[i] + Vector2.from_angle(a) * data.rune_radius * 0.75
+				e.draw_arc(p, 6.0, a, a + PI * 1.3, 6, Color(e.shot_color, 0.9), 2.0)
+		e.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if e._beam_left > 0.0:
 		var flicker: float = 0.8 + 0.2 * sin(e._age * 40.0)
 		e.draw_line(Vector2(e._radius, 0.0), Vector2(data.beam_length, 0.0), Color(e.shot_color, 0.45 * flicker), data.beam_width * 1.8)

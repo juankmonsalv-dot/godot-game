@@ -210,6 +210,52 @@ enum Look {
 @export var split_into: EnemyData
 @export_range(0, 16) var split_count: int = 2
 
+@export_group("Escort")
+## Heal-as-shield only: the shield it grants vanishes when it dies (centurions).
+@export var escort_shield_bound: bool = false
+## Heal only: instead of healing, allies turn intangible for this many seconds
+## (acolytes; heal_amount must still be above 0). 0 = heals normally.
+@export_range(0.0, 10.0) var heal_as_phase_seconds: float = 0.0
+
+@export_group("Cloak")
+## Opacity while cloaked (veiled). It shows fully while charging a shot and a
+## moment after. 0 = never cloaks.
+@export_range(0.0, 1.0) var cloak_alpha: float = 0.0
+
+@export_group("Runes")
+## RANGED: each shot draws a rune circle of this radius under the target that
+## explodes after rune_delay (projectile_damage). 0 = shoots bullets.
+@export_range(0.0, 500.0) var rune_radius: float = 0.0
+@export_range(0.1, 10.0) var rune_delay: float = 1.5
+## Most circles it can have at once.
+@export_range(1, 8) var rune_max: int = 2
+
+@export_group("Ring guard")
+## Two arcs of a spinning ring (front and back) block damage while the ship is
+## within this half angle of either (ringed stars). 0 = no ring.
+@export_range(0.0, 90.0) var ring_guard_degrees: float = 0.0
+## How fast the ring spins (degrees per second).
+@export_range(-360.0, 360.0) var ring_spin_degrees: float = 60.0
+
+@export_group("Slow zone")
+## The ship moves slow_factor times as fast within slow_radius. 0 = no zone.
+@export_range(0.0, 2000.0) var slow_radius: float = 0.0
+@export_range(0.05, 1.0) var slow_factor: float = 0.6
+
+@export_group("Swallow")
+## Pulls only the player's bullets (like pull_strength, capped at pull_max).
+@export_range(0.0, 1000000.0) var bullet_pull_strength: float = 0.0
+## Every swallow_interval it returns the hits it took as a ring of orbs
+## (death_burst_speed), at most swallow_max. 0 = never.
+@export_range(0.0, 60.0) var swallow_interval: float = 0.0
+@export_range(1, 64) var swallow_max: int = 16
+
+@export_group("Retaliate")
+## Each hit it takes throws a shard (bullet) at the target, at most once every
+## retaliate_cooldown seconds (geodes). Off = never.
+@export var retaliate: bool = false
+@export_range(0.0, 5.0) var retaliate_cooldown: float = 0.12
+
 
 func splits() -> bool:
 	return split_into != null and split_into != self and split_count > 0
@@ -253,3 +299,15 @@ func pulls() -> bool:
 
 func leaves_trail() -> bool:
 	return trail_duration > 0.0
+
+
+func has_well() -> bool:
+	return pull_strength > 0.0 or bullet_pull_strength > 0.0
+
+
+func swallows() -> bool:
+	return swallow_interval > 0.0
+
+
+func has_guard() -> bool:
+	return guard_degrees > 0.0 or ring_guard_degrees > 0.0

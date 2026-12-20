@@ -13,13 +13,18 @@ static var _strengths: PackedFloat32Array = PackedFloat32Array()
 static var _max_pulls: PackedFloat32Array = PackedFloat32Array()
 static var _kill_radii: PackedFloat32Array = PackedFloat32Array()
 static var _ids: PackedInt64Array = PackedInt64Array()
+## Wells that only pull the player's bullets (living holes).
+static var _bullets_only: PackedByteArray = PackedByteArray()
 
 
 ## Adds a well and returns its id. Pull speed at distance d = strength / d,
 ## capped at max_pull (pixels per second).
-static func add_well(center: Vector2, strength: float, max_pull: float, kill_radius: float) -> int:
+## `bullets_only` wells are ignored unless pull_at() is asked for bullets.
+static func add_well(center: Vector2, strength: float, max_pull: float, kill_radius: float,
+		bullets_only: bool = false) -> int:
 	var id: int = Time.get_ticks_usec() + well_count
 	_ids.append(id)
+	_bullets_only.append(1 if bullets_only else 0)
 	_centers.append(center)
 	_strengths.append(strength)
 	_max_pulls.append(max_pull)
@@ -40,6 +45,7 @@ static func remove_well(id: int) -> void:
 	if i < 0:
 		return
 	_ids.remove_at(i)
+	_bullets_only.remove_at(i)
 	_centers.remove_at(i)
 	_strengths.remove_at(i)
 	_max_pulls.remove_at(i)
@@ -49,6 +55,7 @@ static func remove_well(id: int) -> void:
 
 static func clear() -> void:
 	_ids.clear()
+	_bullets_only.clear()
 	_centers.clear()
 	_strengths.clear()
 	_max_pulls.clear()
@@ -56,10 +63,13 @@ static func clear() -> void:
 	well_count = 0
 
 
-## Drift velocity (pixels per second) at `point`, all wells added up.
-static func pull_at(point: Vector2) -> Vector2:
+## Drift velocity (pixels per second) at `point`, all wells added up. Bullet-only
+## wells count only when `for_bullets` (the player's bullets ask with true).
+static func pull_at(point: Vector2, for_bullets: bool = false) -> Vector2:
 	var pull: Vector2 = Vector2.ZERO
 	for i: int in well_count:
+		if _bullets_only[i] != 0 and not for_bullets:
+			continue
 		var offset: Vector2 = _centers[i] - point
 		var distance: float = offset.length()
 		if distance < 1.0:

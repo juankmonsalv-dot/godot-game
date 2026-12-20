@@ -45,6 +45,8 @@ const HIT_FLASH_TIME: float = 0.07
 const HIT_FLASH_COLOR := Color(2.6, 2.6, 2.6)
 ## Launchers glow this long before dropping what they carry (missiles).
 const SPAWN_WARN_TIME: float = 0.6
+## Cloaked enemies stay visible this long after a shot.
+const CLOAK_REVEAL_TIME: float = 0.6
 
 ## Every linker in play, so partners find each other without asking the spawner.
 static var _linkers: Array[Enemy] = []
@@ -141,6 +143,24 @@ var _trail_times: PackedFloat32Array = PackedFloat32Array()
 var _well_id: int = -1
 ## Seconds left of the white flash after a hit (NeonFx look).
 var _hit_flash: float = 0.0
+## Changes every time it is activated, so allies can tell a pooled enemy reused
+## as another one from the one that shielded them.
+var life_id: int = 0
+static var _next_life_id: int = 0
+## Centurion whose granted shield this one holds (gone when it dies).
+var _shield_source: Enemy
+var _shield_source_life: int = 0
+## Seconds left intangible because an acolyte made it so.
+var _ghost_left: float = 0.0
+## Cloaked enemies show fully while this is above 0 (after a shot).
+var _reveal_left: float = 0.0
+## Rune circles in play (global positions) and the seconds left on each.
+var _runes: PackedVector2Array = PackedVector2Array()
+var _rune_times: PackedFloat32Array = PackedFloat32Array()
+## Hits swallowed since the last release, and seconds to the next one.
+var _swallowed: int = 0
+var _swallow_timer: float = 0.0
+var _retaliate_left: float = 0.0
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
@@ -193,6 +213,16 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_radius = size
 		_shape.radius = size
 	affix = enemy_affix
+	_next_life_id += 1
+	life_id = _next_life_id
+	_shield_source = null
+	_ghost_left = 0.0
+	_reveal_left = 0.0
+	_runes.clear()
+	_rune_times.clear()
+	_swallowed = 0
+	_swallow_timer = data.swallow_interval
+	_retaliate_left = 0.0
 	_apply_look(size, floor_theme)
 	var affix_health: float = 1.0
 	var affix_speed: float = 1.0
@@ -268,6 +298,8 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_linkers.append(self)
 	if data.pulls():
 		_well_id = GravityField.add_well(global_position, data.pull_strength, data.pull_max, 0.0)
+	elif data.bullet_pull_strength > 0.0:
+		_well_id = GravityField.add_well(global_position, data.bullet_pull_strength, data.pull_max, 0.0, true)
 
 
 ## Enemies resist a black hole's pull (the ship feels all of it).
@@ -291,11 +323,16 @@ func push(velocity: Vector2) -> void:
 func take_damage(raw_amount: float) -> void:
 	if not is_active or raw_amount <= 0.0 or _is_ghost:
 		return
-	if data.guard_degrees > 0.0 and _abilities.is_guarded():
+	if data.has_guard() and _abilities.is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
 		queue_redraw()
 		Sfx.play_at(&"hit_guard", global_position)
 		return
+	if data.swallows():
+		_swallowed += 1
+	if data.retaliate and _retaliate_left <= 0.0 and _projectiles != null and is_instance_valid(_target):
+		_retaliate_left = data.retaliate_cooldown
+		_weapons.shoot(global_position.direction_to(_target.global_position), data.projectile_speed)
 	var amount: int = _whole_damage(raw_amount)
 	if amount <= 0:
 		return
@@ -386,6 +423,27 @@ func grant_shield(amount: int, cap: int) -> void:
 		queue_redraw()
 
 
+## Centurions: the shield they grant is tied to them and goes away when they die.
+func bind_shield_to(source: Enemy) -> void:
+	_shield_source = source
+	_shield_source_life = source.life_id
+
+
+## Acolytes: intangible for `seconds` (bullets and contact pass through). Phasers
+## that are already ghosts keep their own cycle.
+func grant_ghost(seconds: float) -> void:
+	if not is_active or seconds <= 0.0:
+		return
+	if data.phases():
+		return
+	_ghost_left = maxf(_ghost_left, seconds)
+	_phase_timer = _ghost_left
+	if not _is_ghost:
+		_is_ghost = true
+		set_deferred(&"collision_layer", 0)
+		queue_redraw()
+
+
 ## Heals up to the health it appeared with. Healers call this through the spawner.
 func heal(amount: int) -> void:
 	if is_active and amount > 0 and health < max_health:
@@ -465,6 +523,8 @@ func _set_active(value: bool) -> void:
 		set_deferred(&"collision_layer", ENEMY_LAYER)
 		return
 	_is_ghost = false
+	_ghost_left = 0.0
+	_shield_source = null
 	_hit_flash = 0.0
 	modulate = Color.WHITE
 	if _partner != null:
@@ -473,6 +533,8 @@ func _set_active(value: bool) -> void:
 	if _well_id >= 0:
 		GravityField.remove_well(_well_id)
 		_well_id = -1
+	_runes.clear()
+	_rune_times.clear()
 
 
 ## Player damage can be decimal (1.25): health stays whole and the fraction

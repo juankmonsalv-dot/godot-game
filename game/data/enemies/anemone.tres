@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"anemone"
+behavior = 2
+look = 5
+max_health = 14
+speed = 0.0
+contact_damage = 1
+radius = 17.0
+color = Color(1, 0.478, 0.816, 1)
+theme = &"nebula"
+threat = 2
+strafe_speed = 0.0
+fire_range = 900.0
+fire_interval = 1.6
+fire_windup = 0.3
+burst_count = 2
+projectile_speed = 150.0
+projectile_lifetime = 5.0
+ring_pattern = true
+spin_degrees_per_shot = 35.0
+slow_radius = 190.0
+slow_factor = 0.6

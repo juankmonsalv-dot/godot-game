@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"comet"
+behavior = 3
+look = 14
+max_health = 6
+speed = 95.0
+contact_damage = 1
+radius = 12.0
+color = Color(1, 0.478, 0.816, 1)
+theme = &"nebula"
+threat = 2
+dash_range = 900.0
+dash_windup = 0.9
+dash_speed = 1150.0
+dash_distance = 1600.0
+dash_recover = 1.2
+trail_duration = 1.0

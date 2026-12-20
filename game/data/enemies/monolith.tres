@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"monolith"
+behavior = 2
+look = 3
+max_health = 30
+speed = 0.0
+contact_damage = 1
+radius = 20.0
+color = Color(0.69, 0.361, 1, 1)
+theme = &"cult"
+threat = 4
+strafe_speed = 0.0
+fire_range = 900.0
+fire_interval = 1.4
+fire_windup = 0.4
+projectile_damage = 2
+rune_radius = 70.0
+rune_delay = 1.5
+rune_max = 2

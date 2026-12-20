@@ -40,7 +40,8 @@ func update(delta: float) -> void:
 ## Returns false if the horizon destroyed it.
 func update_gravity(delta: float) -> bool:
 	if e._well_id >= 0:
-		GravityField.update_well(e._well_id, e.global_position, e.data.pull_strength)
+		GravityField.update_well(e._well_id, e.global_position,
+				e.data.pull_strength if e.data.pulls() else e.data.bullet_pull_strength)
 	elif GravityField.well_count > 0 and not (e.affix != null and e.affix.nature_immune):
 		e.global_position += GravityField.pull_at(e.global_position) * (delta * Enemy.TIDAL_PULL_SCALE)
 		if GravityField.is_swallowed(e.global_position):

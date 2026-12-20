@@ -98,6 +98,9 @@ var cruise_held: bool = false
 var _intangible_left: float = 0.0
 ## Physics layer saved while intangible (the ship leaves its layer meanwhile).
 var _solid_collision_layer: int = 0
+## Speed multiplier from slowing zones (anemones) and seconds it still lasts.
+var _slow_factor: float = 1.0
+var _slow_left: float = 0.0
 
 @onready var _muzzle: Marker2D = $Muzzle
 @onready var _body: Node2D = $Body
@@ -266,9 +269,24 @@ func is_shot_charged() -> bool:
 	return _charge_time > 0.0 and _idle_time >= _charge_time and bullet_weapon_enabled
 
 
+## Moves at `factor` times its speed for `seconds` (zones call it every frame
+## while the ship is inside). The strongest slow wins.
+func apply_slow(factor: float, seconds: float) -> void:
+	if _slow_left <= 0.0 or factor < _slow_factor:
+		_slow_factor = factor
+	_slow_left = maxf(_slow_left, seconds)
+
+
+func get_slow_factor() -> float:
+	return _slow_factor if _slow_left > 0.0 else 1.0
+
+
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN)
 	var speed: float = move_speed
+	if _slow_left > 0.0:
+		_slow_left -= delta
+		speed *= _slow_factor
 	var accel: float = acceleration
 	if is_cruising():
 		speed *= cruise_multiplier

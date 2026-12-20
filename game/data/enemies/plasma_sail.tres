@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"plasma_sail"
+behavior = 0
+look = 2
+max_health = 8
+speed = 55.0
+contact_damage = 1
+radius = 15.0
+color = Color(1, 0.478, 0.816, 1)
+theme = &"nebula"
+threat = 2
+weave_amplitude = 70.0
+weave_frequency = 0.35
+turn_rate = 0.8
+trail_duration = 3.0

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"veiled"
+behavior = 2
+look = 11
+max_health = 8
+speed = 90.0
+contact_damage = 1
+radius = 13.0
+color = Color(0.69, 0.361, 1, 1)
+theme = &"cult"
+threat = 3
+preferred_distance = 360.0
+distance_tolerance = 70.0
+strafe_speed = 70.0
+fire_range = 650.0
+fire_interval = 3.2
+fire_windup = 1.0
+burst_count = 3
+burst_spread_degrees = 14.0
+projectile_speed = 340.0
+cloak_alpha = 0.12

@@ -31,8 +31,12 @@ func on_heal_requested(source: Enemy, center: Vector2, radius: float, amount: in
 		var enemy: Enemy = child as Enemy
 		if enemy != null and enemy != source and enemy.is_active \
 				and enemy.global_position.distance_squared_to(center) <= radius_squared:
-			if source.data.heal_as_shield:
+			if source.data.heal_as_phase_seconds > 0.0:
+				enemy.grant_ghost(source.data.heal_as_phase_seconds)
+			elif source.data.heal_as_shield:
 				enemy.grant_shield(amount, source.data.shield_grant_cap)
+				if source.data.escort_shield_bound:
+					enemy.bind_shield_to(source)
 			else:
 				enemy.heal(amount)
 

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"centurion"
+behavior = 0
+look = 8
+max_health = 14
+speed = 120.0
+contact_damage = 1
+radius = 16.0
+color = Color(0.478, 0.659, 1, 1)
+theme = &"order"
+threat = 3
+heal_amount = 4
+heal_interval = 1.0
+heal_radius = 240.0
+heal_as_shield = true
+shield_grant_cap = 6
+escort_shield_bound = true
