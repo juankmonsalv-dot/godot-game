@@ -1,6 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
-## Esc during a run: pauses and offers Continue, Options and Main menu.
+## Esc during a run: pauses and offers Continue, Stats, Items, Options and
+## Main menu. Items lists the run's items; hovering one says what it does.
 ## Keeps the pause state it found (the reward screen pauses too), so closing
 ## it over the reward does not unpause the game. The run turns it off with
 ## `enabled = false` once the ship is destroyed.
@@ -17,6 +18,8 @@ var _was_paused: bool = false
 @onready var _continue_button: Button = %ContinueButton
 @onready var _stats_button: Button = %StatsButton
 @onready var _stats_label: Label = %StatsLabel
+@onready var _items_button: Button = %ItemsButton
+@onready var _items_panel: PauseItemsPanel = %ItemsPanel
 @onready var _options_button: Button = %OptionsButton
 @onready var _menu_button: Button = %MenuButton
 @onready var _options_menu: OptionsMenu = %OptionsMenu
@@ -26,6 +29,7 @@ func _ready() -> void:
 	_root.hide()
 	_continue_button.pressed.connect(close)
 	_stats_button.pressed.connect(toggle_stats)
+	_items_button.pressed.connect(toggle_items)
 	_options_button.pressed.connect(_options_menu.open)
 	_options_menu.closed.connect(_options_button.grab_focus)
 	_menu_button.pressed.connect(_on_menu_pressed)
@@ -51,7 +55,8 @@ func open() -> void:
 	_root.show()
 	_continue_button.grab_focus()
 	_stats_label.hide()
-	var buttons: Array[Control] = [_continue_button, _stats_button, _options_button, _menu_button]
+	_items_panel.hide()
+	var buttons: Array[Control] = [_continue_button, _stats_button, _items_button, _options_button, _menu_button]
 	NeonUi.stagger_in(buttons)
 	opened.emit()
 
@@ -72,8 +77,24 @@ func toggle_stats() -> void:
 	if _stats_label.visible:
 		_stats_label.hide()
 		return
+	_items_panel.hide()
 	_stats_label.text = get_stats_text()
 	_stats_label.show()
+
+
+## Shows or hides the run's items; hovering one shows what it does.
+func toggle_items() -> void:
+	if _items_panel.visible:
+		_items_panel.hide()
+		return
+	_stats_label.hide()
+	_items_panel.refresh(_find_inventory())
+	_items_panel.show()
+
+
+func _find_inventory() -> ItemInventory:
+	var node: Node = get_tree().root.find_child("ItemInventory", true, false)
+	return node as ItemInventory
 
 
 func get_stats_text() -> String:
