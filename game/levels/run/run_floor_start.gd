@@ -72,6 +72,9 @@ func _start_floor() -> void:
 		return
 	if type != MapNode.Type.SHOP:
 		_card_hand.start_floor()
+		_player.cruise_enabled = false
+		if _route != null:
+			_route.restore_arena()
 	_events.start_floor(wave, event)
 	if _route != null and _map != null and type != MapNode.Type.SHOP and not RunMap.auto_pick:
 		# Signals of the next places: capture them during the wave to see the portals.
