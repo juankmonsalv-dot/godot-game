@@ -17,6 +17,8 @@ signal spawn_requested(enemy_data: EnemyData, count: int, center: Vector2)
 signal heal_requested(source: Enemy, center: Vector2, radius: float, amount: int)
 ## Health lost to a hit (after shields), for run stats.
 signal damaged(amount: int)
+## Wants its data's mount_enemy riding on it (dreadnought turrets); see EnemyMounts.
+signal mounts_requested(host: Enemy)
 
 enum DashState { APPROACH, WINDUP, DASH, RECOVER }
 
@@ -48,6 +50,8 @@ const SPAWN_WARN_TIME: float = 0.6
 
 ## Every linker in play, so partners find each other without asking the spawner.
 static var _linkers: Array[Enemy] = []
+## Active enemies that curve the player's bullets (PlayerProjectile reads it).
+static var deflectors: Array[Enemy] = []
 
 var data: EnemyData
 ## Variant on top of the type (Overcharged, Kamikaze, Titan). Null = plain.
@@ -148,6 +152,7 @@ var _movement: EnemyMovement = EnemyMovement.new(self)
 var _weapons: EnemyWeapons = EnemyWeapons.new(self)
 var _abilities: EnemyAbilities = EnemyAbilities.new(self)
 var _drawer: EnemyDrawer = EnemyDrawer.new(self)
+var _mounts: EnemyMounts = EnemyMounts.new(self)
 
 
 func _ready() -> void:
@@ -268,6 +273,11 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_linkers.append(self)
 	if data.pulls():
 		_well_id = GravityField.add_well(global_position, data.pull_strength, data.pull_max, 0.0)
+	if data.deflects():
+		deflectors.append(self)
+	_mounts.reset()
+	if data.has_mounts():
+		mounts_requested.emit(self)
 
 
 ## Enemies resist a black hole's pull (the ship feels all of it).
@@ -412,6 +422,9 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_target):
 		return
 	_age += delta
+	if _mounts.is_mounted():
+		_mounts.ride(delta)
+		return
 	_movement.update(delta)
 	if _knockback != Vector2.ZERO:
 		global_position = _movement.clamp_to_bounds(global_position + _knockback * delta)
@@ -451,6 +464,7 @@ func _die(killed_by_player: bool) -> void:
 				count += affix.kamikaze_burst_count
 		_weapons.release_burst(count)
 	_set_active(false)
+	_mounts.on_died(killed_by_player)
 	died.emit(self, killed_by_player)
 
 
@@ -470,6 +484,7 @@ func _set_active(value: bool) -> void:
 	if _partner != null:
 		_abilities.unlink()
 	_linkers.erase(self)
+	deflectors.erase(self)
 	if _well_id >= 0:
 		GravityField.remove_well(_well_id)
 		_well_id = -1
@@ -499,3 +514,16 @@ func _blink(delta: float) -> void:
 
 func _tick_card_attacks(delta: float) -> void:
 	_abilities.tick_card_attacks(delta)
+
+
+## Turret riding `host` at `offset` (host's local space). Called by EnemyRequests.
+func mount_on(host: Enemy, offset: Vector2) -> void:
+	_mounts.mount_on(host, offset)
+
+
+func get_host() -> Enemy:
+	return _mounts.host
+
+
+func get_mounts() -> Array[Enemy]:
+	return _mounts.riders

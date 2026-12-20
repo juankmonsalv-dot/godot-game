@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"javelin"
+behavior = 2
+look = 3
+max_health = 14
+speed = 70.0
+contact_damage = 1
+radius = 18.0
+threat = 3
+color = Color(1, 0.8, 0.3, 1)
+theme = &"titans"
+preferred_distance = 600.0
+distance_tolerance = 120.0
+strafe_speed = 35.0
+fire_range = 900.0
+fire_interval = 3.4
+fire_windup = 1.1
+projectile_speed = 1000.0
+projectile_damage = 2
+projectile_lifetime = 1.4
+aim_line = true
+projectile_pierces_rocks = true

@@ -327,7 +327,7 @@ func _spawn_boss(boss_data: BossData) -> void:
 	boss_spawned.emit(boss)
 
 
-func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAffix = null) -> void:
+func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAffix = null) -> Enemy:
 	var enemy: Enemy = _pool.pop_back() if not _pool.is_empty() else _create_enemy()
 	enemy.move_bounds = spawn_bounds
 	enemy.activate(enemy_data, _target, spawn_position, _projectiles,
@@ -341,6 +341,7 @@ func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAf
 		enemy.delay_first_shot(first_shot_delay_factor)
 	alive_count += 1
 	enemy_spawned.emit(enemy)
+	return enemy
 
 
 ## A random point on the ring around the target, inside spawn_bounds if set.
@@ -380,6 +381,7 @@ func _create_enemy() -> Enemy:
 	enemy.died.connect(_on_enemy_died)
 	enemy.spawn_requested.connect(_requests.on_spawn_requested)
 	enemy.heal_requested.connect(_requests.on_heal_requested)
+	enemy.mounts_requested.connect(_requests.on_mounts_requested)
 	return enemy
 
 

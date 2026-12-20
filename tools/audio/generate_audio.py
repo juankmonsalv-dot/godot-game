@@ -1038,6 +1038,9 @@ ENEMY_DEATHS = {
     "magnet": ("metal", 0.75, 0.6), "jammer": ("electric", 1.4, 0.35), "siphon": ("phase", 0.7, 0.5),
     "swarmling": ("organic", 1.6, 0.2), "scrapper": ("metal", 1.0, 0.55), "dead_turret": ("metal", 0.75, 0.6),
     "shieldbearer": ("electric", 0.8, 0.45), "wraith": ("phase", 1.05, 0.45),
+    "ironclad": ("metal", 0.65, 0.75), "ark": ("electric", 0.6, 0.7), "manta": ("boom", 0.7, 0.7),
+    "battering_ram": ("metal", 0.8, 0.6), "wallbreaker": ("boom", 0.65, 0.75), "javelin": ("electric", 1.15, 0.45),
+    "driller": ("metal", 1.2, 0.5), "dreadnought": ("boom", 0.5, 1.0), "dreadnought_turret": ("metal", 1.1, 0.35),
 }
 
 

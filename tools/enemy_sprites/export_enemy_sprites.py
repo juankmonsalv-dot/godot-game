@@ -48,6 +48,10 @@ PICKS = {
     "jammer": "r4-int_a", "phaser": "r4-prisma", "siphon": "r4-suc", "wraith": "r5-fan",
     "tracer": "r3a-maq-0", "linker": "r3a-maq-1", "sweeper": "r3a-maq-2",
     "magnet": "r1-tit-0", "warden": "r1-tit-2", "scatter_turret": "r3a-tit-1",
+    # Enemigos nuevos de Titanes (lote de 23, 2026-12-20).
+    "ironclad": "r3a-tit-0", "ark": "r3b-tit-0", "manta": "r3b-tit-1", "battering_ram": "r3a-tit-3",
+    "wallbreaker": "r4-ariete1", "javelin": "r3b-tit-3", "driller": "r4-taladro", "dreadnought": "r3a-tit-2",
+    "dreadnought_turret": "r1-tit-3",
 }
 
 # Lado mayor del sprite vectorial anterior sin su anillo (texeles), por enemigo.
@@ -58,6 +62,10 @@ OLD_EXTENT = {
     "jammer": 68, "phaser": 71, "siphon": 63, "wraith": 63,
     "tracer": 48, "linker": 74, "sweeper": 83,
     "magnet": 73, "warden": 94, "scatter_turret": 97,
+    # Nuevos (sin sprite anterior): ~4,4 texeles por unidad de radio.
+    "ironclad": 97, "ark": 97, "manta": 106, "battering_ram": 88,
+    "wallbreaker": 97, "javelin": 79, "driller": 79, "dreadnought": 132,
+    "dreadnought_turret": 48,
 }
 
 

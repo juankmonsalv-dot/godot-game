@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SquadData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/squad_data.gd" id="1_squad"]
+[ext_resource type="Script" path="res://systems/waves/squad_member.gd" id="2_member"]
+[ext_resource type="Resource" path="res://data/enemies/dreadnought.tres" id="3_dreadnought"]
+[ext_resource type="Resource" path="res://data/enemies/javelin.tres" id="4_javelin"]
+
+[sub_resource type="Resource" id="member_1"]
+script = ExtResource("2_member")
+enemy = ExtResource("3_dreadnought")
+count = 1
+
+[sub_resource type="Resource" id="member_2"]
+script = ExtResource("2_member")
+enemy = ExtResource("4_javelin")
+count = 1
+
+
+[resource]
+script = ExtResource("1_squad")
+id = &"dreadnought_fleet"
+display_name = "Flota: 1 dreadnought + 1 lancero"
+members = Array[ExtResource("2_member")]([SubResource("member_1"), SubResource("member_2")])
+spread = 200.0

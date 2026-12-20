@@ -37,6 +37,11 @@ func on_heal_requested(source: Enemy, center: Vector2, radius: float, amount: in
 				enemy.heal(amount)
 
 
+## Dreadnoughts: their turrets ride on them (deferred, like the other requests).
+func on_mounts_requested(host: Enemy) -> void:
+	_spawn_mounts.call_deferred(host)
+
+
 func on_minions_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:
 	if enemy_data != null and count > 0:
 		# Deferred: the boss may ask in the middle of a physics step.
@@ -50,6 +55,16 @@ func _spawn_from_enemy(enemy_data: EnemyData, count: int, center: Vector2) -> vo
 		_spawner._spawn_enemy(enemy_data, _spawner._clamp_to_bounds(center))
 	else:
 		_spawn_ring(enemy_data, count, center, enemy_data.radius * 2.5)
+
+
+func _spawn_mounts(host: Enemy) -> void:
+	if not _spawner.is_running or not host.is_active or not host.data.has_mounts():
+		return
+	var data: EnemyData = host.data
+	var scale: float = host._radius / maxf(data.radius, 0.001)
+	for offset: Vector2 in EnemyMounts.offsets(data, scale):
+		var rider: Enemy = _spawner._spawn_enemy(data.mount_enemy, host.global_position + offset.rotated(host.rotation))
+		rider.mount_on(host, offset)
 
 
 func _spawn_minions(enemy_data: EnemyData, count: int, center: Vector2) -> void:

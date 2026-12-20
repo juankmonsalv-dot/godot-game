@@ -53,6 +53,12 @@ func fire() -> void:
 		e._spin_angle = wrapf(e._spin_angle + deg_to_rad(data.spin_degrees_per_shot), 0.0, TAU)
 		return
 	var aim: Vector2 = e._aim if data.aim_line else aim_direction(0.0)
+	if data.burst_line_spacing > 0.0:
+		# A wall of parallel bullets: dodge through a gap (mantas).
+		var side: Vector2 = aim.orthogonal() * data.burst_line_spacing
+		for i: int in count:
+			shoot(aim, data.projectile_speed, side * (float(i) - float(count - 1) * 0.5))
+		return
 	var spread: float = deg_to_rad(data.burst_spread_degrees)
 	for i: int in count:
 		var t: float = 0.0 if count == 1 else float(i) / float(count - 1) - 0.5
@@ -102,10 +108,11 @@ static func intercept_time(offset: Vector2, velocity: Vector2, speed: float) -> 
 	return minf(t, MAX_LEAD_TIME)
 
 
-func shoot(direction: Vector2, speed: float) -> void:
+func shoot(direction: Vector2, speed: float, offset: Vector2 = Vector2.ZERO) -> void:
 	speed *= e._projectile_speed_scale
-	e._projectiles.fire(e.global_position + direction * e._radius, direction, speed,
-			e.get_scaled_damage(e.data.projectile_damage), e.data.projectile_lifetime, e.shot_color)
+	e._projectiles.fire(e.global_position + offset + direction * e._radius, direction, speed,
+			e.get_scaled_damage(e.data.projectile_damage), e.data.projectile_lifetime, e.shot_color,
+			e.data.projectile_pierces_rocks)
 
 
 ## Sweepers: stand still while the laser turns, then go back to strafing.
@@ -141,11 +148,16 @@ func hurt_if_near_segment(a: Vector2, b: Vector2, half_width: float, amount: int
 
 ## Bullets in a ring around it (death bursts, kamikaze explosions).
 func release_burst(count: int) -> void:
+	release_ring(count, e.data.death_burst_speed)
+
+
+## `count` bullets evenly in every direction at `speed` (bursts, impact waves).
+func release_ring(count: int, speed: float) -> void:
 	if count <= 0 or e._projectiles == null:
 		return
 	var start: float = randf() * TAU
 	for i: int in count:
-		shoot(Vector2.from_angle(start + TAU * float(i) / float(count)), e.data.death_burst_speed)
+		shoot(Vector2.from_angle(start + TAU * float(i) / float(count)), speed)
 
 
 func set_charging(value: bool) -> void:

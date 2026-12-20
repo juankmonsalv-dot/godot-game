@@ -175,9 +175,18 @@ func dash(delta: float) -> void:
 			var desired: Vector2 = e.global_position + e._aim * step
 			var clamped: Vector2 = clamp_to_bounds(desired)
 			e.global_position = clamped
-			if e._dash_left <= 0.0 or not clamped.is_equal_approx(desired):
+			var crashed: bool = not clamped.is_equal_approx(desired)
+			# Rocks only count once it left the one it may have started over.
+			if e.data.impact_burst_count > 0 and not crashed and e._dash_left < e.data.dash_distance - e._radius * 2.0:
+				crashed = AsteroidField.touches_any(clamped, e._radius)
+			if e._dash_left <= 0.0 or crashed:
 				e._dash_state = Enemy.DashState.RECOVER
 				e._dash_timer = e.data.dash_recover
+				if crashed and e.data.impact_burst_count > 0:
+					# Wallbreakers: the crash sends a ring of bullets out.
+					e._weapons.release_ring(e.data.impact_burst_count, e.data.impact_burst_speed)
+					Sfx.play_at(&"shockwave", e.global_position)
+					NeonFx.ring(e.global_position, e.accent_color, e._radius * 3.0)
 		Enemy.DashState.RECOVER:
 			e._dash_timer -= delta
 			var direction: Vector2 = e.global_position.direction_to(e._target.global_position)
