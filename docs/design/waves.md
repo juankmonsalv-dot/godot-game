@@ -56,10 +56,10 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `turret` | Torreta | `RANGED` a 420 px | 3 | 1 bala cada 2 s |
 | `scatter_turret` | Torreta de dispersión | `RANGED` a 520 px | 5 | Abanico de 5 balas cada 3 s |
 | `charger` | Embestidor | `DASH` | 3 | Marca una franja 0,65 s y embiste a 950 px/s: apártate de lado |
-| `bomber` | Bombardero | `CHASE` | 2 | Al matarlo suelta 8 balas en anillo: mátalo de lejos |
+| `bomber` | Bombardero | `CHASE` | 2 | Al matarlo suelta 5 balas lentas en anillo: mátalo de lejos |
 | `warden` | Acorazado | `CHASE` lento | 4 + escudo 6 | El escudo se recarga si dejas de disparar 1,5 s |
-| `blinker` | Parpadeador | `BLINK` | 2 | Cada 3,2 s aparece a 170 px de ti (aviso de 0,7 s) |
-| `sniper` | Francotirador | `RANGED` a 700 px, `aim_line` | 2 | Láser visible 1 s y bala a 900 px/s por esa línea |
+| `blinker` | Parpadeador | `BLINK` | 2 | Cada 4,2 s aparece a 120 px de ti (aviso de 0,9 s) |
+| `sniper` | Francotirador | `RANGED` a 560 px (dispara hasta 850), `aim_line` | 2 | Láser visible 1 s y bala a 900 px/s por esa línea |
 | `mine_layer` | Minador | `ORBIT` sin cerrarse | 3 | Gira a tu alrededor dejando hasta 10 minas |
 | `mine` | Mina | quieta | 1 | 2 de daño al tocarla; desaparece a los 12 s |
 | `carrier` | Nodriza | `RANGED` sin disparar | 14 | Suelta 3 perseguidores cada 4 s (máx. 15) |
@@ -70,7 +70,7 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `phaser` | Fantasma de fase | `CHASE` serpenteando | 3 | 1,8 s sólido, 1,6 s fantasma (más rápido e intocable): dispara a tiempo |
 | `bulwark` | Bastión | `CHASE` lento, giro 1 rad/s | 9 | Escudo frontal de 130°: rodéalo y pégale por detrás |
 | `missile_pod` | Lanzamisiles | `RANGED` sin disparar a 480 px | 5 | Cada 3,6 s lanza 2 misiles (los tubos brillan antes) |
-| `missile` | Misil | `CHASE` a 270 px/s, giro 2,2 rad/s | 1 | Teledirigido pero torpe: quiebra en el último momento. Se apaga a los 4,5 s |
+| `missile` | Misil | `CHASE` a 215 px/s, giro 2,2 rad/s | 1 | Teledirigido pero torpe: quiebra en el último momento. Se apaga a los 4,5 s |
 | `tracer` | Trazador | `TRACE` a 240 px/s | 2 | Deja una estela de neón de 2,6 s que daña: te va cerrando el espacio |
 | `magnet` | Imán | `RANGED` sin disparar a 320 px | 6 | Atrae la nave (hasta 90 px/s) y curva las balas: mátalo primero |
 

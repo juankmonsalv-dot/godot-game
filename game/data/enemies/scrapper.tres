@@ -16,5 +16,5 @@ theme = &"pirates"
 threat = 2
 turn_rate = 3.0
 projectile_color = Color(1, 0.7, 0.3, 1)
-death_burst_count = 8
-death_burst_speed = 230.0
+death_burst_count = 5
+death_burst_speed = 170.0

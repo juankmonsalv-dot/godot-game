@@ -8,7 +8,7 @@
 script = ExtResource("2_stat")
 stat = &"attack_speed"
 flat = 0.0
-percent = -0.15
+percent = -0.35
 
 [sub_resource type="Resource" id="ProjectileModifier_1"]
 script = ExtResource("3_proj")
@@ -19,7 +19,7 @@ spread_degrees = 12.0
 script = ExtResource("1_item")
 id = &"split_prism"
 display_name = "Prisma divisor"
-description = "Disparas 3 balas en abanico, pero un 15 % más despacio."
+description = "Disparas 3 balas en abanico, pero un 35 % más despacio."
 rarity = 3
 color = Color(0.85, 0.45, 1.0, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([SubResource("StatModifier_1")])
