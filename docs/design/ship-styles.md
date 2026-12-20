@@ -1,5 +1,7 @@
 # Estilos de arte para las naves (propuesta)
 
+> **Estado (2026-12-20):** histórico. Las naves y los enemigos ya son pixel art (ver `pixel-art.md`; sprites de enemigos en `game/assets/textures/enemies/`). Lo que sigue vale solo para el brillo (NeonGlow) y los efectos que aún usan el look neón.
+
 Estado: **elegido A · Vector neón** (Juan, 2026-12-14). Ya aplicado en el juego: jugador, los 24 enemigos,
 variantes y los jefes. Código: `game/entities/ship_art/` (`ShipDesigns` = formas, `ShipArt` = dibujo neón
 cacheado, `ShipBody` = nodo para el jugador). Con HDR (NeonGlow) las líneas brillan; sin HDR se ven con su color.

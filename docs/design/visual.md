@@ -1,5 +1,7 @@
 # Estilo visual neón
 
+> **Estado (2026-12-20):** histórico. Las naves y los enemigos ya son pixel art (ver `pixel-art.md`; sprites de enemigos en `game/assets/textures/enemies/`). Lo que sigue vale solo para el brillo (NeonGlow) y los efectos que aún usan el look neón.
+
 Todo el look neón sale de código y shaders: no hay imágenes. Este documento dice dónde vive cada pieza y cómo cambiarla.
 
 ## Paleta (un solo sitio)
