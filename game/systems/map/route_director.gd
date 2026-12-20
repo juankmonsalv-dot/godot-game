@@ -60,6 +60,10 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 @export var arrive_depth: float = 360.0
 ## Trip screen over the tunnel (TravelOverlay): floor ahead, destination and a tip.
 @export var travel_screen: bool = true
+## Places without a wave (decision, shop, workshop, treasure) open in a small
+## dock, so the next portals are close: the pilot already made the choice.
+## Zero keeps the full arena.
+@export var quiet_arena_size: Vector2 = Vector2(1200.0, 1200.0)
 
 var rng := RandomNumberGenerator.new()
 var beacons: Array[RouteBeacon] = []
@@ -72,10 +76,34 @@ var _beacon_timer: SceneTreeTimer
 var _indicators: Array[Node] = []
 ## Arena center when the beacons were placed: they move with the arena.
 var _arena_anchor: Vector2 = Vector2.ZERO
+## Arena size of combat places (taken the first time the arena shrinks).
+var _full_arena_size: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
 	rng.randomize()
+
+
+## True for places that have no wave: the ship only passes through.
+static func is_quiet(node: MapNode) -> bool:
+	return node != null and node.type in [MapNode.Type.DECISION, MapNode.Type.SHOP,
+			MapNode.Type.WORKSHOP, MapNode.Type.TREASURE]
+
+
+## Size of the arena that opens for `node` at the end of the trip.
+func get_arena_size_for(node: MapNode) -> Vector2:
+	if arena == null:
+		return Vector2.ZERO
+	var full: Vector2 = _full_arena_size if _full_arena_size != Vector2.ZERO else arena.size
+	if is_quiet(node) and quiet_arena_size.x > 0.0 and quiet_arena_size.y > 0.0:
+		return Vector2(minf(quiet_arena_size.x, full.x), minf(quiet_arena_size.y, full.y))
+	return full
+
+
+## Back to the full arena (a wave starts). Growing never traps the ship.
+func restore_arena() -> void:
+	if arena != null and _full_arena_size != Vector2.ZERO and arena.size != _full_arena_size:
+		arena.set_size(_full_arena_size)
 
 
 func _process(_delta: float) -> void:
@@ -134,9 +162,11 @@ func choose_portal(nodes: Array[MapNode]) -> MapNode:
 		portals.append(portal)
 		_add_indicator(portal, portal.get_color(), "Portal")
 	is_choosing = true
+	if player != null and &"cruise_enabled" in player:
+		player.set(&"cruise_enabled", true)
 	if hud != null and hud.has_method(&"show_banner"):
 		var hint: String = "Salta por un portal" if nodes.size() == 1 else "Elige un portal"
-		hud.call(&"show_banner", hint)
+		hud.call(&"show_banner", hint + "\nMantén Shift para volar rápido")
 	var chosen: MapNode = await portal_entered
 	if hud != null and hud.has_method(&"hide_banner"):
 		hud.call(&"hide_banner")
@@ -253,10 +283,13 @@ func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> v
 		_show_travel_screen(out, node, revealed)
 	# The next arena opens past the gap, the way the gate faced.
 	var bounds: Rect2 = arena.get_bounds()
-	var span: float = absf(out.x) * bounds.size.x + absf(out.y) * bounds.size.y
+	if _full_arena_size == Vector2.ZERO:
+		_full_arena_size = arena.size
+	var next_size: Vector2 = get_arena_size_for(node)
+	var span: float = 0.5 * (absf(out.x) * (bounds.size.x + next_size.x) + absf(out.y) * (bounds.size.y + next_size.y))
 	var center: Vector2 = bounds.get_center() + out * (span + travel_gap)
 	center = (center / arena.grid_step).round() * arena.grid_step
-	var next := Rect2(center - bounds.size * 0.5, bounds.size)
+	var next := Rect2(center - next_size * 0.5, next_size)
 	var exit: Vector2
 	if absf(out.x) > 0.5:
 		exit = Vector2(next.end.x if out.x < 0.0 else next.position.x,
@@ -274,6 +307,8 @@ func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> v
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tunnel.parallel().tween_callback(func() -> void:
 		arena.set_center(center)
+		if arena.size != next_size:
+			arena.set_size(next_size)
 		if is_instance_valid(entry):
 			entry.queue_free()).set_delay(tunnel_time * 0.5)
 	tunnel.parallel().tween_callback(func() -> void:

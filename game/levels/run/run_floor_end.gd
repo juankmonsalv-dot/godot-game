@@ -19,6 +19,7 @@ func _on_wave_started(_wave: WaveData) -> void:
 func _on_wave_cleared(_wave: WaveData) -> void:
 	if _is_game_over:
 		return
+	_player.cruise_enabled = true
 	if _route != null:
 		_route.stop_beacons()
 	if _node != null and _node.type == MapNode.Type.SHOP:

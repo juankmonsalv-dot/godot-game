@@ -17,6 +17,8 @@ func _run() -> void:
 	await _test_jump(0, Vector2.LEFT)
 	await _test_jump(1, Vector2.RIGHT)
 	await _test_jump_north()
+	await _test_quiet_dock()
+	_test_cruise()
 	quit(1 if _failures > 0 else 0)
 
 
@@ -99,3 +101,36 @@ func _test_jump_north() -> void:
 	var moved: Vector2 = arena.get_bounds().get_center() - old.get_center()
 	_check(moved.normalized().is_equal_approx(Vector2.UP), "jump north: the new arena opens above (%s)" % moved)
 	(parts.world as Node).free()
+
+
+## A place without a wave (treasure) opens in a small dock: the next portals
+## are close. The next wave gets the full arena back.
+func _test_quiet_dock() -> void:
+	var parts: Dictionary = _make_world()
+	var arena: Arena = parts.arena
+	var ship: CharacterBody2D = parts.ship
+	var route: RouteDirector = parts.route
+	var full: Vector2 = arena.size
+	var nodes: Array[MapNode] = [MapNode.new(MapNode.Type.TREASURE, 1, 0)]
+	await _jump(route, nodes, 0)
+	_check(arena.size == route.quiet_arena_size, "quiet place: small dock (%s)" % arena.size)
+	_check(arena.get_bounds().has_point(ship.global_position), "quiet place: the ship is inside the dock")
+	var back: Array[MapNode] = [MapNode.new(MapNode.Type.COMBAT, 2, 0)]
+	await _jump(route, back, 0)
+	_check(arena.size == full, "combat place: full arena again (%s)" % arena.size)
+	arena.set_size(route.quiet_arena_size)
+	route.restore_arena()
+	_check(arena.size == full, "restore_arena: full size before a wave")
+	(parts.world as Node).free()
+
+
+## Shift (cruise_held here) speeds the ship up only when cruise is allowed.
+func _test_cruise() -> void:
+	var player: Player = (load("res://entities/player/player.tscn") as PackedScene).instantiate() as Player
+	player.cruise_held = true
+	_check(not player.is_cruising(), "cruise: off during the wave")
+	player.cruise_enabled = true
+	_check(player.is_cruising(), "cruise: on after the wave with Shift")
+	player.cruise_held = false
+	_check(player.is_cruising() == Input.is_physical_key_pressed(KEY_SHIFT), "cruise: off without Shift")
+	player.free()

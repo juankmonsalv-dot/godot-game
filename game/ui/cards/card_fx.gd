@@ -25,7 +25,9 @@ var ring_color: Color = Color.WHITE
 ## Cooldown left 0..1 (0 = no veil) and the seconds shown on it.
 var cooldown: float = 0.0:
 	set(value):
-		if is_equal_approx(value, cooldown):
+		# Exact compare: the last frame of a cooldown can leave ~1e-6, and
+		# is_equal_approx(0, 1e-6) is true, so the veil never cleared.
+		if value == cooldown:
 			return
 		cooldown = value
 		queue_redraw()

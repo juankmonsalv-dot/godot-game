@@ -38,6 +38,8 @@ const ACTION_SHOOT: StringName = &"shoot"
 		hp_changed.emit(hp, max_hp)
 @export var move_speed: float = 260.0
 @export var acceleration: float = 1700.0
+## Speed multiplier while Shift is held and `cruise_enabled` (no wave running).
+@export var cruise_multiplier: float = 2.2
 @export var damage: float = 3.0
 ## Shots per second while the shoot button is held.
 @export var attack_speed: float = 4.0
@@ -74,6 +76,11 @@ var _idle_time: float = 0.0
 var _charge_time: float = 0.0
 ## Ship's own bullet speed when the run starts (Balas cinéticas compare to it).
 var _base_projectile_speed: float = 0.0
+## The run turns this on when the wave is cleared (fly to the portal faster
+## with Shift) and off when the next wave starts.
+var cruise_enabled: bool = false
+## Same as holding Shift (tests, touch controls).
+var cruise_held: bool = false
 ## Seconds left intangible (Fase): no hits land and enemy bullets fly through.
 var _intangible_left: float = 0.0
 ## Physics layer saved while intangible (the ship leaves its layer meanwhile).
@@ -233,6 +240,11 @@ func get_volley(stats: ProjectileStats) -> Array[Transform2D]:
 	return volley
 
 
+## True while the ship flies fast between waves (Shift held, cruise allowed).
+func is_cruising() -> bool:
+	return cruise_enabled and (cruise_held or Input.is_physical_key_pressed(KEY_SHIFT))
+
+
 ## True when the next shot will be charged (an item gives charge_time and
 ## the ship has not shot for that long).
 func is_shot_charged() -> bool:
@@ -241,7 +253,12 @@ func is_shot_charged() -> bool:
 
 func _move(delta: float) -> void:
 	var direction: Vector2 = Input.get_vector(ACTION_LEFT, ACTION_RIGHT, ACTION_UP, ACTION_DOWN)
-	velocity = velocity.move_toward(direction * move_speed, acceleration * delta)
+	var speed: float = move_speed
+	var accel: float = acceleration
+	if is_cruising():
+		speed *= cruise_multiplier
+		accel *= cruise_multiplier
+	velocity = velocity.move_toward(direction * speed, accel * delta)
 	if GravityField.well_count > 0:
 		# Gravity wells drag the ship without changing its own velocity.
 		var drift: Vector2 = GravityField.pull_at(global_position)
