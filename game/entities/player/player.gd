@@ -213,14 +213,14 @@ func get_projectile_stats() -> ProjectileStats:
 ## x axis = direction. Barrels side by side, each fanning stats.count bullets
 ## around the aim; with rear_shot every one is mirrored through the ship.
 ## The laser uses it too, so every bullet item shapes its beams the same way.
-func get_volley(stats: ProjectileStats) -> Array[Transform2D]:
+func get_volley(stats: ProjectileStats, barrel_spacing: float = BARREL_SPACING) -> Array[Transform2D]:
 	var volley: Array[Transform2D] = []
 	var muzzle: Vector2 = _muzzle.global_position
 	var side: Vector2 = Vector2.from_angle(global_rotation + PI * 0.5)
 	var step: float = deg_to_rad(stats.spread_degrees)
 	var barrels: int = maxi(1, stats.barrels)
 	for barrel: int in barrels:
-		var origin: Vector2 = muzzle + side * BARREL_SPACING * (barrel - (barrels - 1) * 0.5)
+		var origin: Vector2 = muzzle + side * barrel_spacing * (barrel - (barrels - 1) * 0.5)
 		var angle: float = global_rotation - step * (stats.count - 1) * 0.5
 		for i: int in stats.count:
 			volley.append(Transform2D(angle, origin))

@@ -32,6 +32,7 @@ func _run() -> void:
 	await _test_chain()
 	await _test_laser()
 	await _test_laser_synergies()
+	await _test_laser_width_and_barrels()
 	await _test_drones()
 	await _test_crowd_timing()
 	print("Attack items: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
@@ -230,6 +231,39 @@ func _test_laser() -> void:
 	_check(killed == 3, "the beam burns every enemy along it (%d of 3)" % killed)
 	_check(not beyond_wall.get_meta(&"killed"), "the beam stops at the wall")
 	_check(beam != null and not beam.is_firing(), "releasing the button turns the beam off")
+	world.free()
+
+
+## Beam width follows damage per second, and a double barrel fires two
+## separate beams (not one merged fat beam).
+func _test_laser_width_and_barrels() -> void:
+	var world: Node2D = _new_world()
+	var player: Player = _add_player(world, [BEAM_EMITTER])
+	player.damage = 3.0
+	player.attack_speed = 3.0
+	await _frames(1)
+	var beam: LaserBeam = null
+	for child: Node in player.get_children():
+		if child is LaserBeam:
+			beam = child
+	Input.action_press(&"shoot")
+	await _frames(2)
+	var base_width: float = beam.get_width()
+	player.damage = 6.0
+	await _frames(2)
+	var double_width: float = beam.get_width()
+	_check(is_equal_approx(double_width, base_width * 2.0),
+		"laser width doubles with double damage (%.1f -> %.1f px)" % [base_width, double_width])
+	player.damage = 3.0
+	TWIN_BARREL.apply_to(player)
+	await _frames(2)
+	var beams: PackedVector2Array = beam._beams
+	var gap: float = beams[0].distance_to(beams[2]) if beams.size() == 4 else 0.0
+	_check(beams.size() == 4, "double barrel fires 2 lasers (%d)" % (beams.size() / 2))
+	_check(gap >= beam.get_width() * LaserBeam.BARREL_GAP_WIDTHS - 0.01,
+		"the 2 lasers sit apart (%.0f px for %.1f px beams)" % [gap, beam.get_width()])
+	Input.action_release(&"shoot")
+	await _frames(1)
 	world.free()
 
 
