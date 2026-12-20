@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_overcharge"
+display_name = "Sobrecarga"
+description = "+3 % de daño por rango."
+branch = 1
+tier = 3
+column = 0
+max_rank = 2
+cost = 4
+damage_multiplier = 1.03

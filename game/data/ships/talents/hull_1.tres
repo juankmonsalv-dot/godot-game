@@ -6,8 +6,10 @@
 script = ExtResource("1_node")
 id = &"hull_1"
 display_name = "Blindaje reactivo"
-description = "+0,3 s de invulnerabilidad tras un golpe."
+description = "+0,1 s de invulnerabilidad tras un golpe por rango."
 branch = 0
 tier = 1
-cost = 5
-invulnerability_add = 0.3
+column = 0
+max_rank = 3
+cost = 2
+invulnerability_add = 0.1

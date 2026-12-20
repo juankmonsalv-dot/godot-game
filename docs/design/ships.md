@@ -12,7 +12,7 @@ Cada nave tiene ventaja, desventaja, arma inicial, habilidad propia (Espacio o c
 El Láser recarga la energía de cartas un 25 % más lento (`energy_regen_multiplier = 0.75`).
 
 ## Árbol de talentos (meta progresión)
-Cada nave tiene 3 ramas × 3 nodos que se compran en orden con Núcleos (5, 10 y 20; 105 por nave). Reiniciar el árbol es gratis y devuelve todo. Poder bajo a propósito: el árbol completo no debe subir más de ~1 piso la media alcanzada (`tests/meta/talent_balance_sim.gd`).
+Inspirado en WoW Lich King (issue 172). Cada nave tiene 3 ramas (Casco, Arsenal, Logística) de 5 filas; los nodos tienen rangos (p. ej. 2/3) y cada rango cuesta Núcleos (fila 1: 2, fila 2: 3, fila 3: 4, fila 4: 5, fila 5: 10). Una fila se abre con los Núcleos invertidos **en esa rama**: 0 / 10 / 20 / 30 / 40. La fila 5 es el nodo propio de la nave (el de Arsenal es una variante del arma). Una rama completa cuesta 72 y el árbol 216, pero **cada nave admite como máximo 80 Núcleos** (`ShipTalents.CAP`, elegido por Juan): se va a fondo en una rama y se pone un poco en las otras. Reiniciar el árbol es gratis y devuelve todo; lo comprado con el árbol viejo (3×3) se devolvió en Núcleos. La pantalla es opaca y centrada (no deja ver la selección de nave). Poder bajo a propósito: una build de 80 no debe subir más de ~1 piso la media alcanzada (`tests/meta/talent_balance_sim.gd`).
 
 Resultado del bot (2026-12-19, media de pisos sin árbol → con árbol completo, 8-15 runs por nave): Caza 3,0 → 2,9; Tanque 5,0 → 5,5; Láser 4,7 → 5,1; Cristal 3,6 → 4,5. El casco extra era lo que más subía la media, por eso el nodo 1 de Casco da invulnerabilidad y no casco.
 

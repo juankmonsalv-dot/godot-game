@@ -32,6 +32,7 @@ var _tree: TalentTreeScreen
 func _ready() -> void:
 	_back_button.pressed.connect(_go_back)
 	_add_stage_row()
+	ShipTalents.refund_legacy(get_node_or_null(^"/root/Profile"))
 	_add_cards()
 	if not _buttons.is_empty():
 		_buttons[0].grab_focus()
@@ -126,7 +127,7 @@ func _add_card(ship: ShipData) -> void:
 	if not ship.talents.is_empty():
 		var tree_button := Button.new()
 		tree_button.name = "Tree_" + String(ship.id)
-		tree_button.text = "Árbol de talentos  %d/%d" % [talents.size(), ship.talents.size()]
+		tree_button.text = "Árbol de talentos  %d/%d" % [ShipTalents.get_spent(profile, ship), ShipTalents.CAP]
 		tree_button.disabled = button.disabled
 		tree_button.pressed.connect(open_tree.bind(ship))
 		column.add_child(tree_button)
