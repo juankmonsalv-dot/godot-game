@@ -8,6 +8,7 @@ extends Node2D
 signal expired(projectile: EnemyProjectile)
 
 const HIT_MASK: int = (1 << 0) | (1 << 4)
+const PLAYER_MASK: int = 1 << 0
 const RADIUS: float = 5.0
 ## How strongly gravity wells bend the bullet (drift added per second).
 const GRAVITY_BEND: float = 2.0
@@ -31,7 +32,9 @@ func _ready() -> void:
 		_set_active(false)
 
 
-func launch(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color) -> void:
+func launch(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
+		pierces_rocks: bool = false) -> void:
+	_query.collision_mask = PLAYER_MASK if pierces_rocks else HIT_MASK
 	global_position = start_position
 	rotation = direction.angle()
 	_velocity = direction.normalized() * speed

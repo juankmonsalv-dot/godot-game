@@ -24,6 +24,39 @@ var _radii: PackedFloat32Array = PackedFloat32Array()
 var _outlines: Array[PackedVector2Array] = []
 var _shapes: Array[CollisionShape2D] = []
 
+## Fields in the tree, so enemies can find rocks without a reference (drills,
+## wallbreakers). Usually zero or one.
+static var active_fields: Array[AsteroidField] = []
+
+
+func _enter_tree() -> void:
+	active_fields.append(self)
+
+
+func _exit_tree() -> void:
+	active_fields.erase(self)
+
+
+## True if a circle at the global `point` touches any rock of any field.
+static func touches_any(point: Vector2, radius: float) -> bool:
+	for field: AsteroidField in active_fields:
+		if field.find_rock(point, radius) >= 0:
+			return true
+	return false
+
+
+## Breaks every rock of every field that a circle at the global `point`
+## touches. Returns how many broke.
+static func break_any(point: Vector2, radius: float) -> int:
+	var broken: int = 0
+	for field: AsteroidField in active_fields:
+		var index: int = field.find_rock(point, radius)
+		while index >= 0:
+			field.break_rock(index)
+			broken += 1
+			index = field.find_rock(point, radius)
+	return broken
+
 
 func _ready() -> void:
 	material = PixelRock.material(edge_color)
@@ -68,6 +101,29 @@ func clear() -> void:
 
 func get_count() -> int:
 	return _centers.size()
+
+
+## Index of a rock that a circle at the global `point` touches, or -1.
+func find_rock(point: Vector2, radius: float) -> int:
+	var local: Vector2 = to_local(point)
+	for i: int in _centers.size():
+		var reach: float = _radii[i] + radius
+		if local.distance_squared_to(_centers[i]) <= reach * reach:
+			return i
+	return -1
+
+
+## Removes rock `index` with a burst of debris (drills).
+func break_rock(index: int) -> void:
+	var center: Vector2 = to_global(_centers[index])
+	NeonFx.explosion(center, edge_color, _radii[index] * 0.5)
+	Sfx.play_at(&"meteor_crack", center)
+	_shapes[index].queue_free()
+	_shapes.remove_at(index)
+	_centers.remove_at(index)
+	_radii.remove_at(index)
+	_outlines.remove_at(index)
+	queue_redraw()
 
 
 ## True if the global point is inside a rock (tests, spawn checks).

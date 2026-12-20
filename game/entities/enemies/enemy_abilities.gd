@@ -22,6 +22,14 @@ func update(delta: float) -> void:
 		update_link(delta)
 	if data.leaves_trail():
 		update_trail()
+	if e._fire_boost_left > 0.0:
+		e._fire_boost_left -= delta
+		if e._fire_boost_left <= 0.0:
+			e._fire_boost = 1.0
+		e.queue_redraw()
+	if e._boost_flash > 0.0:
+		e._boost_flash -= delta
+		e.queue_redraw()
 	if e._guard_flash > 0.0:
 		e._guard_flash -= delta
 		e.queue_redraw()
@@ -56,6 +64,9 @@ func update(delta: float) -> void:
 			e.queue_redraw()
 	if data.jams_cards() or data.drains_energy():
 		tick_card_attacks(delta)
+	update_new_abilities(delta)
+	if data.breaks_rocks and not AsteroidField.active_fields.is_empty():
+		AsteroidField.break_any(e.global_position, e._radius)
 	if data.lifetime > 0.0:
 		e._life_left -= delta
 		if e._life_left <= Enemy.MINE_WARN_TIME or data.look == EnemyData.Look.MINE:
@@ -64,12 +75,79 @@ func update(delta: float) -> void:
 			e._die(false)
 
 
-## Front guard: the ship is within guard_degrees of where it faces.
+## Front guard: the ship is within guard_degrees of where it faces. Ring guard:
+## the ship is behind one of the two arcs of the spinning ring.
 func is_guarded() -> bool:
 	if not is_instance_valid(e._target):
 		return false
 	var to_target: Vector2 = e.global_position.direction_to(e._target.global_position)
+	if e.data.ring_guard_degrees > 0.0:
+		var ring_cos: float = cos(deg_to_rad(e.data.ring_guard_degrees))
+		return absf(Vector2.from_angle(ring_angle()).dot(to_target)) >= ring_cos
 	return Vector2.from_angle(e.rotation).dot(to_target) >= e._guard_cos
+
+
+## Global angle of the ring's first arc (the second one is opposite).
+func ring_angle() -> float:
+	return e._age * deg_to_rad(e.data.ring_spin_degrees)
+
+
+## Escort shields, borrowed intangibility, cloak, runes, swallowing, slow zones.
+func update_new_abilities(delta: float) -> void:
+	var data: EnemyData = e.data
+	if e._shield_source != null and (not e._shield_source.is_active or e._shield_source.life_id != e._shield_source_life):
+		e._shield_source = null
+		if e.shield > data.shield_max:
+			e.shield = data.shield_max
+			e.shield_cap = data.shield_max
+			e.queue_redraw()
+	if e._ghost_left > 0.0:
+		e._ghost_left -= delta
+		e._phase_timer = e._ghost_left
+		if e._ghost_left <= Enemy.PHASE_WARN_TIME:
+			e.queue_redraw()
+		if e._ghost_left <= 0.0:
+			set_ghost(false)
+	if e._retaliate_left > 0.0:
+		e._retaliate_left -= delta
+	if data.cloak_alpha > 0.0:
+		if e._reveal_left > 0.0:
+			e._reveal_left -= delta
+		e.queue_redraw()
+	if not e._runes.is_empty():
+		update_runes(delta)
+	if data.swallows():
+		e._swallow_timer -= delta
+		if e._swallow_timer <= 0.0:
+			e._swallow_timer = data.swallow_interval
+			if e._swallowed > 0:
+				Sfx.play_variant_at(&"enemy_shot", data.id, e.global_position)
+				e._weapons.release_burst(mini(e._swallowed, data.swallow_max))
+				e._swallowed = 0
+				e.queue_redraw()
+	if data.slow_radius > 0.0 and is_instance_valid(e._target) and e._target.has_method(&"apply_slow"):
+		if e.global_position.distance_squared_to(e._target.global_position) <= data.slow_radius * data.slow_radius:
+			e._target.call(&"apply_slow", data.slow_factor, 0.15)
+
+
+## Rune circles count down and blow up; the target takes the damage if inside.
+func update_runes(delta: float) -> void:
+	var i: int = 0
+	while i < e._rune_times.size():
+		e._rune_times[i] -= delta
+		if e._rune_times[i] > 0.0:
+			i += 1
+			continue
+		var center: Vector2 = e._runes[i]
+		e._runes.remove_at(i)
+		e._rune_times.remove_at(i)
+		Sfx.play_variant_at(&"enemy_shot", e.data.id, center)
+		NeonFx.hit(center, e.shot_color, Vector2.ZERO)
+		if is_instance_valid(e._target) and e._target.has_method(&"take_damage"):
+			var reach: float = e.data.rune_radius + Enemy.TARGET_RADIUS
+			if e._target.global_position.distance_squared_to(center) <= reach * reach:
+				e._target.call(&"take_damage", e.get_scaled_damage(e.data.projectile_damage))
+	e.queue_redraw()
 
 
 ## Phasers: solid for phase_solid_time, ghost for phase_ghost_time. A ghost

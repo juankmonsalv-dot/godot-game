@@ -61,6 +61,8 @@ enum Look {
 @export var orbit_angular_speed: float = 1.5
 ## How fast the orbit radius shrinks, in pixels per second (ORBIT only).
 @export var orbit_close_in_speed: float = 25.0
+## Also shoots (Ranged group: interval, windup, bullets) while circling (rotor drones).
+@export var orbit_fires: bool = false
 
 @export_group("Ranged")
 ## Distance to the target it tries to hold (pixels).
@@ -121,6 +123,8 @@ enum Look {
 @export_range(1.0, 64.0) var beam_width: float = 10.0
 ## How fast the beam turns while it is on (degrees per second).
 @export_range(0.0, 360.0) var beam_sweep_degrees: float = 40.0
+## The laser comes out of both ends, front and back, like a spinning blade (laser spars).
+@export var beam_both_ends: bool = false
 
 @export_group("Link")
 ## Links to the nearest free enemy of the same type within this distance
@@ -172,6 +176,8 @@ enum Look {
 @export_range(1, 16) var spawn_count: int = 1
 ## Most it drops in its whole life (0 = no limit).
 @export_range(0, 200) var spawn_limit: int = 0
+## When it dies (any way), the enemies it dropped shut down too (node stations).
+@export var spawned_die_with_it: bool = false
 
 @export_group("Heal")
 ## Every heal_interval it heals other enemies within heal_radius. 0 = never.
@@ -182,6 +188,14 @@ enum Look {
 ## shield_grant_cap on each ally. Granted shield does not recharge.
 @export var heal_as_shield: bool = false
 @export_range(1, 300) var shield_grant_cap: int = 12
+
+@export_group("Boost")
+## Instead of bullets, each shot (after its windup, aimed at the target) makes the
+## enemies of its theme within boost_radius fire boost_fire_rate times as fast for
+## boost_seconds (dish antennas). 0 = no boost.
+@export_range(0.0, 3000.0) var boost_radius: float = 0.0
+@export_range(1.0, 5.0) var boost_fire_rate: float = 1.5
+@export_range(0.0, 30.0) var boost_seconds: float = 4.0
 
 @export_group("Card jam")
 ## Every jam_interval seconds, while the target is within jam_range, one of
@@ -210,9 +224,94 @@ enum Look {
 @export var split_into: EnemyData
 @export_range(0, 16) var split_count: int = 2
 
+@export_group("Escort")
+## Heal-as-shield only: the shield it grants vanishes when it dies (centurions).
+@export var escort_shield_bound: bool = false
+## Heal only: instead of healing, allies turn intangible for this many seconds
+## (acolytes; heal_amount must still be above 0). 0 = heals normally.
+@export_range(0.0, 10.0) var heal_as_phase_seconds: float = 0.0
+
+@export_group("Cloak")
+## Opacity while cloaked (veiled). It shows fully while charging a shot and a
+## moment after. 0 = never cloaks.
+@export_range(0.0, 1.0) var cloak_alpha: float = 0.0
+
+@export_group("Runes")
+## RANGED: each shot draws a rune circle of this radius under the target that
+## explodes after rune_delay (projectile_damage). 0 = shoots bullets.
+@export_range(0.0, 500.0) var rune_radius: float = 0.0
+@export_range(0.1, 10.0) var rune_delay: float = 1.5
+## Most circles it can have at once.
+@export_range(1, 8) var rune_max: int = 2
+
+@export_group("Ring guard")
+## Two arcs of a spinning ring (front and back) block damage while the ship is
+## within this half angle of either (ringed stars). 0 = no ring.
+@export_range(0.0, 90.0) var ring_guard_degrees: float = 0.0
+## How fast the ring spins (degrees per second).
+@export_range(-360.0, 360.0) var ring_spin_degrees: float = 60.0
+
+@export_group("Slow zone")
+## The ship moves slow_factor times as fast within slow_radius. 0 = no zone.
+@export_range(0.0, 2000.0) var slow_radius: float = 0.0
+@export_range(0.05, 1.0) var slow_factor: float = 0.6
+
+@export_group("Swallow")
+## Pulls only the player's bullets (like pull_strength, capped at pull_max).
+@export_range(0.0, 1000000.0) var bullet_pull_strength: float = 0.0
+## Every swallow_interval it returns the hits it took as a ring of orbs
+## (death_burst_speed), at most swallow_max. 0 = never.
+@export_range(0.0, 60.0) var swallow_interval: float = 0.0
+@export_range(1, 64) var swallow_max: int = 16
+
+@export_group("Retaliate")
+## Each hit it takes throws a shard (bullet) at the target, at most once every
+## retaliate_cooldown seconds (geodes). Off = never.
+@export var retaliate: bool = false
+@export_range(0.0, 5.0) var retaliate_cooldown: float = 0.12
+@export_group("Bullet line")
+## Bullets of a burst leave side by side, this far apart, all in the aim
+## direction (a wall with gaps, mantas) instead of fanning out. 0 = fan.
+@export_range(0.0, 200.0) var burst_line_spacing: float = 0.0
+## Its bullets fly through rocks and walls (lancers).
+@export var projectile_pierces_rocks: bool = false
+
+@export_group("Impact")
+## DASH: bullets it releases in a ring when a charge ends against the arena
+## edge or a rock (wallbreakers). 0 = none.
+@export_range(0, 64) var impact_burst_count: int = 0
+@export_range(10.0, 3000.0) var impact_burst_speed: float = 260.0
+## Breaks every rock it touches, leaving the ship without cover (drills).
+@export var breaks_rocks: bool = false
+
+@export_group("Deflect")
+## Curves the player's bullets away while they are between deflect_inner_radius
+## and deflect_radius of it (degrees per second). Up close it is exposed. 0 = off.
+@export_range(0.0, 2000.0) var deflect_turn_degrees: float = 0.0
+@export_range(0.0, 2000.0) var deflect_radius: float = 260.0
+@export_range(0.0, 2000.0) var deflect_inner_radius: float = 110.0
+
+@export_group("Mounts")
+## Enemies of this type ride on it (dreadnought turrets): they move with it,
+## are shot down one by one and die with it. Empty = none.
+@export var mount_enemy: EnemyData
+@export_range(0, 8) var mount_count: int = 0
+## Distance from its centre to each mount, spread along its length.
+@export_range(0.0, 500.0) var mount_spacing: float = 24.0
+## When a mount is destroyed, the others fire this much more often (×).
+@export_range(1.0, 5.0) var mount_enrage_fire_rate: float = 1.8
+
 
 func splits() -> bool:
 	return split_into != null and split_into != self and split_count > 0
+
+
+func has_mounts() -> bool:
+	return mount_enemy != null and mount_enemy != self and mount_count > 0
+
+
+func deflects() -> bool:
+	return deflect_turn_degrees > 0.0 and deflect_radius > deflect_inner_radius
 
 
 func is_ranged() -> bool:
@@ -229,6 +328,10 @@ func heals() -> bool:
 
 func has_beam() -> bool:
 	return beam_duration > 0.0 and beam_length > 0.0
+
+
+func boosts_allies() -> bool:
+	return boost_radius > 0.0 and boost_seconds > 0.0 and boost_fire_rate > 1.0
 
 
 func jams_cards() -> bool:
@@ -253,3 +356,15 @@ func pulls() -> bool:
 
 func leaves_trail() -> bool:
 	return trail_duration > 0.0
+
+
+func has_well() -> bool:
+	return pull_strength > 0.0 or bullet_pull_strength > 0.0
+
+
+func swallows() -> bool:
+	return swallow_interval > 0.0
+
+
+func has_guard() -> bool:
+	return guard_degrees > 0.0 or ring_guard_degrees > 0.0

@@ -13,10 +13,13 @@ extends RefCounted
 const PLAYER_IDS: Array[StringName] = [&"player", &"interceptor", &"gunship", &"phantom", &"lancer"]
 ## Every enemy in game/data/enemies, in alphabetical order.
 const ENEMY_IDS: Array[StringName] = [
-	&"blinker", &"bomber", &"bulwark", &"carrier", &"charger", &"chaser", &"dead_turret", &"jammer", &"leech",
-	&"leechling", &"linker", &"magnet", &"medic", &"mine", &"mine_layer", &"missile", &"missile_pod",
-	&"orbiter", &"phaser", &"scatter_turret", &"scrapper", &"shieldbearer", &"siphon", &"sniper",
-	&"spiral_turret", &"swarmling", &"sweeper", &"tracer", &"turret", &"warden", &"wraith",
+	&"acolyte", &"anemone", &"ark", &"arrow_satellite", &"battering_ram", &"blinker", &"bomber", &"bulwark",
+	&"carrier", &"centurion", &"charger", &"chaser", &"comet", &"dead_turret", &"dish_antenna", &"dreadnought",
+	&"dreadnought_turret", &"driller", &"geode", &"ironclad", &"jammer", &"javelin", &"laser_spar", &"leech",
+	&"leechling", &"linker", &"living_hole", &"magnet", &"manta", &"medic", &"mine", &"mine_layer", &"missile",
+	&"missile_pod", &"monolith", &"node_station", &"orbiter", &"phaser", &"plasma_sail", &"ringed_star",
+	&"rotor_drone", &"scatter_turret", &"scrapper", &"shieldbearer", &"siphon", &"sniper", &"spiral_turret",
+	&"swarmling", &"sweeper", &"tracer", &"turret", &"veiled", &"wallbreaker", &"warden", &"wraith",
 ]
 const BOSS_IDS: Array[StringName] = [&"mother_leech", &"fortress", &"fortress_elite"]
 
@@ -286,6 +289,41 @@ static func _build() -> void:
 	_add(&"siphon", "Succionador", Color(0.3, 0.9, 1.0), 15.0, Look.BLOB, siphon_hull, {
 		"panels": [arc(0.6, 0.9, TAU - 0.9, 10)], "cores": [[Vector2(-0.25, 0.0), 0.3]],
 	})
+	# Order, Cult and Nebula, new enemies (issue 183): simple shapes; in play they use their PNG.
+	var pink := Color(1.0, 0.478, 0.816)
+	var violet := Color(0.69, 0.361, 1.0)
+	_add(&"centurion", "Centurión", Color(0.478, 0.659, 1.0), 16.0, Look.MEDIC, mirror([
+		Vector2(1.1, 0.0), Vector2(0.5, -0.45), Vector2(-0.2, -0.95), Vector2(-0.9, -0.6), Vector2(-0.7, 0.0)]), {
+		"cores": [[Vector2(0.1, 0.0), 0.24]],
+	})
+	_add(&"veiled", "Velado", violet, 13.0, Look.PHASER, mirror([
+		Vector2(1.0, 0.0), Vector2(0.2, -0.7), Vector2(-0.9, -0.85), Vector2(-0.5, 0.0)]), {
+		"cores": [[Vector2.ZERO, 0.2]],
+	})
+	_add(&"acolyte", "Acólito", violet, 15.0, Look.LINKER, regular(5, 1.0), {
+		"panels": [regular(5, 0.55, PI / 5.0)] as Array, "cores": [[Vector2.ZERO, 0.25]],
+	})
+	_add(&"monolith", "Monolito rúnico", violet, 20.0, Look.TURRET, regular(4, 1.0, PI / 4.0, Vector2(0.7, 1.2)), {
+		"panels": [regular(4, 0.5, PI / 4.0, Vector2(0.7, 1.2))] as Array, "cores": [[Vector2.ZERO, 0.22]],
+	})
+	_add(&"ringed_star", "Astro anillado", pink, 17.0, Look.MAGNET, regular(10, 0.75), {
+		"parts": [arc(1.3, -0.7, 0.7, 8), arc(1.3, PI - 0.7, PI + 0.7, 8)], "cores": [[Vector2.ZERO, 0.3]],
+	})
+	_add(&"anemone", "Anémona", pink, 17.0, Look.BOMB, star(8, 1.0, 0.55), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"living_hole", "Agujero vivo", pink, 18.0, Look.MAGNET, regular(12, 1.0), {
+		"panels": [regular(12, 0.65)] as Array, "cores": [[Vector2.ZERO, 0.4]],
+	})
+	_add(&"plasma_sail", "Velero de plasma", pink, 15.0, Look.BLOB, mirror([
+		Vector2(1.0, 0.0), Vector2(0.3, -0.9), Vector2(-0.8, -0.7), Vector2(-0.5, 0.0)]), {
+		"cores": [[Vector2(0.2, 0.0), 0.2]],
+	})
+	_add(&"comet", "Cometa", pink, 12.0, Look.TRACER, mirror([
+		Vector2(1.0, 0.0), Vector2(0.4, -0.6), Vector2(-1.2, -0.3), Vector2(-1.5, 0.0)]), {
+		"cores": [[Vector2(0.4, 0.0), 0.3]],
+	})
+	_add(&"geode", "Geoda", pink, 18.0, Look.DIAMOND, regular(6, 1.0), {
+		"panels": [regular(6, 0.55, PI / 6.0)] as Array, "cores": [[Vector2.ZERO, 0.25]],
+	})
 	# Theme enemies, batch 2: simple shapes, colors from their .tres.
 	_add(&"swarmling", "Enjambre", Color(0.75, 1.0, 0.3), 7.0, Look.BLOB, mirror([
 		Vector2(1.1, 0.0), Vector2(0.4, -0.6), Vector2(-0.5, -0.7), Vector2(-1.0, -0.2), Vector2(-0.7, 0.0)]), {
@@ -359,6 +397,26 @@ static func _build() -> void:
 			bar(0.5, 1.35, 0.0, 0.26, PI * 1.5)],
 		"panels": [arc(0.55, 0.0, PI * 1.5, 10)], "cores": [[Vector2.ZERO, 0.28]],
 	})
+	# Máquinas rebeldes (issue 182): the game draws their sprite PNG; these are the codex
+	# names and the vector fallback.
+	var lime := Color(0.6, 1.0, 0.25)
+	_add(&"arrow_satellite", "Satélite flecha", lime, 15.0, Look.DIAMOND, mirror([
+		Vector2(1.3, 0.0), Vector2(0.2, -0.45), Vector2(-0.3, -1.1), Vector2(-0.7, -1.1), Vector2(-0.5, -0.3), Vector2(-0.9, 0.0)]), {
+		"cores": [[Vector2(0.3, 0.0), 0.2]],
+	})
+	_add(&"dish_antenna", "Antena parabólica", lime, 20.0, Look.TURRET, regular(6, 0.9, PI / 6.0), {
+		"parts": [PackedVector2Array([Vector2(0.4, -0.9), Vector2(1.2, -1.1), Vector2(0.9, 0.0), Vector2(1.2, 1.1), Vector2(0.4, 0.9)])],
+		"cores": [[Vector2(1.0, 0.0), 0.18]],
+	})
+	_add(&"rotor_drone", "Dron rotor", lime, 11.0, Look.DART, regular(4, 0.7, PI / 4.0), {
+		"panels": [arc(1.0, 0.0, PI * 0.6, 6), arc(1.0, PI, PI * 1.6, 6)], "cores": [[Vector2.ZERO, 0.25]],
+	})
+	_add(&"node_station", "Estación nodo", lime, 30.0, Look.CARRIER, regular(8, 1.0, PI / 8.0), {
+		"panels": [regular(4, 0.55, PI / 4.0)], "cores": [[Vector2.ZERO, 0.22]],
+	})
+	_add(&"laser_spar", "Viga láser", lime, 20.0, Look.TURRET, regular(6, 0.6, PI / 6.0), {
+		"parts": [bar(0.4, 1.4, 0.0, 0.3), bar(-1.4, -0.4, 0.0, 0.3)], "cores": [[Vector2.ZERO, 0.25]],
+	})
 	_add(&"sweeper", "Barredor", Color(1.0, 0.2, 0.45), 17.0, Look.TURRET, turret_base, {
 		"parts": [PackedVector2Array([Vector2(0.45, -0.3), Vector2(1.3, -0.75), Vector2(1.45, -0.55), Vector2(1.45, 0.55),
 			Vector2(1.3, 0.75), Vector2(0.45, 0.3)])],
@@ -411,6 +469,27 @@ static func _build() -> void:
 			arc(0.25, PI * 0.6, PI * 1.4, 6)],
 		"cores": [[Vector2(0.5, 0.0), 0.26], [Vector2(-1.35, 0.0), 0.1], [Vector2(-1.9, 0.0), 0.07]],
 	})
+
+	# Titans (lote de 23): the game draws their PNG sprites; these are codex and fallback shapes.
+	var titan := Color(1.0, 0.8, 0.3)
+	var wedge: PackedVector2Array = mirror([Vector2(1.15, 0.0), Vector2(0.5, -0.55), Vector2(-0.6, -0.8), Vector2(-1.05, -0.4), Vector2(-1.05, 0.0)])
+	_add(&"ironclad", "Acorazado imán", titan, 22.0, Look.MAGNET, wedge, {"cores": [[Vector2(0.35, 0.0), 0.24]]})
+	_add(&"ark", "Arca imán", titan, 22.0, Look.DIAMOND, regular(8, 1.0, PI / 8.0, Vector2(1.0, 0.8)), {
+		"panels": [arc(0.6, 0.0, TAU, 12)], "cores": [[Vector2(0.55, 0.0), 0.22]]})
+	_add(&"manta", "Manta artillera", titan, 24.0, Look.DIAMOND, mirror([Vector2(0.8, 0.0), Vector2(0.2, -0.45),
+		Vector2(-0.3, -1.0), Vector2(-0.7, -0.35), Vector2(-0.6, 0.0)]), {"cores": [[Vector2(0.1, 0.0), 0.2]]})
+	_add(&"battering_ram", "Ariete", titan, 20.0, Look.RAM, mirror([Vector2(1.2, 0.0), Vector2(0.6, -0.75),
+		Vector2(-0.9, -0.55), Vector2(-0.9, 0.0)]), {"cores": [[Vector2(-0.2, 0.0), 0.2]]})
+	_add(&"wallbreaker", "Rompemuros", titan, 22.0, Look.RAM, mirror([Vector2(1.1, 0.0), Vector2(0.85, -0.95),
+		Vector2(-0.95, -0.7), Vector2(-0.95, 0.0)]), {"parts": [bar(0.75, 1.15, 0.0, 1.6)], "cores": [[Vector2(-0.3, 0.0), 0.22]]})
+	_add(&"javelin", "Lancero", titan, 18.0, Look.TURRET, mirror([Vector2(1.5, 0.0), Vector2(0.2, -0.2),
+		Vector2(-0.5, -0.75), Vector2(-0.9, -0.2), Vector2(-0.9, 0.0)]), {"cores": [[Vector2(-0.2, 0.0), 0.18]]})
+	_add(&"driller", "Taladro", titan, 18.0, Look.RAM, mirror([Vector2(1.3, 0.0), Vector2(0.4, -0.6),
+		Vector2(-0.9, -0.7), Vector2(-0.9, 0.0)]), {"panels": [[Vector2(1.0, -0.15), Vector2(0.55, 0.2)], [Vector2(0.75, -0.35), Vector2(0.35, 0.0)]]})
+	_add(&"dreadnought", "Dreadnought", titan, 30.0, Look.CARRIER, mirror([Vector2(1.1, 0.0), Vector2(0.8, -0.5),
+		Vector2(-0.8, -0.65), Vector2(-1.1, -0.3), Vector2(-1.1, 0.0)]), {"cores": [[Vector2(-0.45, 0.0), 0.2], [Vector2(0.45, 0.0), 0.2]]})
+	_add(&"dreadnought_turret", "Torreta de dreadnought", titan, 11.0, Look.TURRET, regular(6, 0.9), {
+		"parts": [bar(0.4, 1.4, 0.0, 0.3)], "cores": [[Vector2.ZERO, 0.3]]})
 
 
 static func _translated(points: PackedVector2Array, offset: Vector2) -> PackedVector2Array:

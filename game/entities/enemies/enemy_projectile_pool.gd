@@ -44,13 +44,15 @@ func reserve(count: int) -> void:
 		_free.append(_create())
 
 
-func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color) -> void:
+## `pierces_rocks`: flies through rocks and walls, only the ship stops it (lancers).
+func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
+		pierces_rocks: bool = false) -> void:
 	var projectile: EnemyProjectile = _free.pop_back() if not _free.is_empty() else _create()
 	active_count += 1
 	if track_recent_shots:
 		recent_shots[_recent_index] = Vector3(start_position.x, start_position.y, Time.get_ticks_msec() * 0.001)
 		_recent_index = (_recent_index + 1) % RECENT_SHOT_SLOTS
-	projectile.launch(start_position, direction, speed * speed_factor, damage, lifetime, color)
+	projectile.launch(start_position, direction, speed * speed_factor, damage, lifetime, color, pierces_rocks)
 
 
 ## Removes every bullet in flight (end of a wave, game over).

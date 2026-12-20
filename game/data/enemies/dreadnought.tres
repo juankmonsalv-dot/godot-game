@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[ext_resource type="Resource" path="res://data/enemies/dreadnought_turret.tres" id="2_turret"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"dreadnought"
+behavior = 2
+look = 7
+max_health = 60
+speed = 35.0
+contact_damage = 3
+radius = 30.0
+threat = 6
+color = Color(1, 0.8, 0.3, 1)
+theme = &"titans"
+preferred_distance = 360.0
+distance_tolerance = 100.0
+strafe_speed = 20.0
+fire_range = 0.0
+mount_enemy = ExtResource("2_turret")
+mount_count = 2
+mount_spacing = 13.0
+mount_enrage_fire_rate = 1.8

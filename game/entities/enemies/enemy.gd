@@ -15,8 +15,12 @@ signal died(enemy: Enemy, killed_by_player: bool)
 signal spawn_requested(enemy_data: EnemyData, count: int, center: Vector2)
 ## Wants every other enemy within `radius` of `center` healed by `amount`.
 signal heal_requested(source: Enemy, center: Vector2, radius: float, amount: int)
+## Dish antennas: the enemies of its theme around `center` fire `factor` times as fast for `seconds`.
+signal boost_requested(source: Enemy, center: Vector2, radius: float, factor: float, seconds: float)
 ## Health lost to a hit (after shields), for run stats.
 signal damaged(amount: int)
+## Wants its data's mount_enemy riding on it (dreadnought turrets); see EnemyMounts.
+signal mounts_requested(host: Enemy)
 
 enum DashState { APPROACH, WINDUP, DASH, RECOVER }
 
@@ -45,9 +49,15 @@ const HIT_FLASH_TIME: float = 0.07
 const HIT_FLASH_COLOR := Color(2.6, 2.6, 2.6)
 ## Launchers glow this long before dropping what they carry (missiles).
 const SPAWN_WARN_TIME: float = 0.6
+## Cloaked enemies stay visible this long after a shot.
+const CLOAK_REVEAL_TIME: float = 0.6
+## Seconds the boost ring of a dish antenna shows after it boosts.
+const BOOST_FLASH_TIME: float = 0.5
 
 ## Every linker in play, so partners find each other without asking the spawner.
 static var _linkers: Array[Enemy] = []
+## Active enemies that curve the player's bullets (PlayerProjectile reads it).
+static var deflectors: Array[Enemy] = []
 
 var data: EnemyData
 ## Variant on top of the type (Overcharged, Kamikaze, Titan). Null = plain.
@@ -68,6 +78,8 @@ var shield: int = 0
 ## Most shield it can hold: shield_max, or more if a shieldbearer granted it.
 var shield_cap: int = 0
 var is_active: bool = false
+## The enemy that dropped this one (node station → its drones), or null. Set by the spawner.
+var spawn_parent: Enemy
 ## Enemies that are not CHASE or ORBIT stay inside this rect (global
 ## coordinates) so they never hide behind the arena walls. Empty = no limit.
 var move_bounds: Rect2 = Rect2()
@@ -141,6 +153,28 @@ var _trail_times: PackedFloat32Array = PackedFloat32Array()
 var _well_id: int = -1
 ## Seconds left of the white flash after a hit (NeonFx look).
 var _hit_flash: float = 0.0
+## Changes every time it is activated, so allies can tell a pooled enemy reused
+## as another one from the one that shielded them.
+var life_id: int = 0
+static var _next_life_id: int = 0
+## Centurion whose granted shield this one holds (gone when it dies).
+var _shield_source: Enemy
+var _shield_source_life: int = 0
+## Seconds left intangible because an acolyte made it so.
+var _ghost_left: float = 0.0
+## Cloaked enemies show fully while this is above 0 (after a shot).
+var _reveal_left: float = 0.0
+## Rune circles in play (global positions) and the seconds left on each.
+var _runes: PackedVector2Array = PackedVector2Array()
+var _rune_times: PackedFloat32Array = PackedFloat32Array()
+## Hits swallowed since the last release, and seconds to the next one.
+var _swallowed: int = 0
+var _swallow_timer: float = 0.0
+var _retaliate_left: float = 0.0
+## Fire rate multiplier from a dish antenna and the seconds it still lasts.
+var _fire_boost: float = 1.0
+var _fire_boost_left: float = 0.0
+var _boost_flash: float = 0.0
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
@@ -148,6 +182,7 @@ var _movement: EnemyMovement = EnemyMovement.new(self)
 var _weapons: EnemyWeapons = EnemyWeapons.new(self)
 var _abilities: EnemyAbilities = EnemyAbilities.new(self)
 var _drawer: EnemyDrawer = EnemyDrawer.new(self)
+var _mounts: EnemyMounts = EnemyMounts.new(self)
 
 
 func _ready() -> void:
@@ -193,6 +228,16 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_radius = size
 		_shape.radius = size
 	affix = enemy_affix
+	_next_life_id += 1
+	life_id = _next_life_id
+	_shield_source = null
+	_ghost_left = 0.0
+	_reveal_left = 0.0
+	_runes.clear()
+	_rune_times.clear()
+	_swallowed = 0
+	_swallow_timer = data.swallow_interval
+	_retaliate_left = 0.0
 	_apply_look(size, floor_theme)
 	var affix_health: float = 1.0
 	var affix_speed: float = 1.0
@@ -217,6 +262,10 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	_projectile_speed_scale = 1.0
 	_predictive = false
 	is_marked = false
+	spawn_parent = null
+	_fire_boost = 1.0
+	_fire_boost_left = 0.0
+	_boost_flash = 0.0
 	_target = target
 	_projectiles = projectiles
 	global_position = spawn_position
@@ -268,6 +317,13 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		_linkers.append(self)
 	if data.pulls():
 		_well_id = GravityField.add_well(global_position, data.pull_strength, data.pull_max, 0.0)
+	elif data.bullet_pull_strength > 0.0:
+		_well_id = GravityField.add_well(global_position, data.bullet_pull_strength, data.pull_max, 0.0, true)
+	if data.deflects():
+		deflectors.append(self)
+	_mounts.reset()
+	if data.has_mounts():
+		mounts_requested.emit(self)
 
 
 ## Enemies resist a black hole's pull (the ship feels all of it).
@@ -291,11 +347,16 @@ func push(velocity: Vector2) -> void:
 func take_damage(raw_amount: float) -> void:
 	if not is_active or raw_amount <= 0.0 or _is_ghost:
 		return
-	if data.guard_degrees > 0.0 and _abilities.is_guarded():
+	if data.has_guard() and _abilities.is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
 		queue_redraw()
 		Sfx.play_at(&"hit_guard", global_position)
 		return
+	if data.swallows():
+		_swallowed += 1
+	if data.retaliate and _retaliate_left <= 0.0 and _projectiles != null and is_instance_valid(_target):
+		_retaliate_left = data.retaliate_cooldown
+		_weapons.shoot(global_position.direction_to(_target.global_position), data.projectile_speed)
 	var amount: int = _whole_damage(raw_amount)
 	if amount <= 0:
 		return
@@ -386,7 +447,41 @@ func grant_shield(amount: int, cap: int) -> void:
 		queue_redraw()
 
 
+## Centurions: the shield they grant is tied to them and goes away when they die.
+func bind_shield_to(source: Enemy) -> void:
+	_shield_source = source
+	_shield_source_life = source.life_id
+
+
+## Acolytes: intangible for `seconds` (bullets and contact pass through). Phasers
+## that are already ghosts keep their own cycle.
+func grant_ghost(seconds: float) -> void:
+	if not is_active or seconds <= 0.0:
+		return
+	if data.phases():
+		return
+	_ghost_left = maxf(_ghost_left, seconds)
+	_phase_timer = _ghost_left
+	if not _is_ghost:
+		_is_ghost = true
+		set_deferred(&"collision_layer", 0)
+		queue_redraw()
+
+
 ## Heals up to the health it appeared with. Healers call this through the spawner.
+## Fires `factor` times as fast for `seconds` (dish antennas). The strongest boost wins.
+func boost_fire(factor: float, seconds: float) -> void:
+	if not is_active or factor <= 1.0 or seconds <= 0.0:
+		return
+	_fire_boost = maxf(_fire_boost, factor)
+	_fire_boost_left = maxf(_fire_boost_left, seconds)
+	queue_redraw()
+
+
+func is_fire_boosted() -> bool:
+	return _fire_boost_left > 0.0
+
+
 func heal(amount: int) -> void:
 	if is_active and amount > 0 and health < max_health:
 		health = mini(max_health, health + amount)
@@ -412,6 +507,9 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_target):
 		return
 	_age += delta
+	if _mounts.is_mounted():
+		_mounts.ride(delta)
+		return
 	_movement.update(delta)
 	if _knockback != Vector2.ZERO:
 		global_position = _movement.clamp_to_bounds(global_position + _knockback * delta)
@@ -451,6 +549,7 @@ func _die(killed_by_player: bool) -> void:
 				count += affix.kamikaze_burst_count
 		_weapons.release_burst(count)
 	_set_active(false)
+	_mounts.on_died(killed_by_player)
 	died.emit(self, killed_by_player)
 
 
@@ -465,14 +564,19 @@ func _set_active(value: bool) -> void:
 		set_deferred(&"collision_layer", ENEMY_LAYER)
 		return
 	_is_ghost = false
+	_ghost_left = 0.0
+	_shield_source = null
 	_hit_flash = 0.0
 	modulate = Color.WHITE
 	if _partner != null:
 		_abilities.unlink()
 	_linkers.erase(self)
+	deflectors.erase(self)
 	if _well_id >= 0:
 		GravityField.remove_well(_well_id)
 		_well_id = -1
+	_runes.clear()
+	_rune_times.clear()
 
 
 ## Player damage can be decimal (1.25): health stays whole and the fraction
@@ -499,3 +603,16 @@ func _blink(delta: float) -> void:
 
 func _tick_card_attacks(delta: float) -> void:
 	_abilities.tick_card_attacks(delta)
+
+
+## Turret riding `host` at `offset` (host's local space). Called by EnemyRequests.
+func mount_on(host: Enemy, offset: Vector2) -> void:
+	_mounts.mount_on(host, offset)
+
+
+func get_host() -> Enemy:
+	return _mounts.host
+
+
+func get_mounts() -> Array[Enemy]:
+	return _mounts.riders

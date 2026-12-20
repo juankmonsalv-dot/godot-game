@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"ringed_star"
+behavior = 1
+look = 15
+max_health = 16
+speed = 70.0
+contact_damage = 1
+radius = 17.0
+color = Color(1, 0.478, 0.816, 1)
+theme = &"nebula"
+threat = 3
+orbit_angular_speed = 0.45
+orbit_close_in_speed = 10.0
+ring_guard_degrees = 42.0
+ring_spin_degrees = 50.0

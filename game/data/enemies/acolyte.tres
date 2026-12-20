@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"acolyte"
+behavior = 2
+look = 9
+max_health = 14
+speed = 35.0
+contact_damage = 1
+radius = 15.0
+color = Color(0.69, 0.361, 1, 1)
+theme = &"cult"
+threat = 3
+preferred_distance = 520.0
+distance_tolerance = 90.0
+strafe_speed = 14.0
+fire_range = 0.0
+heal_amount = 1
+heal_interval = 6.0
+heal_radius = 260.0
+heal_as_phase_seconds = 1.5

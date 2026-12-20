@@ -127,11 +127,13 @@ func _physics_process(delta: float) -> void:
 		_count_down(delta)
 		return
 	if GravityField.well_count > 0:
-		velocity += GravityField.pull_at(global_position) * (GRAVITY_BEND * delta)
+		velocity += GravityField.pull_at(global_position, true) * (GRAVITY_BEND * delta)
 		rotation = velocity.angle()
 		if GravityField.is_swallowed(global_position):
 			queue_free()
 			return
+	if not Enemy.deflectors.is_empty():
+		_deflect(delta)
 	if _homing_rate > 0.0:
 		_steer(delta)
 	var motion: Vector2 = velocity * delta
@@ -145,6 +147,22 @@ func _physics_process(delta: float) -> void:
 	if not _behaviors.is_empty():
 		_run_behaviors(delta)
 	_count_down(delta)
+
+
+## Deflector enemies (magnet arks) curve the bullet away while it crosses the
+## ring between their inner and outer radius.
+func _deflect(delta: float) -> void:
+	for enemy: Enemy in Enemy.deflectors:
+		var data: EnemyData = enemy.data
+		var offset: Vector2 = enemy.global_position - global_position
+		var distance_squared: float = offset.length_squared()
+		if distance_squared > data.deflect_radius * data.deflect_radius \
+				or distance_squared < data.deflect_inner_radius * data.deflect_inner_radius:
+			continue
+		var side: float = velocity.cross(offset)
+		var turn: float = deg_to_rad(data.deflect_turn_degrees) * delta
+		velocity = velocity.rotated(-turn if side >= 0.0 else turn)
+		rotation = velocity.angle()
 
 
 func _run_behaviors(delta: float) -> void:

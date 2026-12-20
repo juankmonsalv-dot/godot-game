@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"arrow_satellite"
+behavior = 2
+look = 1
+max_health = 14
+speed = 110.0
+contact_damage = 1
+radius = 15.0
+threat = 2
+color = Color(0.6, 1, 0.25, 1)
+theme = &"machines"
+preferred_distance = 420.0
+distance_tolerance = 80.0
+strafe_speed = 140.0
+fire_range = 700.0
+fire_interval = 2.4
+fire_windup = 0.4
+burst_count = 3
+burst_spread_degrees = 14.0
+projectile_speed = 360.0
+projectile_damage = 1
+projectile_color = Color(0.69, 1, 0.314, 1)

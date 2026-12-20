@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"laser_spar"
+behavior = 2
+look = 3
+max_health = 34
+speed = 50.0
+contact_damage = 2
+radius = 20.0
+threat = 4
+color = Color(0.6, 1, 0.25, 1)
+theme = &"machines"
+preferred_distance = 360.0
+distance_tolerance = 100.0
+strafe_speed = 30.0
+fire_range = 800.0
+fire_interval = 1.6
+fire_windup = 1.0
+projectile_damage = 1
+projectile_color = Color(0.69, 1, 0.314, 1)
+aim_line = true
+beam_duration = 8.0
+beam_length = 420.0
+beam_width = 10.0
+beam_sweep_degrees = 28.0
+beam_both_ends = true

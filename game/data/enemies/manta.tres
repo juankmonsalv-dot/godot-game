@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"manta"
+behavior = 2
+look = 1
+max_health = 22
+speed = 40.0
+contact_damage = 2
+radius = 24.0
+threat = 3
+color = Color(1, 0.8, 0.3, 1)
+theme = &"titans"
+preferred_distance = 450.0
+distance_tolerance = 100.0
+strafe_speed = 30.0
+fire_range = 750.0
+fire_interval = 3.0
+fire_windup = 0.8
+burst_count = 5
+projectile_speed = 230.0
+projectile_lifetime = 4.0
+burst_line_spacing = 48.0

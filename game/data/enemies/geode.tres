@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"geode"
+behavior = 2
+look = 1
+max_health = 40
+speed = 0.0
+contact_damage = 1
+radius = 18.0
+color = Color(1, 0.478, 0.816, 1)
+theme = &"nebula"
+threat = 3
+strafe_speed = 0.0
+fire_range = 0.0
+projectile_speed = 300.0
+retaliate = true
+retaliate_cooldown = 0.12

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"driller"
+behavior = 0
+look = 4
+max_health = 20
+speed = 95.0
+contact_damage = 2
+radius = 18.0
+threat = 3
+color = Color(1, 0.8, 0.3, 1)
+theme = &"titans"
+turn_rate = 2.5
+breaks_rocks = true

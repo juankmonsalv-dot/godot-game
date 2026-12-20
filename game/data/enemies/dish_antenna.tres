@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"dish_antenna"
+behavior = 2
+look = 3
+max_health = 30
+speed = 0.0
+contact_damage = 2
+radius = 20.0
+threat = 3
+color = Color(0.6, 1, 0.25, 1)
+theme = &"machines"
+distance_tolerance = 2000.0
+strafe_speed = 0.0
+fire_range = 900.0
+fire_interval = 6.0
+fire_windup = 1.5
+projectile_damage = 0
+projectile_color = Color(0.69, 1, 0.314, 1)
+boost_radius = 450.0
+boost_fire_rate = 1.5
+boost_seconds = 4.0

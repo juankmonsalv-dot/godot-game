@@ -26,7 +26,12 @@ func draw() -> void:
 		alpha = 0.18
 		if e._phase_timer <= Enemy.PHASE_WARN_TIME:
 			alpha = 0.2 + 0.6 * absf(sin(e._age * 30.0))  # About to turn solid.
+	elif data.cloak_alpha > 0.0 and not e._is_charging:
+		# Cloaked: a faint shimmer; it fades back in after a shot.
+		var shown: float = clampf(e._reveal_left / Enemy.CLOAK_REVEAL_TIME, 0.0, 1.0)
+		alpha = lerpf(data.cloak_alpha * (0.7 + 0.3 * sin(e._age * 4.0)), 1.0, shown)
 	e._art.draw(e, alpha, core_color())
+	draw_new_looks(r)
 	if e.affix != null:
 		draw_affix(r)
 	match data.look:
@@ -38,6 +43,12 @@ func draw() -> void:
 			var spin: float = e._age * 3.0
 			e.draw_arc(Vector2.ZERO, r * 1.6, spin, spin + PI * 0.6, 12, Color(e.accent_color, 0.6), 2.0)
 			e.draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(e.accent_color, 0.6), 2.0)
+	if data.deflects():  # The field that bends the ship's bullets: faint, turning dashes.
+		var turn: float = -e.rotation + e._age * 0.8
+		for i: int in 8:
+			var start: float = turn + TAU * float(i) / 8.0
+			e.draw_arc(Vector2.ZERO, data.deflect_radius, start, start + TAU / 16.0, 6, Color(e.accent_color, 0.3), 2.0)
+		e.draw_arc(Vector2.ZERO, data.deflect_inner_radius, 0.0, TAU, 32, Color(e.accent_color, 0.12), 1.0)
 	if e._is_charging:  # Any shooter glows while it charges a shot.
 		e.draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(e.shot_color, e), 2.0)
 	if e.is_marked:
@@ -46,6 +57,21 @@ func draw() -> void:
 	if e.shield > 0 and e.shield_cap > 0:
 		var fraction: float = clampf(float(e.shield) / float(e.shield_cap), 0.0, 1.0)
 		e.draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)
+
+
+## Ring arcs (ringed stars) and the swallowed glow (living holes).
+func draw_new_looks(r: float) -> void:
+	var data: EnemyData = e.data
+	if data.ring_guard_degrees > 0.0:
+		var half: float = deg_to_rad(data.ring_guard_degrees)
+		var start: float = e._abilities.ring_angle() - e.rotation
+		var ring_color: Color = Color.WHITE if e._guard_flash > 0.0 else Color(e.accent_color, 0.9)
+		for side: int in 2:
+			var mid: float = start + PI * float(side)
+			e.draw_arc(Vector2.ZERO, r * 1.5, mid - half, mid + half, 14, ShipArt.glow(ring_color, e, 0.75), 4.0)
+	if data.swallows() and e._swallowed > 0:
+		var fill: float = clampf(float(e._swallowed) / float(data.swallow_max), 0.0, 1.0)
+		e.draw_circle(Vector2.ZERO, r * (0.2 + 0.3 * fill), Color(e.shot_color, 0.5 + 0.4 * fill))
 
 
 ## Colour of the glowing cores: it shows the state (charging, hot, linked).
@@ -89,10 +115,30 @@ func draw_affix(r: float) -> void:
 ## Beams, fences and trails: drawn in global coordinates, under everything.
 func draw_hazards() -> void:
 	var data: EnemyData = e.data
+	if data.slow_radius > 0.0:
+		var sway: float = 0.85 + 0.15 * sin(e._age * 2.0)
+		e.draw_circle(Vector2.ZERO, data.slow_radius * sway, Color(e.accent_color, 0.07))
+		e.draw_arc(Vector2.ZERO, data.slow_radius * sway, 0.0, TAU, 48, Color(e.accent_color, 0.3), 2.0)
+	if not e._runes.is_empty():
+		e.draw_set_transform_matrix(e.global_transform.affine_inverse())
+		for i: int in e._runes.size():
+			var fill: float = 1.0 - clampf(e._rune_times[i] / data.rune_delay, 0.0, 1.0)
+			var spin: float = e._age * 2.0
+			e.draw_circle(e._runes[i], data.rune_radius, Color(e.shot_color, 0.08 + 0.25 * fill))
+			e.draw_arc(e._runes[i], data.rune_radius, 0.0, TAU, 40, Color(e.shot_color, 0.8), 2.5)
+			e.draw_arc(e._runes[i], data.rune_radius * fill, 0.0, TAU, 32, Color(e.shot_color, 0.5), 1.5)
+			for k: int in 6:
+				var a: float = spin + TAU * float(k) / 6.0
+				var p: Vector2 = e._runes[i] + Vector2.from_angle(a) * data.rune_radius * 0.75
+				e.draw_arc(p, 6.0, a, a + PI * 1.3, 6, Color(e.shot_color, 0.9), 2.0)
+		e.draw_set_transform_matrix(Transform2D.IDENTITY)
 	if e._beam_left > 0.0:
 		var flicker: float = 0.8 + 0.2 * sin(e._age * 40.0)
 		e.draw_line(Vector2(e._radius, 0.0), Vector2(data.beam_length, 0.0), Color(e.shot_color, 0.45 * flicker), data.beam_width * 1.8)
 		e.draw_line(Vector2(e._radius, 0.0), Vector2(data.beam_length, 0.0), Color(1.0, 1.0, 1.0, 0.9 * flicker), data.beam_width * 0.4)
+		if data.beam_both_ends:
+			e.draw_line(Vector2(-e._radius, 0.0), Vector2(-data.beam_length, 0.0), Color(e.shot_color, 0.45 * flicker), data.beam_width * 1.8)
+			e.draw_line(Vector2(-e._radius, 0.0), Vector2(-data.beam_length, 0.0), Color(1.0, 1.0, 1.0, 0.9 * flicker), data.beam_width * 0.4)
 	if e._partner != null and e.get_instance_id() < e._partner.get_instance_id():
 		var end: Vector2 = e.to_local(e._partner.global_position)
 		var pulse: float = 0.6 + 0.4 * sin(e._age * 10.0)
@@ -121,6 +167,20 @@ func draw_warnings(r: float) -> void:
 		line.a = 0.7
 		var length: float = data.beam_length if data.has_beam() else data.fire_range
 		e.draw_line(Vector2(r, 0.0), Vector2(length, 0.0), line, 1.5)
+		if data.beam_both_ends:
+			e.draw_line(Vector2(-r, 0.0), Vector2(-length, 0.0), line, 1.5)
+	if data.boosts_allies() and e._is_charging and is_instance_valid(e._target):
+		# Dish antenna: a beam on the target that thickens until it completes.
+		var fill: float = 1.0 - clampf(e._fire_cooldown / maxf(data.fire_windup, 0.001), 0.0, 1.0)
+		var reach: float = e.global_position.distance_to(e._target.global_position)
+		e.draw_line(Vector2(r, 0.0), Vector2(reach, 0.0), Color(e.shot_color, 0.25 + 0.5 * fill), 1.0 + 4.0 * fill)
+	if e._boost_flash > 0.0:
+		var boost_color := Color(e.shot_color, 0.7 * e._boost_flash / Enemy.BOOST_FLASH_TIME)
+		e.draw_arc(Vector2.ZERO, data.boost_radius, 0.0, TAU, 48, boost_color, 3.0)
+	if e._fire_boost_left > 0.0:
+		var spin: float = e._age * 6.0
+		e.draw_arc(Vector2.ZERO, r * 1.5, spin, spin + PI * 0.5, 8, Color(e.shot_color, 0.85), 2.0)
+		e.draw_arc(Vector2.ZERO, r * 1.5, spin + PI, spin + PI * 1.5, 8, Color(e.shot_color, 0.85), 2.0)
 	if e._is_blink_marked:
 		var local: Vector2 = (e._blink_destination - e.global_position).rotated(-e.rotation)
 		e.draw_arc(local, r * 1.6, 0.0, TAU, 24, e.accent_color, 2.5)

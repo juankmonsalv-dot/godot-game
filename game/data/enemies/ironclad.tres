@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"ironclad"
+behavior = 2
+look = 15
+max_health = 28
+speed = 50.0
+contact_damage = 2
+radius = 22.0
+threat = 4
+color = Color(1, 0.8, 0.3, 1)
+theme = &"titans"
+preferred_distance = 340.0
+distance_tolerance = 80.0
+strafe_speed = 25.0
+fire_range = 650.0
+fire_interval = 2.6
+fire_windup = 0.7
+projectile_speed = 260.0
+projectile_damage = 2
+projectile_lifetime = 3.0
+pull_strength = 18000.0
+pull_max = 75.0
