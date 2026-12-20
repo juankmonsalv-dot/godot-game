@@ -12,6 +12,7 @@ signal closed()
 const WIDTH: float = 1440.0
 const SIDE_WIDTH: float = 380.0
 const BODY_HEIGHT: float = 470.0
+const MAX_STAGE: int = 3
 const TITLES: Dictionary = {
 	RunSummary.Reason.DEATH: "NAVE DESTRUIDA",
 	RunSummary.Reason.KEY: "CLAVE HALLADA",
@@ -91,35 +92,19 @@ func _build_header(summary: RunSummary, title_color: Color) -> Control:
 	row.add_child(left)
 	_add_label(left, TITLES.get(summary.reason, "FIN"), 56, title_color)
 	_add_label(left, STATUS.get(summary.reason, ""), 20, Color(title_color, 0.75))
-	var chips := HBoxContainer.new()
-	chips.alignment = BoxContainer.ALIGNMENT_END
-	chips.add_theme_constant_override(&"separation", 10)
-	chips.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(chips)
 	var ship_name: String = summary.ship.display_name if summary.ship != null and summary.ship.display_name != "" else "Nave"
 	var ship_color: Color = summary.ship.color if summary.ship != null else _palette.primary
-	chips.add_child(_chip("NAVE", ship_name, ship_color))
-	chips.add_child(_chip("ETAPA", str(summary.stage), _palette.secondary))
-	chips.add_child(_chip("PISO", str(summary.floor_number), _palette.heal))
-	chips.add_child(_chip("TIEMPO", summary.time_text(), _palette.primary))
+	var readouts := ReportReadouts.new()
+	readouts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	readouts.entries = [
+		["NAVE", ship_name.to_upper(), ship_color, 0, 0],
+		["ETAPA", "%d / %d" % [summary.stage, MAX_STAGE], _palette.secondary, summary.stage, MAX_STAGE],
+		["PISO", str(summary.floor_number), _palette.heal, 0, 0],
+		["TIEMPO", summary.time_text(), _palette.primary, 0, 0],
+	]
+	row.add_child(readouts)
 	_cells.append(panel)
 	return panel
-
-
-func _chip(key: String, value: String, color: Color) -> Control:
-	var chip := PanelContainer.new()
-	var style: StyleBoxFlat = NeonUi.panel_style(color, 0.6, 0)
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 4
-	style.content_margin_bottom = 4
-	chip.add_theme_stylebox_override(&"panel", style)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", -6)
-	chip.add_child(column)
-	_add_label(column, key, 15, _palette.text_dim, HORIZONTAL_ALIGNMENT_CENTER)
-	_add_label(column, value, 30, color, HORIZONTAL_ALIGNMENT_CENTER)
-	return chip
 
 
 func _build_hologram(summary: RunSummary) -> Control:
