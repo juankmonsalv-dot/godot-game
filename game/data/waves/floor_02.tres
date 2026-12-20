@@ -15,7 +15,7 @@
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_trio"), ExtResource("5_chaser_pack")])
 start_time = 0.0
-times = 3
+times = 2
 interval = 7.0
 
 [sub_resource type="Resource" id="spawn_2"]
@@ -46,7 +46,7 @@ stage = 1
 enemy_health_multiplier = 1.06
 enemy_speed_multiplier = 0.73
 enemy_damage_multiplier = 1.05
-enemy_projectile_speed_multiplier = 1.025
+enemy_projectile_speed_multiplier = 0.82
 enemy_fire_rate_multiplier = 1.02
 enemy_predictive_chance = 0.09
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4")])
