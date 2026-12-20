@@ -156,10 +156,13 @@ func _test_chase(run: Node, player: Player, camera: RunCamera, arena: Arena, spa
 	chase.start(player, camera, arena, spawner, Vector2.RIGHT)
 	_check(not arena.is_active(), "arena switches off")
 	await _wait_physics(120)
-	var moved: float = camera.get_screen_center_position().x - start_center.x
-	_check(absf(moved - chase.scroll_speed * 2.0) < 30.0, "camera scrolls at its speed (%.0f)" % moved)
+	var moved: float = camera.get_screen_center_position().distance_to(start_center)
+	_check(moved < 1.0, "camera stays still, only the world flies past (%.0f)" % moved)
+	_check(absf(PixelBackdrop.drift.x - chase.scroll_speed * 2.0) < 30.0,
+			"backdrop drifts at the chase speed (%.0f)" % PixelBackdrop.drift.x)
 	var view: Rect2 = camera.get_view_rect()
-	_check(view.grow(1.0).has_point(player.global_position), "ship is dragged along with the screen")
+	_check(view.grow(1.0).has_point(player.global_position), "ship stays on screen")
+	_check(view.grow(48.0).encloses(arena.get_bounds()), "arena (beacons) fits the screen")
 	_check(spawner.spawn_bounds.get_center().x > view.get_center().x, "squads appear ahead")
 	chase.stop()
 	await _wait_physics(2)
@@ -167,6 +170,7 @@ func _test_chase(run: Node, player: Player, camera: RunCamera, arena: Arena, spa
 	_check(arena.get_bounds().has_point(player.global_position), "arena is around the ship")
 	_check(spawner.spawn_bounds.has_point(arena.get_bounds().get_center()), "spawner bounds back on the arena")
 	_check(not camera.is_scrolling, "camera follows again")
+	_check(PixelBackdrop.drift == Vector2.ZERO, "backdrop drift reset")
 	chase.queue_free()
 
 

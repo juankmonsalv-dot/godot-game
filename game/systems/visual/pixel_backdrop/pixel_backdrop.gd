@@ -35,6 +35,9 @@ const CALM_DESATURATE: float = 0.3
 
 ## Off turns the calm zone off everywhere (before/after captures).
 static var calm_enabled: bool = true
+## Extra distance (world px) the layers have flown by with the camera still: the chase
+## locks the camera and slides this so space keeps passing behind the ship.
+static var drift: Vector2 = Vector2.ZERO
 
 ## Optional: switches to each floor's stage when a wave starts.
 @export var spawner: WaveSpawner
@@ -211,6 +214,8 @@ func _layout() -> void:
 func _process(_delta: float) -> void:
 	# Camera's top-left corner in backdrop pixels (world units × zoom × window stretch / pixel).
 	var base: Vector2 = -get_viewport().canvas_transform.origin * _stretch / float(_pixel)
+	if drift != Vector2.ZERO:
+		base += drift * get_viewport().canvas_transform.get_scale().x * _stretch / float(_pixel)
 	var size := Vector2(_sub.size)
 	_nebula_material.set_shader_parameter(&"scroll", base * NEBULA)
 	_far_stars.region_rect = Rect2((base * FAR_STARS).floor(), size)
