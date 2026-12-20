@@ -93,6 +93,9 @@ func draw_hazards() -> void:
 		var flicker: float = 0.8 + 0.2 * sin(e._age * 40.0)
 		e.draw_line(Vector2(e._radius, 0.0), Vector2(data.beam_length, 0.0), Color(e.shot_color, 0.45 * flicker), data.beam_width * 1.8)
 		e.draw_line(Vector2(e._radius, 0.0), Vector2(data.beam_length, 0.0), Color(1.0, 1.0, 1.0, 0.9 * flicker), data.beam_width * 0.4)
+		if data.beam_both_ends:
+			e.draw_line(Vector2(-e._radius, 0.0), Vector2(-data.beam_length, 0.0), Color(e.shot_color, 0.45 * flicker), data.beam_width * 1.8)
+			e.draw_line(Vector2(-e._radius, 0.0), Vector2(-data.beam_length, 0.0), Color(1.0, 1.0, 1.0, 0.9 * flicker), data.beam_width * 0.4)
 	if e._partner != null and e.get_instance_id() < e._partner.get_instance_id():
 		var end: Vector2 = e.to_local(e._partner.global_position)
 		var pulse: float = 0.6 + 0.4 * sin(e._age * 10.0)
@@ -121,6 +124,20 @@ func draw_warnings(r: float) -> void:
 		line.a = 0.7
 		var length: float = data.beam_length if data.has_beam() else data.fire_range
 		e.draw_line(Vector2(r, 0.0), Vector2(length, 0.0), line, 1.5)
+		if data.beam_both_ends:
+			e.draw_line(Vector2(-r, 0.0), Vector2(-length, 0.0), line, 1.5)
+	if data.boosts_allies() and e._is_charging and is_instance_valid(e._target):
+		# Dish antenna: a beam on the target that thickens until it completes.
+		var fill: float = 1.0 - clampf(e._fire_cooldown / maxf(data.fire_windup, 0.001), 0.0, 1.0)
+		var reach: float = e.global_position.distance_to(e._target.global_position)
+		e.draw_line(Vector2(r, 0.0), Vector2(reach, 0.0), Color(e.shot_color, 0.25 + 0.5 * fill), 1.0 + 4.0 * fill)
+	if e._boost_flash > 0.0:
+		var boost_color := Color(e.shot_color, 0.7 * e._boost_flash / Enemy.BOOST_FLASH_TIME)
+		e.draw_arc(Vector2.ZERO, data.boost_radius, 0.0, TAU, 48, boost_color, 3.0)
+	if e._fire_boost_left > 0.0:
+		var spin: float = e._age * 6.0
+		e.draw_arc(Vector2.ZERO, r * 1.5, spin, spin + PI * 0.5, 8, Color(e.shot_color, 0.85), 2.0)
+		e.draw_arc(Vector2.ZERO, r * 1.5, spin + PI, spin + PI * 1.5, 8, Color(e.shot_color, 0.85), 2.0)
 	if e._is_blink_marked:
 		var local: Vector2 = (e._blink_destination - e.global_position).rotated(-e.rotation)
 		e.draw_arc(local, r * 1.6, 0.0, TAU, 24, e.accent_color, 2.5)

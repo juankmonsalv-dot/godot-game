@@ -15,6 +15,8 @@ signal died(enemy: Enemy, killed_by_player: bool)
 signal spawn_requested(enemy_data: EnemyData, count: int, center: Vector2)
 ## Wants every other enemy within `radius` of `center` healed by `amount`.
 signal heal_requested(source: Enemy, center: Vector2, radius: float, amount: int)
+## Dish antennas: the enemies of its theme around `center` fire `factor` times as fast for `seconds`.
+signal boost_requested(source: Enemy, center: Vector2, radius: float, factor: float, seconds: float)
 ## Health lost to a hit (after shields), for run stats.
 signal damaged(amount: int)
 
@@ -45,6 +47,8 @@ const HIT_FLASH_TIME: float = 0.07
 const HIT_FLASH_COLOR := Color(2.6, 2.6, 2.6)
 ## Launchers glow this long before dropping what they carry (missiles).
 const SPAWN_WARN_TIME: float = 0.6
+## Seconds the boost ring of a dish antenna shows after it boosts.
+const BOOST_FLASH_TIME: float = 0.5
 
 ## Every linker in play, so partners find each other without asking the spawner.
 static var _linkers: Array[Enemy] = []
@@ -68,6 +72,8 @@ var shield: int = 0
 ## Most shield it can hold: shield_max, or more if a shieldbearer granted it.
 var shield_cap: int = 0
 var is_active: bool = false
+## The enemy that dropped this one (node station → its drones), or null. Set by the spawner.
+var spawn_parent: Enemy
 ## Enemies that are not CHASE or ORBIT stay inside this rect (global
 ## coordinates) so they never hide behind the arena walls. Empty = no limit.
 var move_bounds: Rect2 = Rect2()
@@ -141,6 +147,10 @@ var _trail_times: PackedFloat32Array = PackedFloat32Array()
 var _well_id: int = -1
 ## Seconds left of the white flash after a hit (NeonFx look).
 var _hit_flash: float = 0.0
+## Fire rate multiplier from a dish antenna and the seconds it still lasts.
+var _fire_boost: float = 1.0
+var _fire_boost_left: float = 0.0
+var _boost_flash: float = 0.0
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
@@ -217,6 +227,10 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	_projectile_speed_scale = 1.0
 	_predictive = false
 	is_marked = false
+	spawn_parent = null
+	_fire_boost = 1.0
+	_fire_boost_left = 0.0
+	_boost_flash = 0.0
 	_target = target
 	_projectiles = projectiles
 	global_position = spawn_position
@@ -387,6 +401,19 @@ func grant_shield(amount: int, cap: int) -> void:
 
 
 ## Heals up to the health it appeared with. Healers call this through the spawner.
+## Fires `factor` times as fast for `seconds` (dish antennas). The strongest boost wins.
+func boost_fire(factor: float, seconds: float) -> void:
+	if not is_active or factor <= 1.0 or seconds <= 0.0:
+		return
+	_fire_boost = maxf(_fire_boost, factor)
+	_fire_boost_left = maxf(_fire_boost_left, seconds)
+	queue_redraw()
+
+
+func is_fire_boosted() -> bool:
+	return _fire_boost_left > 0.0
+
+
 func heal(amount: int) -> void:
 	if is_active and amount > 0 and health < max_health:
 		health = mini(max_health, health + amount)

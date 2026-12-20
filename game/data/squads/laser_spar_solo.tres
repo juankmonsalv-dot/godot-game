@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SquadData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/squad_data.gd" id="1_squad"]
+[ext_resource type="Script" path="res://systems/waves/squad_member.gd" id="2_member"]
+[ext_resource type="Resource" path="res://data/enemies/laser_spar.tres" id="e_laser_spar"]
+
+[sub_resource type="Resource" id="member_1"]
+script = ExtResource("2_member")
+enemy = ExtResource("e_laser_spar")
+count = 1
+
+[resource]
+script = ExtResource("1_squad")
+id = &"laser_spar_solo"
+display_name = "Viga láser"
+members = Array[ExtResource("2_member")]([SubResource("member_1")])
+spread = 0.0

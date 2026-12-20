@@ -13,9 +13,10 @@ extends RefCounted
 const PLAYER_IDS: Array[StringName] = [&"player", &"interceptor", &"gunship", &"phantom", &"lancer"]
 ## Every enemy in game/data/enemies, in alphabetical order.
 const ENEMY_IDS: Array[StringName] = [
-	&"blinker", &"bomber", &"bulwark", &"carrier", &"charger", &"chaser", &"dead_turret", &"jammer", &"leech",
+	&"arrow_satellite", &"blinker", &"bomber", &"bulwark", &"carrier", &"charger", &"chaser", &"dead_turret",
+	&"dish_antenna", &"jammer", &"laser_spar", &"leech",
 	&"leechling", &"linker", &"magnet", &"medic", &"mine", &"mine_layer", &"missile", &"missile_pod",
-	&"orbiter", &"phaser", &"scatter_turret", &"scrapper", &"shieldbearer", &"siphon", &"sniper",
+	&"node_station", &"orbiter", &"phaser", &"rotor_drone", &"scatter_turret", &"scrapper", &"shieldbearer", &"siphon", &"sniper",
 	&"spiral_turret", &"swarmling", &"sweeper", &"tracer", &"turret", &"warden", &"wraith",
 ]
 const BOSS_IDS: Array[StringName] = [&"mother_leech", &"fortress", &"fortress_elite"]
@@ -358,6 +359,26 @@ static func _build() -> void:
 		"parts": [bar(0.5, 1.35, 0.0, 0.26), bar(0.5, 1.35, 0.0, 0.26, PI * 0.5), bar(0.5, 1.35, 0.0, 0.26, PI),
 			bar(0.5, 1.35, 0.0, 0.26, PI * 1.5)],
 		"panels": [arc(0.55, 0.0, PI * 1.5, 10)], "cores": [[Vector2.ZERO, 0.28]],
+	})
+	# Máquinas rebeldes (issue 182): the game draws their sprite PNG; these are the codex
+	# names and the vector fallback.
+	var lime := Color(0.6, 1.0, 0.25)
+	_add(&"arrow_satellite", "Satélite flecha", lime, 15.0, Look.DIAMOND, mirror([
+		Vector2(1.3, 0.0), Vector2(0.2, -0.45), Vector2(-0.3, -1.1), Vector2(-0.7, -1.1), Vector2(-0.5, -0.3), Vector2(-0.9, 0.0)]), {
+		"cores": [[Vector2(0.3, 0.0), 0.2]],
+	})
+	_add(&"dish_antenna", "Antena parabólica", lime, 20.0, Look.TURRET, regular(6, 0.9, PI / 6.0), {
+		"parts": [PackedVector2Array([Vector2(0.4, -0.9), Vector2(1.2, -1.1), Vector2(0.9, 0.0), Vector2(1.2, 1.1), Vector2(0.4, 0.9)])],
+		"cores": [[Vector2(1.0, 0.0), 0.18]],
+	})
+	_add(&"rotor_drone", "Dron rotor", lime, 11.0, Look.DART, regular(4, 0.7, PI / 4.0), {
+		"panels": [arc(1.0, 0.0, PI * 0.6, 6), arc(1.0, PI, PI * 1.6, 6)], "cores": [[Vector2.ZERO, 0.25]],
+	})
+	_add(&"node_station", "Estación nodo", lime, 30.0, Look.CARRIER, regular(8, 1.0, PI / 8.0), {
+		"panels": [regular(4, 0.55, PI / 4.0)], "cores": [[Vector2.ZERO, 0.22]],
+	})
+	_add(&"laser_spar", "Viga láser", lime, 20.0, Look.TURRET, regular(6, 0.6, PI / 6.0), {
+		"parts": [bar(0.4, 1.4, 0.0, 0.3), bar(-1.4, -0.4, 0.0, 0.3)], "cores": [[Vector2.ZERO, 0.25]],
 	})
 	_add(&"sweeper", "Barredor", Color(1.0, 0.2, 0.45), 17.0, Look.TURRET, turret_base, {
 		"parts": [PackedVector2Array([Vector2(0.45, -0.3), Vector2(1.3, -0.75), Vector2(1.45, -0.55), Vector2(1.45, 0.55),

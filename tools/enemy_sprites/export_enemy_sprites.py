@@ -48,6 +48,9 @@ PICKS = {
     "jammer": "r4-int_a", "phaser": "r4-prisma", "siphon": "r4-suc", "wraith": "r5-fan",
     "tracer": "r3a-maq-0", "linker": "r3a-maq-1", "sweeper": "r3a-maq-2",
     "magnet": "r1-tit-0", "warden": "r1-tit-2", "scatter_turret": "r3a-tit-1",
+    # Enemigos nuevos de Máquinas rebeldes (issue 182).
+    "arrow_satellite": "r3b-maq-0", "dish_antenna": "r3b-maq-1", "rotor_drone": "r3a-maq-3",
+    "node_station": "r3b-maq-3", "laser_spar": "r3b-maq-2",
 }
 
 # Lado mayor del sprite vectorial anterior sin su anillo (texeles), por enemigo.
@@ -58,6 +61,8 @@ OLD_EXTENT = {
     "jammer": 68, "phaser": 71, "siphon": 63, "wraith": 63,
     "tracer": 48, "linker": 74, "sweeper": 83,
     "magnet": 73, "warden": 94, "scatter_turret": 97,
+    # Nuevos (sin sprite viejo): unas 4,8 veces el radio de colisión.
+    "arrow_satellite": 72, "dish_antenna": 96, "rotor_drone": 53, "node_station": 140, "laser_spar": 100,
 }
 
 

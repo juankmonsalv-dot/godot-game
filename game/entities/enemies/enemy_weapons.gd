@@ -21,7 +21,7 @@ func update_fire(delta: float) -> void:
 		e._fire_cooldown = maxf(e._fire_cooldown, e.data.fire_windup)
 		set_charging(false)
 		return
-	e._fire_cooldown -= delta
+	e._fire_cooldown -= delta * e._fire_boost
 	var charging: bool = e._fire_cooldown <= e.data.fire_windup
 	if charging and not e._is_charging:
 		# Lined shots lock now and fire after the rest of the windup.
@@ -35,6 +35,13 @@ func update_fire(delta: float) -> void:
 
 func fire() -> void:
 	var data: EnemyData = e.data
+	if data.boosts_allies():
+		# The beam reached the target: the machines around speed up.
+		Sfx.play_variant_at(&"enemy_shot", data.id, e.global_position)
+		e._boost_flash = Enemy.BOOST_FLASH_TIME
+		e.boost_requested.emit(e, e.global_position, data.boost_radius, data.boost_fire_rate, data.boost_seconds)
+		e.queue_redraw()
+		return
 	if data.has_beam():
 		e._beam_left = data.beam_duration
 		Sfx.play_variant_at(&"enemy_beam", data.id, e.global_position)
@@ -117,6 +124,9 @@ func update_beam(delta: float) -> void:
 	var start: Vector2 = e.global_position + direction * e._radius
 	hurt_if_near_segment(start, e.global_position + direction * e.data.beam_length,
 			e.data.beam_width * 0.5, e.data.projectile_damage)
+	if e.data.beam_both_ends:
+		hurt_if_near_segment(e.global_position - direction * e._radius, e.global_position - direction * e.data.beam_length,
+				e.data.beam_width * 0.5, e.data.projectile_damage)
 	e.queue_redraw()
 	if e._beam_left <= 0.0:
 		e._beam_left = 0.0

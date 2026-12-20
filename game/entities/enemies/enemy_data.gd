@@ -61,6 +61,8 @@ enum Look {
 @export var orbit_angular_speed: float = 1.5
 ## How fast the orbit radius shrinks, in pixels per second (ORBIT only).
 @export var orbit_close_in_speed: float = 25.0
+## Also shoots (Ranged group: interval, windup, bullets) while circling (rotor drones).
+@export var orbit_fires: bool = false
 
 @export_group("Ranged")
 ## Distance to the target it tries to hold (pixels).
@@ -121,6 +123,8 @@ enum Look {
 @export_range(1.0, 64.0) var beam_width: float = 10.0
 ## How fast the beam turns while it is on (degrees per second).
 @export_range(0.0, 360.0) var beam_sweep_degrees: float = 40.0
+## The laser comes out of both ends, front and back, like a spinning blade (laser spars).
+@export var beam_both_ends: bool = false
 
 @export_group("Link")
 ## Links to the nearest free enemy of the same type within this distance
@@ -172,6 +176,8 @@ enum Look {
 @export_range(1, 16) var spawn_count: int = 1
 ## Most it drops in its whole life (0 = no limit).
 @export_range(0, 200) var spawn_limit: int = 0
+## When it dies (any way), the enemies it dropped shut down too (node stations).
+@export var spawned_die_with_it: bool = false
 
 @export_group("Heal")
 ## Every heal_interval it heals other enemies within heal_radius. 0 = never.
@@ -182,6 +188,14 @@ enum Look {
 ## shield_grant_cap on each ally. Granted shield does not recharge.
 @export var heal_as_shield: bool = false
 @export_range(1, 300) var shield_grant_cap: int = 12
+
+@export_group("Boost")
+## Instead of bullets, each shot (after its windup, aimed at the target) makes the
+## enemies of its theme within boost_radius fire boost_fire_rate times as fast for
+## boost_seconds (dish antennas). 0 = no boost.
+@export_range(0.0, 3000.0) var boost_radius: float = 0.0
+@export_range(1.0, 5.0) var boost_fire_rate: float = 1.5
+@export_range(0.0, 30.0) var boost_seconds: float = 4.0
 
 @export_group("Card jam")
 ## Every jam_interval seconds, while the target is within jam_range, one of
@@ -229,6 +243,10 @@ func heals() -> bool:
 
 func has_beam() -> bool:
 	return beam_duration > 0.0 and beam_length > 0.0
+
+
+func boosts_allies() -> bool:
+	return boost_radius > 0.0 and boost_seconds > 0.0 and boost_fire_rate > 1.0
 
 
 func jams_cards() -> bool:

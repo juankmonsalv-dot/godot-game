@@ -22,6 +22,8 @@ func update(delta: float) -> void:
 			chase(delta)
 		EnemyData.Behavior.ORBIT:
 			orbit(delta)
+			if e.data.orbit_fires:
+				e._weapons.update_fire(delta)
 		EnemyData.Behavior.RANGED:
 			if e._beam_left > 0.0:
 				e._weapons.update_beam(delta)

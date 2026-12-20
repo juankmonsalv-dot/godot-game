@@ -22,6 +22,14 @@ func update(delta: float) -> void:
 		update_link(delta)
 	if data.leaves_trail():
 		update_trail()
+	if e._fire_boost_left > 0.0:
+		e._fire_boost_left -= delta
+		if e._fire_boost_left <= 0.0:
+			e._fire_boost = 1.0
+		e.queue_redraw()
+	if e._boost_flash > 0.0:
+		e._boost_flash -= delta
+		e.queue_redraw()
 	if e._guard_flash > 0.0:
 		e._guard_flash -= delta
 		e.queue_redraw()
