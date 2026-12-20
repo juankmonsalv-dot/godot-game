@@ -54,7 +54,7 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `leech` | Sanguijuela espacial | `CHASE` serpenteando | 4 | Al morir se divide en 2 crías |
 | `leechling` | Cría de sanguijuela | `CHASE` serpenteando | 1 | Pequeña y rápida |
 | `turret` | Torreta | `RANGED` a 420 px | 3 | 1 bala cada 2 s |
-| `scatter_turret` | Torreta de dispersión | `RANGED` a 520 px | 5 | Abanico de 5 balas cada 3 s |
+| `scatter_turret` | Torreta de dispersión | `RANGED` a 520 px | 5 | Abanico de 5 balas cada 4,2 s |
 | `charger` | Embestidor | `DASH` | 3 | Marca una franja 0,65 s y embiste a 950 px/s: apártate de lado |
 | `bomber` | Bombardero | `CHASE` | 2 | Al matarlo suelta 5 balas lentas en anillo: mátalo de lejos |
 | `warden` | Acorazado | `CHASE` lento | 4 + escudo 6 | El escudo se recarga si dejas de disparar 1,5 s |
