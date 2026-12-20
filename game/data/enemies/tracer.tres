@@ -13,6 +13,7 @@ contact_damage = 1
 radius = 11.0
 threat = 2
 color = Color(0.2, 0.9, 1, 1)
+theme = &"machines"
 trail_duration = 2.6
 trail_damage = 1
 trace_turn_interval = 1.1

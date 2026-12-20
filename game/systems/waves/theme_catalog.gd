@@ -25,6 +25,16 @@ static func get_themes() -> Array[EnemyTheme]:
 	return _themes
 
 
+## The theme with this id, or null (empty id, unknown or without squads).
+static func get_theme(id: StringName) -> EnemyTheme:
+	if id == &"":
+		return null
+	for theme: EnemyTheme in get_themes():
+		if theme.id == id:
+			return theme
+	return null
+
+
 ## Weight of a theme on a floor of `stage`.
 static func weight_for(theme: EnemyTheme, stage: int) -> float:
 	return 1.0 if theme.stage == stage else OFF_STAGE_WEIGHT

@@ -131,12 +131,13 @@ static func bake(design: Dictionary, size: int, facing: float, outline: Color = 
 	return image
 
 
-## Returns `image` grown by 1 pixel on each side, with a ring of `colour` around everything solid.
-static func add_ring(image: Image, colour: Color) -> Image:
+## Returns `image` grown by 1 pixel on each side, with a ring of `colour` around everything solid
+## (alpha above `solid_alpha`: fainter pixels, like soft halos, may be covered by the ring).
+static func add_ring(image: Image, colour: Color, solid_alpha: float = 0.0) -> Image:
 	var canvas: int = image.get_width() + 2
 	var grown := Image.create(canvas, canvas, false, Image.FORMAT_RGBA8)
 	grown.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ONE)
-	var filled := _alpha_mask(grown)
+	var filled := _alpha_mask(grown, solid_alpha)
 	for y: int in canvas:
 		for x: int in canvas:
 			if filled[y * canvas + x]:
@@ -184,13 +185,13 @@ static func _put(image: Image, at: Vector2i, colour: Color) -> void:
 		image.set_pixelv(at, colour)
 
 
-static func _alpha_mask(image: Image) -> Array[bool]:
+static func _alpha_mask(image: Image, solid_alpha: float = 0.0) -> Array[bool]:
 	var mask: Array[bool] = []
 	var size: int = image.get_width()
 	mask.resize(size * size)
 	for y: int in size:
 		for x: int in size:
-			mask[y * size + x] = image.get_pixel(x, y).a > 0.0
+			mask[y * size + x] = image.get_pixel(x, y).a > solid_alpha
 	return mask
 
 

@@ -11,4 +11,6 @@ id = &"cult"
 display_name = "Culto del vacío"
 stage = 2
 color = Color(0.7, 0.2, 0.5, 1)
+edge_color = Color(0.69, 0.361, 1, 1)
+projectile_color = Color(0.753, 0.439, 1, 1)
 squads = Array[Resource]([ExtResource("q1"), ExtResource("q2"), ExtResource("q3")])

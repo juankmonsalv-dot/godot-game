@@ -333,7 +333,7 @@ func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAf
 	enemy.activate(enemy_data, _target, spawn_position, _projectiles,
 			current_wave.enemy_health_multiplier * DifficultyModifiers.enemy_health,
 			current_wave.enemy_speed_multiplier * DifficultyModifiers.enemy_speed,
-			current_wave.enemy_damage_multiplier * DifficultyModifiers.enemy_damage, affix)
+			current_wave.enemy_damage_multiplier * DifficultyModifiers.enemy_damage, affix, current_theme)
 	_rolls.apply_difficulty(enemy, current_wave)
 	if enemy_speed_factor != 1.0:
 		enemy.set_speed_factor(enemy_speed_factor)

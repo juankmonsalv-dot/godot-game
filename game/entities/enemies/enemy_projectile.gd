@@ -90,10 +90,10 @@ func _physics_process(delta: float) -> void:
 		expire()
 
 
-## Enemy bullets are always warm (red, orange, yellow, pink) so they never look like the
-## player's cool shots (issue #121): cool colours from the data turn red-orange.
+## Enemy bullets never look like the player's cyan-blue shots (issue #121): those colours from
+## the data turn red-orange. Theme colours stay (lime Machines, violet Cult, white Order).
 static func warm(color: Color) -> Color:
-	if color.h > 0.15 and color.h < 0.8:
+	if color.s > 0.25 and color.h > 0.42 and color.h < 0.72:
 		return Color.from_hsv(0.02, maxf(color.s, 0.7), maxf(color.v, 0.95), color.a)
 	return color
 

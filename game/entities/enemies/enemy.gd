@@ -52,6 +52,13 @@ static var _linkers: Array[Enemy] = []
 var data: EnemyData
 ## Variant on top of the type (Overcharged, Kamikaze, Titan). Null = plain.
 var affix: EnemyAffix
+## Theme it shows (ring and shots): its EnemyData.theme, or the floor's theme when it has a look
+## for it (sniper on pirate floors). Null = no theme (red ring, data colours).
+var theme: EnemyTheme
+## Colour of its shots, charge glow and aim lines (theme colour or data.projectile_color).
+var shot_color: Color = Color.WHITE
+## Colour of its warnings, trails and links (theme ring colour or data.color).
+var accent_color: Color = Color.WHITE
 var health: int = 0
 ## Health when it appeared (after the floor's health multiplier).
 var max_health: int = 0
@@ -151,22 +158,42 @@ func _ready() -> void:
 		_set_active(false)
 
 
+## Picks the theme and builds the sprite: the hand-picked PNG (EnemySprites) or the vector
+## design. The ring takes the variant's colour, else the theme's.
+func _apply_look(size: float, floor_theme: EnemyTheme) -> void:
+	var skin: StringName = &""
+	if floor_theme != null and floor_theme.id != data.theme and EnemySprites.has_sprite(data.id, floor_theme.id):
+		theme = floor_theme
+		skin = floor_theme.id
+	else:
+		theme = ThemeCatalog.get_theme(data.theme)
+	shot_color = theme.projectile_color if theme != null else data.projectile_color
+	accent_color = theme.edge_color if theme != null else data.color
+	var mark: Color = Color.TRANSPARENT
+	if affix != null:
+		mark = affix.aura_color
+	elif theme != null:
+		mark = theme.edge_color
+	_art = EnemySprites.get_art(data.id, skin, size / data.radius, mark if mark.a > 0.0 else PixelArt.ENEMY_EDGE)
+	if _art == null:
+		_art = PixelShipArt.get_art(ShipDesigns.for_enemy(data.id, data.look), size, mark)
+
+
 ## Called by the spawner when taking the enemy out of the pool.
 ## `projectiles` is where it fires; without it it never shoots.
 ## `health_scale`, `speed_scale` and `damage_scale` come from the floor (later floors are tougher).
-## `enemy_affix` turns it into a variant (null = plain).
+## `enemy_affix` turns it into a variant (null = plain). `floor_theme` may change its look
+## (EnemySprites skins).
 func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		projectiles: EnemyProjectilePool = null, health_scale: float = 1.0, speed_scale: float = 1.0,
-		damage_scale: float = 1.0, enemy_affix: EnemyAffix = null) -> void:
+		damage_scale: float = 1.0, enemy_affix: EnemyAffix = null, floor_theme: EnemyTheme = null) -> void:
 	var size: float = enemy_data.radius * (enemy_affix.size_multiplier if enemy_affix != null else 1.0)
 	if data != enemy_data or not is_equal_approx(_radius, size):
 		data = enemy_data
 		_radius = size
 		_shape.radius = size
 	affix = enemy_affix
-	# Variants get their colour as the sprite's outline.
-	_art = PixelShipArt.get_art(ShipDesigns.for_enemy(data.id, data.look), size,
-			affix.aura_color if affix != null else Color.TRANSPARENT)
+	_apply_look(size, floor_theme)
 	var affix_health: float = 1.0
 	var affix_speed: float = 1.0
 	var affix_fire_rate: float = 1.0

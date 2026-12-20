@@ -13,6 +13,7 @@ contact_damage = 2
 radius = 20.0
 threat = 4
 color = Color(0.55, 0.7, 1, 1)
+theme = &"titans"
 shield_max = 18
 shield_regen_delay = 1.5
 shield_regen_rate = 18.0

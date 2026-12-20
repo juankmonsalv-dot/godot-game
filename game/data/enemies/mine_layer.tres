@@ -14,6 +14,7 @@ contact_damage = 1
 radius = 15.0
 threat = 3
 color = Color(1, 0.9, 0.3, 1)
+theme = &"pirates"
 orbit_angular_speed = 0.9
 orbit_close_in_speed = 0.0
 spawn_enemy = ExtResource("2_spawn")

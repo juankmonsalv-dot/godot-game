@@ -39,6 +39,7 @@ static func warm_up(tree: SceneTree) -> void:
 	for id: StringName in ids:
 		get_art(id, ShipDesigns.get_shape(id)["radius"])
 		await tree.process_frame
+	await EnemySprites.warm_up(tree)
 
 
 ## A sprite baked from any PixelDesigns-style design (boss parts, props), cached under `key`.
@@ -51,6 +52,16 @@ static func get_custom(key: String, design: Dictionary, world_size: float, side:
 		art = PixelShipArt.new()
 		art._bake(design, PixelArt.texels(world_size), PixelArt.edges(side))
 		_cache[full_key] = art
+	return art
+
+
+## A ready-made sprite (EnemySprites' PNGs), drawn `scale` times its 1 texel = PixelArt.TEXEL size.
+## Not cached here; `vector` stays null (no cores or engines on top).
+static func from_image(image: Image, scale: float = 1.0) -> PixelShipArt:
+	var art := PixelShipArt.new()
+	art.texture = ImageTexture.create_from_image(image)
+	var size: Vector2 = Vector2(image.get_size()) * PixelArt.TEXEL * scale
+	art.rect = Rect2(-size * 0.5, size)
 	return art
 
 

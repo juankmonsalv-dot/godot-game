@@ -12,4 +12,6 @@ id = &"order"
 display_name = "Orden galáctico"
 stage = 2
 color = Color(0.4, 0.6, 1, 1)
+edge_color = Color(0.478, 0.659, 1, 1)
+projectile_color = Color(0.91, 0.933, 1, 1)
 squads = Array[Resource]([ExtResource("q1"), ExtResource("q2"), ExtResource("q3"), ExtResource("q4")])

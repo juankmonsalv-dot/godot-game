@@ -11,6 +11,10 @@ extends Resource
 @export var squads: Array[SquadData] = []
 ## Color of the floor banner line that names the theme.
 @export var color: Color = Color.WHITE
+## Ring around the sprites of its enemies (never cyan: that is the player's colour).
+@export var edge_color: Color = Color("#ff5d4a")
+## Colour of its enemies' shots (EnemyProjectile keeps it unless it is the player's cyan-blue).
+@export var projectile_color: Color = Color(1.0, 0.55, 0.2)
 
 
 ## Threat of a squad: sum of EnemyData.threat of its members.
