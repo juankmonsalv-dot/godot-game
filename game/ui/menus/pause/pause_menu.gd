@@ -15,6 +15,8 @@ var _was_paused: bool = false
 
 @onready var _root: Control = %Root
 @onready var _continue_button: Button = %ContinueButton
+@onready var _stats_button: Button = %StatsButton
+@onready var _stats_label: Label = %StatsLabel
 @onready var _options_button: Button = %OptionsButton
 @onready var _menu_button: Button = %MenuButton
 @onready var _options_menu: OptionsMenu = %OptionsMenu
@@ -23,6 +25,7 @@ var _was_paused: bool = false
 func _ready() -> void:
 	_root.hide()
 	_continue_button.pressed.connect(close)
+	_stats_button.pressed.connect(toggle_stats)
 	_options_button.pressed.connect(_options_menu.open)
 	_options_menu.closed.connect(_options_button.grab_focus)
 	_menu_button.pressed.connect(_on_menu_pressed)
@@ -47,7 +50,8 @@ func open() -> void:
 	get_tree().paused = true
 	_root.show()
 	_continue_button.grab_focus()
-	var buttons: Array[Control] = [_continue_button, _options_button, _menu_button]
+	_stats_label.hide()
+	var buttons: Array[Control] = [_continue_button, _stats_button, _options_button, _menu_button]
 	NeonUi.stagger_in(buttons)
 	opened.emit()
 
@@ -60,6 +64,39 @@ func close() -> void:
 	_root.hide()
 	get_tree().paused = _was_paused
 	closed.emit()
+
+
+## Shows or hides the ship's stats: the basic ones, then only the niche
+## substats away from their default (SubstatSheet).
+func toggle_stats() -> void:
+	if _stats_label.visible:
+		_stats_label.hide()
+		return
+	_stats_label.text = get_stats_text()
+	_stats_label.show()
+
+
+func get_stats_text() -> String:
+	var player: Player = get_tree().get_first_node_in_group(&"player") as Player
+	if player == null:
+		return "Sin nave"
+	var lines: PackedStringArray = PackedStringArray([
+		"Casco: %d / %d" % [player.hp, player.max_hp],
+		"Daño: %s" % SubstatSheet.format_number(player.damage),
+		"Disparos por segundo: %s" % SubstatSheet.format_number(player.attack_speed),
+		"Velocidad: %s" % SubstatSheet.format_number(player.move_speed),
+	])
+	var scrap_field: Node = _find_scrap_field()
+	var extra: PackedStringArray = SubstatSheet.describe_ship(player, scrap_field)
+	if not extra.is_empty():
+		lines.append("— Subestadísticas —")
+		lines.append_array(extra)
+	return "\n".join(lines)
+
+
+func _find_scrap_field() -> Node:
+	var node: Node = get_tree().root.find_child("ScrapField", true, false)
+	return node if node is ScrapField else null
 
 
 func _on_menu_pressed() -> void:

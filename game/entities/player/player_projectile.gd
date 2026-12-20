@@ -297,6 +297,8 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 	if collider != null and collider.has_method(&"take_damage"):
 		collider.call(&"take_damage", _stats.damage_against(collider))
 		Sfx.play_at(&"hit", contact)
+	if _stats.knockback > 0.0 and collider is Enemy:
+		(collider as Enemy).push(velocity.normalized() * _stats.knockback)
 	NeonFx.hit(contact, NeonPalette.current().accent, velocity)
 	if _stats.chain_jumps > 0:
 		ChainLightning.strike(get_parent(), contact, rid, _stats)

@@ -119,17 +119,18 @@ func _explode(bullet: PlayerProjectile) -> void:
 	var rules: BulletSynergies = BulletSynergies.get_rules()
 	var stats: ProjectileStats = bullet.get_stats()
 	var center: Vector2 = bullet.global_position
-	for hit: Dictionary in _enemies_near(bullet, rules.mine_blast_radius, MAX_BLAST_TARGETS):
+	var blast_radius: float = rules.mine_blast_radius * stats.blast_radius_multiplier
+	for hit: Dictionary in _enemies_near(bullet, blast_radius, MAX_BLAST_TARGETS):
 		var target: Object = hit["collider"]
 		if target != null and target.has_method(&"take_damage"):
 			target.call(&"take_damage", stats.damage_against(target) * rules.mine_damage_ratio)
-	NeonFx.explosion(center, COLOR, rules.mine_blast_radius * 0.4)
-	NeonFx.ring(center, COLOR, rules.mine_blast_radius)
+	NeonFx.explosion(center, COLOR, blast_radius * 0.4)
+	NeonFx.ring(center, COLOR, blast_radius)
 	NeonFx.shake(0.12)
 	Sfx.play_at(&"fragment", center)
 	if bullet.has_synergy(&"mine_shield"):
 		for pool: Node in bullet.get_tree().get_nodes_in_group(EnemyProjectilePool.GROUP):
-			(pool as EnemyProjectilePool).clear_in_radius(center, rules.mine_blast_radius)
+			(pool as EnemyProjectilePool).clear_in_radius(center, blast_radius)
 	if bullet.has_synergy(&"mine_fragments"):
 		bullet.spawn_fragments(center, stats.fragments * rules.mine_fragments_per_point, 360.0)
 	if bullet.has_synergy(&"mine_chain"):

@@ -229,6 +229,36 @@ static func _build(id: StringName) -> ItemIconShape:
 				var from := Vector2.from_angle(angle) * 0.45
 				var to := Vector2.from_angle(angle) * 0.6
 				s.detail([from.x, from.y, to.x, to.y])
+		&"hollow_charge":
+			# Shaped charge: a cone that throws its blast forward.
+			s.solid([-0.75, -0.45, 0.1, -0.25, 0.1, 0.25, -0.75, 0.45])
+			s.rect(-0.85, 0.0, 0.2, 1.0)
+			s.detail_arc(0.1, 0.0, 0.3, -70.0, 70.0)
+			s.star(0.62, 0.0, 0.34, 0.12, 8)
+		&"short_fuse":
+			# Two sticks of dynamite with a short, lit fuse.
+			s.rect(-0.25, 0.3, 0.34, 1.0).rect(0.15, 0.3, 0.34, 1.0)
+			s.detail_rect(-0.05, 0.3, 0.8, 0.14)
+			s.line([-0.05, -0.2, 0.15, -0.5, 0.45, -0.6])
+			s.star(0.58, -0.66, 0.24, 0.08, 6)
+		&"kinetic_ram":
+			# Battering ram head with motion lines.
+			s.solid([-0.2, -0.45, 0.55, -0.45, 0.85, 0.0, 0.55, 0.45, -0.2, 0.45])
+			s.rect(-0.55, 0.0, 0.7, 0.3)
+			s.detail([-0.95, -0.55, -0.55, -0.55]).detail([-0.95, 0.55, -0.55, 0.55])
+			s.detail([-1.0, 0.0, -0.9, 0.0])
+		&"loop_tape":
+			# Tape cassette: the reels keep looping.
+			s.rect(0.0, 0.05, 1.7, 1.1)
+			s.ring(-0.42, -0.05, 0.22).ring(0.42, -0.05, 0.22)
+			s.dot(-0.42, -0.05, 0.08).dot(0.42, -0.05, 0.08)
+			s.detail([-0.2, -0.05, 0.2, -0.05])
+			s.detail_rect(0.0, 0.45, 0.9, 0.18)
+		&"phase_damper":
+			# Shock absorber: a spring between two plates.
+			s.rect(0.0, -0.78, 1.2, 0.2).rect(0.0, 0.78, 1.2, 0.2)
+			s.spring(0.0, -0.65, 0.0, 0.65, 4, 0.35)
+			s.detail_ring(0.0, 0.0, 0.18)
 		&"volatile_rounds":
 			s.line([0.32, -0.55, 0.5, -0.8, 0.72, -0.78])
 			s.star(0.78, -0.82, 0.22, 0.07, 6)

@@ -18,6 +18,8 @@ var _rarity_label: Label
 var _name_label: Label
 var _description_label: Label
 var _curse_label: Label
+## Amber line with the item's niche stats (SubstatSheet), under the description.
+var _substat_label: Label
 var _hint_label: Label
 
 
@@ -31,9 +33,11 @@ func _init() -> void:
 	_rarity_label = _make_label()
 	_name_label = _make_label()
 	_description_label = _make_label()
+	_substat_label = _make_label()
 	_curse_label = _make_label()
 	_hint_label = _make_label()
 	_curse_label.add_theme_color_override(&"font_color", ItemData.CURSE_COLOR)
+	_substat_label.add_theme_color_override(&"font_color", SubstatSheet.COLOR)
 	_description_label.add_theme_color_override(&"font_color", NeonPalette.current().text)
 	_hint_label.add_theme_color_override(&"font_color", NeonPalette.current().text_dim)
 	mouse_entered.connect(grab_focus)
@@ -49,6 +53,8 @@ func set_item(new_item: ItemData, new_index: int) -> void:
 	_name_label.text = item.display_name
 	_name_label.add_theme_color_override(&"font_color", rarity_color)
 	_description_label.text = item.description
+	_substat_label.text = SubstatSheet.describe_item(item)
+	_substat_label.visible = _substat_label.text != ""
 	_curse_label.visible = item.is_cursed()
 	_curse_label.text = "Maldición: %s" % item.get_curse_text() if item.is_cursed() else ""
 	_hint_label.text = "[%d]  Clic para elegir" % (index + 1)
@@ -109,18 +115,23 @@ func _layout() -> void:
 	_place(_rarity_label, h * 0.035, h * 0.028, width, h * 0.04)
 	_place(_name_label, h * 0.54, h * 0.062, width, h * 0.1)
 	_place(_description_label, h * 0.65, h * 0.04, width, h * 0.18)
+	_place(_substat_label, h * 0.81, h * 0.032, width, h * 0.08)
 	_place(_curse_label, h * 0.81, h * 0.032, width, h * 0.12)
 	_place(_hint_label, h * 0.935, h * 0.028, width, h * 0.05)
 	_flow_curse.call_deferred()
 
 
-## The curse goes right under the description, however many lines it takes.
+## The substat line and the curse go right under the description, however
+## many lines it takes.
 func _flow_curse() -> void:
-	if not _curse_label.visible:
-		return
 	var lines: int = maxi(1, _description_label.get_line_count())
-	_curse_label.position.y = _description_label.position.y + size.y * 0.015 \
+	var y: float = _description_label.position.y + size.y * 0.015 \
 			+ float(lines * _description_label.get_line_height())
+	if _substat_label.visible:
+		_substat_label.position.y = y
+		y += size.y * 0.01 + float(maxi(1, _substat_label.get_line_count()) * _substat_label.get_line_height())
+	if _curse_label.visible:
+		_curse_label.position.y = y
 
 
 func _place(label: Label, top: float, font_size: float, width: float, height: float) -> void:

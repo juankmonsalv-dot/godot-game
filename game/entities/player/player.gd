@@ -50,6 +50,19 @@ const ACTION_SHOOT: StringName = &"shoot"
 ## Extra attack speed while the ship moves: 0.15 = +15 % (Inercia).
 @export var moving_attack_speed_bonus: float = 0.0
 
+@export_group("Substats")
+## Niche stats (docs/design/substats.md). Items and cards change them with
+## StatModifier / StatBuffEffect like any other stat; the pause menu lists the
+## ones away from their default (SubstatSheet).
+## Size of every blast you cause (volatile rounds, discharge, mines...): 1 = normal.
+@export var blast_radius_multiplier: float = 1.0
+## Chance (0-1) that an enemy killed by one of your blasts blows up too.
+@export var chain_reaction_chance: float = 0.0
+## Pixels per second your bullets and blasts push enemies away (bosses do not move).
+@export var knockback: float = 0.0
+## Length of the timed effects of your cards: 1 = normal, 1.3 = +30 %.
+@export var card_duration_multiplier: float = 1.0
+
 @export_group("Nodes")
 ## Where projectiles are spawned. Empty = the current scene root.
 @export var projectile_parent: Node
@@ -191,6 +204,8 @@ func get_projectile_stats() -> ProjectileStats:
 	stats.speed = projectile_speed
 	stats.lifetime = projectile_lifetime
 	stats.size = projectile_size
+	stats.knockback = knockback
+	stats.blast_radius_multiplier = blast_radius_multiplier
 	for modifier: ProjectileModifier in projectile_modifiers:
 		modifier.apply_flat(stats)
 	for modifier: ProjectileModifier in projectile_modifiers:
