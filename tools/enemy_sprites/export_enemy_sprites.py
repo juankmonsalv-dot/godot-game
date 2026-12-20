@@ -52,6 +52,9 @@ PICKS = {
     "centurion": "r1-ord-0", "veiled": "r1-cul-1", "acolyte": "r4-acolito", "monolith": "r4-monolito",
     "ringed_star": "r3b-neb-0", "anemone": "r3a-neb-1", "living_hole": "r3b-neb-1",
     "plasma_sail": "r3a-neb-2", "comet": "r3b-neb-2", "geode": "r3b-neb-3",
+    # Enemigos nuevos de Máquinas rebeldes (issue 182).
+    "arrow_satellite": "r3b-maq-0", "dish_antenna": "r3b-maq-1", "rotor_drone": "r3a-maq-3",
+    "node_station": "r3b-maq-3", "laser_spar": "r3b-maq-2",
 }
 
 # Lado mayor del sprite vectorial anterior sin su anillo (texeles), por enemigo.
@@ -65,6 +68,8 @@ OLD_EXTENT = {
     # Nuevos: no reemplazan a nadie, tamaño ~4,5 × radio.
     "centurion": 72, "veiled": 60, "acolyte": 68, "monolith": 90, "ringed_star": 78, "anemone": 76,
     "living_hole": 82, "plasma_sail": 68, "comet": 56, "geode": 82,
+    # Nuevos (sin sprite viejo): unas 4,8 veces el radio de colisión.
+    "arrow_satellite": 72, "dish_antenna": 96, "rotor_drone": 53, "node_station": 140, "laser_spar": 100,
 }
 
 

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/enemies/rotor_drone.tres" id="2_spawn"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"node_station"
+behavior = 2
+look = 7
+max_health = 60
+speed = 35.0
+contact_damage = 3
+radius = 30.0
+threat = 4
+color = Color(0.6, 1, 0.25, 1)
+theme = &"machines"
+preferred_distance = 520.0
+distance_tolerance = 120.0
+strafe_speed = 20.0
+fire_range = 0.0
+spawn_enemy = ExtResource("2_spawn")
+spawn_interval = 5.0
+spawn_count = 1
+spawn_limit = 6
+spawned_die_with_it = true

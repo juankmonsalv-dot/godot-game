@@ -20,9 +20,30 @@ func spawn_split(parent: EnemyData, center: Vector2) -> void:
 
 
 ## Carriers and mine layers: deferred, the enemy asks during a physics step.
-func on_spawn_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:
+## `source` is the enemy that asks (bound by the spawner); its drops remember it.
+func on_spawn_requested(enemy_data: EnemyData, count: int, center: Vector2, source: Enemy = null) -> void:
 	if enemy_data != null and count > 0:
-		_spawn_from_enemy.call_deferred(enemy_data, count, center)
+		_spawn_from_enemy.call_deferred(enemy_data, count, center, source)
+
+
+## Dish antennas: the other enemies of the same theme within `radius` fire faster for a while
+## (other boosters do not, so antennas never chain).
+func on_boost_requested(source: Enemy, center: Vector2, radius: float, factor: float, seconds: float) -> void:
+	var radius_squared: float = radius * radius
+	for child: Node in _spawner.get_children():
+		var enemy: Enemy = child as Enemy
+		if enemy != null and enemy != source and enemy.is_active and enemy.data.theme == source.data.theme \
+				and not enemy.data.boosts_allies() \
+				and enemy.global_position.distance_squared_to(center) <= radius_squared:
+			enemy.boost_fire(factor, seconds)
+
+
+## Node stations: the enemies `parent` dropped shut down with it (deaths, not kills: no scrap).
+func shut_down_children(parent: Enemy) -> void:
+	for child: Node in _spawner.get_children():
+		var enemy: Enemy = child as Enemy
+		if enemy != null and enemy.is_active and enemy.spawn_parent == parent:
+			enemy.destroy()
 
 
 func on_heal_requested(source: Enemy, center: Vector2, radius: float, amount: int) -> void:
@@ -47,13 +68,16 @@ func on_minions_requested(enemy_data: EnemyData, count: int, center: Vector2) ->
 		_spawn_minions.call_deferred(enemy_data, count, center)
 
 
-func _spawn_from_enemy(enemy_data: EnemyData, count: int, center: Vector2) -> void:
+func _spawn_from_enemy(enemy_data: EnemyData, count: int, center: Vector2, source: Enemy = null) -> void:
 	if not _spawner.is_running:
 		return
+	# The parent may have died (and been reused) before this deferred call.
+	var parent: Enemy = source if source != null and source.is_active else null
 	if count == 1:
-		_spawner._spawn_enemy(enemy_data, _spawner._clamp_to_bounds(center))
+		_spawner._spawn_enemy(enemy_data, _spawner._clamp_to_bounds(center)).spawn_parent = parent
 	else:
-		_spawn_ring(enemy_data, count, center, enemy_data.radius * 2.5)
+		for enemy: Enemy in _spawn_ring(enemy_data, count, center, enemy_data.radius * 2.5):
+			enemy.spawn_parent = parent
 
 
 func _spawn_minions(enemy_data: EnemyData, count: int, center: Vector2) -> void:
@@ -62,8 +86,10 @@ func _spawn_minions(enemy_data: EnemyData, count: int, center: Vector2) -> void:
 
 
 ## `count` enemies evenly spaced on a circle of `radius` around `center`.
-func _spawn_ring(enemy_data: EnemyData, count: int, center: Vector2, radius: float) -> void:
+func _spawn_ring(enemy_data: EnemyData, count: int, center: Vector2, radius: float) -> Array[Enemy]:
+	var spawned: Array[Enemy] = []
 	var start_angle: float = _rng.randf() * TAU
 	for i: int in count:
 		var offset: Vector2 = Vector2.from_angle(start_angle + TAU * float(i) / float(count)) * radius
-		_spawner._spawn_enemy(enemy_data, _spawner._clamp_to_bounds(center + offset))
+		spawned.append(_spawner._spawn_enemy(enemy_data, _spawner._clamp_to_bounds(center + offset)))
+	return spawned

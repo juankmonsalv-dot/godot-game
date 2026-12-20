@@ -1043,6 +1043,9 @@ ENEMY_DEATHS = {
     "monolith": ("metal", 0.55, 0.8), "ringed_star": ("electric", 0.85, 0.5), "anemone": ("organic", 0.9, 0.45),
     "living_hole": ("phase", 0.5, 0.8), "plasma_sail": ("electric", 1.2, 0.35), "comet": ("boom", 1.25, 0.35),
     "geode": ("metal", 1.3, 0.55),
+    # Máquinas rebeldes (issue 182).
+    "arrow_satellite": ("electric", 1.2, 0.35), "dish_antenna": ("electric", 0.75, 0.55),
+    "rotor_drone": ("metal", 1.5, 0.25), "node_station": ("boom", 0.65, 0.9), "laser_spar": ("electric", 0.85, 0.5),
 }
 
 

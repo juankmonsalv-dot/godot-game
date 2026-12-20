@@ -4,6 +4,11 @@
 [ext_resource type="Resource" path="res://data/squads/tracer_trio.tres" id="q1"]
 [ext_resource type="Resource" path="res://data/squads/linker_fence.tres" id="q2"]
 [ext_resource type="Resource" path="res://data/squads/sweeper_cover.tres" id="q3"]
+[ext_resource type="Resource" path="res://data/squads/arrow_satellite_pair.tres" id="q4"]
+[ext_resource type="Resource" path="res://data/squads/rotor_drone_trio.tres" id="q5"]
+[ext_resource type="Resource" path="res://data/squads/node_station_solo.tres" id="q6"]
+[ext_resource type="Resource" path="res://data/squads/dish_antenna_relay.tres" id="q7"]
+[ext_resource type="Resource" path="res://data/squads/laser_spar_solo.tres" id="q8"]
 
 [resource]
 script = ExtResource("1_t")
@@ -13,4 +18,4 @@ stage = 3
 color = Color(0.3, 1, 0.8, 1)
 edge_color = Color(0.612, 1, 0.227, 1)
 projectile_color = Color(0.69, 1, 0.314, 1)
-squads = Array[Resource]([ExtResource("q1"), ExtResource("q2"), ExtResource("q3")])
+squads = Array[Resource]([ExtResource("q1"), ExtResource("q2"), ExtResource("q3"), ExtResource("q4"), ExtResource("q5"), ExtResource("q6"), ExtResource("q7"), ExtResource("q8")])
