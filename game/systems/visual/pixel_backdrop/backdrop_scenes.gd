@@ -180,22 +180,18 @@ const SCENES := {
 		"sky": ["#030a0c", "#08191e", "#0f2c32", "#1a464a"],
 		"layers": [
 			{"texture": "imperial_route_far_world", "factor": 0.045, "at": Vector2(-378, 230)},
-			{"texture": "imperial_route_star", "factor": 0.05, "at": Vector2(407, -177)},
-			{"texture": "imperial_route_capital", "factor": 0.07, "at": Vector2(333, -123)},
-			{"texture": "imperial_route_side_route", "factor": 0.08, "at": Vector2(636, -46)},
-			{"texture": "imperial_route_route", "factor": 0.1, "at": Vector2(-312, -67)},
-			{"texture": "imperial_route_harbour", "factor": 0.1, "at": Vector2(-333, -98)},
+			{"texture": "imperial_route_star", "factor": 0.05, "at": Vector2(433, -191)},
+			{"texture": "imperial_route_capital", "factor": 0.07, "at": Vector2(326, -97)},
+			{"texture": "imperial_route_route", "factor": 0.075, "at": Vector2(-295, -63)},
 		],
 	},
 	&"imperial_route_violet": {
 		"sky": ["#07060c", "#12101c", "#201c30", "#322c46"],
 		"layers": [
 			{"texture": "imperial_route_violet_far_world", "factor": 0.045, "at": Vector2(-378, 230)},
-			{"texture": "imperial_route_violet_star", "factor": 0.05, "at": Vector2(407, -177)},
-			{"texture": "imperial_route_violet_capital", "factor": 0.07, "at": Vector2(333, -123)},
-			{"texture": "imperial_route_violet_side_route", "factor": 0.08, "at": Vector2(636, -46)},
-			{"texture": "imperial_route_violet_route", "factor": 0.1, "at": Vector2(-312, -67)},
-			{"texture": "imperial_route_violet_harbour", "factor": 0.1, "at": Vector2(-333, -98)},
+			{"texture": "imperial_route_violet_star", "factor": 0.05, "at": Vector2(433, -191)},
+			{"texture": "imperial_route_violet_capital", "factor": 0.07, "at": Vector2(326, -97)},
+			{"texture": "imperial_route_violet_route", "factor": 0.075, "at": Vector2(-295, -63)},
 		],
 	},
 }
