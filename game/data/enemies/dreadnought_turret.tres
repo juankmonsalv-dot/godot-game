@@ -20,3 +20,4 @@ fire_range = 750.0
 fire_interval = 2.2
 fire_windup = 0.5
 projectile_speed = 340.0
+max_squad_size = 1

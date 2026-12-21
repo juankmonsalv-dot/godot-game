@@ -25,3 +25,4 @@ burst_spread_degrees = 14.0
 projectile_speed = 360.0
 projectile_damage = 1
 projectile_color = Color(0.69, 1, 0.314, 1)
+max_squad_size = 4

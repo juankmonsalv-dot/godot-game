@@ -16,3 +16,4 @@ theme = &"creatures"
 threat = 1
 weave_amplitude = 22.0
 weave_frequency = 2.2
+max_squad_size = 10

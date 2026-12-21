@@ -25,3 +25,4 @@ ring_pattern = true
 spin_degrees_per_shot = 35.0
 slow_radius = 190.0
 slow_factor = 0.6
+max_squad_size = 4

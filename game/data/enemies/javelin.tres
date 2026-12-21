@@ -25,3 +25,4 @@ projectile_damage = 2
 projectile_lifetime = 1.4
 aim_line = true
 projectile_pierces_rocks = true
+max_squad_size = 3

@@ -19,3 +19,4 @@ weave_amplitude = 30.0
 weave_frequency = 1.2
 split_into = ExtResource("2_leechling")
 split_count = 2
+max_squad_size = 4

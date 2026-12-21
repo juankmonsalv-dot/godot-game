@@ -25,3 +25,4 @@ blink_interval = 3.0
 blink_windup = 0.7
 blink_distance = 220.0
 blink_fires = true
+max_squad_size = 4

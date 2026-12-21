@@ -17,3 +17,4 @@ theme = &"titans"
 shield_max = 18
 shield_regen_delay = 1.5
 shield_regen_rate = 18.0
+max_squad_size = 2

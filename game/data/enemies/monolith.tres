@@ -22,3 +22,4 @@ projectile_damage = 2
 rune_radius = 70.0
 rune_delay = 1.5
 rune_max = 2
+max_squad_size = 1

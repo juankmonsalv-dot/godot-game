@@ -17,3 +17,4 @@ theme = &"cult"
 blink_interval = 4.2
 blink_windup = 0.9
 blink_distance = 120.0
+max_squad_size = 5

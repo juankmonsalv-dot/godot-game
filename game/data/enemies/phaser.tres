@@ -19,3 +19,4 @@ weave_frequency = 1.2
 phase_solid_time = 1.8
 phase_ghost_time = 1.6
 phase_ghost_speed = 1.6
+max_squad_size = 5

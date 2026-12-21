@@ -18,3 +18,4 @@ dash_windup = 0.65
 dash_speed = 950.0
 dash_distance = 460.0
 dash_recover = 0.9
+max_squad_size = 4

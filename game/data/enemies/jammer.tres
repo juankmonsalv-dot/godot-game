@@ -21,3 +21,4 @@ fire_range = 0.0
 jam_interval = 4.0
 jam_seconds = 3.0
 jam_range = 520.0
+max_squad_size = 2

@@ -72,22 +72,12 @@ func roll_drop(spawn: WaveSpawn, wave: WaveData, extra_chance: float) -> SquadDa
 	return squad
 
 
-## The squad with the ships it has on this floor: trimmed on early floors,
-## reinforced on late ones (WaveData.squad_max_size and squad_extra_ships).
+## The squad with the ships it has on this floor (WaveData.squad_size and each
+## enemy's max_squad_size). The same squad if the floor uses the catalog's sizes.
 static func size_squad(squad: SquadData, wave: WaveData) -> SquadData:
-	if wave.get_squad_size(squad) == squad.get_size() and wave.get_squad_extra(squad) == 0:
+	if wave.squad_size < 0.0:
 		return squad
-	var counts: PackedInt32Array = PackedInt32Array()
-	counts.resize(squad.members.size())
-	var left: int = wave.get_squad_size(squad) - wave.get_squad_extra(squad)
-	while left > 0:
-		for i: int in counts.size():
-			if left > 0 and counts[i] < squad.members[i].count:
-				counts[i] += 1
-				left -= 1
-	var lightest: int = squad.members.find(squad.get_lightest_member())
-	if lightest >= 0:
-		counts[lightest] += wave.get_squad_extra(squad)
+	var counts: PackedInt32Array = wave.get_member_counts(squad)
 	var sized := SquadData.new()
 	sized.id = squad.id
 	sized.display_name = squad.display_name

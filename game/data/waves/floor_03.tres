@@ -51,4 +51,4 @@ enemy_fire_rate_multiplier = 1.04
 enemy_predictive_chance = 0.13
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4")])
 squad_chance = 0.5
-squad_max_size = 3
+squad_size = 0.15

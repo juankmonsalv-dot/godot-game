@@ -25,3 +25,4 @@ projectile_lifetime = 3.0
 projectile_color = Color(1, 0.5, 0.9, 1)
 ring_pattern = true
 spin_degrees_per_shot = 14.0
+max_squad_size = 2

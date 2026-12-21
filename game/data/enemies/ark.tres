@@ -26,3 +26,4 @@ projectile_speed = 300.0
 deflect_turn_degrees = 260.0
 deflect_radius = 280.0
 deflect_inner_radius = 120.0
+max_squad_size = 1

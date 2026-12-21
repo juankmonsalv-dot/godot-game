@@ -20,3 +20,4 @@ strafe_speed = 30.0
 fire_range = 0.0
 pull_strength = 22000.0
 pull_max = 90.0
+max_squad_size = 1

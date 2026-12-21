@@ -24,3 +24,4 @@ spawn_interval = 5.0
 spawn_count = 1
 spawn_limit = 6
 spawned_die_with_it = true
+max_squad_size = 1

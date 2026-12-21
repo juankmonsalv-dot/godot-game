@@ -16,3 +16,4 @@ color = Color(1, 0.8, 0.3, 1)
 theme = &"titans"
 turn_rate = 2.5
 breaks_rocks = true
+max_squad_size = 3

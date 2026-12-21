@@ -3,9 +3,6 @@ extends Resource
 ## One floor = one wave: a timeline of squads from game/data/squads/.
 ## New floors are new .tres files in game/data/waves/, no code needed.
 
-## Threat that counts as one ship in squad_extra_ships.
-const LIGHT_THREAT: int = 2
-
 @export var display_name: String = "Floor"
 ## Stage of the run (1, 2, 3). Shown on the floor banner.
 @export_range(1, 9) var stage: int = 1
@@ -27,12 +24,10 @@ const LIGHT_THREAT: int = 2
 ## group: 1-2 ships of one type of that squad. Rises floor by floor; items and
 ## events that add WaveSpawner.extra_squad_chance raise it too. 1 = always squads.
 @export_range(0.0, 1.0) var squad_chance: float = 1.0
-## Most ships of a squad on this floor: bigger squads are trimmed, keeping one
-## of each type first. 0 = no limit.
-@export_range(0, 50) var squad_max_size: int = 0
-## Extra ships each squad brings, of its least dangerous type. Dangerous types
-## count for several: see get_squad_extra().
-@export_range(0, 20) var squad_extra_ships: int = 0
+## Size of this floor's squads, as a part of each enemy's own maximum
+## (EnemyData.max_squad_size): 0.5 = half, 1.25 = 25 % over it. A squad always
+## has at least 2 ships if its enemies allow it. Below 0 = as in the catalog.
+@export_range(-1.0, 3.0) var squad_size: float = -1.0
 ## Enemies with more EnemyData.threat than this never come from the floor's
 ## theme (tutorial floors). 0 = no limit.
 @export_range(0, 10) var max_theme_threat: int = 0
@@ -87,19 +82,28 @@ func get_total_enemies() -> int:
 
 ## Ships a squad of the catalog has on this floor.
 func get_squad_size(squad: SquadData) -> int:
-	var size: int = squad.get_size()
-	if squad_max_size > 0:
-		size = mini(size, squad_max_size)
-	return size + get_squad_extra(squad)
+	var total: int = 0
+	for count: int in get_member_counts(squad):
+		total += count
+	return total
 
 
-## Extra ships for this squad: squad_extra_ships light ones (threat 1-2), fewer
-## if even its least dangerous type is a heavy one.
-func get_squad_extra(squad: SquadData) -> int:
-	var lightest: SquadMember = squad.get_lightest_member()
-	if squad_extra_ships <= 0 or lightest == null:
-		return 0
-	return mini(squad_extra_ships, squad_extra_ships * LIGHT_THREAT / maxi(1, lightest.enemy.threat))
+## Ships of each member of the squad on this floor. Members share the squad: one
+## that is half of the catalog's squad gets half of its enemy's maximum.
+func get_member_counts(squad: SquadData) -> PackedInt32Array:
+	var counts := PackedInt32Array()
+	var catalog_size: int = squad.get_size()
+	var total: int = 0
+	for member: SquadMember in squad.members:
+		var count: int = member.count
+		if squad_size >= 0.0 and member.enemy != null and count > 0:
+			var share: float = float(count) / float(catalog_size)
+			count = maxi(1, roundi(float(member.enemy.max_squad_size) * share * squad_size))
+		counts.append(count)
+		total += count
+	if squad_size >= 0.0 and total == 1 and squad.members[0].enemy.max_squad_size > 1:
+		counts[0] = 2
+	return counts
 
 
 func get_total_squads() -> int:

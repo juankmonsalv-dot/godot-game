@@ -18,3 +18,4 @@ weave_amplitude = 70.0
 weave_frequency = 0.35
 turn_rate = 0.8
 trail_duration = 3.0
+max_squad_size = 4

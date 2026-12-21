@@ -23,3 +23,4 @@ death_burst_speed = 170.0
 bullet_pull_strength = 60000.0
 swallow_interval = 5.0
 swallow_max = 16
+max_squad_size = 1

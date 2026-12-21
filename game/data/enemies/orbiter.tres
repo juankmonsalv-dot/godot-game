@@ -14,3 +14,4 @@ radius = 16.0
 color = Color(0.4, 0.8, 1, 1)
 orbit_angular_speed = 1.2
 orbit_close_in_speed = 30.0
+max_squad_size = 5

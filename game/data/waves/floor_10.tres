@@ -57,4 +57,4 @@ enemy_predictive_chance = 0.43
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4")])
 affix_chance = 0.08
 affixes = Array[ExtResource("5_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])
-squad_extra_ships = 1
+squad_size = 0.5
