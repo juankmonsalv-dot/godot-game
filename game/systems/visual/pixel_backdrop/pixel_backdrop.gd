@@ -157,7 +157,7 @@ func get_scene_name() -> StringName:
 ## The first floor's scene, before its wave starts.
 func _open_scene() -> void:
 	var theme: EnemyTheme = spawner.peek_theme(_stage)
-	if theme != null and _scene == Picker.CLASSIC:
+	if theme != null and _theme_id == &"":
 		_theme_id = theme.id
 		show_scene(_picker.pick(_theme_id))
 

@@ -10,6 +10,9 @@ const OWN := {
 	&"derelict": [&"ship_graveyard", &"broken_station", &"dead_city", &"dyson_sphere"],
 	&"titans": [&"volcanic_world", &"ring_world"],
 	&"nebula": [&"pulsar", &"spiral_galaxy"],
+	&"order": [&"star_gate"],
+	&"cult": [&"eclipse", &"menhirs", &"void_rift", &"crumbling_world"],
+	&"machines": [&"circuit_world", &"assembly_cube", &"solar_swarm"],
 }
 const GENERAL := [&"ocean_world", &"far_belt", &"pulsar", &"spiral_galaxy", CLASSIC]
 const OWN_WEIGHT: float = 2.0

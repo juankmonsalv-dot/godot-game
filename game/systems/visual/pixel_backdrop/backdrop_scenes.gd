@@ -98,4 +98,66 @@ const SCENES := {
 			{"texture": "spiral_galaxy_main", "factor": 0.1, "at": Vector2(-212, -44)},
 		],
 	},
+	&"star_gate": {
+		"sky": ["#04080e", "#0a1826", "#12283a", "#1c3c50"],
+		"layers": [
+			{"texture": "star_gate_planet", "factor": 0.08, "at": Vector2(345, 145)},
+			{"texture": "star_gate_veil", "factor": 0.16, "at": Vector2(-234, -24)},
+			{"texture": "star_gate_gate", "factor": 0.2, "at": Vector2(-228, -24)},
+		],
+	},
+	&"eclipse": {
+		"sky": ["#060308", "#12081a", "#200e2c", "#321644"],
+		"layers": [
+			{"texture": "eclipse_star", "factor": 0.1, "at": Vector2(248, -74)},
+			{"texture": "eclipse_moon", "factor": 0.13, "at": Vector2(241, -69)},
+			{"texture": "eclipse_rocks", "factor": 0.24, "at": Vector2(-341, 156)},
+		],
+	},
+	&"menhirs": {
+		"sky": ["#05060a", "#0e1018", "#1a1a2a", "#2a263e"],
+		"layers": [
+			{"texture": "menhirs_far", "factor": 0.1, "at": Vector2(20, -5)},
+			{"texture": "menhirs_near", "factor": 0.22, "at": Vector2(18, 35)},
+			{"texture": "menhirs_rocks", "factor": 0.28, "at": Vector2(1, 29)},
+		],
+	},
+	&"void_rift": {
+		"sky": ["#040308", "#0c0816", "#160e26", "#241638"],
+		"layers": [
+			{"texture": "void_rift_glow", "factor": 0.16, "at": Vector2(273, 11)},
+			{"texture": "void_rift_rift", "factor": 0.16, "at": Vector2(263, 11)},
+			{"texture": "void_rift_shards", "factor": 0.23, "at": Vector2(242, 9)},
+		],
+	},
+	&"crumbling_world": {
+		"sky": ["#080406", "#180a14", "#2a1022", "#401a34"],
+		"layers": [
+			{"texture": "crumbling_world_hole", "factor": 0.1, "at": Vector2(321, -139)},
+			{"texture": "crumbling_world_stream", "factor": 0.17, "at": Vector2(32, -82)},
+			{"texture": "crumbling_world_main", "factor": 0.2, "at": Vector2(-255, 45)},
+		],
+	},
+	&"circuit_world": {
+		"sky": ["#040807", "#0a1614", "#122622", "#1c3a34"],
+		"layers": [
+			{"texture": "circuit_world_main", "factor": 0.2, "at": Vector2(225, 55)},
+			{"texture": "circuit_world_satellites", "factor": 0.27, "at": Vector2(53, -124)},
+		],
+	},
+	&"assembly_cube": {
+		"sky": ["#05070a", "#0d141a", "#17222c", "#243442"],
+		"layers": [
+			{"texture": "assembly_cube_main", "factor": 0.2, "at": Vector2(-240, -9)},
+			{"texture": "assembly_cube_pieces", "factor": 0.26, "at": Vector2(-66, -102)},
+		],
+	},
+	&"solar_swarm": {
+		"sky": ["#080604", "#1a120a", "#2c1e10", "#44301a"],
+		"layers": [
+			{"texture": "solar_swarm_star", "factor": 0.08, "at": Vector2(256, -54)},
+			{"texture": "solar_swarm_far_mirrors", "factor": 0.13, "at": Vector2(255, -45)},
+			{"texture": "solar_swarm_mirrors", "factor": 0.21, "at": Vector2(243, -34)},
+		],
+	},
 }

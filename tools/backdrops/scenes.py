@@ -18,6 +18,14 @@ SKIES = {
     "ring_world": ["#04060c", "#080d1a", "#0e162a", "#16223a"],
     "pulsar": ["#05040e", "#0e0a22", "#1a1236", "#2a1a4c"],
     "spiral_galaxy": ["#04050c", "#080a1a", "#0e1028", "#181838"],
+    "star_gate": ["#04080e", "#0a1826", "#12283a", "#1c3c50"],
+    "eclipse": ["#060308", "#12081a", "#200e2c", "#321644"],
+    "menhirs": ["#05060a", "#0e1018", "#1a1a2a", "#2a263e"],
+    "void_rift": ["#040308", "#0c0816", "#160e26", "#241638"],
+    "crumbling_world": ["#080406", "#180a14", "#2a1022", "#401a34"],
+    "circuit_world": ["#040807", "#0a1614", "#122622", "#1c3a34"],
+    "assembly_cube": ["#05070a", "#0d141a", "#17222c", "#243442"],
+    "solar_swarm": ["#080604", "#1a120a", "#2c1e10", "#44301a"],
 }
 
 MOON = ["#100c12", "#3e3438", "#80706a", "#c0ac98", "#ece0cc"]
@@ -288,4 +296,124 @@ def spiral_galaxy(new):
         if 0 < x < W and 0 < y < H and g[y, x] > .14: im[y, x] = np.maximum(im[y, x], hx("#b8b8e8"))
 
 
-SCENES = [hive_planet, ocean_world, split_moon, far_belt, raided_planet, ship_graveyard, broken_station, dead_city, dyson_sphere, volcanic_world, ring_world, pulsar, spiral_galaxy]
+GOLD = ["#120e0a", "#33271a", "#5e482a", "#927040", "#c49c5c", "#ecd094"]
+IVORY = ["#0e1018", "#262a36", "#474c58", "#74767c", "#a4a29c", "#d6d0c0"]
+VOID = ["#07050c", "#14101e", "#241c34", "#382c4c", "#524268", "#78648e"]
+IRON = ["#090b0d", "#171c20", "#293136", "#404b50", "#5e6b6e", "#8a9694"]
+
+
+def ortho(lon, lat, k):
+    return lon * k + 40, lat * k + 40
+
+
+def star_gate(new):
+    im = new("veil", .16); cx, cy = 245, 245; u, v = (XX - cx) / .62, YY - cy; d = np.hypot(u, v)
+    add(im, (d < 150) * (.12 + .2 * np.clip(d / 150, 0, 1) ** 3 + .09 * (fbm(46, 5, 2.) - .5)), "#4a9ad0", 14)
+    im = new("gate", .2); t = np.degrees(np.arctan2(v, u)) % 360; face = -.45 * np.cos(np.radians(t)) - .6 * np.sin(np.radians(t))
+    side = np.hypot((XX - cx - 13) / .62, v); s = (side < 184) & (side > 148) & (d > 184); put(im, s, ramp(.22 + face * .15, IVORY, 6))
+    m = (d > 150) & (d < 184); put(im, (d > 148) & (d < 186), hx(IVORY[0])); put(im, m, ramp(.52 + face * .4, IVORY, 7))
+    put(im, m & (np.abs(d - 167) < 5), ramp(.5 + face * .4, GOLD, 6)); put(im, m & (t % 15 < .9), hx(IVORY[1])); put(im, m & (np.abs(d - 167) < 2.5) & (t % 15 > 6) & (t % 15 < 9), hx("#bfe8ff"))
+    def pylons(D):
+        for a in (45, 135, 225, 315):
+            c, q = math.cos(math.radians(a)), math.sin(math.radians(a)); x, y = cx + c * 188 * .62, cy + q * 188
+            D.polygon([(x - 13, y), (x + 13, y), (x + c * 34 + 5, y + q * 66), (x + c * 34 - 5, y + q * 66)], fill=255)
+    solid(im, mask(pylons), GOLD, 4, 3, .1)
+    sphere(new("planet", .08), 830, 420, 46, ["#0a0e1a", "#2c3c54", "#7890a4", "#d0d8d0"], texmap(5, 50), rim="#d8e4e4")
+
+
+def eclipse(new):
+    im = new("star", .1); cx, cy = 720, 200; d = dist(cx, cy); th = np.arctan2(YY - cy, XX - cx)
+    ray = .62 + .38 * np.sin(th * 5 + 1.3) * np.sin(th * 3 + .4) + .16 * np.sin(th * 13)
+    add(im, np.exp(-np.maximum(d - 112, 0) / (40 * np.clip(ray, .25, 1.2))) * .62, "#b04ad0", 10); add(im, np.exp(-np.maximum(d - 112, 0) / 9) * .7, "#ffd8f0", 6)
+    e = dist(cx - 82, cy + 78); add(im, np.exp(-e / 13), "#fff0ff", 7)
+    im = new("moon", .13); put(im, d < 113, hx("#08050c")); put(im, (d < 113) & (texmap(5, 40)((XX - cx) / 140, (YY - cy) / 140) > .6), hx("#0d0914"))
+    rocks(new("rocks", .24), 5, [(110, 420, 26), (165, 462, 12), (70, 476, 9), (210, 408, 7), (140, 372, 6)], VOID)
+
+
+def menhirs(new):
+    def slab(im, x, y, w, h, a, cols, seed, glow):
+        r = np.random.RandomState(seed); L = [(-w * .5, -h * .42), (-w * .2, -h * .5), (w * .34, -h * .46), (w * .5, -h * .3), (w * .46, h * .34), (w * .1, h * .5), (-w * .36, h * .4)]
+        m = solid(im, mask(lambda D: D.polygon(rot(L, x, y, a), fill=255)), cols, 7, seed, .35, 9, .4)
+        u, v = local(x, y, a); pts = [(w * r.uniform(-.12, .12), -h * .36)]
+        for k in range(7): pts.append((np.clip(pts[-1][0] + w * r.uniform(-.24, .24), -w * .3, w * .3), pts[-1][1] + h * .1))
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            t = np.clip((v - y0) / (y1 - y0), 0, 1); q = np.abs(u - x0 - (x1 - x0) * t); on = m & (v >= y0) & (v < y1); put(im, on & (q < 4), hx("#0a0610")); put(im, on & (q < 1.8), hx(glow))
+    far = ["#07070c", "#10101a", "#1a1928", "#262338"]
+    im = new("far", .1)
+    for i, (x, y, w, h, a) in enumerate(((360, 110, 40, 120, .3), (640, 80, 34, 96, -.4), (560, 455, 44, 110, .9), (430, 420, 26, 70, -.2))): slab(im, x, y, w, h, a, far, i, "#3a2456")
+    im = new("near", .22)
+    for i, (x, y, w, h, a) in enumerate(((110, 270, 116, 400, .16), (860, 330, 130, 440, -.22))): slab(im, x, y, w, h, a, VOID, i + 7, "#8a48c0")
+    rocks(new("rocks", .28), 3, [(232, 440, 12), (252, 402, 6), (208, 118, 9), (736, 170, 10), (712, 206, 5), (754, 482, 8)], VOID)
+
+
+def void_rift(new):
+    im = new("glow", .16); y0, y1 = -40, 600; t = np.clip((YY - y0) / (y1 - y0), 0, 1)
+    j = (fbm(90, 14) - .5)[:, :1] * 150 + (fbm(24, 15) - .5)[:, :1] * 46; c = 735 - 150 * (t - .5) + j; w = np.clip(np.sin(t * math.pi), 0, 1) ** .8 * (30 + (fbm(30, 16)[:, :1]) * 44)
+    q = np.abs(XX - c) - w; add(im, np.exp(-np.maximum(q, 0) / 34) * .5 * np.sin(t * math.pi), "#7a30c0", 9)
+    im = new("rift", .16); live = (YY > y0) & (YY < y1); put(im, live & (q < 7), hx("#5a2494")); put(im, live & (q < 3.5), hx("#c888f0")); put(im, live & (q < 0), hx("#020104"))
+    r = np.random.RandomState(4)
+    for _ in range(46):
+        x, y = r.uniform(600, 860), r.uniform(20, 520); put(im, (dist(x, y) < r.uniform(.7, 1.6)) & (q < -3), hx("#6a5088"))
+    P = []
+    for _ in range(26): y = r.uniform(30, 510); P.append((735 - 150 * ((y + 40) / 640 - .5) + r.choice((-1, 1)) * r.uniform(80, 150), y, r.uniform(2, 9)))
+    rocks(new("shards", .23), 9, P, VOID)
+
+
+def crumbling_world(new):
+    im = new("hole", .1); hx0, hy0 = 800, 130; dx, dy = XX - hx0, YY - hy0; d = np.hypot(dx, dy); th = np.arctan2(dy, dx)
+    arm = np.clip(np.cos(th * 2 + np.log(d + 8) * 4.2), 0, 1) ** 1.3; g = arm * np.exp(-np.maximum(d - 27, 0) / 42); add(im, g * .75, "#c04a90", 9); put(im, dist(hx0, hy0) < 27, hx("#020103")); add(im, np.clip(1 - np.abs(dist(hx0, hy0) - 29) / 2.5, 0, 1) * .7, "#ffc8e8", 4)
+    im = new("main", .2); cx, cy, R = 240, 320, 145; base = np.zeros_like(im) + im; m, lit, lon, lat = sphere(im, cx, cy, R, ["#0c0810", "#33202e", "#6a3e4c", "#a8707a", "#dcb0a8"], texmap(19, 60), rim="#f0c0c8")
+    f = fbm(20, 7); edge = ((XX - cx) * .86 - (YY - cy) * .5) / R + (f - .5) * .95; gone = (edge > .42) & (dist(cx, cy) < R + 20); put(im, gone, base)
+    put(im, m & (edge > .36) & (edge <= .42), hx("#e07aa8")); put(im, m & (edge > .28) & (edge <= .36), hx("#5a2440"))
+    r = np.random.RandomState(2); P = []
+    for i in range(110):
+        t = r.rand() ** 1.25; x = 335 + 420 * t + r.normal(0, 30 * (1 - t) + 4); y = 262 - 118 * t - 70 * math.sin(t * math.pi) + r.normal(0, 42 * (1 - t) + 3); P.append((x, y, max(1.2, r.uniform(2, 13) * (1 - t) ** 1.3)))
+    rocks(new("stream", .17), 6, P, ["#0c080e", "#2a1a26", "#583644", "#8a5a66"])
+
+
+def circuit_world(new):
+    im = new("main", .2); cx, cy, R = 710, 330, 155
+    m, lit, lon, lat = sphere(im, cx, cy, R, ["#060a0a", "#14201e", "#2a3c38", "#4c645c", "#84988a"], None, rim="#a8c8a8"); a, b = ortho(lon, lat, 7); h = cell(a, b, 5)
+    fa, fb = a % 1, b % 1; put(im, m & (h > .55) & (np.minimum(fa, 1 - fa) > .12) & (np.minimum(fb, 1 - fb) > .12), ramp(lit * .8 + .18 * h, ["#0a100f", "#1e2e2a", "#3e564e", "#6e887a"], 6))
+    A, B = a * 3, b * 3; ka, kb = np.floor(A), np.floor(B); hor = cell(A / 5, B, 11) > .72; ver = cell(A, B / 5, 12) > .72; line = (hor & (np.abs(B % 1 - .5) < .13)) | (ver & (np.abs(A % 1 - .5) < .13))
+    put(im, m & line, hx("#0a1412")); put(im, m & line & (lit < .5), hx("#7aa83c")); put(im, m & hor & ver & (np.hypot(A % 1 - .5, B % 1 - .5) < .36), hx("#c8e070")); put(im, m & (h > .93) & (np.abs(fa - .5) < .3) & (np.abs(fb - .5) < .3), hx("#080c0c"))
+    im = new("satellites", .27)
+    for x, y, a0 in ((505, 170, .4), (560, 118, .4)): put(im, (np.abs(local(x, y, a0)[0]) < 15) & (np.abs(local(x, y, a0)[1]) < 4), hx("#33443e")); put(im, (np.abs(local(x, y, a0)[0]) < 4) & (np.abs(local(x, y, a0)[1]) < 7), hx("#6e887a"))
+
+
+def assembly_cube(new):
+    im = new("main", .2); cx, cy, S = 240, 260, 118; r = np.random.RandomState(5); C, Q = S * .866, S * .5
+    faces = (((0, 0), (-C, -Q), (0, S), .62), ((0, 0), (C, -Q), (0, S), .26), ((0, -S), (-C, Q), (C, Q), .86))
+    N = 5
+    def quad(o, e, f, i, j, g=.05): return [(cx + o[0] + e[0] * a + f[0] * b, cy + o[1] + e[1] * a + f[1] * b) for a, b in (((i + g) / N, (j + g) / N), ((i + 1 - g) / N, (j + g) / N), ((i + 1 - g) / N, (j + 1 - g) / N), ((i + g) / N, (j + 1 - g) / N))]
+    hexa = [(cx + x, cy + y) for x, y in ((0, -S), (C, -Q), (C, Q), (0, S), (-C, Q), (-C, -Q))]; put(im, np.asarray(mask(lambda D: D.polygon(hexa, fill=255))) > 127, hx("#0a0e12"))
+    for k, (o, e, f, tone) in enumerate(faces):
+        for i in range(N):
+            for j in range(N):
+                z = r.rand(); gone = (k == 1 and i > 2 and j < 2) or (k == 2 and i + j > 6) or z < .08; M = np.asarray(mask(lambda D: D.polygon(quad(o, e, f, i, j), fill=255))) > 127
+                if gone: put(im, M, hx("#14100c")); put(im, M & ((np.floor(XX + YY * 2) % 14 < 3)), hx("#8a4a1c")); continue
+                put(im, M, ramp(np.full_like(XX, tone + (z - .5) * .2), IRON, 9)); I = np.asarray(mask(lambda D: D.polygon(quad(o, e, f, i, j, .27), fill=255))) > 127
+                if z > .5: put(im, I, ramp(np.full_like(XX, tone - .16), IRON, 9))
+                if z > .88: put(im, I, hx("#a8c850"))
+    im = new("pieces", .26)
+    for x, y, s in ((392, 150, 20), (430, 196, 13), (404, 246, 9), (458, 128, 9), (372, 92, 12)):
+        c, q = s * .866, s * .5
+        for p, t in (([(0, 0), (-c, -q), (-c, q), (0, s)], .6), ([(0, 0), (c, -q), (c, q), (0, s)], .26), ([(0, 0), (-c, -q), (0, -s), (c, -q)], .85)): put(im, np.asarray(mask(lambda D: D.polygon([(x + a, y + b) for a, b in p], fill=255))) > 127, ramp(np.full_like(XX, t), IRON, 9))
+
+
+def solar_swarm(new):
+    im = new("star", .08); cx, cy = 735, 215; d = dist(cx, cy); add(im, np.exp(-d / 62) * .85, "#e08a30", 10); put(im, d < 40, ramp(1 - d / 60 + fbm(20, 3) * .2, ["#e87820", "#ffc060", "#fff0c0"], 5))
+    r = np.random.RandomState(3)
+    def mirrors(name, factor, s, lo, hi, cols, chance):
+        im = new(name, factor); w = s * 1.75
+        for row in range(-12, 13):
+            for col in range(-12, 13):
+                x, y = cx + (col + .5 * (row % 2)) * w, cy + row * s * 1.52; q = math.hypot(x - cx, y - cy)
+                if not lo < q < hi or r.rand() > chance * (1.25 - q / hi): continue
+                M = np.asarray(mask(lambda D: D.polygon([(x + s * .9 * math.cos(math.radians(60 * k + 30)), y + s * .9 * math.sin(math.radians(60 * k + 30))) for k in range(6)], fill=255))) > 127
+                g = .8 - q / hi * .62 + ((XX - x) * (cx - x) + (YY - y) * (cy - y)) / (q * s) * .16; put(im, M, ramp(g, cols, 7)); put(im, M & (np.abs((XX - x) * .5 + (YY - y) * .87) < .8), hx(cols[0]), .6)
+    mirrors("far_mirrors", .13, 13, 62, 190, ["#0e0b0a", "#2a1c14", "#54341c", "#8a5828"], .8); mirrors("mirrors", .21, 27, 105, 310, ["#0c0c10", "#22222a", "#453c3a", "#7a5c3c", "#c08c48"], .62)
+
+
+SCENES = [hive_planet, ocean_world, split_moon, far_belt, raided_planet, ship_graveyard, broken_station, dead_city, dyson_sphere, volcanic_world, ring_world, pulsar, spiral_galaxy,
+          star_gate, eclipse, menhirs, void_rift, crumbling_world, circuit_world, assembly_cube, solar_swarm]
