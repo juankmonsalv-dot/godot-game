@@ -32,7 +32,7 @@ La Tarjeta VIP queda fuera hasta que exista la tienda.
 | --- | --- | --- | --- |
 | Cañón de cristal | `glass_cannon` | Raro | Balas ×2 de daño; −50 % de vida máxima (5 → 2) |
 | Modo frenesí | `frenzy` | Poco común | Cadencia + (vida que falta / vida máxima) × 100 %: con 1 de 5, +80 % |
-| Apuesta | `gamble` | Poco común | Cada escuadrón tiene un 50 % de venir con una copia extra (≈ +50 % de enemigos); dinero de la recompensa y de la chatarra ×2 |
+| Apuesta | `gamble` | Poco común | +50 % de probabilidad de escuadrón en cada piso; lo que pase del 100 % trae un segundo escuadrón (del piso 7 en adelante ≈ +50 % de enemigos); dinero de la recompensa y de la chatarra ×2 |
 | Cazarrecompensas | `bounty_hunter` | Común | En cada piso, un enemigo al azar de la primera mitad lleva un anillo dorado; si lo destruyes suelta 10 piezas de chatarra. Las minas no se marcan |
 
 ## Cómo se combinan

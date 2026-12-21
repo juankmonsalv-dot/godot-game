@@ -18,7 +18,7 @@ static var fire_rate: float = 1.0
 static var enemy_health: float = 1.0
 static var enemy_speed: float = 1.0
 static var enemy_damage: float = 1.0
-## Added to WaveSpawner.extra_squad_chance (each squad may come twice).
+## Added to WaveSpawner.extra_squad_chance (more squads; past 100 %, second squads).
 static var extra_squad_chance: float = 0.0
 
 

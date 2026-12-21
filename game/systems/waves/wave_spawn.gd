@@ -7,6 +7,8 @@ extends Resource
 @export var squad: SquadData
 ## If not empty, each copy is one of these at random (squad is then ignored).
 @export var squad_options: Array[SquadData] = []
+## True = every copy is a whole squad, whatever WaveData.squad_chance says (ambushes).
+@export var always_squad: bool = false
 ## Seconds after the wave starts.
 @export_range(0.0, 300.0) var start_time: float = 0.0
 ## How many copies of the squad appear in total.

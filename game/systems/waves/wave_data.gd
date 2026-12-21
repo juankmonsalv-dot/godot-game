@@ -20,6 +20,13 @@ extends Resource
 ## where the ship is going instead of where it is (0 = never, 1 = all of them).
 @export_range(0.0, 1.0) var enemy_predictive_chance: float = 0.0
 @export var spawns: Array[WaveSpawn] = []
+## Chance that each timeline drop is a whole squad. Otherwise it is a loose
+## group: 1-2 ships of one type of that squad. Rises floor by floor; items and
+## events that add WaveSpawner.extra_squad_chance raise it too. 1 = always squads.
+@export_range(0.0, 1.0) var squad_chance: float = 1.0
+## Enemies with more EnemyData.threat than this never come from the floor's
+## theme (tutorial floors). 0 = no limit.
+@export_range(0, 10) var max_theme_threat: int = 0
 ## Boss of this floor (empty = none). Defeating it clears the floor: its
 ## minions and any squad still to come are removed.
 @export var boss: BossData
@@ -52,11 +59,17 @@ func has_boss() -> bool:
 	return boss != null and boss.scene != null
 
 
+## Enemies the timeline brings on average (loose groups count as such).
 func get_total_enemies() -> int:
-	var total: int = 0
+	var total: float = 0.0
 	for spawn: WaveSpawn in spawns:
-		total += spawn.get_total_enemies()
-	return total
+		var whole: float = float(spawn.get_total_enemies())
+		if spawn.always_squad or squad_chance >= 1.0 or not spawn.has_squads():
+			total += whole
+		else:
+			var loose: float = minf(whole, float(spawn.times) * (1.0 + WaveRolls.LOOSE_PAIR_CHANCE))
+			total += lerpf(loose, whole, squad_chance)
+	return roundi(total)
 
 
 func get_total_squads() -> int:

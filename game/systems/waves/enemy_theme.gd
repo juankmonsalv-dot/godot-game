@@ -24,3 +24,12 @@ static func squad_threat(squad: SquadData) -> int:
 		if member.enemy != null:
 			total += member.count * member.enemy.threat
 	return total
+
+
+## Threat of the most dangerous enemy of a squad.
+static func top_threat(squad: SquadData) -> int:
+	var top: int = 0
+	for member: SquadMember in squad.members:
+		if member.enemy != null:
+			top = maxi(top, member.enemy.threat)
+	return top

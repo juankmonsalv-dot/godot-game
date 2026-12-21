@@ -1,0 +1,95 @@
+extends SceneTree
+## Squad chance per floor: rises with the floor, floors 1-2 bring few loose ships
+## of mixed types, and extra_squad_chance (items, events) makes squads likelier.
+## Run: godot --headless --path game -s res://tests/gameplay/squad_chance_test.gd
+
+const ROLLS: int = 300
+
+var _failed: bool = false
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var spawner := WaveSpawner.new()
+	spawner.prewarm_count = 0
+	spawner.themes_enabled = true
+	root.add_child(spawner)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var rolls := WaveRolls.new(spawner, rng)
+
+	var previous: float = 0.0
+	var averages: Array[float] = []
+	for n: int in range(1, 21):
+		var wave: WaveData = load("res://data/waves/floor_%02d.tres" % n)
+		_check(wave.squad_chance >= previous, "floor %d: squad chance never drops" % n)
+		previous = wave.squad_chance
+		if n <= 6:
+			var stats: Dictionary = _play(rolls, wave, 0.0)
+			averages.append(stats.enemies)
+			print("floor %d: %.0f %% squads, %.1f enemies, %.1f types" % [n, stats.squads * 100.0, stats.enemies, stats.types])
+	_check(is_equal_approx(previous, 1.0), "late floors always bring squads")
+	for i: int in range(1, averages.size()):
+		_check(averages[i] > averages[i - 1], "floor %d brings more enemies than floor %d" % [i + 1, i])
+
+	var first: WaveData = load("res://data/waves/floor_01.tres")
+	var calm: Dictionary = _play(rolls, first, 0.0)
+	var worse: Dictionary = _play(rolls, first, 0.5)
+	print("floor 1 + Apuesta: %.0f %% squads, %.1f enemies" % [worse.squads * 100.0, worse.enemies])
+	_check(calm.enemies <= 8.0 and calm.squads < 0.2, "floor 1 is calm")
+	_check(calm.types >= 2.5, "floor 1 mixes enemy types")
+	_check(calm.repeats == 0, "a loose group never repeats the previous type")
+	_check(calm.top_threat <= 2, "floor 1 brings no dangerous enemies")
+	_check(absf(worse.squads - 0.6) < 0.06, "extra squad chance adds to the floor's")
+	_check(is_zero_approx(WaveRolls.second_squad_chance(first, 0.5)), "no second squads while there is room")
+
+	var late: WaveData = load("res://data/waves/floor_10.tres")
+	_check(is_equal_approx(WaveRolls.second_squad_chance(late, 0.5), 0.5), "late floors: the extra chance is a second squad")
+	_check(is_zero_approx(WaveRolls.second_squad_chance(late, 0.0)), "no extra chance, no second squad")
+
+	var ambush: WaveSpawn = first.spawns[0].duplicate()
+	ambush.always_squad = true
+	for i: int in 50:
+		_check(rolls.roll_drop(ambush, first, 0.0).id != &"loose_group", "ambush lines are always squads")
+	print("squad_chance_test: ", "FAILED" if _failed else "OK")
+	quit(1 if _failed else 0)
+
+
+## Averages of ROLLS plays of the floor's timeline.
+func _play(rolls: WaveRolls, wave: WaveData, extra_chance: float) -> Dictionary:
+	var drops: int = 0
+	var squads: int = 0
+	var enemies: int = 0
+	var types: int = 0
+	var repeats: int = 0
+	var top_threat: int = 0
+	for i: int in ROLLS:
+		rolls.roll_theme(wave, WaveSpawner.TimelineMode.ONCE)
+		var seen: Dictionary = {}
+		var last_loose: EnemyData = null
+		for spawn: WaveSpawn in wave.spawns:
+			for n: int in spawn.times:
+				var squad: SquadData = rolls.roll_drop(spawn, wave, extra_chance)
+				drops += 1
+				enemies += squad.get_size()
+				top_threat = maxi(top_threat, EnemyTheme.top_threat(squad))
+				for member: SquadMember in squad.members:
+					seen[member.enemy] = true
+				if squad.id != &"loose_group":
+					squads += 1
+					continue
+				if squad.members[0].enemy == last_loose:
+					repeats += 1
+				last_loose = squad.members[0].enemy
+		types += seen.size()
+	return {"squads": float(squads) / float(drops), "enemies": float(enemies) / float(ROLLS),
+			"types": float(types) / float(ROLLS), "repeats": repeats, "top_threat": top_threat}
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failed = true
+		printerr("FAIL: ", message)
