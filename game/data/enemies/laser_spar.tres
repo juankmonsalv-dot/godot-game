@@ -28,3 +28,4 @@ beam_length = 420.0
 beam_width = 10.0
 beam_sweep_degrees = 28.0
 beam_both_ends = true
+max_squad_size = 2

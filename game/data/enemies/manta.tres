@@ -24,3 +24,4 @@ burst_count = 5
 projectile_speed = 230.0
 projectile_lifetime = 4.0
 burst_line_spacing = 48.0
+max_squad_size = 3

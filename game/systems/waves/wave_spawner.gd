@@ -80,7 +80,8 @@ var event_affix_chance: float = 0.0
 			enemy.set_speed_factor(enemy_speed_factor)
 ## Wait before an enemy's first shot is multiplied by this (Sabotage = 2).
 @export var first_shot_delay_factor: float = 1.0
-## Chance that each squad comes with a second copy of itself (Gamble = 0.5).
+## Added to the floor's WaveData.squad_chance (Gamble = 0.5): early floors bring
+## whole squads more often; past 100 %, the rest is the chance of a second squad.
 @export_range(0.0, 1.0) var extra_squad_chance: float = 0.0
 ## Speed of every enemy bullet, bosses included (Inverted gravity = 0.8).
 @export var enemy_projectile_speed_factor: float = 1.0:
@@ -282,10 +283,11 @@ func _process(delta: float) -> void:
 		if spawn.interval > 0.0:
 			due = mini(spawn.times, int((_elapsed - spawn.start_time) / spawn.interval) + 1)
 		while _spawned_times[i] < due:
-			_spawn_squad(_rolls.themed(spawn.pick_squad(_rng)))
 			var extra_chance: float = extra_squad_chance + DifficultyModifiers.extra_squad_chance
-			if extra_chance > 0.0 and _rng.randf() < extra_chance:
-				_spawn_squad(spawn.pick_squad(_rng))
+			_spawn_squad(_rolls.roll_drop(spawn, current_wave, extra_chance))
+			var second_chance: float = WaveRolls.second_squad_chance(current_wave, extra_chance)
+			if second_chance > 0.0 and _rng.randf() < second_chance:
+				_spawn_squad(WaveRolls.size_squad(spawn.pick_squad(_rng), current_wave))
 			_spawned_times[i] += 1
 			_pending_squads -= 1
 	if _boss_pending and _elapsed >= current_wave.boss_start_time:

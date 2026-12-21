@@ -22,3 +22,4 @@ spawn_enemy = ExtResource("2_spawn")
 spawn_interval = 4.0
 spawn_count = 3
 spawn_limit = 15
+max_squad_size = 1

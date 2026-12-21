@@ -7,7 +7,7 @@ extends ItemEffect
 @export var enemy_projectile_speed_factor: float = 1.0
 ## Wait before each enemy's first shot (Sabotaje = 2).
 @export var first_shot_delay_factor: float = 1.0
-## Chance of a second copy of each squad (Apuesta = 0.5).
+## Added to the squad chance of every floor (Apuesta = 0.5); past 100 %, second squads.
 @export_range(0.0, 1.0) var extra_squad_chance: float = 0.0
 
 

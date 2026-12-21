@@ -22,3 +22,4 @@ heal_amount = 1
 heal_interval = 6.0
 heal_radius = 260.0
 heal_as_phase_seconds = 1.5
+max_squad_size = 3

@@ -21,3 +21,4 @@ projectile_lifetime = 2.2
 projectile_color = Color(1, 0.75, 0.25, 1)
 death_burst_count = 5
 death_burst_speed = 170.0
+max_squad_size = 6

@@ -20,3 +20,4 @@ heal_radius = 240.0
 heal_as_shield = true
 shield_grant_cap = 6
 escort_shield_bound = true
+max_squad_size = 3

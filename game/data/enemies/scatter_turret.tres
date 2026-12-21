@@ -26,3 +26,4 @@ projectile_speed = 260.0
 projectile_damage = 1
 projectile_lifetime = 3.5
 projectile_color = Color(1, 0.4, 0.75, 1)
+max_squad_size = 2

@@ -24,3 +24,4 @@ burst_count = 3
 burst_spread_degrees = 14.0
 projectile_speed = 340.0
 cloak_alpha = 0.12
+max_squad_size = 4

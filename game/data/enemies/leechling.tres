@@ -15,3 +15,4 @@ color = Color(0.7, 1, 0.45, 1)
 theme = &"creatures"
 weave_amplitude = 10.0
 weave_frequency = 1.8
+max_squad_size = 8

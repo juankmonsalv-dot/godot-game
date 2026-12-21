@@ -27,3 +27,4 @@ beam_duration = 2.2
 beam_length = 620.0
 beam_width = 10.0
 beam_sweep_degrees = 45.0
+max_squad_size = 3

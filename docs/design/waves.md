@@ -125,6 +125,24 @@ Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al te
 ## Los 20 pisos
 Cada piso normal manda escuadrones durante unos 13 a 18 s; con la limpieza final dura de 20 a 30 s. Los pisos de jefe duran lo que tarde el jefe (objetivo: 90 s o más). La dificultad no sube por duración sino por enemigos: cada piso sube la vida un 6 % y el daño un 5 % respecto al piso 1 (`enemy_health_multiplier`, `enemy_damage_multiplier`). El daño se redondea: un golpe de 1 pasa a 2 desde el piso 11. Cada etapa presenta enemigos nuevos de uno en uno y luego los mezcla. «A / B» = la línea elige al azar.
 
+**Probabilidad de escuadrón** (`WaveData.squad_chance`): cada salida de la línea de tiempo trae un escuadrón completo con esta probabilidad; si no, llega un grupo suelto de 1 nave (35 %: 2) de un solo tipo, distinto al del grupo suelto anterior. Los pisos 1 y 2 son para aprender: pocas naves, mezcladas, y su temática solo aporta enemigos de amenaza 2 o menos (`max_theme_threat`).
+
+| Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 en adelante |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Escuadrón | 0 % | 25 % | 50 % | 65 % | 80 % | 90 % | 100 % |
+
+**Tamaño del escuadrón:** cada enemigo tiene su máximo (`EnemyData.max_squad_size`: perseguidor 10, orbitador 5, francotirador 3, nodriza 1…) y cada piso usa un porcentaje de él (`WaveData.squad_size`). El 100 % es el máximo; del piso 15 en adelante lo pasa.
+
+| Piso | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9-10 | 11 | 12 | 13 | 15 | 16 | 17 | 18 | 19 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tamaño | 0 % | 10 % | 15 % | 20 % | 30 % | 35 % | 45 % | 50 % | 65 % | 80 % | 95 % | 125 % | 145 % | 160 % | 180 % | 200 % |
+
+- En un escuadrón mixto, cada tipo aporta la parte que tiene en el catálogo: con 2 perseguidores + 1 orbitador, dos tercios del máximo del perseguidor y un tercio del máximo del orbitador.
+- Un escuadrón trae al menos 2 naves y al menos una de cada tipo; los tipos con máximo 1 (`carrier`, `ark`, `dreadnought`…) vienen solos.
+- Los pisos de jefe (7, 14 y 20) usan las cantidades del catálogo.
+
+Objetos, decisiones y eventos la empeoran con `extra_squad_chance` (Apuesta +50 %, Desguace de naves +60 %, Sobrevivir +30 %, Portal inestable +50 %): primero sube la probabilidad del piso y lo que pase del 100 % es la probabilidad de un segundo escuadrón. Las emboscadas de misión siempre traen escuadrones (del tamaño del piso); los refuerzos de decisiones y el Cebo de enjambre no cambian.
+
 | Etapa | Vida / daño / velocidad | Pisos |
 | --- | --- | --- |
 | 1 | ×1 → ×1,36 / ×1 → ×1,3 / ×1 | 1 Primer contacto · 2 Fuego cruzado (bombarderos) · 3 Embestida (embestidores, torretas) · 4 Parpadeo (parpadeadores) · 5 Muralla (acorazados) · 6 Asedio (todo lo anterior) · **7 Jefe: Sanguijuela madre** |
@@ -147,7 +165,7 @@ El detalle de cada línea está en su `.tres`. En los pisos de jefe, vencerlo te
 ## Probar
 - `game/tests/enemy_sandbox/enemy_sandbox.tscn` (F6): teclas 1-0 llaman a un enemigo de la página (Mayús + número = 3), Tab cambia de página (empieza en la de los más nuevos), V elige variante (normal, Sobrecargado, Kamikaze, Titán), C limpia, H repara.
 - `game/tests/wave_sandbox/wave_sandbox.tscn` (F6): los 20 pisos; N / B saltan al piso siguiente / anterior.
-- Pruebas automáticas: `godot --headless --path game -s res://tests/gameplay/enemy_roster_test.gd` y `res://tests/gameplay/enemy_variants_test.gd` (enemigos nuevos, variantes y carga de ~200).
+- Pruebas automáticas: `godot --headless --path game -s res://tests/gameplay/enemy_roster_test.gd` y `res://tests/gameplay/enemy_variants_test.gd` (enemigos nuevos, variantes y carga de ~200); `res://tests/gameplay/squad_chance_test.gd` (probabilidad de escuadrón por piso).
 
 ## Ritmo (decisión de Juan)
 Partidas de 20 a 30 minutos, unos 20 pisos en 3 etapas, un jefe al final de cada etapa. Pisos normales de 20 a 30 s y jefes de al menos 90 s (decisión del 2026-12-14). Un piso no tiene que durar más que el anterior: lo que sube es la vida y el daño de los enemigos. Falta un tercer jefe propio para el piso 20 (de momento, la Fortaleza reforzada). El balance está sin jugar a mano: los números son el punto de partida.
@@ -157,6 +175,6 @@ Se prueban desde el modo Test, en la pestaña **Modificadores** del panel de dep
 - **Puntería predictiva:** probabilidad de que cada tirador apunte hacia donde irá la nave cuando llegue la bala, en vez de a donde está. Los francotiradores fijan la línea apuntando a donde estarás al disparar. Como unos apuntan a ti y otros por delante, dar vueltas ya no esquiva todo.
 - **Velocidad de balas** y **cadencia de disparo** de los enemigos (los jefes no cambian).
 - **Curva por piso:** en vez de los deslizadores, usa los datos de cada piso: `WaveData.enemy_predictive_chance` (5 % en el piso 1 a 85 % en el 20), `enemy_projectile_speed_multiplier` (×1 a ×1,475) y `enemy_fire_rate_multiplier` (×1 a ×1,38).
-- **Enemigos:** vida, velocidad y daño (encima de los del piso) y probabilidad de escuadrones dobles.
+- **Enemigos:** vida, velocidad y daño (encima de los del piso) y probabilidad extra de escuadrón (pasado el 100 %, escuadrones dobles).
 - **Nave y arena:** velocidad de la nave, tamaño de la arena y obstáculos (rocas que paran balas y nave; aparecen al empezar cada piso y se quitan al limpiarlo). Solo existen en el panel por ahora; si gustan, pasan a ser parte de los pisos.
 - Prueba: `res://tests/gameplay/difficulty_test.gd` y `res://tests/debug_panel/debug_panel_test.gd`.

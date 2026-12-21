@@ -26,3 +26,4 @@ projectile_damage = 1
 projectile_lifetime = 1.6
 projectile_color = Color(0.5, 1, 1, 1)
 aim_line = true
+max_squad_size = 3

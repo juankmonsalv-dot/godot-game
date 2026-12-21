@@ -20,3 +20,4 @@ fire_range = 0.0
 heal_amount = 6
 heal_interval = 2.5
 heal_radius = 240.0
+max_squad_size = 2

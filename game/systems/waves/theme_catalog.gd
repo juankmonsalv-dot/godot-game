@@ -60,11 +60,14 @@ static func budget_for(stage: int, floor_number: int) -> int:
 	return BUDGET_BASE + BUDGET_PER_STAGE * (stage - 1) + BUDGET_PER_FLOOR * floor_number
 
 
-## A squad of the theme that still fits in `budget_left`, or null.
-static func pick_squad(theme: EnemyTheme, budget_left: int, rng: RandomNumberGenerator) -> SquadData:
+## A squad of the theme that still fits in `budget_left`, or null. With
+## `max_threat` > 0, squads with any enemy above that threat are left out.
+static func pick_squad(theme: EnemyTheme, budget_left: int, rng: RandomNumberGenerator,
+		max_threat: int = 0) -> SquadData:
 	var fits: Array[SquadData] = []
 	for squad: SquadData in theme.squads:
-		if squad != null and EnemyTheme.squad_threat(squad) <= budget_left:
+		if squad != null and EnemyTheme.squad_threat(squad) <= budget_left \
+				and (max_threat <= 0 or EnemyTheme.top_threat(squad) <= max_threat):
 			fits.append(squad)
 	if fits.is_empty():
 		return null

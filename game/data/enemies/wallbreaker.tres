@@ -21,3 +21,4 @@ dash_distance = 900.0
 dash_recover = 1.2
 impact_burst_count = 8
 impact_burst_speed = 240.0
+max_squad_size = 2

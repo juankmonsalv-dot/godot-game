@@ -20,6 +20,17 @@ extends Resource
 ## where the ship is going instead of where it is (0 = never, 1 = all of them).
 @export_range(0.0, 1.0) var enemy_predictive_chance: float = 0.0
 @export var spawns: Array[WaveSpawn] = []
+## Chance that each timeline drop is a whole squad. Otherwise it is a loose
+## group: 1-2 ships of one type of that squad. Rises floor by floor; items and
+## events that add WaveSpawner.extra_squad_chance raise it too. 1 = always squads.
+@export_range(0.0, 1.0) var squad_chance: float = 1.0
+## Size of this floor's squads, as a part of each enemy's own maximum
+## (EnemyData.max_squad_size): 0.5 = half, 1.25 = 25 % over it. A squad always
+## has at least 2 ships if its enemies allow it. Below 0 = as in the catalog.
+@export_range(-1.0, 3.0) var squad_size: float = -1.0
+## Enemies with more EnemyData.threat than this never come from the floor's
+## theme (tutorial floors). 0 = no limit.
+@export_range(0, 10) var max_theme_threat: int = 0
 ## Boss of this floor (empty = none). Defeating it clears the floor: its
 ## minions and any squad still to come are removed.
 @export var boss: BossData
@@ -52,11 +63,47 @@ func has_boss() -> bool:
 	return boss != null and boss.scene != null
 
 
+## Enemies the timeline brings on average (squads sized for this floor, loose
+## groups count as such).
 func get_total_enemies() -> int:
-	var total: int = 0
+	var total: float = 0.0
 	for spawn: WaveSpawn in spawns:
-		total += spawn.get_total_enemies()
+		var choices: Array[SquadData] = spawn.get_choices()
+		if choices.is_empty():
+			continue
+		var whole: float = 0.0
+		for choice: SquadData in choices:
+			whole += float(get_squad_size(choice)) / float(choices.size())
+		if not spawn.always_squad and squad_chance < 1.0:
+			whole = lerpf(minf(whole, 1.0 + WaveRolls.LOOSE_PAIR_CHANCE), whole, squad_chance)
+		total += whole * float(spawn.times)
+	return roundi(total)
+
+
+## Ships a squad of the catalog has on this floor.
+func get_squad_size(squad: SquadData) -> int:
+	var total: int = 0
+	for count: int in get_member_counts(squad):
+		total += count
 	return total
+
+
+## Ships of each member of the squad on this floor. Members share the squad: one
+## that is half of the catalog's squad gets half of its enemy's maximum.
+func get_member_counts(squad: SquadData) -> PackedInt32Array:
+	var counts := PackedInt32Array()
+	var catalog_size: int = squad.get_size()
+	var total: int = 0
+	for member: SquadMember in squad.members:
+		var count: int = member.count
+		if squad_size >= 0.0 and member.enemy != null and count > 0:
+			var share: float = float(count) / float(catalog_size)
+			count = maxi(1, roundi(float(member.enemy.max_squad_size) * share * squad_size))
+		counts.append(count)
+		total += count
+	if squad_size >= 0.0 and total == 1 and squad.members[0].enemy.max_squad_size > 1:
+		counts[0] = 2
+	return counts
 
 
 func get_total_squads() -> int:

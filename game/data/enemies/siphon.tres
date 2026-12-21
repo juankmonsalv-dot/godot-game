@@ -18,3 +18,4 @@ orbit_angular_speed = 1.2
 orbit_close_in_speed = 18.0
 drain_rate = 0.35
 drain_range = 230.0
+max_squad_size = 3

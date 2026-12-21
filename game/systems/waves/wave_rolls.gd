@@ -5,6 +5,10 @@ extends RefCounted
 ## the difficulty curve (DifficultyModifiers). Shares the spawner's
 ## RandomNumberGenerator so seeded waves stay repeatable.
 
+## Chance that a loose group is two ships instead of one.
+const LOOSE_PAIR_CHANCE: float = 0.35
+const LOOSE_SPREAD: float = 60.0
+
 var _spawner: WaveSpawner
 var _rng: RandomNumberGenerator
 ## Theme of the running floor (null if it has none).
@@ -14,6 +18,8 @@ var _next_theme: EnemyTheme
 var _next_stage: int = 0
 ## Threat the floor's theme may still add.
 var _theme_budget_left: int = 0
+## Enemy type of the last loose group.
+var _last_loose: EnemyData
 
 
 func _init(spawner: WaveSpawner, rng: RandomNumberGenerator) -> void:
@@ -25,6 +31,7 @@ func _init(spawner: WaveSpawner, rng: RandomNumberGenerator) -> void:
 ## Returns false when the floor does not roll one (`theme` stays null).
 func roll_theme(wave: WaveData, mode: WaveSpawner.TimelineMode) -> bool:
 	theme = null
+	_last_loose = null
 	_theme_budget_left = 0
 	if not _spawner.themes_enabled or mode != WaveSpawner.TimelineMode.ONCE or wave.has_boss() \
 			or wave.get_total_squads() == 0:
@@ -47,15 +54,91 @@ func peek_theme(stage: int) -> EnemyTheme:
 	return _next_theme
 
 
+## What one timeline drop brings: a squad of the line (or of the floor's theme),
+## whole or broken down to a loose group. `extra_chance` is what items, events and
+## the Test panel add: it raises the floor's squad chance first, and only what goes
+## past 100 % becomes a chance of a second squad (see second_squad_chance).
+func roll_drop(spawn: WaveSpawn, wave: WaveData, extra_chance: float) -> SquadData:
+	var line_squad: SquadData = spawn.pick_squad(_rng)
+	var squad: SquadData = _themed(line_squad, wave)
+	var is_themed: bool = squad != line_squad
+	var chance: float = wave.squad_chance + extra_chance
+	if not spawn.always_squad and chance < 1.0 and _rng.randf() >= chance:
+		squad = _loose_group(squad, wave)
+	else:
+		squad = size_squad(squad, wave)
+	if is_themed:
+		_theme_budget_left -= EnemyTheme.squad_threat(squad)
+	return squad
+
+
+## The squad with the ships it has on this floor (WaveData.squad_size and each
+## enemy's max_squad_size). The same squad if the floor uses the catalog's sizes.
+static func size_squad(squad: SquadData, wave: WaveData) -> SquadData:
+	if wave.squad_size < 0.0:
+		return squad
+	var counts: PackedInt32Array = wave.get_member_counts(squad)
+	var sized := SquadData.new()
+	sized.id = squad.id
+	sized.display_name = squad.display_name
+	# Same room per ship as the original.
+	sized.spread = squad.spread * maxf(1.0, sqrt(float(wave.get_squad_size(squad)) / float(squad.get_size())))
+	for i: int in counts.size():
+		if counts[i] <= 0:
+			continue
+		var member := SquadMember.new()
+		member.enemy = squad.members[i].enemy
+		member.affix = squad.members[i].affix
+		member.count = counts[i]
+		sized.members.append(member)
+	return sized
+
+
+## Chance that a drop brings a second squad: the extra chance left once the
+## floor's own squad chance is full.
+static func second_squad_chance(wave: WaveData, extra_chance: float) -> float:
+	return clampf(wave.squad_chance + extra_chance - 1.0, 0.0, maxf(0.0, extra_chance))
+
+
 ## Sometimes swaps a timeline squad for one of the floor's theme, within budget.
-func themed(squad: SquadData) -> SquadData:
+func _themed(squad: SquadData, wave: WaveData) -> SquadData:
 	if theme == null or _theme_budget_left <= 0 or _rng.randf() >= ThemeCatalog.THEME_CHANCE:
 		return squad
-	var picked: SquadData = ThemeCatalog.pick_squad(theme, _theme_budget_left, _rng)
-	if picked == null:
-		return squad
-	_theme_budget_left -= EnemyTheme.squad_threat(picked)
-	return picked
+	var picked: SquadData = ThemeCatalog.pick_squad(theme, _theme_budget_left, _rng, wave.max_theme_threat)
+	return picked if picked != null else squad
+
+
+## One ship (sometimes two) of a single type of the squad, avoiding the type of
+## the previous loose group so the floor mixes enemies.
+func _loose_group(squad: SquadData, wave: WaveData) -> SquadData:
+	var members: Array[SquadMember] = _other_members(squad)
+	if members.is_empty():
+		for spawn: WaveSpawn in wave.spawns:
+			for option: SquadData in spawn.get_choices():
+				members.append_array(_other_members(option))
+	if members.is_empty():
+		members = squad.members
+	var source: SquadMember = members[_rng.randi() % members.size()]
+	_last_loose = source.enemy
+	var member := SquadMember.new()
+	member.enemy = source.enemy
+	member.affix = source.affix
+	member.count = 2 if source.count > 1 and _rng.randf() < LOOSE_PAIR_CHANCE else 1
+	var group := SquadData.new()
+	group.id = &"loose_group"
+	group.display_name = "Naves sueltas"
+	group.members = [member]
+	group.spread = LOOSE_SPREAD
+	return group
+
+
+## Members of the squad whose type is not the one of the last loose group.
+func _other_members(squad: SquadData) -> Array[SquadMember]:
+	var others: Array[SquadMember] = []
+	for member: SquadMember in squad.members:
+		if member.enemy != null and member.enemy != _last_loose:
+			others.append(member)
+	return others
 
 
 ## The floor event's variant, then the floor's own roll, then the items' extra chance.

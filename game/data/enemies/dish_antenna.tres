@@ -24,3 +24,4 @@ projectile_color = Color(0.69, 1, 0.314, 1)
 boost_radius = 450.0
 boost_fire_rate = 1.5
 boost_seconds = 4.0
+max_squad_size = 2

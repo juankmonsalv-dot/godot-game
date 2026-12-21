@@ -24,3 +24,4 @@ mount_enemy = ExtResource("2_turret")
 mount_count = 2
 mount_spacing = 13.0
 mount_enrage_fire_rate = 1.8
+max_squad_size = 1

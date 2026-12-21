@@ -25,3 +25,4 @@ projectile_damage = 2
 projectile_lifetime = 3.0
 pull_strength = 18000.0
 pull_max = 75.0
+max_squad_size = 2

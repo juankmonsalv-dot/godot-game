@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
@@ -6,28 +6,42 @@
 [ext_resource type="Resource" path="res://data/squads/chaser_trio.tres" id="4_chaser_trio"]
 [ext_resource type="Resource" path="res://data/squads/orbiter_pair.tres" id="5_orbiter_pair"]
 [ext_resource type="Resource" path="res://data/squads/escort.tres" id="6_escort"]
-[ext_resource type="Resource" path="res://data/squads/chaser_pack.tres" id="7_chaser_pack"]
+[ext_resource type="Resource" path="res://data/squads/leech_pair.tres" id="7_leech_pair"]
 
 [sub_resource type="Resource" id="spawn_1"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_trio")])
 start_time = 0.0
 times = 1
-interval = 7.0
+interval = 0.0
 
 [sub_resource type="Resource" id="spawn_2"]
 script = ExtResource("2_spawn")
 squad_options = Array[ExtResource("3_squad")]([ExtResource("5_orbiter_pair"), ExtResource("6_escort")])
-start_time = 3.1
-times = 2
-interval = 10.0
+start_time = 3.5
+times = 1
+interval = 0.0
 
 [sub_resource type="Resource" id="spawn_3"]
 script = ExtResource("2_spawn")
-squad_options = Array[ExtResource("3_squad")]([ExtResource("7_chaser_pack")])
-start_time = 7.7
+squad_options = Array[ExtResource("3_squad")]([ExtResource("7_leech_pair")])
+start_time = 7.0
 times = 1
-interval = 15.0
+interval = 0.0
+
+[sub_resource type="Resource" id="spawn_4"]
+script = ExtResource("2_spawn")
+squad_options = Array[ExtResource("3_squad")]([ExtResource("4_chaser_trio"), ExtResource("6_escort")])
+start_time = 10.5
+times = 1
+interval = 0.0
+
+[sub_resource type="Resource" id="spawn_5"]
+script = ExtResource("2_spawn")
+squad_options = Array[ExtResource("3_squad")]([ExtResource("5_orbiter_pair"), ExtResource("7_leech_pair")])
+start_time = 14.0
+times = 1
+interval = 0.0
 
 [resource]
 script = ExtResource("1_wave")
@@ -39,4 +53,7 @@ enemy_damage_multiplier = 1.0
 enemy_projectile_speed_multiplier = 0.8
 enemy_fire_rate_multiplier = 1.0
 enemy_predictive_chance = 0.05
-spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3")])
+spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4"), SubResource("spawn_5")])
+squad_chance = 0.0
+max_theme_threat = 2
+squad_size = 0

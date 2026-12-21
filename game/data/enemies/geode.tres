@@ -19,3 +19,4 @@ fire_range = 0.0
 projectile_speed = 300.0
 retaliate = true
 retaliate_cooldown = 0.12
+max_squad_size = 3

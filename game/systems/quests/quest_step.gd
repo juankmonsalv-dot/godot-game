@@ -51,6 +51,7 @@ func apply_to(wave: WaveData) -> WaveData:
 		if not options.is_empty():
 			var ambush := WaveSpawn.new()
 			ambush.squad_options = options
+			ambush.always_squad = true
 			ambush.start_time = 0.0
 			ambush.times = opening_squads
 			ambush.interval = 0.0

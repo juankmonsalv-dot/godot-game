@@ -18,3 +18,4 @@ orbit_angular_speed = 0.45
 orbit_close_in_speed = 10.0
 ring_guard_degrees = 42.0
 ring_spin_degrees = 50.0
+max_squad_size = 3

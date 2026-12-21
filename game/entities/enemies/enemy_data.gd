@@ -43,6 +43,9 @@ enum Look {
 @export var theme: StringName = &""
 ## How much of a floor's threat budget one of these costs (see ThemeCatalog).
 @export_range(1, 50) var threat: int = 1
+## Ships of this type in a squad at 100 % size. Each floor uses a percentage of
+## it (WaveData.squad_size): light enemies come in swarms, heavy ones alone.
+@export_range(1, 30) var max_squad_size: int = 4
 
 @export_group("Chase")
 ## Side-to-side sway in pixels while chasing (0 = straight line). Harder to hit.

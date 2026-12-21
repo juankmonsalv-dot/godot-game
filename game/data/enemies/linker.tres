@@ -19,3 +19,4 @@ orbit_close_in_speed = 10.0
 link_range = 520.0
 link_spacing = 260.0
 link_damage = 1
+max_squad_size = 4
