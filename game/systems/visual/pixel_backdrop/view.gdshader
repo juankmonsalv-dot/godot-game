@@ -13,6 +13,8 @@ vec3 linear_to_srgb(vec3 c) {
 // (screen UV) and is untouched far from it, so ships and bullets stand out where the action is.
 uniform vec2 focus = vec2(0.5, 0.5);
 uniform float aspect = 1.7778;
+// Painted scenes: the picture is already as it must look, so it skips the extra step.
+uniform bool painted = false;
 uniform float dim : hint_range(0.0, 1.0) = 0.0;
 uniform float desaturate : hint_range(0.0, 1.0) = 0.0;
 // Radius of the calm zone in screen heights: full effect inside `inner`, none past `outer`.
@@ -21,7 +23,8 @@ uniform float outer = 0.6;
 
 void fragment() {
 	vec4 texel = texture(TEXTURE, UV);
-	vec3 rgb = linear_to_srgb(max(texel.rgb, vec3(0.0)));
+	vec3 rgb = max(texel.rgb, vec3(0.0));
+	if (!painted) rgb = linear_to_srgb(rgb);
 	float d = length((UV - focus) * vec2(aspect, 1.0));
 	float calm = 1.0 - smoothstep(inner, outer, d);
 	float grey = dot(rgb, vec3(0.299, 0.587, 0.114));
