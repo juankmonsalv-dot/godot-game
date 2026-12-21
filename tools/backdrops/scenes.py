@@ -28,7 +28,8 @@ SKIES = {
     "solar_swarm": ["#080604", "#1a120a", "#2c1e10", "#44301a"],
     "order_fleet": ["#04070f", "#0a1326", "#13213e", "#1f3358"],
     "shielded_world": ["#06060f", "#101026", "#1a1a3e", "#28285a"],
-    "imperial_route": ["#07060c", "#12101c", "#201c30", "#322c46"],
+    "imperial_route": ["#030a0c", "#08191e", "#0f2c32", "#1a464a"],
+    "imperial_route_violet": ["#07060c", "#12101c", "#201c30", "#322c46"],
 }
 
 MOON = ["#100c12", "#3e3438", "#80706a", "#c0ac98", "#ece0cc"]
@@ -467,13 +468,6 @@ def route_at(t):
     return np.array([(sx - 480) * z / LENS, (sy - 270) * z / LENS, z])
 
 
-def beside(t, along=0., x=0., y=0.):
-    """Screen point next to the route: `along` it, to its side and below, in pixels at z = 1."""
-    p = route_at(t); d = route_at(t + .01) - route_at(t - .01); d /= np.linalg.norm(d); side = np.array([d[2], 0, -d[0]]); side /= np.linalg.norm(side); down = np.cross(d, side)
-    q = p + (d * along + side * x + down * y) / LENS
-    return 480 + LENS * q[0] / q[2], 270 + LENS * q[1] / q[2]
-
-
 def paint(im, polys):
     """Flat coloured polygons, in order."""
     pic = Image.new("RGB", (W, H)); cover = Image.new("L", (W, H)); a, b = Pen(ImageDraw.Draw(pic)), Pen(ImageDraw.Draw(cover))
@@ -484,34 +478,105 @@ def paint(im, polys):
 def tone(v, cols): return ramp(np.array([[v]], np.float32), cols, 8)[0, 0]
 
 
-def hoop(t, R=48, depth=15, n=32):
-    """Gate ring: outer and inner wall, front face with a gold rim and lights, four pylons."""
-    dim = .74 - .22 * max(t, 0); polys = []; P = lambda r, a, k: beside(t, k, r * math.cos(a), r * math.sin(a)); steps = [i / n * math.tau for i in range(n + 1)]
-    for k in range(4): a = math.pi / 4 + k * math.pi / 2; polys.append(([P(R * .98, a - .14, 6), P(R * .98, a + .14, 6), P(R * 1.3, a, 6)], tone(.5 - .25 * math.sin(a), GOLD) * dim))
-    for a, b in zip(steps, steps[1:]):
-        m = (a + b) / 2
-        for r, cols, side, sign in ((R, GOLD, 1, 1), (R * .8, IVORY, -1, -1)):   # only the faces turned to us
-            q = [P(r, a, 0), P(r, b, 0), P(r, b, depth), P(r, a, depth)]; area = sum(q[k - 1][0] * q[k][1] - q[k][0] * q[k - 1][1] for k in range(4))
-            if area * sign < 0: polys.append((q, tone(.36 - side * (.26 * math.sin(m) + .12 * math.cos(m)), cols) * dim))
-    for i, (a, b) in enumerate(zip(steps, steps[1:])):
-        m = (a + b) / 2; lit = .6 - .24 * math.sin(m) - .12 * math.cos(m)
-        for r0, r1, cols in ((.8, .87, GOLD), (.87, 1.0, IVORY)): polys.append(([P(R * r0, a, 0), P(R * r0, b, 0), P(R * r1, b, 0), P(R * r1, a, 0)], tone(lit, cols) * dim))
-    return polys
+def side_route(t):
+    """A second, farther route: from the capital towards the right."""
+    z = 3.1 + .9 * t; sx = 850 + 330 * t; sy = 176 + 70 * t + 16 * math.sin(t * 3)
+    return np.array([(sx - 480) * z / LENS, (sy - 270) * z / LENS, z])
 
 
-def imperial_route(new):
-    im = new("capital", .07); cx, cy = 816, 146; sphere(im, cx, cy, 62, ["#0c0c18", "#3a3444", "#7c6c68", "#c0a888", "#f0e0bc"], texmap(12, 50, 1.8), light=(.55, -.6), rim="#f4e4c0")
-    im = new("route", .1); ts = np.linspace(-.42, .965, 90); L, Q = [[beside(t, 0, k, 16) for t in ts] for k in (-11, 11)]
-    add(im, (np.asarray(mask(lambda D: D.polygon(L + Q[::-1], fill=255))) > 127) * .16, "#5a90e0", 20)
-    for side in (L, Q): add(im, (np.asarray(mask(lambda D: D.line(side, fill=255, width=1))) > 127) * .4, "#90c0ff", 10)
-    gates = [(t, hoop(t)) for t in (-.36, -.2, -.04, .12, .28, .44, .6, .74, .86, .95)]
-    ships = [(t, None) for t in (-.1, .02, .055, .2, .36, .395, .52, .67, .8)]
-    for t, polys in sorted(gates + ships, key=lambda p: -p[0]):
-        if polys: paint(im, polys); continue
-        hull = [beside(t, a, 0, b) for a, b in ((-12, -1), (-10, -5), (0, -4), (14, 2), (0, 5), (-12, 4))]; paint(im, [(hull, hx("#8c8a8c") * (.95 - .3 * t))])
-        x, y = beside(t, -13, 0, 1); add(im, np.exp(-dist(x, y) / 2.6) * .9, "#70b8ff", 5)
+def beside(t, along=0., x=0., y=0., path=route_at):
+    """Screen point next to a route: `along` it, to its side and below, in pixels at z = 1."""
+    p = path(t); d = path(t + .01) - path(t - .01); d /= np.linalg.norm(d); side = np.array([d[2], 0, -d[0]]); side /= np.linalg.norm(side); down = np.cross(d, side)
+    q = p + (d * along + side * x + down * y) / LENS
+    return 480 + LENS * q[0] / q[2], 270 + LENS * q[1] / q[2]
+
+
+def hoop(t, pal, R=48, depth=16, n=48, path=route_at, great=False):
+    """Gate: walls with lit windows, plated front face, gold rims, top spire, keel and side fins."""
+    z = path(t)[2]; dim = 1.02 - .16 * z; polys = []; steps = [i / n * math.tau for i in range(n + 1)]
+    P = lambda r, a, k: beside(t, k, r * math.cos(a), r * math.sin(a), path)
+    F = lambda k, *pts: [beside(t, k, x * R, y * R, path) for x, y in pts]
+    def slabs(k, v):
+        for q, w in (([(-.1, -.95), (.1, -.95), (.05, -1.42), (0, -1.72), (-.05, -1.42)], .62), ([(-.16, -.97), (.16, -.97), (.12, -1.16), (-.12, -1.16)], .5), ([(-.09, .96), (.09, .96), (0, 1.38)], .3),
+                     ([(-.96, -.13), (-.96, .13), (-1.3, .05), (-1.3, -.05)], .55), ([(.96, -.13), (.96, .13), (1.3, .05), (1.3, -.05)], .36)): polys.append((F(k, *q), tone(w * v, pal["trim"]) * dim))
+    def ring(k0, k1):
+        for i, (a, b) in enumerate(zip(steps, steps[1:])):
+            m = (a + b) / 2
+            for r, cols, side, sign in ((R, pal["hull"], 1, 1), (R * .8, pal["hull"], -1, -1)):
+                q = [P(r, a, k0), P(r, b, k0), P(r, b, k1), P(r, a, k1)]; area = sum(q[j - 1][0] * q[j][1] - q[j][0] * q[j - 1][1] for j in range(4))
+                if area * sign >= 0: continue
+                polys.append((q, tone(.32 - side * (.24 * math.sin(m) + .1 * math.cos(m)) - (.07 if i % 4 == 0 else 0), cols) * dim))
+                if i % 2 and R / z > 18: h = k0 + (k1 - k0) * .42; polys.append(([P(r, a + .03, h), P(r, b - .03, h), P(r, b - .03, h + 2.6), P(r, a + .03, h + 2.6)], hx(pal["window"]) * dim))
+        for i, (a, b) in enumerate(zip(steps, steps[1:])):
+            m = (a + b) / 2; lit = .6 - .22 * math.sin(m) - .12 * math.cos(m)
+            for r0, r1, cols, e in ((.79, .85, pal["trim"], .1), (.85, .95, pal["hull"], -.12 if i % 4 == 0 else 0), (.95, 1.02, pal["trim"], 0)): polys.append(([P(R * r0, a, k0), P(R * r0, b, k0), P(R * r1, b, k0), P(R * r1, a, k0)], tone(lit + e, cols) * dim))
+            if i % 4 == 2 and R / z > 16: polys.append(([P(R * .885, a, k0), P(R * .885, b, k0), P(R * .92, b, k0), P(R * .92, a, k0)], hx(pal["beacon"]) * dim))
+    if great:
+        ring(depth * 1.9, depth * 2.6)
+        for x in (-.62, .62): polys.append((F(-1, (x - .1, .82), (x + .1, .82), (x + .1, 1.42), (x, 1.3), (x - .1, 1.42)), hx(pal["banner"]) * dim)); polys.append((F(-1.5, (x - .03, .86), (x + .03, .86), (x + .03, 1.22), (x - .03, 1.22)), tone(.8, pal["trim"]) * dim))
+    slabs(depth * .5, .8); ring(0, depth); return polys
+
+
+def cruiser(t, pal, x, s, back=False, path=route_at):
+    """Convoy ship in profile along the route: hull, lit deck, bridge and keel. Returns polygons, windows and engine."""
+    k = -1 if back else 1; z = path(t)[2]; dim = 1 - .12 * z; E = lambda *pts: [beside(t, a * s * k, x, b * s, path) for a, b in pts]
+    polys = [(E((-12, 2), (6, 2), (-1, 7), (-8, 7)), tone(.22, pal["hull"]) * dim), (E((-15, -2), (4, -3), (19, 1), (4, 3), (-15, 3)), tone(.5, pal["hull"]) * dim),
+             (E((-15, -2), (4, -3), (19, 1), (-15, 0)), tone(.74, pal["hull"]) * dim), (E((-11, -2), (-9, -8), (-5, -8), (-3, -5), (1, -3)), tone(.62, pal["hull"]) * dim), (E((-13, .3), (12, .6), (12, 1.3), (-13, 1.2)), tone(.7, pal["trim"]) * dim)]
+    return polys, E(*[(a, 1.9) for a in range(-11, 6, 4)], (-7, -6)), E((-16, .5))[0]
+
+
+def draw_route(im, pal, gates, ships, path=route_at, t0=-.42, t1=.965, buoys=()):
+    ts = np.linspace(t0, t1, 90); line = lambda x, y: [beside(t, 0, x, y, path) for t in ts]
+    add(im, (np.asarray(mask(lambda D: D.polygon(line(-14, 18) + line(14, 18)[::-1], fill=255))) > 127) * .15, pal["lane"], 20)
+    for x in (-14, 14): add(im, (np.asarray(mask(lambda D: D.line(line(x, 18), fill=255, width=1))) > 127) * .42, pal["lane_edge"], 10)
+    for x, y in [beside(t, 0, x, 18, path) for t in buoys for x in (-14, 14)]: lights(im, [(x, y)], pal["beacon"], 2)
+    items = [(path(t)[2], 0, (t, R, g)) for t, R, g in gates] + [(path(s[0])[2], 1, s) for s in ships]
+    for _, kind, it in sorted(items, key=lambda p: -p[0]):
+        if kind == 0:
+            t, R, g = it
+            if g: film = mask(lambda D: D.polygon([beside(t, 4, R * .8 * math.cos(a), R * .8 * math.sin(a), path) for a in np.linspace(0, math.tau, 40)], fill=255)); add(im, (np.asarray(film) > 127) * (.1 + .12 * fbm(16, 5)), pal["lane"], 16)
+            paint(im, hoop(t, pal, R, path=path, great=g)); continue
+        polys, windows, (ex, ey) = cruiser(it[0], pal, it[1], it[2], it[3], path); paint(im, polys); size = it[2] / path(it[0])[2]
+        if size > .5: lights(im, windows, pal["window"], 1)
+        add(im, np.exp(-np.hypot((XX - ex) * .6, YY - ey) / (2.6 * size)) * .95, pal["back"] if it[3] else pal["engine"], 6)
+
+
+def capital(im, pal, cx, cy, R):
+    """The capital: day side to the right, city lights at night, a thin orbital ring and its harbour."""
+    def orbit(front): ring(im, cx, cy, R * 1.34, R * 1.5, .2, -.32, pal["trim"][1:5], front, 4, dens=.75)
+    orbit(False); m, lit, lon, lat = sphere(im, cx, cy, R, pal["planet"], texmap(12, 50, 1.8), light=(.6, -.55), rim=pal["planet"][-1], levels=13); a, b = ortho(lon, lat, 13); night = m & (lit < .3)
+    n = texmap(44, 70)(lon, lat); town = night & (n > .5) & (cell(a * 2, b * 2, 3) > .72); put(im, town, hx(pal["window"]), .75); put(im, night & (n > .44) & ((a % 3 < .12) | (b % 3 < .12)), hx(pal["window"]), .3); orbit(True)
+
+
+def harbour(im, pal, t):
+    """Station hanging from the route: stacked decks, docks and antennas."""
+    z = route_at(t)[2]; dim = 1.02 - .16 * z; E = lambda *pts: [beside(t, a, 0, 18 + b) for a, b in pts]
+    box = lambda a0, a1, b0, b1, v, cols: (E((a0, b0), (a1, b0), (a1, b1), (a0, b1)), tone(v, cols) * dim)
+    paint(im, [box(-3, 3, 0, 12, .4, pal["hull"]), box(-34, 34, 10, 16, .62, pal["hull"]), box(-34, 34, 10, 11.6, .75, pal["trim"]), box(-22, 22, 16, 27, .46, pal["hull"]), box(-46, -34, 12, 14, .4, pal["trim"]), box(34, 46, 12, 14, .4, pal["trim"]),
+               box(-13, 13, 27, 38, .36, pal["hull"]), box(-22, 22, 26, 27.4, .6, pal["trim"]), (E((-7, 38), (7, 38), (0, 62)), tone(.3, pal["trim"]) * dim), box(-29, -27.5, 0, 10, .5, pal["hull"]), box(26, 27.5, -5, 10, .5, pal["hull"])])
+    r = np.random.RandomState(4); lights(im, E(*[(a, b) for b in (13.6, 19, 23, 31, 35) for a in range(-31, 32, 4) if abs(a) < {13.6: 33, 19: 21, 23: 21, 31: 12, 35: 12}[b] and r.rand() > .3]), pal["window"], 1); lights(im, E((-46, 11), (46, 11), (26.5, -6)), pal["beacon"], 2)
+
+
+def grand_route(new, pal):
+    s = new("star", .05); sx, sy = 886, 92; d = dist(sx, sy); add(s, np.exp(-d / 34) * .6, pal["star"], 18); add(s, np.clip(1 - np.abs(YY - sy) / 1.6, 0, 1) * np.exp(-np.abs(XX - sx) / 60) * .6, pal["star"], 8); put(s, d < 7, hx("#fff6e0"))
+    far = new("far_world", .045); sphere(far, 96, 505, 118, pal["far"], texmap(27, 60, 2.6), light=(.62, -.62), rim=pal["far"][-1], levels=8)
+    capital(new("capital", .07), pal, 812, 152, 66)
+    draw_route(new("side_route", .08), pal, [(t, 40, False) for t in (.12, .3, .5, .72, .98, 1.3)], [(t, 0, 1., t < .5) for t in (.2, .42, .62, .86)], side_route, .02, 1.7)
+    draw_route(new("route", .1), pal, [(-.36, 50, False), (-.2, 50, False), (-.03, 62, True), (.13, 48, False), (.28, 48, False), (.43, 62, True), (.58, 48, False), (.72, 48, False), (.84, 48, False), (.94, 48, False)],
+               [(-.12, -8, 1.5, False), (.045, 6, 1.2, False), (.085, -14, .8, False), (.2, 0, 1.6, False), (.33, 20, 1.1, True), (.37, -6, 1.2, False), (.51, 0, 1.5, False), (.65, 18, 1.2, True), (.68, -8, 1.2, False), (.79, 0, 1.4, False)], buoys=np.arange(-.4, .95, .04)); harbour(new("harbour", .1), pal, .205)
+
+
+VIOLET = dict(hull=IVORY, trim=GOLD, window="#ffdf98", beacon="#bfe4ff", lane="#5a90e0", lane_edge="#90c0ff", engine="#70b8ff", back="#ffb060", star="#c89a70", banner="#7c2c3c", far=["#08070e", "#151320", "#242034", "#383048"], planet=["#0b0b16", "#2c2838", "#6e6064", "#b89c80", "#f0e0bc"])
+TEAL = dict(hull=["#0a1214", "#1a2a2e", "#344a4c", "#5e7470", "#94a294", "#d0d2b8"], trim=["#140c08", "#3e2214", "#74431f", "#b0702e", "#dca24c", "#f8dc94"], window="#ffd488", beacon="#fff0c0", lane="#c08a4a", lane_edge="#e8c080", engine="#ffd090", back="#80e0d0", star="#e0a060", banner="#8a3420", far=["#040b0d", "#0b1a1e", "#142c30", "#204246"],
+            planet=["#04100f", "#0e2c30", "#22605e", "#62a08a", "#d8e4b8"])
+
+
+def imperial_route(new): grand_route(new, TEAL)
+
+
+def imperial_route_violet(new): grand_route(new, VIOLET)
 
 
 SCENES = [hive_planet, ocean_world, split_moon, far_belt, raided_planet, ship_graveyard, broken_station, dead_city, dyson_sphere, volcanic_world, ring_world, pulsar, spiral_galaxy,
           star_gate, eclipse, menhirs, void_rift, crumbling_world, circuit_world, assembly_cube, solar_swarm,
-          order_fleet, shielded_world, imperial_route]
+          order_fleet, shielded_world, imperial_route, imperial_route_violet]

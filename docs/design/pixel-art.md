@@ -32,7 +32,7 @@ Las rocas y la estación van atenuadas para que nunca parezcan enemigos. La aren
 
 ### Fondos por temática (issue #190)
 En la partida cada arena muestra un fondo pintado según la temática de los enemigos. El cambio ocurre durante el salto por el portal (`WaveSpawner.peek_theme` adelanta la temática del piso) y no vuelven los dos últimos.
-- Criaturas: `hive_planet`, `ocean_world` · Piratas: `split_moon`, `far_belt`, `raided_planet` · Derrelictos: `ship_graveyard`, `broken_station`, `dead_city`, `dyson_sphere` · Titanes: `volcanic_world`, `ring_world` · Nebulosa: `pulsar`, `spiral_galaxy` · Orden: `star_gate`, `order_fleet`, `shielded_world`, `imperial_route` · Culto: `eclipse`, `menhirs`, `void_rift`, `crumbling_world` · Máquinas: `circuit_world`, `assembly_cube`, `solar_swarm`.
+- Criaturas: `hive_planet`, `ocean_world` · Piratas: `split_moon`, `far_belt`, `raided_planet` · Derrelictos: `ship_graveyard`, `broken_station`, `dead_city`, `dyson_sphere` · Titanes: `volcanic_world`, `ring_world` · Nebulosa: `pulsar`, `spiral_galaxy` · Orden: `star_gate`, `order_fleet`, `shielded_world`, `imperial_route`, `imperial_route_violet` · Culto: `eclipse`, `menhirs`, `void_rift`, `crumbling_world` · Máquinas: `circuit_world`, `assembly_cube`, `solar_swarm`.
 - Generales, para cualquier temática: `ocean_world`, `far_belt`, `pulsar`, `spiral_galaxy` y el escenario de la etapa (arriba).
 - Reparto y pesos: `backdrop_picker.gd` (los propios pesan el doble). Capas y paralaje: `backdrop_scenes.gd`, generado con `tools/backdrops/export_backdrops.py` a partir de `scenes.py`.
 
