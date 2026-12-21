@@ -160,4 +160,20 @@ const SCENES := {
 			{"texture": "solar_swarm_mirrors", "factor": 0.21, "at": Vector2(243, -34)},
 		],
 	},
+	&"order_fleet": {
+		"sky": ["#04070f", "#0a1326", "#13213e", "#1f3358"],
+		"layers": [
+			{"texture": "order_fleet_moon", "factor": 0.06, "at": Vector2(-315, -165)},
+			{"texture": "order_fleet_far", "factor": 0.1, "at": Vector2(148, -140)},
+			{"texture": "order_fleet_middle", "factor": 0.16, "at": Vector2(177, -35)},
+			{"texture": "order_fleet_near", "factor": 0.22, "at": Vector2(-55, 166)},
+		],
+	},
+	&"shielded_world": {
+		"sky": ["#06060f", "#101026", "#1a1a3e", "#28285a"],
+		"layers": [
+			{"texture": "shielded_world_main", "factor": 0.2, "at": Vector2(236, 31)},
+			{"texture": "shielded_world_emitters", "factor": 0.24, "at": Vector2(99, -14)},
+		],
+	},
 }

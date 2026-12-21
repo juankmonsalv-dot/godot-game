@@ -26,6 +26,8 @@ SKIES = {
     "circuit_world": ["#040807", "#0a1614", "#122622", "#1c3a34"],
     "assembly_cube": ["#05070a", "#0d141a", "#17222c", "#243442"],
     "solar_swarm": ["#080604", "#1a120a", "#2c1e10", "#44301a"],
+    "order_fleet": ["#04070f", "#0a1326", "#13213e", "#1f3358"],
+    "shielded_world": ["#06060f", "#101026", "#1a1a3e", "#28285a"],
 }
 
 MOON = ["#100c12", "#3e3438", "#80706a", "#c0ac98", "#ece0cc"]
@@ -415,5 +417,46 @@ def solar_swarm(new):
     mirrors("far_mirrors", .13, 13, 62, 190, ["#0e0b0a", "#2a1c14", "#54341c", "#8a5828"], .8); mirrors("mirrors", .21, 27, 105, 310, ["#0c0c10", "#22222a", "#453c3a", "#7a5c3c", "#c08c48"], .62)
 
 
+HULL = [(0, -.045), (.1, -.07), (.3, -.075), (.6, -.05), (.86, -.022), (1, 0), (.72, .03), (.3, .055), (.1, .048), (0, .03)]
+TOWER = [(.12, -.06), (.155, -.15), (.21, -.15), (.225, -.112), (.31, -.105), (.37, -.06)]
+FIN = [(.2, .04), (.27, .105), (.36, .105), (.47, .035)]
+
+
+def fleet(im, ships, cols, trim=None, window=None, engine=None, seed=1, a=0.):
+    """Cruisers seen from the side. ships = (x of the stern, y, length, facing right)."""
+    P = lambda pts, s: rot([(px * s[2] * (1 if s[3] else -1), py * s[2]) for px, py in pts], s[0], s[1], a)
+    big = max(s[2] for s in ships)
+    solid(im, mask(lambda D: [D.polygon(P(q, s), fill=255) for s in ships for q in (FIN, TOWER, HULL)]), cols, max(1.2, big / 75), seed, .1, 8, .42)
+    r = np.random.RandomState(seed)
+    if trim: put(im, np.asarray(mask(lambda D: [D.polygon(P([(.02, -.012), (.8, -.012), (.93, -.002), (.8, .002), (.02, .004)], s), fill=255) for s in ships])) > 127, hx(trim))
+    if window:
+        for s in ships:
+            n = int(s[2] / 9)
+            for row, x0, x1 in ((-.045, .12, .55), (.026, .12, .6), (-.13, .165, .21)): lights(im, [q for q in P([(x, row) for x in np.linspace(x0, x1, max(2, int(n * (x1 - x0) * 2)))], s) if r.rand() > .35], window, 2 if s[2] > 160 else 1)
+    if engine:
+        for s in ships:
+            for dy in (-.025, .008): x, y = P([(-.006, dy)], s)[0]; add(im, np.exp(-np.hypot((XX - x) * .55, YY - y) / (s[2] * .022)) * .8, engine, 6)
+
+
+def order_fleet(new):
+    sphere(new("moon", .06), 170, 110, 40, ["#0a0e1c", "#2c3a58", "#7084a4", "#c4ccd8"], texmap(5, 50), rim="#d0dcf0")
+    r = np.random.RandomState(4)
+    fleet(new("far", .1), [(330 + i * 74 + r.uniform(-12, 12), 90 + (i * 37) % 95 + r.uniform(-8, 8), r.uniform(44, 60), True) for i in range(8)], ["#0b1220", "#162136", "#22304a", "#30415e"], None, "#6a7890", "#3a6aa0", 2)
+    fleet(new("middle", .16), [(560, 235, 120, True), (640, 185, 120, True), (640, 290, 120, True), (490, 190, 104, True), (480, 285, 104, True)][:3], ["#0c1322", "#1b2840", "#2c3d5a", "#425676", "#5e7492"], "#6a5a38", "#c8a868", "#4a88c8", 3)
+    fleet(new("near", .22), [(-40, 430, 330, True), (560, 455, 350, True)], ["#0a0f1a", "#1a2436", "#2e3b50", "#48566c", "#6c7a8c", "#98a2ac"], "#8a7040", "#e0b868", "#5aa0e0", 5)
+
+
+def shielded_world(new):
+    im = new("main", .2); cx, cy, R = 715, 300, 112; sphere(im, cx, cy, R, ["#080a20", "#1e2a5c", "#3c5c94", "#7aa0b8", "#d8dcc8"], texmap(23, 70, 1.8), rim="#d8e0f0")
+    S = 168; nx, ny = (XX - cx) / S, (YY - cy) / S; d = np.hypot(nx, ny); m = d < 1; lat = np.arcsin(np.clip(ny, -1, 1)); lon = np.arcsin(np.clip(nx / np.sqrt(np.clip(1 - ny * ny, 1e-4, 1)), -1, 1))
+    q, p = lon * 5, lat * 5; row = np.floor(p / .87); s = q + .5 * (row % 2); col = np.floor(s); fx, fy = s - col - .5, p / .87 - row - .5; e = np.maximum(np.abs(fx), np.abs(fx) * .5 + np.abs(fy) * .8); h = cell(row + 32, col + 32, 8)
+    k = np.clip(d, 0, 1) ** 3; add(im, m * (.03 + k * .2), "#a08cff", 14); add(im, m * (e > .455) * (.2 + k * .35), "#c8b8ff", 8); add(im, m * (h > .84) * (e < .42) * .2, "#d8c8ff", 6); add(im, np.clip(1 - np.abs(d - 1) * S / 2.5, 0, 1) * .6, "#d8ccff", 4)
+    im = new("emitters", .24)
+    for a in (150, 200, 250): 
+        x, y = cx + math.cos(math.radians(a)) * 214, cy + math.sin(math.radians(a)) * 214
+        solid(im, mask(lambda D: [D.polygon(rot([(-16, -5), (10, -9), (16, 0), (10, 9), (-16, 5)], x, y, math.radians(a + 180)), fill=255), D.polygon(rot([(-9, -20), (-3, -20), (-3, 20), (-9, 20)], x, y, math.radians(a + 180)), fill=255)]), GOLD, 2, 3, .05)
+
+
 SCENES = [hive_planet, ocean_world, split_moon, far_belt, raided_planet, ship_graveyard, broken_station, dead_city, dyson_sphere, volcanic_world, ring_world, pulsar, spiral_galaxy,
-          star_gate, eclipse, menhirs, void_rift, crumbling_world, circuit_world, assembly_cube, solar_swarm]
+          star_gate, eclipse, menhirs, void_rift, crumbling_world, circuit_world, assembly_cube, solar_swarm,
+          order_fleet, shielded_world]
