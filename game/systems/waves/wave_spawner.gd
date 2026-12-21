@@ -287,7 +287,7 @@ func _process(delta: float) -> void:
 			_spawn_squad(_rolls.roll_drop(spawn, current_wave, extra_chance))
 			var second_chance: float = WaveRolls.second_squad_chance(current_wave, extra_chance)
 			if second_chance > 0.0 and _rng.randf() < second_chance:
-				_spawn_squad(spawn.pick_squad(_rng))
+				_spawn_squad(WaveRolls.size_squad(spawn.pick_squad(_rng), current_wave))
 			_spawned_times[i] += 1
 			_pending_squads -= 1
 	if _boss_pending and _elapsed >= current_wave.boss_start_time:

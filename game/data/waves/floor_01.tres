@@ -56,3 +56,4 @@ enemy_predictive_chance = 0.05
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2"), SubResource("spawn_3"), SubResource("spawn_4"), SubResource("spawn_5")])
 squad_chance = 0.1
 max_theme_threat = 2
+squad_max_size = 2

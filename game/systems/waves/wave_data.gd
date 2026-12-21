@@ -3,6 +3,9 @@ extends Resource
 ## One floor = one wave: a timeline of squads from game/data/squads/.
 ## New floors are new .tres files in game/data/waves/, no code needed.
 
+## Threat that counts as one ship in squad_extra_ships.
+const LIGHT_THREAT: int = 2
+
 @export var display_name: String = "Floor"
 ## Stage of the run (1, 2, 3). Shown on the floor banner.
 @export_range(1, 9) var stage: int = 1
@@ -24,6 +27,12 @@ extends Resource
 ## group: 1-2 ships of one type of that squad. Rises floor by floor; items and
 ## events that add WaveSpawner.extra_squad_chance raise it too. 1 = always squads.
 @export_range(0.0, 1.0) var squad_chance: float = 1.0
+## Most ships of a squad on this floor: bigger squads are trimmed, keeping one
+## of each type first. 0 = no limit.
+@export_range(0, 50) var squad_max_size: int = 0
+## Extra ships each squad brings, of its least dangerous type. Dangerous types
+## count for several: see get_squad_extra().
+@export_range(0, 20) var squad_extra_ships: int = 0
 ## Enemies with more EnemyData.threat than this never come from the floor's
 ## theme (tutorial floors). 0 = no limit.
 @export_range(0, 10) var max_theme_threat: int = 0
@@ -59,17 +68,38 @@ func has_boss() -> bool:
 	return boss != null and boss.scene != null
 
 
-## Enemies the timeline brings on average (loose groups count as such).
+## Enemies the timeline brings on average (squads sized for this floor, loose
+## groups count as such).
 func get_total_enemies() -> int:
 	var total: float = 0.0
 	for spawn: WaveSpawn in spawns:
-		var whole: float = float(spawn.get_total_enemies())
-		if spawn.always_squad or squad_chance >= 1.0 or not spawn.has_squads():
-			total += whole
-		else:
-			var loose: float = minf(whole, float(spawn.times) * (1.0 + WaveRolls.LOOSE_PAIR_CHANCE))
-			total += lerpf(loose, whole, squad_chance)
+		var choices: Array[SquadData] = spawn.get_choices()
+		if choices.is_empty():
+			continue
+		var whole: float = 0.0
+		for choice: SquadData in choices:
+			whole += float(get_squad_size(choice)) / float(choices.size())
+		if not spawn.always_squad and squad_chance < 1.0:
+			whole = lerpf(minf(whole, 1.0 + WaveRolls.LOOSE_PAIR_CHANCE), whole, squad_chance)
+		total += whole * float(spawn.times)
 	return roundi(total)
+
+
+## Ships a squad of the catalog has on this floor.
+func get_squad_size(squad: SquadData) -> int:
+	var size: int = squad.get_size()
+	if squad_max_size > 0:
+		size = mini(size, squad_max_size)
+	return size + get_squad_extra(squad)
+
+
+## Extra ships for this squad: squad_extra_ships light ones (threat 1-2), fewer
+## if even its least dangerous type is a heavy one.
+func get_squad_extra(squad: SquadData) -> int:
+	var lightest: SquadMember = squad.get_lightest_member()
+	if squad_extra_ships <= 0 or lightest == null:
+		return 0
+	return mini(squad_extra_ships, squad_extra_ships * LIGHT_THREAT / maxi(1, lightest.enemy.threat))
 
 
 func get_total_squads() -> int:

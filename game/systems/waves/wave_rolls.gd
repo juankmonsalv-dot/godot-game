@@ -65,9 +65,43 @@ func roll_drop(spawn: WaveSpawn, wave: WaveData, extra_chance: float) -> SquadDa
 	var chance: float = wave.squad_chance + extra_chance
 	if not spawn.always_squad and chance < 1.0 and _rng.randf() >= chance:
 		squad = _loose_group(squad, wave)
+	else:
+		squad = size_squad(squad, wave)
 	if is_themed:
 		_theme_budget_left -= EnemyTheme.squad_threat(squad)
 	return squad
+
+
+## The squad with the ships it has on this floor: trimmed on early floors,
+## reinforced on late ones (WaveData.squad_max_size and squad_extra_ships).
+static func size_squad(squad: SquadData, wave: WaveData) -> SquadData:
+	if wave.get_squad_size(squad) == squad.get_size() and wave.get_squad_extra(squad) == 0:
+		return squad
+	var counts: PackedInt32Array = PackedInt32Array()
+	counts.resize(squad.members.size())
+	var left: int = wave.get_squad_size(squad) - wave.get_squad_extra(squad)
+	while left > 0:
+		for i: int in counts.size():
+			if left > 0 and counts[i] < squad.members[i].count:
+				counts[i] += 1
+				left -= 1
+	var lightest: int = squad.members.find(squad.get_lightest_member())
+	if lightest >= 0:
+		counts[lightest] += wave.get_squad_extra(squad)
+	var sized := SquadData.new()
+	sized.id = squad.id
+	sized.display_name = squad.display_name
+	# Same room per ship as the original.
+	sized.spread = squad.spread * maxf(1.0, sqrt(float(wave.get_squad_size(squad)) / float(squad.get_size())))
+	for i: int in counts.size():
+		if counts[i] <= 0:
+			continue
+		var member := SquadMember.new()
+		member.enemy = squad.members[i].enemy
+		member.affix = squad.members[i].affix
+		member.count = counts[i]
+		sized.members.append(member)
+	return sized
 
 
 ## Chance that a drop brings a second squad: the extra chance left once the

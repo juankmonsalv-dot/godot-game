@@ -16,3 +16,13 @@ func get_size() -> int:
 	for member: SquadMember in members:
 		total += member.count
 	return total
+
+
+## The member with the least dangerous enemy (null if the squad is empty).
+func get_lightest_member() -> SquadMember:
+	var lightest: SquadMember = null
+	for member: SquadMember in members:
+		if member.enemy != null and member.count > 0 \
+				and (lightest == null or member.enemy.threat < lightest.enemy.threat):
+			lightest = member
+	return lightest

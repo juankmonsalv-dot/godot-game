@@ -130,9 +130,17 @@ Cada piso normal manda escuadrones durante unos 13 a 18 s; con la limpieza final
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 en adelante |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Escuadrón | 10 % | 25 % | 50 % | 65 % | 80 % | 90 % | 100 % |
-| Enemigos (media) | 7 | 9 | 12 | 17 | 18 | 29 | según el piso |
+| Enemigos (media) | 7 | 8 | 10 | 15 | 16 | 24 | 29 → 64 |
 
-Objetos, decisiones y eventos la empeoran con `extra_squad_chance` (Apuesta +50 %, Desguace de naves +60 %, Sobrevivir +30 %, Portal inestable +50 %): primero sube la probabilidad del piso y lo que pase del 100 % es la probabilidad de un segundo escuadrón. Las emboscadas de misión, los refuerzos y el Cebo de enjambre siempre traen escuadrones completos.
+**Tamaño del escuadrón:** también crece con el piso. En los primeros se recorta (`squad_max_size`, conservando sus tipos) y en los altos llegan naves de refuerzo (`squad_extra_ships`) del tipo menos peligroso del escuadrón. Si ese tipo es pesado (amenaza 3 o más), llegan menos: +3 naves ligeras equivalen a +1 nodriza.
+
+| Piso | 1 | 2-3 | 4 | 5-6 | 8-10 | 11-13 | 15-19 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Naves por escuadrón | 2 | hasta 3 | hasta 4 | hasta 5 | completo +1 | completo +2 | completo +3 |
+
+Los pisos de jefe (7, 14 y 20) usan el escuadrón tal cual.
+
+Objetos, decisiones y eventos la empeoran con `extra_squad_chance` (Apuesta +50 %, Desguace de naves +60 %, Sobrevivir +30 %, Portal inestable +50 %): primero sube la probabilidad del piso y lo que pase del 100 % es la probabilidad de un segundo escuadrón. Las emboscadas de misión siempre traen escuadrones (del tamaño del piso); los refuerzos de decisiones y el Cebo de enjambre no cambian.
 
 | Etapa | Vida / daño / velocidad | Pisos |
 | --- | --- | --- |

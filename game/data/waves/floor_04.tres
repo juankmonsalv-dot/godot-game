@@ -65,3 +65,4 @@ spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spa
 affix_chance = 0.04
 affixes = Array[ExtResource("5_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze")])
 squad_chance = 0.65
+squad_max_size = 4

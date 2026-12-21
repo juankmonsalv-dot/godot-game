@@ -27,12 +27,12 @@ func _run() -> void:
 		var wave: WaveData = load("res://data/waves/floor_%02d.tres" % n)
 		_check(wave.squad_chance >= previous, "floor %d: squad chance never drops" % n)
 		previous = wave.squad_chance
-		if n <= 6:
+		if not wave.has_boss():
 			var stats: Dictionary = _play(rolls, wave, 0.0)
 			averages.append(stats.enemies)
-			print("floor %d: %.0f %% squads, %.1f enemies, %.1f types" % [n, stats.squads * 100.0, stats.enemies, stats.types])
+			print("floor %d: %.0f %% squads, %.1f enemies, %.1f types, %.1f per squad" % [n, stats.squads * 100.0, stats.enemies, stats.types, stats.squad_size])
 	_check(is_equal_approx(previous, 1.0), "late floors always bring squads")
-	for i: int in range(1, averages.size()):
+	for i: int in range(1, 6):
 		_check(averages[i] > averages[i - 1], "floor %d brings more enemies than floor %d" % [i + 1, i])
 
 	var first: WaveData = load("res://data/waves/floor_01.tres")
@@ -50,6 +50,14 @@ func _run() -> void:
 	_check(is_equal_approx(WaveRolls.second_squad_chance(late, 0.5), 0.5), "late floors: the extra chance is a second squad")
 	_check(is_zero_approx(WaveRolls.second_squad_chance(late, 0.0)), "no extra chance, no second squad")
 
+	_check(calm.squad_size <= 2.0, "floor 1: a squad is one ship more")
+	var trio: SquadData = load("res://data/squads/escort.tres")
+	_check(WaveRolls.size_squad(trio, first).members.size() == 2, "trimmed squads keep their types")
+	var floor_15: WaveData = load("res://data/waves/floor_15.tres")
+	_check(WaveRolls.size_squad(trio, floor_15).get_size() == trio.get_size() + 3, "floor 15: squads bring 3 ships more")
+	var carrier: SquadData = load("res://data/squads/carrier_solo.tres")
+	_check(floor_15.get_squad_extra(carrier) == 1, "heavy squads get fewer reinforcements")
+
 	var ambush: WaveSpawn = first.spawns[0].duplicate()
 	ambush.always_squad = true
 	for i: int in 50:
@@ -62,6 +70,7 @@ func _run() -> void:
 func _play(rolls: WaveRolls, wave: WaveData, extra_chance: float) -> Dictionary:
 	var drops: int = 0
 	var squads: int = 0
+	var squad_ships: int = 0
 	var enemies: int = 0
 	var types: int = 0
 	var repeats: int = 0
@@ -80,13 +89,14 @@ func _play(rolls: WaveRolls, wave: WaveData, extra_chance: float) -> Dictionary:
 					seen[member.enemy] = true
 				if squad.id != &"loose_group":
 					squads += 1
+					squad_ships += squad.get_size()
 					continue
 				if squad.members[0].enemy == last_loose:
 					repeats += 1
 				last_loose = squad.members[0].enemy
 		types += seen.size()
 	return {"squads": float(squads) / float(drops), "enemies": float(enemies) / float(ROLLS),
-			"types": float(types) / float(ROLLS), "repeats": repeats, "top_threat": top_threat}
+			"types": float(types) / float(ROLLS), "repeats": repeats, "squad_size": float(squad_ships) / maxf(1.0, float(squads)), "top_threat": top_threat}
 
 
 func _check(condition: bool, message: String) -> void:
