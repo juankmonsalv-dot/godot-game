@@ -28,6 +28,7 @@ SKIES = {
     "solar_swarm": ["#080604", "#1a120a", "#2c1e10", "#44301a"],
     "order_fleet": ["#04070f", "#0a1326", "#13213e", "#1f3358"],
     "shielded_world": ["#06060f", "#101026", "#1a1a3e", "#28285a"],
+    "imperial_route": ["#07060c", "#12101c", "#201c30", "#322c46"],
 }
 
 MOON = ["#100c12", "#3e3438", "#80706a", "#c0ac98", "#ece0cc"]
@@ -457,6 +458,60 @@ def shielded_world(new):
         solid(im, mask(lambda D: [D.polygon(rot([(-16, -5), (10, -9), (16, 0), (10, 9), (-16, 5)], x, y, math.radians(a + 180)), fill=255), D.polygon(rot([(-9, -20), (-3, -20), (-3, 20), (-9, 20)], x, y, math.radians(a + 180)), fill=255)]), GOLD, 2, 3, .05)
 
 
+LENS = 900
+
+
+def route_at(t):
+    """Centre of the imperial route in camera space (x right, y down, z away). t: 0 = left of the screen, 1 = capital."""
+    z = 1 + 1.9 * t; sx = -20 + 800 * t; sy = 176 - 62 * math.sin(t * 2.7) - 14 * t
+    return np.array([(sx - 480) * z / LENS, (sy - 270) * z / LENS, z])
+
+
+def beside(t, along=0., x=0., y=0.):
+    """Screen point next to the route: `along` it, to its side and below, in pixels at z = 1."""
+    p = route_at(t); d = route_at(t + .01) - route_at(t - .01); d /= np.linalg.norm(d); side = np.array([d[2], 0, -d[0]]); side /= np.linalg.norm(side); down = np.cross(d, side)
+    q = p + (d * along + side * x + down * y) / LENS
+    return 480 + LENS * q[0] / q[2], 270 + LENS * q[1] / q[2]
+
+
+def paint(im, polys):
+    """Flat coloured polygons, in order."""
+    pic = Image.new("RGB", (W, H)); cover = Image.new("L", (W, H)); a, b = Pen(ImageDraw.Draw(pic)), Pen(ImageDraw.Draw(cover))
+    for pts, col in polys: a.polygon(pts, fill=tuple(int(v) for v in col)); b.polygon(pts, fill=255)
+    put(im, np.asarray(cover) > 127, np.asarray(pic, np.float32))
+
+
+def tone(v, cols): return ramp(np.array([[v]], np.float32), cols, 8)[0, 0]
+
+
+def hoop(t, R=48, depth=15, n=32):
+    """Gate ring: outer and inner wall, front face with a gold rim and lights, four pylons."""
+    dim = .74 - .22 * max(t, 0); polys = []; P = lambda r, a, k: beside(t, k, r * math.cos(a), r * math.sin(a)); steps = [i / n * math.tau for i in range(n + 1)]
+    for k in range(4): a = math.pi / 4 + k * math.pi / 2; polys.append(([P(R * .98, a - .14, 6), P(R * .98, a + .14, 6), P(R * 1.3, a, 6)], tone(.5 - .25 * math.sin(a), GOLD) * dim))
+    for a, b in zip(steps, steps[1:]):
+        m = (a + b) / 2
+        for r, cols, side, sign in ((R, GOLD, 1, 1), (R * .8, IVORY, -1, -1)):   # only the faces turned to us
+            q = [P(r, a, 0), P(r, b, 0), P(r, b, depth), P(r, a, depth)]; area = sum(q[k - 1][0] * q[k][1] - q[k][0] * q[k - 1][1] for k in range(4))
+            if area * sign < 0: polys.append((q, tone(.36 - side * (.26 * math.sin(m) + .12 * math.cos(m)), cols) * dim))
+    for i, (a, b) in enumerate(zip(steps, steps[1:])):
+        m = (a + b) / 2; lit = .6 - .24 * math.sin(m) - .12 * math.cos(m)
+        for r0, r1, cols in ((.8, .87, GOLD), (.87, 1.0, IVORY)): polys.append(([P(R * r0, a, 0), P(R * r0, b, 0), P(R * r1, b, 0), P(R * r1, a, 0)], tone(lit, cols) * dim))
+    return polys
+
+
+def imperial_route(new):
+    im = new("capital", .07); cx, cy = 816, 146; sphere(im, cx, cy, 62, ["#0c0c18", "#3a3444", "#7c6c68", "#c0a888", "#f0e0bc"], texmap(12, 50, 1.8), light=(.55, -.6), rim="#f4e4c0")
+    im = new("route", .1); ts = np.linspace(-.42, .965, 90); L, Q = [[beside(t, 0, k, 16) for t in ts] for k in (-11, 11)]
+    add(im, (np.asarray(mask(lambda D: D.polygon(L + Q[::-1], fill=255))) > 127) * .16, "#5a90e0", 20)
+    for side in (L, Q): add(im, (np.asarray(mask(lambda D: D.line(side, fill=255, width=1))) > 127) * .4, "#90c0ff", 10)
+    gates = [(t, hoop(t)) for t in (-.36, -.2, -.04, .12, .28, .44, .6, .74, .86, .95)]
+    ships = [(t, None) for t in (-.1, .02, .055, .2, .36, .395, .52, .67, .8)]
+    for t, polys in sorted(gates + ships, key=lambda p: -p[0]):
+        if polys: paint(im, polys); continue
+        hull = [beside(t, a, 0, b) for a, b in ((-12, -1), (-10, -5), (0, -4), (14, 2), (0, 5), (-12, 4))]; paint(im, [(hull, hx("#8c8a8c") * (.95 - .3 * t))])
+        x, y = beside(t, -13, 0, 1); add(im, np.exp(-dist(x, y) / 2.6) * .9, "#70b8ff", 5)
+
+
 SCENES = [hive_planet, ocean_world, split_moon, far_belt, raided_planet, ship_graveyard, broken_station, dead_city, dyson_sphere, volcanic_world, ring_world, pulsar, spiral_galaxy,
           star_gate, eclipse, menhirs, void_rift, crumbling_world, circuit_world, assembly_cube, solar_swarm,
-          order_fleet, shielded_world]
+          order_fleet, shielded_world, imperial_route]

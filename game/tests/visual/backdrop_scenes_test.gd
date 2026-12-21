@@ -30,7 +30,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _test_catalog() -> void:
-	_check(Scenes.SCENES.size() == 23, "23 scenes")
+	_check(Scenes.SCENES.size() == 24, "24 scenes")
 	for scene: StringName in Scenes.SCENES:
 		var missing: int = 0
 		for layer: Dictionary in Scenes.SCENES[scene].layers:

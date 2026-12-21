@@ -176,4 +176,11 @@ const SCENES := {
 			{"texture": "shielded_world_emitters", "factor": 0.24, "at": Vector2(99, -14)},
 		],
 	},
+	&"imperial_route": {
+		"sky": ["#07060c", "#12101c", "#201c30", "#322c46"],
+		"layers": [
+			{"texture": "imperial_route_capital", "factor": 0.07, "at": Vector2(342, -129)},
+			{"texture": "imperial_route_route", "factor": 0.1, "at": Vector2(-311, -39)},
+		],
+	},
 }

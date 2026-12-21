@@ -10,7 +10,7 @@ const OWN := {
 	&"derelict": [&"ship_graveyard", &"broken_station", &"dead_city", &"dyson_sphere"],
 	&"titans": [&"volcanic_world", &"ring_world"],
 	&"nebula": [&"pulsar", &"spiral_galaxy"],
-	&"order": [&"star_gate", &"order_fleet", &"shielded_world"],
+	&"order": [&"star_gate", &"order_fleet", &"shielded_world", &"imperial_route"],
 	&"cult": [&"eclipse", &"menhirs", &"void_rift", &"crumbling_world"],
 	&"machines": [&"circuit_world", &"assembly_cube", &"solar_swarm"],
 }
