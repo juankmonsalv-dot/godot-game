@@ -133,9 +133,9 @@ Cada piso normal manda escuadrones durante unos 13 a 18 s; con la limpieza final
 
 **Tamaño del escuadrón:** cada enemigo tiene su máximo (`EnemyData.max_squad_size`: perseguidor 10, orbitador 5, francotirador 3, nodriza 1…) y cada piso usa un porcentaje de él (`WaveData.squad_size`). El 100 % es el máximo; del piso 15 en adelante lo pasa.
 
-| Piso | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9-10 | 11 | 12 | 13 | 15-19 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Tamaño | 0 % | 10 % | 15 % | 20 % | 30 % | 35 % | 45 % | 50 % | 65 % | 80 % | 95 % | 125 % |
+| Piso | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9-10 | 11 | 12 | 13 | 15 | 16 | 17 | 18 | 19 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Tamaño | 0 % | 10 % | 15 % | 20 % | 30 % | 35 % | 45 % | 50 % | 65 % | 80 % | 95 % | 125 % | 145 % | 160 % | 180 % | 200 % |
 
 - En un escuadrón mixto, cada tipo aporta la parte que tiene en el catálogo: con 2 perseguidores + 1 orbitador, dos tercios del máximo del perseguidor y un tercio del máximo del orbitador.
 - Un escuadrón trae al menos 2 naves y al menos una de cada tipo; los tipos con máximo 1 (`carrier`, `ark`, `dreadnought`…) vienen solos.

@@ -58,6 +58,10 @@ func _run() -> void:
 	_check(floor_10.get_squad_size(trio) == roundi(most * 0.5), "floor 10: squads at 50 % of the enemy's maximum")
 	_check(floor_15.get_squad_size(trio) == roundi(most * 1.25), "floor 15: squads at 125 %")
 	_check(WaveRolls.size_squad(trio, floor_15).get_size() == floor_15.get_squad_size(trio), "the squad arrives with that size")
+	for n: int in range(16, 20):
+		var harder: WaveData = load("res://data/waves/floor_%02d.tres" % n)
+		var easier: WaveData = load("res://data/waves/floor_%02d.tres" % (n - 1))
+		_check(harder.squad_size > easier.squad_size, "floor %d: bigger squads than floor %d" % [n, n - 1])
 	var escort: SquadData = load("res://data/squads/escort.tres")
 	_check(WaveRolls.size_squad(escort, first).members.size() == 2, "small squads keep their types")
 	var carrier: SquadData = load("res://data/squads/carrier_solo.tres")
