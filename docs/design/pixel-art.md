@@ -30,6 +30,12 @@ Capas con paralaje, de lejos a cerca: nebulosa (shader), estrellas lejanas, cuer
 - Etapa 3 «Junto a la estrella»: estrella naranja con corona que ondula, rocas ardientes.
 Las rocas y la estación van atenuadas para que nunca parezcan enemigos. La arena ya no dibuja la rejilla, solo su borde.
 
+### Fondos por temática (issue #190)
+En la partida cada arena muestra un fondo pintado según la temática de los enemigos. El cambio ocurre durante el salto por el portal (`WaveSpawner.peek_theme` adelanta la temática del piso) y no vuelven los dos últimos.
+- Criaturas: `hive_planet`, `ocean_world` · Piratas: `split_moon`, `far_belt`, `raided_planet` · Derrelictos: `ship_graveyard`, `broken_station`, `dead_city`, `dyson_sphere` · Titanes: `volcanic_world`, `ring_world` · Nebulosa: `pulsar`, `spiral_galaxy`.
+- Generales, para cualquier temática: `ocean_world`, `far_belt`, `pulsar`, `spiral_galaxy` y el escenario de la etapa (arriba). Orden, Culto y Máquinas usan solo estos.
+- Reparto y pesos: `backdrop_picker.gd` (los propios pesan el doble). Capas y paralaje: `backdrop_scenes.gd`, generado con `tools/backdrops/export_backdrops.py` a partir de `scenes.py`.
+
 ## Fases
 1. **Base, naves y fondos** (issue #80, primer PR): escala, horneado, jugador, 24 enemigos y variantes, fondos de las 3 etapas, glow solo en HDR.
 2. **Jefes y piezas del mundo** (hecho, segundo PR):

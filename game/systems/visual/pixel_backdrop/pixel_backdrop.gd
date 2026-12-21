@@ -11,11 +11,20 @@ extends CanvasLayer
 ## Stage 3 "Junto a la estrella": orange star with a rippling corona, burning rocks.
 ## Each portal jump (travel) moves to another "sector" of the stage: the big pieces fade out
 ## while the ship is in the tunnel and come back rearranged around the new arena (Art.sector_look).
+## With enemy themes on (the run), each arena shows a painted scene picked by the floor's theme
+## instead (issue #190): Picker chooses it, Scenes lists its layers, each with its own factor.
 
 const NEBULA_SHADER: Shader = preload("res://systems/visual/pixel_backdrop/nebula.gdshader")
 const BODY_SHADER: Shader = preload("res://systems/visual/pixel_backdrop/body.gdshader")
 const VIEW_SHADER: Shader = preload("res://systems/visual/pixel_backdrop/view.gdshader")
 const Art := preload("res://systems/visual/pixel_backdrop/pixel_backdrop_art.gd")
+const Scenes := preload("res://systems/visual/pixel_backdrop/backdrop_scenes.gd")
+const Picker := preload("res://systems/visual/pixel_backdrop/backdrop_picker.gd")
+const SCENE_TEXTURES: String = "res://assets/textures/backdrops/%s.png"
+## Painted scenes are a bit dimmer than anything you can hit.
+const SCENE_TINT := Color(0.88, 0.88, 0.92)
+## Seconds of the change when a floor starts without a portal jump (first floor of a stage).
+const SWAP_TIME: float = 1.2
 
 const STAR_TILE := Vector2i(512, 512)
 const ROCK_TILE := Vector2(1400.0, 900.0)
@@ -50,6 +59,8 @@ var _far_stars := Sprite2D.new()
 var _body := ColorRect.new()
 var _body_material := ShaderMaterial.new()
 var _station := Sprite2D.new()
+## Layers of the painted scene, far to near (empty with the stage's built-in scenery).
+var _scene_layers := Node2D.new()
 var _near_stars := Sprite2D.new()
 var _rocks := Node2D.new()
 var _dust := Sprite2D.new()
@@ -62,6 +73,10 @@ var _look: Dictionary = {}
 var _sector: int = 0
 ## World point the big pieces are laid out around (the current arena's middle).
 var _origin: Vector2 = Vector2.ZERO
+var _picker := Picker.new()
+## Painted scene on show (Picker.CLASSIC = the stage's built-in scenery) and its theme.
+var _scene: StringName = Picker.CLASSIC
+var _theme_id: StringName = &""
 ## Opacity of the big pieces (planet, station, rocks) during a jump.
 var _fade: float = 1.0
 var _travel_tween: Tween
@@ -95,6 +110,7 @@ func _ready() -> void:
 	_body.material = _body_material
 	_sub.add_child(_body)
 	_sub.add_child(_station)
+	_sub.add_child(_scene_layers)
 	_sub.add_child(_near_stars)
 	_sub.add_child(_rocks)
 	_sub.add_child(_dust)
@@ -114,7 +130,8 @@ func _ready() -> void:
 	_layout()
 	set_stage(1)
 	if spawner != null:
-		spawner.wave_started.connect(func(wave: WaveData) -> void: set_stage(wave.stage))
+		spawner.wave_started.connect(_on_wave_started)
+		_open_scene.call_deferred()  # after the run turns the themes on
 
 
 ## Switches the scenery to a stage (1-3), at its first sector.
@@ -127,14 +144,60 @@ func set_stage(stage: int) -> void:
 	_apply_look(Art.sector_look(_stage, _sector))
 
 
+## Shows a painted scene right away (Picker.CLASSIC = the stage's built-in scenery).
+func show_scene(scene: StringName) -> void:
+	_scene = scene
+	_apply_look(_get_look())
+
+
+func get_scene_name() -> StringName:
+	return _scene
+
+
+## The first floor's scene, before its wave starts.
+func _open_scene() -> void:
+	var theme: EnemyTheme = spawner.peek_theme(_stage)
+	if theme != null and _scene == Picker.CLASSIC:
+		_theme_id = theme.id
+		show_scene(_picker.pick(_theme_id))
+
+
+## Floors reached through a portal already show their scene (travel); the others change here.
+func _on_wave_started(wave: WaveData) -> void:
+	var theme: EnemyTheme = spawner.current_theme
+	if theme == null:
+		if wave.stage != _stage:
+			_scene = Picker.CLASSIC
+			_theme_id = &""
+		set_stage(wave.stage)
+		return
+	if clampi(wave.stage, 1, 3) == _stage and theme.id == _theme_id:
+		return
+	if clampi(wave.stage, 1, 3) != _stage:
+		_stage = clampi(wave.stage, 1, 3)
+		_sector = 0
+	_theme_id = theme.id
+	_scene = _picker.pick(_theme_id)
+	_change_look(_origin, SWAP_TIME)
+
+
 ## The ship jumps to the arena centered on `origin`: over `duration` seconds the big
 ## pieces fade out, come back laid out for the next sector around `origin`, and the
 ## nebula blends into the new sector's tint.
 func travel(origin: Vector2, duration: float) -> void:
+	_sector += 1
+	var theme: EnemyTheme = spawner.peek_theme(maxi(_stage, 1)) if spawner != null else null
+	if theme != null:
+		_theme_id = theme.id
+		_scene = _picker.pick(_theme_id)
+	_change_look(origin, duration)
+
+
+## Fades the big pieces out, swaps them for the current scene around `origin` and fades them in.
+func _change_look(origin: Vector2, duration: float) -> void:
 	if _travel_tween != null:
 		_travel_tween.kill()
-	_sector += 1
-	var look: Dictionary = Art.sector_look(maxi(_stage, 1), _sector)
+	var look: Dictionary = _get_look()
 	_nebula_from = _look.duplicate()
 	_travel_tween = create_tween()
 	_travel_tween.tween_method(_set_fade, _fade, 0.0, duration * 0.45)
@@ -145,6 +208,21 @@ func travel(origin: Vector2, duration: float) -> void:
 	_travel_tween.parallel().tween_method(_set_fade, 0.0, 1.0, duration * 0.55)
 
 
+## What to draw: the painted scene, or the stage's scenery for this sector.
+func _get_look() -> Dictionary:
+	var look: Dictionary = Art.sector_look(maxi(_stage, 1), _sector)
+	if _scene == Picker.CLASSIC:
+		return look
+	var scene: Dictionary = Scenes.SCENES[_scene]
+	var sky: Array = scene.sky
+	return {
+		"space_color": Color(sky[0]), "cold_dark": Color(sky[1]), "cold_light": Color(sky[2]),
+		"warm_dark": Color(sky[1]).lerp(Color(sky[2]), 0.4), "warm_light": Color(sky[3]),
+		"hot": Color(sky[3]).lightened(0.12), "dither": 0.0,
+		"density_bias": 0.0, "cloud_scale": 260.0, "dust": look.dust, "layers": scene.layers,
+	}
+
+
 func get_sector() -> int:
 	return _sector
 
@@ -153,19 +231,29 @@ func _apply_look(look: Dictionary, set_nebula: bool = true) -> void:
 	_look = look
 	if set_nebula:
 		_blend_nebula(1.0, look)
+	_nebula_material.set_shader_parameter(&"dither", _look.get("dither", 0.9))
+	var painted: bool = _look.has("layers")
+	_nebula_material.set_shader_parameter(&"painted", painted)
+	_view_material.set_shader_parameter(&"painted", painted)
+	_dust.modulate = _look.dust
+	_build_scene_layers()
+	_body.visible = _look.has("body")
+	_station.texture = null
+	for child: Node in _rocks.get_children():
+		_rocks.remove_child(child)
+		child.queue_free()
+	_rock_homes.clear()
+	if not _look.has("body"):
+		_set_fade(_fade)
+		return
 	var body: Dictionary = _look.body
 	_body_material.set_shader_parameter(&"cracks", 0.0)
 	for key: String in body:
 		if key != "anchor":
 			_body_material.set_shader_parameter(key, body[key])
 	_body.size = Vector2.ONE * float(body.canvas)
-	_station.texture = null
 	if _look.has("station"):
 		_station.texture = ImageTexture.create_from_image(Art.station(_look.station))
-	for child: Node in _rocks.get_children():
-		_rocks.remove_child(child)
-		child.queue_free()
-	_rock_homes.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 900 + _stage + int(_look.get("rock_seed", 0)) * 37
 	var textures: Array[Texture2D] = []
@@ -177,11 +265,20 @@ func _apply_look(look: Dictionary, set_nebula: bool = true) -> void:
 		rock.rotation = rng.randf_range(0.0, TAU)
 		_rocks.add_child(rock)
 		_rock_homes.append(Vector2(rng.randf_range(0.0, ROCK_TILE.x), rng.randf_range(0.0, ROCK_TILE.y)))
-	_dust.modulate = _look.dust
 	# Background pieces are dimmer than anything you can hit, so they never read as enemies.
 	_rocks.modulate = Color(0.55, 0.55, 0.65)
 	_station.modulate = Color(0.75, 0.75, 0.85)
 	_set_fade(_fade)
+
+
+func _build_scene_layers() -> void:
+	for child: Node in _scene_layers.get_children():
+		_scene_layers.remove_child(child)
+		child.queue_free()
+	for layer: Dictionary in _look.get("layers", []):
+		var sprite := Sprite2D.new()
+		sprite.texture = load(SCENE_TEXTURES % layer.texture)
+		_scene_layers.add_child(sprite)
 
 
 func _set_fade(value: float) -> void:
@@ -189,6 +286,7 @@ func _set_fade(value: float) -> void:
 	_body_material.set_shader_parameter(&"fade", value)
 	_rocks.modulate.a = value
 	_station.modulate.a = value
+	_scene_layers.modulate = Color(SCENE_TINT, value)
 
 
 ## Nebula colours between the last look (_nebula_from) and `look`.
@@ -224,8 +322,13 @@ func _process(_delta: float) -> void:
 	# Big pieces sit at their anchor when the camera looks at the arena's middle (_origin).
 	var zoom: float = get_viewport().canvas_transform.get_scale().x
 	var center: Vector2 = base + size * 0.5 - _origin * zoom * _stretch / float(_pixel)
-	var anchor: Vector2 = _look.body.anchor
-	_body.position = (size * anchor - Vector2.ONE * float(_look.body.canvas) * 0.5 - center * BODY).floor()
+	var layers: Array = _look.get("layers", [])
+	for i: int in layers.size():
+		var sprite: Sprite2D = _scene_layers.get_child(i)
+		sprite.position = (size * 0.5 + layers[i].at - center * float(layers[i].factor)).floor()
+	if _look.has("body"):
+		var anchor: Vector2 = _look.body.anchor
+		_body.position = (size * anchor - Vector2.ONE * float(_look.body.canvas) * 0.5 - center * BODY).floor()
 	if _station.texture != null:
 		_station.position = (size * Vector2(_look.station_anchor) - center * STATION).floor()
 	var shift: Vector2 = -base * ROCKS

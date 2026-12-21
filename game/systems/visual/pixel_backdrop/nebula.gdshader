@@ -12,6 +12,8 @@ uniform vec3 warm_light : source_color = vec3(0.28, 0.07, 0.3);
 uniform vec3 hot : source_color = vec3(0.7, 0.25, 0.55);
 uniform float density_bias = 0.0;  // > 0 = thicker clouds
 uniform float cloud_scale = 260.0;
+uniform float dither = 0.9;  // 0 = clean steps between colours (painted scenes)
+uniform bool painted = false;  // see view.gdshader
 
 const float BAYER[16] = float[16](0., 8., 2., 10., 12., 4., 14., 6., 3., 11., 1., 9., 15., 7., 13., 5.);
 
@@ -50,7 +52,7 @@ void fragment() {
 	float density = smoothstep(0.42 - density_bias, 0.9 - density_bias * 0.5, cloud * 0.8 + detail * 0.25);
 	ivec2 cell = ivec2(mod(px, 4.0));
 	float threshold = BAYER[cell.y * 4 + cell.x] / 16.0 - 0.5;
-	float level = floor(density * 4.0 + threshold * 0.9);
+	float level = floor(density * 4.0 + threshold * dither);
 	vec3 dark = mix(cold_dark, warm_dark, step(0.5, warmth));
 	vec3 light = mix(cold_light, warm_light, step(0.5, warmth));
 	vec3 color = space_color;
@@ -58,5 +60,5 @@ void fragment() {
 	if (level >= 2.0) color = mix(dark, light, 0.5);
 	if (level >= 3.0) color = light;
 	if (level >= 4.0) color = mix(light, hot, 0.45);
-	COLOR = vec4(srgb_to_linear(color), 1.0);
+	COLOR = vec4(painted ? color : srgb_to_linear(color), 1.0);
 }

@@ -9,6 +9,9 @@ var _spawner: WaveSpawner
 var _rng: RandomNumberGenerator
 ## Theme of the running floor (null if it has none).
 var theme: EnemyTheme
+## Theme already picked for the next themed floor (peek_theme), and its stage.
+var _next_theme: EnemyTheme
+var _next_stage: int = 0
 ## Threat the floor's theme may still add.
 var _theme_budget_left: int = 0
 
@@ -26,13 +29,22 @@ func roll_theme(wave: WaveData, mode: WaveSpawner.TimelineMode) -> bool:
 	if not _spawner.themes_enabled or mode != WaveSpawner.TimelineMode.ONCE or wave.has_boss() \
 			or wave.get_total_squads() == 0:
 		return false
-	theme = ThemeCatalog.pick_theme(wave.stage, _rng)
+	theme = peek_theme(wave.stage)
+	_next_theme = null
 	var floor_number: int = 1
 	var state: Node = _spawner.get_node_or_null(^"/root/GameState")
 	if state != null:
 		floor_number = int(state.get(&"floor_number"))
 	_theme_budget_left = ThemeCatalog.budget_for(wave.stage, floor_number)
 	return true
+
+
+## The theme the next themed floor of `stage` will have (picked now if it was not yet).
+func peek_theme(stage: int) -> EnemyTheme:
+	if _next_theme == null or _next_stage != stage:
+		_next_theme = ThemeCatalog.pick_theme(stage, _rng)
+		_next_stage = stage
+	return _next_theme
 
 
 ## Sometimes swaps a timeline squad for one of the floor's theme, within budget.

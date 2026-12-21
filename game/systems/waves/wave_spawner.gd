@@ -131,6 +131,12 @@ func _ready() -> void:
 	set_process(false)
 
 
+## Theme of the next themed floor of `stage`, known before it starts (the backdrop changes
+## during the portal jump). Null while themes are off.
+func peek_theme(stage: int) -> EnemyTheme:
+	return _rolls.peek_theme(stage) if themes_enabled else null
+
+
 func start_wave(wave: WaveData, target: Node2D, mode: TimelineMode = TimelineMode.ONCE) -> void:
 	stop_wave()
 	var rolled: bool = _rolls.roll_theme(wave, mode)
