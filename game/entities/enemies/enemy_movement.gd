@@ -17,6 +17,8 @@ func update(delta: float) -> void:
 	if e.affix != null and e.affix.kamikaze:
 		kamikaze_dive(delta)
 		return
+	if e._tactics.move(delta):
+		return
 	match e.data.behavior:
 		EnemyData.Behavior.CHASE:
 			chase(delta)
@@ -36,6 +38,10 @@ func update(delta: float) -> void:
 			blink(delta)
 		EnemyData.Behavior.TRACE:
 			trace(delta)
+		EnemyData.Behavior.BROADSIDE:
+			e._tactics.sail(delta)
+		EnemyData.Behavior.BOUNCE:
+			e._tactics.bounce(delta)
 
 
 ## Moves its own gravity well, or feels the pull (and crush) of black holes.

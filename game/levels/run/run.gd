@@ -140,15 +140,17 @@ func _grant_start_bonus() -> void:
 ## The ship picked on the selection screen: stats, weapon, deck and ability
 ## (ShipLoadout), with its talent tree. Without one the Player scene plays as it is.
 func _apply_ship(ship: ShipData) -> void:
+	var talents: Array[TalentNode] = []
 	if ship != null:
 		# Talent tree nodes bought on the profile (meta progression).
-		var talents: Array[TalentNode] = ShipTalents.get_owned(get_node_or_null(^"/root/Profile"), ship)
+		talents = ShipTalents.get_owned(get_node_or_null(^"/root/Profile"), ship)
 		ship = ShipTalents.apply_to_ship(ship, talents)
 		var money: int = ShipTalents.get_start_money(talents)
 		if money > 0:
 			GameState.add_loot(money, 0)
 	var controller: ShipAbilityController = ShipLoadout.apply(ship, _player, _card_hand,
 			_inventory, _spawner)
+	ShipTalents.attach_effects(talents, _inventory)
 	if controller != null:
 		var indicator := AbilityIndicator.new()
 		_hud.add_child(indicator)

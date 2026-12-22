@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_4"
+display_name = "Núcleo al límite"
+description = "Variante del arma: al máximo de calor dispara un 15 % más rápido, −5 % de daño."
+icon = &"reactor_arsenal_4"
+branch = 1
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_arsenal"
+damage_multiplier = 0.95
+attachment_property = &"max_fire_rate"
+attachment_property_multiplier = 1.15

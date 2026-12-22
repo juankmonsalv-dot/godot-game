@@ -41,6 +41,8 @@ var _velocities := PackedVector2Array()
 var _ages := PackedFloat32Array()
 var _rng := RandomNumberGenerator.new()
 var _carry: float = 0.0
+## Every piece flies to the ship until none is left (gather_all).
+var _gathering: bool = false
 
 
 func _ready() -> void:
@@ -71,11 +73,43 @@ func drop(at: Vector2, count: int) -> void:
 	set_process(true)
 
 
+## All the pieces on the floor fly to the ship, as with the magnet.
+func gather_all() -> void:
+	_gathering = not _positions.is_empty()
+
+
+## The piece closest to `from`, or Vector2.INF when there is none.
+func get_nearest_piece(from: Vector2) -> Vector2:
+	var best: Vector2 = Vector2.INF
+	var best_distance: float = INF
+	for at: Vector2 in _positions:
+		var distance: float = at.distance_squared_to(from)
+		if distance < best_distance:
+			best_distance = distance
+			best = at
+	return best
+
+
+## Collects for the player the pieces within `radius` of `at` (drones).
+## Returns how many.
+func collect_near(at: Vector2, radius: float) -> int:
+	var picked: int = 0
+	for i: int in range(_positions.size() - 1, -1, -1):
+		if _positions[i].distance_squared_to(at) <= radius * radius:
+			_remove(i)
+			picked += 1
+	if picked > 0:
+		_collect(picked)
+		queue_redraw()
+	return picked
+
+
 ## Removes every piece without collecting it.
 func clear() -> void:
 	_positions.clear()
 	_velocities.clear()
 	_ages.clear()
+	_gathering = false
 	set_process(false)
 	queue_redraw()
 
@@ -84,13 +118,17 @@ func _process(delta: float) -> void:
 	var has_target: bool = is_instance_valid(target) and target.is_visible_in_tree()
 	var target_position: Vector2 = target.global_position if has_target else Vector2.ZERO
 	var radius_squared: float = pickup_radius * pickup_radius
+	var pulled: bool = has_target and (magnet or _gathering)
 	var picked: int = 0
 	var i: int = 0
 	while i < _positions.size():
 		var position_i: Vector2 = _positions[i]
 		var velocity: Vector2 = _velocities[i]
 		var age: float = _ages[i] + delta
-		if has_target and magnet:
+		if has_target and _gathering:
+			# Straight to the ship: pulled pieces can circle around it.
+			velocity = position_i.direction_to(target_position) * magnet_max_speed
+		elif pulled:
 			var pull: Vector2 = position_i.direction_to(target_position) * magnet_acceleration * delta
 			velocity = (velocity + pull).limit_length(magnet_max_speed)
 		else:
@@ -101,7 +139,7 @@ func _process(delta: float) -> void:
 			_remove(i)
 			continue
 		# The magnet keeps pieces alive until they arrive.
-		if age >= lifetime and not (has_target and magnet):
+		if age >= lifetime and not pulled:
 			_remove(i)
 			continue
 		_positions[i] = position_i
@@ -111,6 +149,7 @@ func _process(delta: float) -> void:
 	if picked > 0:
 		_collect(picked)
 	if _positions.is_empty():
+		_gathering = false
 		set_process(false)
 	queue_redraw()
 

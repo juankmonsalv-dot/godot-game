@@ -7,6 +7,7 @@ script = ExtResource("1_node")
 id = &"logistics_2"
 display_name = "Fondos"
 description = "+10 $ al empezar la partida por rango."
+icon = &"logistics_2"
 branch = 2
 tier = 1
 column = 1

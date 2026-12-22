@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"alarm_buoy"
+color = Color(0.91, 0.227, 0.227, 1)
+theme = &"derelict"
+behavior = 2
+look = 9
+max_health = 12
+speed = 0.0
+contact_damage = 1
+radius = 15.0
+threat = 3
+strafe_speed = 0.0
+fire_range = 0.0
+search_range = 430.0
+search_half_degrees = 13.0
+search_spin_degrees = 55.0
+search_cooldown = 4.0
+max_squad_size = 1

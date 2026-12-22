@@ -48,6 +48,9 @@ var _rng := RandomNumberGenerator.new()
 var _card_pity := CardRarityPity.new()
 var _is_game_over: bool = false
 var _beat_boss: bool = false
+## Boss drawn for a floor with several (WaveData.boss_options), kept until the floor ends.
+var _boss_wave: WaveData
+var _boss_floor: int = -1
 ## Bonus earned by this floor's event (null = none or failed).
 var _event_reward: EventReward
 ## This floor's event (null = none) and whether it succeeded.
@@ -89,4 +92,11 @@ var _workshop_screen: WorkshopScreen
 
 
 func _get_floor_wave() -> WaveData:
-	return floors[(GameState.floor_number - 1) % floors.size()]
+	var number: int = GameState.floor_number
+	var wave: WaveData = floors[(number - 1) % floors.size()]
+	if wave.boss_options.is_empty():
+		return wave
+	if _boss_floor != number:
+		_boss_floor = number
+		_boss_wave = wave.roll_boss(_rng)
+	return _boss_wave

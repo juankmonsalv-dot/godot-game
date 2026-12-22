@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://tests/enemy_sandbox/enemy_sandbox.gd" id="1_sandbox"]
 [ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="2_enemy"]
@@ -46,10 +46,22 @@
 [ext_resource type="Resource" path="res://data/enemies/rotor_drone.tres" id="e_rotor_drone"]
 [ext_resource type="Resource" path="res://data/enemies/node_station.tres" id="e_node_station"]
 [ext_resource type="Resource" path="res://data/enemies/laser_spar.tres" id="e_laser_spar"]
+[ext_resource type="Resource" path="res://data/enemies/boarder.tres" id="e_boarder"]
+[ext_resource type="Resource" path="res://data/enemies/broadsider.tres" id="e_broadsider"]
+[ext_resource type="Resource" path="res://data/enemies/powder_keg.tres" id="e_powder_keg"]
+[ext_resource type="Resource" path="res://data/enemies/spore_larva.tres" id="e_spore_larva"]
+[ext_resource type="Resource" path="res://data/enemies/urchin.tres" id="e_urchin"]
+[ext_resource type="Resource" path="res://data/enemies/salvager.tres" id="e_salvager"]
+[ext_resource type="Resource" path="res://data/enemies/assembler.tres" id="e_assembler"]
+[ext_resource type="Resource" path="res://data/enemies/cargo_pod.tres" id="e_cargo_pod"]
+[ext_resource type="Resource" path="res://data/enemies/alarm_buoy.tres" id="e_alarm_buoy"]
+[ext_resource type="Resource" path="res://data/enemies/patroller.tres" id="e_patroller"]
+[ext_resource type="Resource" path="res://data/enemies/inquisitor.tres" id="e_inquisitor"]
+[ext_resource type="Resource" path="res://data/enemies/custodian.tres" id="e_custodian"]
 
 [node name="EnemySandbox" type="Node2D"]
 script = ExtResource("1_sandbox")
-enemies = Array[ExtResource("2_enemy")]([ExtResource("e_charger"), ExtResource("e_bomber"), ExtResource("e_warden"), ExtResource("e_blinker"), ExtResource("e_sniper"), ExtResource("e_mine_layer"), ExtResource("e_carrier"), ExtResource("e_medic"), ExtResource("e_spiral_turret"), ExtResource("e_leech"), ExtResource("e_sweeper"), ExtResource("e_linker"), ExtResource("e_phaser"), ExtResource("e_bulwark"), ExtResource("e_missile_pod"), ExtResource("e_tracer"), ExtResource("e_magnet"), ExtResource("e_jammer"), ExtResource("e_siphon"), ExtResource("e_swarmling"), ExtResource("e_scrapper"), ExtResource("e_dead_turret"), ExtResource("e_shieldbearer"), ExtResource("e_wraith"), ExtResource("e_arrow_satellite"), ExtResource("e_dish_antenna"), ExtResource("e_rotor_drone"), ExtResource("e_node_station"), ExtResource("e_laser_spar"), ExtResource("e_ironclad"), ExtResource("e_ark"), ExtResource("e_manta"), ExtResource("e_battering_ram"), ExtResource("e_wallbreaker"), ExtResource("e_javelin"), ExtResource("e_driller"), ExtResource("e_dreadnought")])
+enemies = Array[ExtResource("2_enemy")]([ExtResource("e_charger"), ExtResource("e_bomber"), ExtResource("e_warden"), ExtResource("e_blinker"), ExtResource("e_sniper"), ExtResource("e_mine_layer"), ExtResource("e_carrier"), ExtResource("e_medic"), ExtResource("e_spiral_turret"), ExtResource("e_leech"), ExtResource("e_sweeper"), ExtResource("e_linker"), ExtResource("e_phaser"), ExtResource("e_bulwark"), ExtResource("e_missile_pod"), ExtResource("e_tracer"), ExtResource("e_magnet"), ExtResource("e_jammer"), ExtResource("e_siphon"), ExtResource("e_swarmling"), ExtResource("e_scrapper"), ExtResource("e_dead_turret"), ExtResource("e_shieldbearer"), ExtResource("e_wraith"), ExtResource("e_arrow_satellite"), ExtResource("e_dish_antenna"), ExtResource("e_rotor_drone"), ExtResource("e_node_station"), ExtResource("e_laser_spar"), ExtResource("e_ironclad"), ExtResource("e_ark"), ExtResource("e_manta"), ExtResource("e_battering_ram"), ExtResource("e_wallbreaker"), ExtResource("e_javelin"), ExtResource("e_driller"), ExtResource("e_dreadnought"), ExtResource("e_boarder"), ExtResource("e_broadsider"), ExtResource("e_powder_keg"), ExtResource("e_spore_larva"), ExtResource("e_urchin"), ExtResource("e_salvager"), ExtResource("e_assembler"), ExtResource("e_cargo_pod"), ExtResource("e_alarm_buoy"), ExtResource("e_patroller"), ExtResource("e_inquisitor"), ExtResource("e_custodian")])
 affixes = Array[ExtResource("6_affix")]([ExtResource("a_overcharged"), ExtResource("a_kamikaze"), ExtResource("a_titan")])
 names = PackedStringArray("Embestidor", "Bombardero", "Acorazado", "Parpadeador", "Francotirador", "Minador", "Nodriza", "Reparador", "Torreta espiral", "Sanguijuela", "Barredor", "Enlazador", "Fantasma de fase", "Bastión", "Lanzamisiles", "Trazador", "Imán", "Interferidor", "Succionador", "Enjambre", "Chatarrero", "Torreta muerta", "Escudero", "Fantasma", "Satélite flecha", "Antena parabólica", "Dron rotor", "Estación nodo", "Viga láser", "Acorazado imán", "Arca imán", "Manta artillera", "Ariete", "Rompemuros", "Lancero", "Taladro", "Dreadnought")
 

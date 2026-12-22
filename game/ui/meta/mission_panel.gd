@@ -20,18 +20,18 @@ func _ready() -> void:
 	add_theme_constant_override(&"separation", 6)
 	set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	offset_left = -WIDTH - 28.0
-	offset_right = -28.0
-	offset_top = 24.0
+	offset_left = -WIDTH - 36.0
+	offset_right = -36.0
+	offset_top = 30.0
 	custom_minimum_size = Vector2(WIDTH, 0.0)
 	_profile = get_node_or_null(^"/root/Profile")
 	if _profile == null:
 		return
 	if catalog == null and ResourceLoader.exists(MissionBoard.CATALOG_PATH):
 		catalog = load(MissionBoard.CATALOG_PATH) as MissionCatalog
-	_cores_label = _label("", 22, CYAN)
+	_cores_label = _label("", 28, CYAN)
 	add_child(_cores_label)
-	add_child(_label("MISIONES DE HOY", 14, Color(1, 1, 1, 0.55)))
+	add_child(_label("MISIONES DE HOY", 17, Color(1, 1, 1, 0.55)))
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override(&"separation", 2)
 	add_child(_rows)
@@ -57,7 +57,8 @@ func refresh() -> void:
 		var text: String = "✓ %s  (+%d)" % [mission.get_text(), mission.cores] if done else \
 				"%s  %d/%d  (+%d)" % [mission.get_text(), MissionBoard.progress(_profile, mission, entry),
 				mission.amount, mission.cores]
-		_rows.add_child(_label(text, 15, DONE if done else Color(1, 1, 1, 0.85)))
+		_rows.add_child(_label(text, 17, DONE if done else Color(1, 1, 1, 0.85)))
+		_rows.add_child(_bar(1.0 if done else float(MissionBoard.progress(_profile, mission, entry)) / maxf(1.0, mission.amount), done))
 
 
 func get_row_texts() -> Array[String]:
@@ -66,6 +67,20 @@ func get_row_texts() -> Array[String]:
 		if child is Label and not child.is_queued_for_deletion():
 			texts.append((child as Label).text)
 	return texts
+
+
+## Progress of a mission in ten cells.
+func _bar(value: float, done: bool) -> Control:
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(WIDTH, 9.0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func() -> void:
+		var cell: float = WIDTH / 20.0
+		for i: int in 20:
+			var on: bool = float(i) < value * 20.0
+			bar.draw_rect(Rect2(i * cell, 1.0, cell - 3.0, 5.0),
+					(DONE if done else CYAN) if on else Color(0.35, 0.45, 0.65, 0.35)))
+	return bar
 
 
 func _on_cores_changed() -> void:

@@ -13,6 +13,7 @@ script = ExtResource("1_node")
 id = &"arsenal_barrel"
 display_name = "Cañón largo"
 description = "+5 % de velocidad y alcance de bala por rango."
+icon = &"arsenal_barrel"
 branch = 1
 tier = 1
 column = 2

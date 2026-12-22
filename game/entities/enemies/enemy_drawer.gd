@@ -18,6 +18,7 @@ func draw() -> void:
 		return
 	var r: float = e._radius
 	draw_hazards()
+	e._tactics.draw_under()
 	draw_warnings(r)
 	var alpha: float = 1.0
 	if data.lifetime > 0.0 and e._life_left <= Enemy.MINE_WARN_TIME:
@@ -32,6 +33,7 @@ func draw() -> void:
 		alpha = lerpf(data.cloak_alpha * (0.7 + 0.3 * sin(e._age * 4.0)), 1.0, shown)
 	e._art.draw(e, alpha, core_color())
 	draw_new_looks(r)
+	e._tactics.draw_over()
 	if e.affix != null:
 		draw_affix(r)
 	match data.look:

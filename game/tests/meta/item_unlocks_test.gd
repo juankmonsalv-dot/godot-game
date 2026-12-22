@@ -88,7 +88,8 @@ func _test_real_catalog() -> void:
 			missing.append(unlock_id)
 	_check(missing.is_empty(), "every item: unlock names a real item %s" % [missing])
 	var open: int = ids.size() - locked.size()
-	_check(open >= 40 and open <= 46, "new profile starts with ~42 items (got %d)" % open)
+	var share: float = float(open) / float(ids.size())
+	_check(share >= 0.44 and share <= 0.54, "new profile starts with about half of the items (got %d of %d)" % [open, ids.size()])
 	var boss_ready: int = 0
 	for id: String in ids:
 		var item: ItemData = ids[id]

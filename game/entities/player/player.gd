@@ -10,6 +10,14 @@ signal died()
 signal shot_fired()
 ## A hit was fully absorbed by a damage filter (shield, items...).
 signal damage_blocked(amount: int)
+## One of your shots landed (bullets, laser, mines). Items listen to it.
+signal hit_dealt(target: Node2D, at: Vector2, amount: float, critical: bool)
+## Shield points changed, or max_shield did.
+signal shield_changed(shield: int, max_shield: int)
+## A hit took the last shield point.
+signal shield_broken()
+## The ship gave up hull on purpose (pay_hull). Comes before its hp_changed.
+signal hull_paid(amount: int)
 
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_projectile.tscn")
 const MIN_ATTACK_SPEED: float = 0.1
@@ -52,6 +60,9 @@ const ACTION_SHOOT: StringName = &"shoot"
 ## Extra attack speed while the ship moves: 0.15 = +15 % (Inercia).
 @export var moving_attack_speed_bonus: float = 0.0
 
+## Extra damage of the ship's shots while it stands still (Ancla gravitatoria).
+@export var still_damage_bonus: float = 0.0
+
 @export_group("Substats")
 ## Niche stats (docs/design/substats.md). Items and cards change them with
 ## StatModifier / StatBuffEffect like any other stat; the pause menu lists the
@@ -64,6 +75,19 @@ const ACTION_SHOOT: StringName = &"shoot"
 @export var knockback: float = 0.0
 ## Length of the timed effects of your cards: 1 = normal, 1.3 = +30 %.
 @export var card_duration_multiplier: float = 1.0
+## Chance (0-1) that a hit of yours is critical, and how much it multiplies damage.
+@export var crit_chance: float = 0.0
+@export var crit_multiplier: float = 2.0
+
+@export_group("Shield")
+## Points in front of the hull that come back by themselves. 0 = no shield:
+## only items give it. The first point creates the PlayerShield.
+@export var max_shield: int = 0:
+	set(value):
+		max_shield = maxi(0, value)
+		_update_shield()
+## Seconds without being hit before the shield starts to come back.
+@export var shield_recharge_delay: float = 6.0
 
 @export_group("Nodes")
 ## Where projectiles are spawned. Empty = the current scene root.
@@ -75,6 +99,10 @@ var is_dead: bool = false
 var projectile_modifiers: Array[ProjectileModifier] = []
 ## False while something else is the weapon (the laser): clicking fires no bullets.
 var bullet_weapon_enabled: bool = true
+## True while no weapon can fire, bullets or laser (Reactor overheated).
+var weapon_locked: bool = false
+## Multiplies the fire rate on top of attack_speed (Reactor heat). 1 = normal.
+var fire_rate_factor: float = 1.0
 ## Touch aim (TouchControls): when not zero the ship faces this way instead of the mouse.
 var aim_direction: Vector2 = Vector2.ZERO
 ## Called in order before a hit lands: func(amount: int) -> int returns the
@@ -101,6 +129,7 @@ var _solid_collision_layer: int = 0
 ## Speed multiplier from slowing zones (anemones) and seconds it still lasts.
 var _slow_factor: float = 1.0
 var _slow_left: float = 0.0
+var _shield: PlayerShield
 
 @onready var _muzzle: Marker2D = $Muzzle
 @onready var _body: Node2D = $Body
@@ -111,6 +140,7 @@ func _ready() -> void:
 	_base_projectile_speed = projectile_speed
 	hp = max_hp
 	hp_changed.emit(hp, max_hp)
+	_update_shield()
 
 
 func _physics_process(delta: float) -> void:
@@ -135,6 +165,8 @@ func take_damage(amount: int) -> void:
 	if is_dead or amount <= 0 or _invulnerable_left > 0.0 or _intangible_left > 0.0:
 		return
 	var incoming: int = amount
+	if _shield != null:
+		amount = _shield.absorb(amount)
 	for filter: Callable in damage_filters:
 		if amount <= 0:
 			break
@@ -176,6 +208,24 @@ func make_intangible(seconds: float) -> void:
 	_intangible_left = maxf(_intangible_left, seconds)
 
 
+## The regenerating shield, or null while no item gives one.
+func get_shield() -> PlayerShield:
+	return _shield
+
+
+func _update_shield() -> void:
+	if not is_node_ready():
+		return
+	if _shield == null:
+		if max_shield <= 0:
+			return
+		_shield = PlayerShield.new()
+		_shield.name = "PlayerShield"
+		_shield.player = self
+		add_child(_shield)
+	_shield.set_capacity(max_shield)
+
+
 func is_intangible() -> bool:
 	return _intangible_left > 0.0
 
@@ -193,6 +243,17 @@ func heal(amount: int) -> void:
 		return
 	hp = mini(max_hp, hp + amount)
 	hp_changed.emit(hp, max_hp)
+
+
+## Gives up hull as a price: no damage filters, no invulnerability, and never
+## the last point. Returns false when the ship cannot pay.
+func pay_hull(amount: int) -> bool:
+	if is_dead or amount <= 0 or hp <= amount:
+		return false
+	hull_paid.emit(amount)
+	hp -= amount
+	hp_changed.emit(hp, max_hp)
+	return true
 
 
 func add_projectile_modifier(modifier: ProjectileModifier) -> void:
@@ -215,6 +276,9 @@ func get_projectile_stats() -> ProjectileStats:
 	stats.lifetime = projectile_lifetime
 	stats.size = projectile_size
 	stats.knockback = knockback
+	stats.crit_chance = crit_chance
+	stats.crit_multiplier = crit_multiplier
+	stats.source = self
 	stats.blast_radius_multiplier = blast_radius_multiplier
 	for modifier: ProjectileModifier in projectile_modifiers:
 		modifier.apply_flat(stats)
@@ -223,6 +287,8 @@ func get_projectile_stats() -> ProjectileStats:
 	if stats.kinetic_ratio > 0.0 and _base_projectile_speed > 0.0:
 		var extra_speed: float = maxf(0.0, stats.speed / _base_projectile_speed - 1.0)
 		stats.damage *= 1.0 + stats.kinetic_ratio * extra_speed
+	if still_damage_bonus > 0.0 and is_still():
+		stats.damage *= 1.0 + still_damage_bonus
 	stats.damage = maxf(0.1 * Balance.DAMAGE_UNIT, stats.damage)
 	stats.count = maxi(1, stats.count)
 	stats.pierce = maxi(0, stats.pierce)
@@ -256,6 +322,12 @@ func get_volley(stats: ProjectileStats, barrel_spacing: float = BARREL_SPACING) 
 			var front: Transform2D = volley[i]
 			volley.append(Transform2D(front.get_rotation() + PI, center * 2.0 - front.origin))
 	return volley
+
+
+## True while the ship is (almost) not moving: the opposite of what Inercia
+## counts as moving.
+func is_still() -> bool:
+	return velocity.length_squared() <= MOVING_SPEED_SQUARED
 
 
 ## True while the ship flies fast between waves (Shift held, cruise allowed).
@@ -307,13 +379,13 @@ func _move(delta: float) -> void:
 func _update_shooting(delta: float) -> void:
 	_fire_cooldown -= delta
 	_idle_time += delta
-	if not bullet_weapon_enabled or not Input.is_action_pressed(ACTION_SHOOT):
+	if not bullet_weapon_enabled or weapon_locked or not Input.is_action_pressed(ACTION_SHOOT):
 		# Idle: be ready to fire at once, but never bank extra shots.
 		_fire_cooldown = maxf(_fire_cooldown, 0.0)
 		return
 	# Leftover time carries over, so the real fire rate matches attack_speed
 	# exactly even when it does not divide the frame rate.
-	var rate: float = attack_speed
+	var rate: float = attack_speed * fire_rate_factor
 	if moving_attack_speed_bonus != 0.0 and velocity.length_squared() > MOVING_SPEED_SQUARED:
 		rate *= 1.0 + moving_attack_speed_bonus
 	var interval: float = 1.0 / maxf(rate, MIN_ATTACK_SPEED)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MirrorBossData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/mirror/mirror_boss_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/bosses/mirror/mirror_boss.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"mirror"
+display_name = "Doble Espejo"
+scene = ExtResource("2_scene")
+max_health = 1500
+color = Color(0.8, 0.72, 1, 1)
+edge_color = Color(1, 0.36, 0.71, 1)
+roll_weight = 0.35
+is_wildcard = true
+arena_margin = 70.0
+projectile_speed = 300.0
+projectile_lifetime = 3.2
+projectile_color = Color(1, 0.36, 0.71, 1)
+projectile_reserve = 200

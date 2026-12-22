@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="3_base"]
+[ext_resource type="Script" path="res://systems/items/effects/volatile_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("4_effect")
+damage = 2
+radius = 70.0
+color = Color(1.0, 0.55, 0.2, 1)
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_volatile"
+display_name = "Carga volátil"
+description = "Los enemigos que destruyes explotan y dañan un poco a los de al lado."
+icon = &"arsenal_volatile"
+branch = 1
+tier = 3
+column = 1
+max_rank = 1
+cost = 8
+effects = Array[ExtResource("3_base")]([SubResource("effect")])

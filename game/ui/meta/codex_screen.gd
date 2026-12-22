@@ -1,34 +1,43 @@
 class_name CodexScreen
 extends Control
-## The codex, opened from its beacon on the main menu: tabs for enemies,
-## bosses, items and ships, a grid of tiles and a detail panel. Entries the
-## profile has not seen yet are dark silhouettes named "???" (Juan, 2026-12-18).
-## The ships tab holds each ship's records. Esc or "Volver" emits `closed`.
-## Built in code; reads the Profile autoload by path.
+## The codex as a hangar terminal (Juan, 2026-12-21), opened from its beacon on
+## the main menu or from the end-of-run report: tabs for enemies, bosses,
+## items, cards and ships, tiles grouped by theme, rarity or type, and the
+## chosen entry's page (CodexDossier) with a button to its technical plan
+## (CodexPlan). Entries the profile has not seen are silhouettes named "???"
+## (Juan, 2026-12-18). Esc or "Volver" emits `closed`. Built in code.
+## Pieces: ui/meta/codex/.
 
 signal closed()
 
-const TILE: float = 84.0
 const TAB_NAMES: Dictionary = {
 	CodexCatalog.ENEMY: "Enemigos",
 	CodexCatalog.BOSS: "Jefes",
 	CodexCatalog.ITEM: "Objetos",
+	CodexCatalog.CARD: "Cartas",
 	CodexCatalog.SHIP: "Naves",
 }
+const GAP: int = 6
+const BIG_TILES_UP_TO: int = 15
+const PAGE_WIDTH: float = 460.0
 
 var current_kind: StringName = CodexCatalog.ENEMY
+var only_missing: bool = false
 var _profile: Node
 var _palette: NeonPalette
 var _tabs: Dictionary = {}
-var _grid: GridContainer
+var _tiles: Array[CodexTile] = []
+var _groups: HFlowContainer
 var _scroll: ScrollContainer
-var _detail_icon: CodexIcon
-var _detail_name: Label
-var _detail_kind: Label
-var _detail_text: Label
-var _detail_stats: Label
-var _total: Label
-var _back: Button
+var _page: ReportPanel
+var _dossier: CodexDossier
+var _plan_button: PlanButton
+var _plan: CodexPlan
+var _progress: Label
+var _progress_bar: Control
+var _missing_button: Button
+var _current: Dictionary = {}
+var _seen_ratio: float = 0.0
 
 
 func _ready() -> void:
@@ -45,207 +54,316 @@ func open() -> void:
 	show()
 	_refresh_tabs()
 	show_kind(current_kind)
+	Sfx.play(&"codex_open")
+
+
+## Opens on the page of one enemy or boss (the report's "Ver en el codex").
+func open_entry(id: StringName) -> void:
+	var entry: Dictionary = CodexCatalog.find(id)
+	if not entry.is_empty():
+		current_kind = entry["kind"]
+	open()
+	await get_tree().process_frame
+	for tile: CodexTile in _tiles:
+		if tile.entry["id"] == id:
+			tile.grab_focus()
 
 
 func close() -> void:
+	if _profile != null:
+		_profile.save_if_dirty()  # pages opened for the first time
 	hide()
 	closed.emit()
 
 
-## Fills the grid with one kind's entries and selects the first.
+## Fills the terminal with one kind's groups and selects the first tile.
 func show_kind(kind: StringName) -> void:
 	current_kind = kind
 	for key: StringName in _tabs:
-		(_tabs[key] as Button).button_pressed = key == kind
-	for child: Node in _grid.get_children():
+		(_tabs[key] as Button).set_pressed_no_signal(key == kind)
+	for child: Node in _groups.get_children():
 		child.queue_free()
-	var first: Button = null
-	for entry: Dictionary in CodexCatalog.get_entries(kind):
-		var tile: Button = _make_tile(entry)
-		_grid.add_child(tile)
-		if first == null:
-			first = tile
+	_tiles.clear()
+	for group: Dictionary in _grouped(kind):
+		_add_group(group)
 	_scroll.scroll_vertical = 0
-	if first != null:
-		first.grab_focus.call_deferred()
+	if _tiles.is_empty():
+		_dossier.entry = {}
+		_dossier.queue_redraw()
+		_plan_button.hide()
+	else:
+		_select(_tiles[0], false)
+		_focus_first.call_deferred()
+
+
+## Once the new tiles are laid out (before that, focusing scrolls to a wrong place).
+func _focus_first() -> void:
+	await get_tree().process_frame
+	if not is_plan_open() and not _tiles.is_empty() and not _tiles.has(get_viewport().gui_get_focus_owner()):
+		_tiles[0].grab_focus()
+		_scroll.scroll_vertical = 0
 
 
 ## Tiles of the current tab (tests).
 func get_tiles() -> Array[Button]:
-	var tiles: Array[Button] = []
-	for child: Node in _grid.get_children():
-		if child is Button and not child.is_queued_for_deletion():
-			tiles.append(child)
-	return tiles
+	var list: Array[Button] = []
+	list.assign(_tiles)
+	return list
 
 
 func get_detail_name() -> String:
-	return _detail_name.text
+	if _current.is_empty():
+		return ""
+	return _current["name"] if _dossier.seen else "???"
+
+
+func open_plan() -> void:
+	if not _current.is_empty() and CodexPlan.has_plan(_current["kind"]):
+		var list: Array[Dictionary] = []
+		for tile: CodexTile in _tiles:
+			list.append(tile.entry)
+		_plan.open(list, _current)
+
+
+func is_plan_open() -> bool:
+	return _plan.visible
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible:
+	if not visible or is_plan_open():
 		return
+	var key: InputEventKey = event as InputEventKey
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
+	elif key != null and key.pressed and not key.echo:
+		match key.physical_keycode:
+			KEY_Q:
+				_step_tab(-1)
+			KEY_E:
+				_step_tab(1)
+			KEY_F:
+				_missing_button.button_pressed = not _missing_button.button_pressed
+			KEY_P:
+				open_plan()
+			_:
+				return
+		get_viewport().set_input_as_handled()
+
+
+func _step_tab(by: int) -> void:
+	show_kind(CodexCatalog.KINDS[posmod(CodexCatalog.KINDS.find(current_kind) + by, CodexCatalog.KINDS.size())])
+	Sfx.play(&"codex_open", -6.0)
 
 
 func _build() -> void:
 	var shade := ColorRect.new()
-	shade.color = Color(_palette.background, 0.94)
+	shade.color = Color(_palette.background, 0.96)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 40)
+	for side: String in ["left", "right"]:
+		margin.add_theme_constant_override("margin_" + side, 48)
+	for side: String in ["top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
 	add_child(margin)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override(&"separation", 14)
-	margin.add_child(column)
-	var header := HBoxContainer.new()
-	column.add_child(header)
-	var title: Label = _label("CODEX", 48, _palette.primary)
-	header.add_child(title)
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(spacer)
-	_total = _label("", 24, _palette.text_dim)
-	header.add_child(_total)
-	var tab_row := HBoxContainer.new()
-	tab_row.add_theme_constant_override(&"separation", 10)
-	column.add_child(tab_row)
-	for kind: StringName in CodexCatalog.KINDS:
-		var tab := Button.new()
-		tab.toggle_mode = true
-		tab.custom_minimum_size = Vector2(190.0, 44.0)
-		tab.add_theme_font_size_override(&"font_size", 24)
-		tab.add_theme_stylebox_override(&"normal", NeonUi.panel_style(_palette.primary, 0.3, 0))
-		tab.add_theme_stylebox_override(&"hover", NeonUi.panel_style(_palette.primary, 0.7, 0))
-		tab.add_theme_stylebox_override(&"pressed", NeonUi.panel_style(_palette.secondary, 1.0, 0))
-		tab.add_theme_stylebox_override(&"focus", NeonUi.panel_style(_palette.secondary, 0.8, 0))
-		tab.pressed.connect(show_kind.bind(kind))
-		tab_row.add_child(tab)
-		_tabs[kind] = tab
 	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override(&"separation", 18)
-	column.add_child(body)
+	body.add_theme_constant_override(&"separation", 24)
+	margin.add_child(body)
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	column.add_theme_constant_override(&"separation", 12)
+	body.add_child(column)
+	column.add_child(_build_header())
+	column.add_child(_build_tabs())
 	_scroll = ScrollContainer.new()
-	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(_scroll)
-	_grid = GridContainer.new()
-	_grid.columns = 8
-	_grid.add_theme_constant_override(&"h_separation", 8)
-	_grid.add_theme_constant_override(&"v_separation", 8)
-	_scroll.add_child(_grid)
-	_scroll.resized.connect(func() -> void:
-		_grid.columns = maxi(1, floori((_scroll.size.x - 12.0) / (TILE + 8.0))))
-	body.add_child(_build_detail())
-	_back = Button.new()
-	_back.text = "Volver (Esc)"
-	_back.custom_minimum_size = Vector2(220.0, 44.0)
-	_back.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_back.add_theme_font_size_override(&"font_size", 24)
-	_back.pressed.connect(close)
-	column.add_child(_back)
+	_scroll.follow_focus = true
+	column.add_child(_scroll)
+	_groups = HFlowContainer.new()
+	_groups.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_groups.add_theme_constant_override(&"h_separation", 20)
+	_groups.add_theme_constant_override(&"v_separation", 12)
+	_scroll.add_child(_groups)
+	column.add_child(_build_footer())
+	_page = ReportPanel.new("FICHA", _palette.primary)
+	_page.custom_minimum_size.x = PAGE_WIDTH
+	body.add_child(_page)
+	var page_column := VBoxContainer.new()
+	page_column.add_theme_constant_override(&"separation", 8)
+	_page.add_child(page_column)
+	_dossier = CodexDossier.new()
+	_dossier.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page_column.add_child(_dossier)
+	_plan_button = PlanButton.new()
+	_plan_button.pressed.connect(open_plan)
+	page_column.add_child(_plan_button)
+	_plan = CodexPlan.new()
+	_plan.closed.connect(_on_plan_closed)
+	add_child(_plan)
 
 
-func _build_detail() -> Control:
-	var panel := PanelContainer.new()
-	var style: StyleBoxFlat = NeonUi.panel_style(_palette.primary, 0.6, 0)
-	style.set_content_margin_all(18)
-	panel.add_theme_stylebox_override(&"panel", style)
-	panel.custom_minimum_size = Vector2(380.0, 0.0)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 8)
-	panel.add_child(box)
-	_detail_icon = CodexIcon.new()
-	_detail_icon.custom_minimum_size = Vector2(0.0, 170.0)
-	box.add_child(_detail_icon)
-	_detail_name = _label("", 36, _palette.text)
-	box.add_child(_detail_name)
-	_detail_kind = _label("", 20, _palette.text_dim)
-	box.add_child(_detail_kind)
-	_detail_text = _label("", 20, _palette.text)
-	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_text.custom_minimum_size = Vector2(340.0, 0.0)
-	box.add_child(_detail_text)
-	_detail_stats = _label("", 22, _palette.accent)
-	_detail_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_stats.custom_minimum_size = Vector2(340.0, 0.0)
-	box.add_child(_detail_stats)
-	return panel
+func _build_header() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 24)
+	var title := Label.new()
+	title.text = "CODEX"
+	title.add_theme_font_size_override(&"font_size", 56)
+	title.add_theme_color_override(&"font_color", _palette.primary)
+	row.add_child(title)
+	_progress = Label.new()
+	_progress.add_theme_font_size_override(&"font_size", 22)
+	_progress.add_theme_color_override(&"font_color", _palette.text_dim)
+	row.add_child(_progress)
+	_progress_bar = Control.new()
+	_progress_bar.custom_minimum_size = Vector2(340.0, 14.0)
+	_progress_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_progress_bar.draw.connect(func() -> void:
+		MetaInk.leds(_progress_bar, Rect2(Vector2.ZERO, _progress_bar.size), _seen_ratio, _palette.primary))
+	row.add_child(_progress_bar)
+	return row
 
 
-func _make_tile(entry: Dictionary) -> Button:
-	var seen: bool = CodexCatalog.is_seen(_profile, entry["kind"], entry["id"])
-	var color: Color = _entry_color(entry) if seen else _palette.text_dim
-	var tile := Button.new()
-	tile.custom_minimum_size = Vector2(TILE, TILE)
-	tile.add_theme_stylebox_override(&"normal", NeonUi.panel_style(color, 0.3 if seen else 0.15, 0))
-	tile.add_theme_stylebox_override(&"hover", NeonUi.panel_style(color, 0.8, 0))
-	tile.add_theme_stylebox_override(&"pressed", NeonUi.panel_style(color, 1.0, 0))
-	tile.add_theme_stylebox_override(&"focus", NeonUi.panel_style(_palette.secondary, 1.0, 0))
-	tile.tooltip_text = entry["name"] if seen else "???"
-	var icon := CodexIcon.new()
-	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-	icon.entry = entry
-	icon.seen = seen
-	tile.add_child(icon)
-	if not seen:
-		var mark: Label = _label("?", 26, Color(_palette.text_dim, 0.8))
-		mark.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		mark.position -= Vector2(16.0, 32.0)
-		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tile.add_child(mark)
-	tile.focus_entered.connect(_show_detail.bind(entry, seen))
-	tile.mouse_entered.connect(tile.grab_focus)
-	return tile
+func _build_tabs() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 10)
+	for kind: StringName in CodexCatalog.KINDS:
+		var tab: Button = _flat_button("", _palette.primary)
+		tab.toggle_mode = true
+		tab.focus_mode = Control.FOCUS_NONE
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.pressed.connect(show_kind.bind(kind))
+		row.add_child(tab)
+		_tabs[kind] = tab
+	return row
 
 
-func _show_detail(entry: Dictionary, seen: bool) -> void:
-	_detail_icon.entry = entry
-	_detail_icon.seen = seen
-	_detail_name.text = entry["name"] if seen else "???"
-	_detail_name.add_theme_color_override(&"font_color", _entry_color(entry) if seen else _palette.text_dim)
-	if not seen:
-		_detail_kind.text = TAB_NAMES[entry["kind"]]
-		_detail_text.text = "Aún no lo has visto. Sigue volando."
-		_detail_stats.text = ""
-		return
-	var resource: Resource = entry["resource"]
-	var id: StringName = entry["id"]
+func _build_footer() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 14)
+	_missing_button = _flat_button("Solo lo que falta (F)", _palette.accent)
+	_missing_button.toggle_mode = true
+	_missing_button.focus_mode = Control.FOCUS_NONE
+	_missing_button.toggled.connect(func(on: bool) -> void:
+		only_missing = on
+		show_kind(current_kind))
+	row.add_child(_missing_button)
+	var hint := Label.new()
+	hint.text = "[Q/E] Pestaña   [P] Plano"
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override(&"font_size", 20)
+	hint.add_theme_color_override(&"font_color", _palette.text_dim)
+	row.add_child(hint)
+	var back: Button = _flat_button("Volver (Esc)", _palette.primary)
+	back.focus_mode = Control.FOCUS_NONE
+	back.pressed.connect(close)
+	row.add_child(back)
+	return row
+
+
+## Entries of a kind in blocks: { "title", "color", "entries", "seen", "total" }.
+func _grouped(kind: StringName) -> Array[Dictionary]:
+	var groups: Dictionary = {}
+	var order: Array = []
+	for entry: Dictionary in CodexCatalog.get_entries(kind):
+		var key: Array = _group_of(entry)  # [sort key, title]
+		if not groups.has(key[1]):
+			groups[key[1]] = {"title": key[1], "color": CodexCatalog.color_of(entry), "entries": [], "seen": 0, "total": 0}
+			order.append(key)
+		var group: Dictionary = groups[key[1]]
+		var seen: bool = CodexCatalog.is_seen(_profile, kind, entry["id"])
+		group["total"] += 1
+		group["seen"] += 1 if seen else 0
+		if not (only_missing and seen):
+			group["entries"].append(entry)
+	order.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0] < b[0] if a[0] != b[0] else String(a[1]) < String(b[1]))
+	var list: Array[Dictionary] = []
+	for key: Array in order:
+		if not groups[key[1]]["entries"].is_empty():
+			list.append(groups[key[1]])
+	return list
+
+
+func _group_of(entry: Dictionary) -> Array:
 	match entry["kind"]:
 		CodexCatalog.ENEMY:
-			var enemy: EnemyData = resource as EnemyData
-			_detail_kind.text = "Enemigo · Vida %d" % enemy.max_health
-			_detail_text.text = ""
-			_detail_stats.text = "Vencidos: %d" % _stat(ProfileStats.enemy_kills(id))
-		CodexCatalog.BOSS:
-			var boss: BossData = resource as BossData
-			_detail_kind.text = "Jefe · Vida %d" % boss.max_health
-			_detail_text.text = ""
-			_detail_stats.text = "Vencido %d %s" % [_stat(ProfileStats.boss(id)),
-					"vez" if _stat(ProfileStats.boss(id)) == 1 else "veces"]
+			var enemy_theme: EnemyTheme = ThemeCatalog.get_theme((entry["resource"] as EnemyData).theme)
+			return [enemy_theme.stage, enemy_theme.display_name] if enemy_theme != null else [0, "Sin bandera"]
 		CodexCatalog.ITEM:
-			var item: ItemData = resource as ItemData
-			_detail_kind.text = "Objeto · %s%s" % [ItemData.name_of_rarity(item.rarity), " · Maldito" if item.is_cursed() else ""]
-			_detail_text.text = item.description
-			_detail_stats.text = "Tomado %d %s" % [_stat(ProfileStats.item_taken(id)),
-					"vez" if _stat(ProfileStats.item_taken(id)) == 1 else "veces"]
-		CodexCatalog.SHIP:
-			var ship: ShipData = resource as ShipData
-			_detail_kind.text = "Nave · %s" % ship.weapon_name if ship.weapon_name != "" else "Nave"
-			_detail_text.text = ship.description
-			_detail_stats.text = "Partidas: %d\nMejor piso: %d\nMás bajas en una partida: %d\nMás daño en una partida: %d" % [
-				_stat(ProfileStats.ship_runs(id)),
-				_stat(ProfileStats.ship_best(id, RunSummary.FLOOR)),
-				_stat(ProfileStats.ship_best(id, RunSummary.KILLS)),
-				_stat(ProfileStats.ship_best(id, RunSummary.DAMAGE)),
-			]
+			var rarity: int = (entry["resource"] as ItemData).rarity
+			return [rarity, ItemData.name_of_rarity(rarity)]
+		CodexCatalog.CARD:
+			var type: int = (entry["resource"] as CardData).card_type
+			return [type, CardView.TYPE_NAMES[type].capitalize()]
+	return [0, TAB_NAMES[entry["kind"]]]
+
+
+func _add_group(group: Dictionary) -> void:
+	var count: int = (group["entries"] as Array).size()
+	var width: float = maxf(_scroll.size.x, 900.0) - 14.0
+	var few: bool = CodexCatalog.get_entries(current_kind).size() <= BIG_TILES_UP_TO
+	var side: float = CodexTile.BIG_SIDE if few else CodexTile.SIDE
+	var columns: int = clampi(count, 1, floori((width + GAP) / (side + GAP)))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override(&"separation", 5)
+	_groups.add_child(box)
+	var title := Label.new()
+	title.text = "%s  %d/%d" % [group["title"], group["seen"], group["total"]]
+	title.add_theme_font_size_override(&"font_size", 20)
+	title.add_theme_color_override(&"font_color", group["color"])
+	box.add_child(title)
+	var line := ColorRect.new()
+	line.color = Color(group["color"], 0.5)
+	line.custom_minimum_size.y = 2.0
+	box.add_child(line)
+	var grid := GridContainer.new()
+	grid.columns = columns
+	grid.add_theme_constant_override(&"h_separation", GAP)
+	grid.add_theme_constant_override(&"v_separation", GAP)
+	box.add_child(grid)
+	for entry: Dictionary in group["entries"]:
+		var tile := CodexTile.new()
+		tile.custom_minimum_size = Vector2(side, side)
+		tile.set_entry(entry, _profile)
+		tile.focus_entered.connect(_select.bind(tile))
+		tile.pressed.connect(tile.grab_focus)
+		tile.mouse_entered.connect(tile.grab_focus)
+		grid.add_child(tile)
+		_tiles.append(tile)
+
+
+func _select(tile: CodexTile, with_sound: bool = true) -> void:
+	if tile.is_queued_for_deletion():
+		return
+	var changed: bool = _current != tile.entry
+	_current = tile.entry
+	for other: CodexTile in _tiles:
+		if other.selected != (other == tile):
+			other.selected = other == tile
+	_dossier.show_entry(tile.entry, tile.seen)
+	_page.title = "FICHA · %s" % String(_group_of(tile.entry)[1]).to_upper()
+	_page.edge = CodexCatalog.color_of(tile.entry)
+	_page.queue_redraw()
+	_plan_button.visible = CodexPlan.has_plan(tile.entry["kind"])
+	var discovered: bool = tile.is_new
+	if discovered:
+		tile.is_new = false
+		CodexCatalog.mark_viewed(_profile, tile.entry["kind"], tile.entry["id"])
+	if with_sound and (changed or discovered):
+		Sfx.play(&"codex_find" if discovered else &"codex_move")
+
+
+## Back from the plans: the terminal follows to the last one looked at.
+func _on_plan_closed(entry: Dictionary) -> void:
+	for tile: CodexTile in _tiles:
+		if tile.entry == entry:
+			tile.grab_focus()
+			_select(tile, false)
+			return
 
 
 func _refresh_tabs() -> void:
@@ -253,29 +371,24 @@ func _refresh_tabs() -> void:
 	var total: int = 0
 	for kind: StringName in CodexCatalog.KINDS:
 		var progress: Vector2i = CodexCatalog.progress(_profile, kind)
-		var tab: Button = _tabs[kind]
-		tab.text = TAB_NAMES[kind] if kind == CodexCatalog.SHIP else "%s %d/%d" % [TAB_NAMES[kind], progress.x, progress.y]
-		if kind != CodexCatalog.SHIP:
-			seen += progress.x
-			total += progress.y
-	_total.text = "Descubierto %d / %d" % [seen, total]
+		(_tabs[kind] as Button).text = "%s %d/%d" % [TAB_NAMES[kind], progress.x, progress.y]
+		if kind == CodexCatalog.SHIP:
+			(_tabs[kind] as Button).text = TAB_NAMES[kind]  # ships are always known
+			continue
+		seen += progress.x
+		total += progress.y
+	_progress.text = "Descubierto %d de %d" % [seen, total]
+	_seen_ratio = float(seen) / float(maxi(1, total))
+	_progress_bar.queue_redraw()
 
 
-func _entry_color(entry: Dictionary) -> Color:
-	var resource: Resource = entry["resource"]
-	if resource is ItemData:
-		return (resource as ItemData).get_rarity_color()
-	var color: Variant = resource.get(&"color")
-	return color if color is Color else _palette.primary
-
-
-func _stat(id: StringName) -> int:
-	return int(_profile.get_stat(id)) if _profile != null else 0
-
-
-func _label(text: String, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = text
-	label.add_theme_font_size_override(&"font_size", font_size)
-	label.add_theme_color_override(&"font_color", color)
-	return label
+func _flat_button(text: String, color: Color) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(150.0, 42.0)
+	button.add_theme_font_size_override(&"font_size", 22)
+	button.add_theme_stylebox_override(&"normal", NeonUi.panel_style(color, 0.3, 0))
+	button.add_theme_stylebox_override(&"hover", NeonUi.panel_style(color, 0.7, 0))
+	button.add_theme_stylebox_override(&"pressed", NeonUi.panel_style(_palette.secondary, 1.0, 0))
+	button.add_theme_stylebox_override(&"hover_pressed", NeonUi.panel_style(_palette.secondary, 1.0, 0))
+	return button

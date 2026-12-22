@@ -104,9 +104,54 @@ static func is_reachable(profile: Node, ship: ShipData, node: TalentNode) -> boo
 	return get_spent(profile, ship, node.branch) >= row_requirement(node.tier)
 
 
+## The owned node that excludes `node` (same `choice`), or null.
+static func get_owned_rival(profile: Node, ship: ShipData, node: TalentNode) -> TalentNode:
+	if node.choice == &"":
+		return null
+	for other: TalentNode in ship.talents:
+		if other != null and other != node and other.choice == node.choice and is_owned(profile, ship, other):
+			return other
+	return null
+
+
+## Cores that come back when `node` replaces its rival.
+static func _rival_refund(profile: Node, ship: ShipData, node: TalentNode) -> int:
+	var rival: TalentNode = get_owned_rival(profile, ship, node)
+	return rival.cost * get_rank(profile, ship, rival) if rival != null else 0
+
+
 ## Next rank fits under CAP.
 static func fits_cap(profile: Node, ship: ShipData, node: TalentNode) -> bool:
-	return get_spent(profile, ship) + node.cost <= CAP
+	return get_spent(profile, ship) - _rival_refund(profile, ship, node) + node.cost <= CAP
+
+
+## The branch keeps every owned row open without the last rank of `node`:
+## each owned row needs its requirement spent in the rows above it.
+static func can_refund_rank(profile: Node, ship: ShipData, node: TalentNode) -> bool:
+	if profile == null or node == null or not is_owned(profile, ship, node):
+		return false
+	var by_row: PackedInt32Array = []
+	by_row.resize(ROWS + 1)
+	for owned: TalentNode in get_owned(profile, ship):
+		if owned.branch == node.branch:
+			by_row[owned.tier] += owned.cost
+	by_row[node.tier] -= node.cost
+	var above: int = 0
+	for tier: int in range(1, ROWS + 1):
+		if by_row[tier] > 0 and above < row_requirement(tier):
+			return false
+		above += by_row[tier]
+	return true
+
+
+## Gives back the last rank of `node` and its cores (free, like the reset).
+static func refund_rank(profile: Node, ship: ShipData, node: TalentNode) -> bool:
+	if not can_refund_rank(profile, ship, node):
+		return false
+	profile.relock(unlock_id(ship, node, get_rank(profile, ship, node)))
+	profile.add_cores(node.cost)
+	profile.save_if_dirty()
+	return true
 
 
 ## A rank left, its row open, room under CAP, and the cores to pay.
@@ -115,14 +160,19 @@ static func can_buy(profile: Node, ship: ShipData, node: TalentNode) -> bool:
 		return false
 	if not is_reachable(profile, ship, node) or not fits_cap(profile, ship, node):
 		return false
-	return profile.get_cores() >= node.cost
+	return profile.get_cores() + _rival_refund(profile, ship, node) >= node.cost
 
 
-## Buys the next rank of `node`.
+## Buys the next rank of `node`. An owned rival (`choice`) is given back first.
 static func buy(profile: Node, ship: ShipData, node: TalentNode) -> bool:
 	if not can_buy(profile, ship, node):
 		return false
 	var rank: int = get_rank(profile, ship, node) + 1
+	var rival: TalentNode = get_owned_rival(profile, ship, node)
+	if rival != null:
+		profile.add_cores(_rival_refund(profile, ship, node))
+		for owned: int in range(get_rank(profile, ship, rival), 0, -1):
+			profile.relock(unlock_id(ship, rival, owned))
 	if not profile.spend_cores(node.cost):
 		return false
 	profile.unlock(unlock_id(ship, node, rank))
@@ -195,11 +245,33 @@ static func apply_to_ship(ship: ShipData, nodes: Array[TalentNode]) -> ShipData:
 		copy.energy_regen_multiplier *= node.energy_regen_multiplier
 		if node.projectile_modifier != null:
 			copy.projectile_modifiers.append(node.projectile_modifier)
+		if node.attachment_property != &"":
+			copy.attachment_talents.append(node)
 		if ability != null:
 			ability.cooldown *= node.ability_cooldown_multiplier
 			if node.ability_property != &"":
 				_tweak_ability(ability, node)
 	return copy
+
+
+## The half of the nodes that needs the run: player stats and item-like effects
+## (one per owned rank). Call it after ShipLoadout.apply().
+static func attach_effects(nodes: Array[TalentNode], inventory: ItemInventory) -> void:
+	if inventory == null or inventory.player == null:
+		return
+	for node: TalentNode in nodes:
+		for modifier: StatModifier in node.stat_modifiers:
+			modifier.apply(inventory.player)
+		for effect: ItemEffect in node.effects:
+			if effect != null:
+				effect.attach(inventory)
+
+
+## Changes a new attachment before it enters the tree (ShipLoadout).
+static func tweak_attachment(attachment: Node, nodes: Array[TalentNode]) -> void:
+	for node: TalentNode in nodes:
+		_change_number(attachment, node.attachment_property, node.attachment_property_multiplier,
+				node.attachment_property_add)
 
 
 static func _tweak_ability(ability: ShipAbility, node: TalentNode) -> void:
@@ -208,10 +280,18 @@ static func _tweak_ability(ability: ShipAbility, node: TalentNode) -> void:
 		for effect: CardEffect in (ability as CardEffectsAbility).effects:
 			targets.append(effect)
 	for target: Object in targets:
-		if target == null:
-			continue
-		var value: Variant = target.get(node.ability_property)
-		if value is float or value is int:
-			var changed: float = float(value) * node.ability_property_multiplier + node.ability_property_add
-			target.set(node.ability_property, roundi(changed) if value is int else changed)
+		if _change_number(target, node.ability_property, node.ability_property_multiplier,
+				node.ability_property_add):
 			return
+
+
+## False when `target` has no number called `property`.
+static func _change_number(target: Object, property: StringName, multiplier: float, add: float) -> bool:
+	if target == null:
+		return false
+	var value: Variant = target.get(property)
+	if not (value is float or value is int):
+		return false
+	var changed: float = float(value) * multiplier + add
+	target.set(property, roundi(changed) if value is int else changed)
+	return true

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_4"
+display_name = "Cristal templado"
+description = "+0,4 s de invulnerabilidad tras un golpe."
+icon = &"crystal_hull_4"
+branch = 0
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_hull"
+invulnerability_add = 0.4

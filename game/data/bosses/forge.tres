@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ForgeData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/forge/forge_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/bosses/forge/forge.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/turret.tres" id="3_enemy"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"forge"
+display_name = "Forja Titán"
+scene = ExtResource("2_scene")
+max_health = 3990
+color = Color(1, 0.55, 0.15, 1)
+edge_color = Color(0.61, 1, 0.23, 1)
+contact_damage = 2
+arena_margin = 190.0
+projectile_speed = 255.0
+projectile_lifetime = 4.0
+projectile_color = Color(1, 0.5, 0.18, 1)
+projectile_reserve = 170
+turret_enemy = ExtResource("3_enemy")

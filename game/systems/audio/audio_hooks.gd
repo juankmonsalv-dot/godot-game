@@ -117,7 +117,7 @@ func _on_node_added(node: Node) -> void:
 	elif node is EventGate:
 		(node as EventGate).entered.connect(_play.bind(&"portal"))
 	elif node is CrystalField:
-		(node as CrystalField).collected.connect(_on_crystal_collected)
+		(node as CrystalField).orb_taken.connect(_on_orb_taken)
 	elif node is DefenseCore:
 		(node as DefenseCore).destroyed.connect(_play_at_node.bind(&"enemy_death_big", node))
 	elif node is DistressedShip:
@@ -327,6 +327,8 @@ func _hook_event_director(director: EventDirector) -> void:
 
 
 func _on_event_started(event: FloorEvent) -> void:
+	if event is FieldEvent:
+		(event as FieldEvent).sound_requested.connect(_on_field_event_sound)
 	if event == null or event.data == null:
 		_play(&"event_alarm")
 		return
@@ -336,6 +338,10 @@ func _on_event_started(event: FloorEvent) -> void:
 	if id == &"event_start" and not _audio.call(&"has_sound", id):
 		id = &"event_alarm"
 	_play(id)
+
+
+func _on_field_event_sound(id: StringName, at: Vector2) -> void:
+	_audio.call(&"play_at", id, at)
 
 
 func _on_event_finished(_event_data: EventData, success: bool) -> void:
@@ -370,8 +376,11 @@ func _on_merchant_warned(_hits_left: int) -> void:
 	_play(&"card_reject")
 
 
-func _on_crystal_collected(_total: int) -> void:
-	_play(&"crystal")
+func _on_orb_taken(kind: CrystalField.Kind, _at: Vector2) -> void:
+	if kind == CrystalField.Kind.CRYSTAL:
+		_play(&"crystal")
+	else:
+		_play(StringName("orb_%s" % CrystalField.IDS[kind]))
 
 
 func _on_fugitive_caught(fugitive: Fugitive) -> void:
@@ -381,6 +390,8 @@ func _on_fugitive_caught(fugitive: Fugitive) -> void:
 # ---------------------------------------------------------------- UI
 
 func _hook_button(button: BaseButton) -> void:
+	if button is CodexTile:
+		return  # the codex plays its own punch card clacks
 	button.pressed.connect(_on_button_pressed.bind(button))
 	button.mouse_entered.connect(_on_button_hovered.bind(button))
 

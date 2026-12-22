@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_3"
+display_name = "Reliquia de hueso"
+description = "+1 de casco máximo."
+icon = &"cultist_hull_3"
+branch = 0
+tier = 5
+column = 0
+max_rank = 1
+cost = 10
+choice = &"capstone_hull"
+max_hp_add = 1

@@ -9,6 +9,8 @@ enum Behavior {
 	DASH,    ## Closes in, stops to mark a line, then charges along it.
 	BLINK,   ## Drifts closer and teleports next to the target (warned on the floor).
 	TRACE,   ## Runs in straight lines and turns 90° towards the target (tracers).
+	BROADSIDE, ## Sails around the target and fires from both sides, never ahead.
+	BOUNCE,  ## Straight ahead, bouncing off the edges of the arena.
 }
 
 ## Placeholder art, independent of the behavior.
@@ -303,6 +305,78 @@ enum Look {
 @export_range(0.0, 500.0) var mount_spacing: float = 24.0
 ## When a mount is destroyed, the others fire this much more often (×).
 @export_range(1.0, 5.0) var mount_enrage_fire_rate: float = 1.8
+
+
+@export_group("Hook")
+## Throws a hook that drags the ship towards it (boarders). 0 = no hook. A hit cuts the cable.
+@export_range(0.0, 2000.0) var hook_range: float = 0.0
+@export_range(0.0, 5.0) var hook_windup: float = 0.7
+@export_range(10.0, 3000.0) var hook_speed: float = 900.0
+@export_range(0.0, 2000.0) var hook_drag_speed: float = 260.0
+@export_range(0.0, 10.0) var hook_seconds: float = 1.0
+@export_range(0.1, 30.0) var hook_interval: float = 4.0
+
+@export_group("Broadside")
+## BROADSIDE: it fires while the target is within this angle of straight to its side.
+@export_range(1.0, 89.0) var broadside_degrees: float = 35.0
+
+@export_group("Blast")
+## Blows up when it dies: hurts the ship and also the enemies within this radius. 0 = no blast.
+@export_range(0.0, 1000.0) var blast_radius: float = 0.0
+@export_range(0, 100) var blast_damage: int = 2
+## Damage to enemies, before the floor's health multiplier.
+@export_range(0, 3000) var blast_enemy_damage: int = 12
+
+@export_group("Bounce")
+## BOUNCE: speed gained on each bounce (0.12 = 12 %), its limit (×) and how fast it spins.
+@export_range(0.0, 1.0) var bounce_speed_gain: float = 0.0
+@export_range(1.0, 5.0) var bounce_max_speed: float = 1.8
+@export_range(-1440.0, 1440.0) var bounce_spin_degrees: float = 200.0
+
+@export_group("Cover")
+## Stops enemy bullets too, so the ship can hide behind it.
+@export var blocks_bullets: bool = false
+## Touching it neither hurts the ship nor destroys it.
+@export var contact_harmless: bool = false
+
+@export_group("Death cloud")
+## Leaves a cloud when it dies that slows the ship inside. 0 = no cloud.
+@export_range(0.0, 1000.0) var cloud_radius: float = 0.0
+@export_range(0.0, 30.0) var cloud_seconds: float = 4.0
+@export_range(0.05, 1.0) var cloud_slow: float = 0.5
+
+@export_group("Revive")
+## Welds the last enemies the player destroyed back to life for this long. 0 = it does not.
+@export_range(0.0, 20.0) var revive_seconds: float = 0.0
+## Share of its health the welded enemy returns with.
+@export_range(0.05, 1.0) var revive_health: float = 0.5
+
+@export_group("Scrap")
+## Every enemy that dies within this radius gives it a plate and a gun, up to scrap_max. 0 = no.
+@export_range(0.0, 2000.0) var scrap_radius: float = 0.0
+@export_range(0, 4) var scrap_max: int = 4
+
+@export_group("Spotlight")
+## Turning light: if it touches the ship, every enemy shoots at once. 0 = no light.
+@export_range(0.0, 2000.0) var search_range: float = 0.0
+@export_range(1.0, 90.0) var search_half_degrees: float = 13.0
+@export_range(-360.0, 360.0) var search_spin_degrees: float = 55.0
+@export_range(0.1, 60.0) var search_cooldown: float = 4.0
+
+@export_group("Formation")
+## Flies in groups of this many behind a leader and they shoot together. 0 = alone.
+@export_range(0, 3) var formation_size: int = 0
+@export_range(0.0, 300.0) var formation_spacing: float = 46.0
+
+@export_group("Zone")
+## Every zone_interval, a burning circle under the target or a wall of light. 0 = none.
+@export_range(0.0, 60.0) var zone_interval: float = 0.0
+@export var zone_kind: EnemyZone.Kind = EnemyZone.Kind.BURN
+## Radius of the circle, or half the length of the wall.
+@export_range(0.0, 1500.0) var zone_radius: float = 70.0
+@export_range(0.0, 10.0) var zone_warn: float = 1.2
+@export_range(0.0, 60.0) var zone_seconds: float = 5.0
+@export_range(0.0, 3000.0) var zone_range: float = 900.0
 
 
 func splits() -> bool:

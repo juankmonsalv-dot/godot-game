@@ -10,6 +10,8 @@ extends RefCounted
 ##   details  thin dimmer strokes (panel lines, rivets, cracks)
 ##   brights  polygons filled with the glowing colour (flames, lenses, beams)
 ##   dots     glowing cores with a white centre (radius in `dot_sizes`)
+## Detailed icons call fine() for a 64-texel grid and tint() to give the next
+## pieces their own material colour (steel, brass...) instead of the item's.
 
 ## Every point added from now on is moved by this transform (rotate, shift).
 var xf: Transform2D = Transform2D.IDENTITY
@@ -19,6 +21,17 @@ var details: Array[PackedVector2Array] = []
 var brights: Array[PackedVector2Array] = []
 var dots: PackedVector2Array = PackedVector2Array()
 var dot_sizes: PackedFloat32Array = PackedFloat32Array()
+## Largest grid this icon is baked at (0 = ItemIcon.MAX_TEXELS).
+var max_texels: int = 0
+## Material colours used by tint(); the lists below point into it for each
+## piece (-1 = the item's colour).
+var tints: PackedColorArray = PackedColorArray()
+var solid_tints: PackedInt32Array = PackedInt32Array()
+var line_tints: PackedInt32Array = PackedInt32Array()
+var detail_tints: PackedInt32Array = PackedInt32Array()
+var bright_tints: PackedInt32Array = PackedInt32Array()
+var dot_tints: PackedInt32Array = PackedInt32Array()
+var _tint: int = -1
 
 
 # --- transform -------------------------------------------------------------
@@ -34,32 +47,58 @@ func reset() -> ItemIconShape:
 	return self
 
 
+## Bakes this icon at up to 64 texels, for designs with small parts.
+func fine() -> ItemIconShape:
+	max_texels = 64
+	return self
+
+
+## The next pieces use `color` instead of the item's colour.
+func tint(color: Color) -> ItemIconShape:
+	_tint = tints.find(color)
+	if _tint < 0:
+		tints.append(color)
+		_tint = tints.size() - 1
+	return self
+
+
+## Back to the item's colour.
+func untint() -> ItemIconShape:
+	_tint = -1
+	return self
+
+
 # --- raw pieces --------------------------------------------------------------
 
 ## Closed body from flat coordinates [x0, y0, x1, y1, ...].
 func solid(flat: Array) -> ItemIconShape:
 	solids.append(_points(flat))
+	solid_tints.append(_tint)
 	return self
 
 
 func line(flat: Array) -> ItemIconShape:
 	lines.append(_points(flat))
+	line_tints.append(_tint)
 	return self
 
 
 func detail(flat: Array) -> ItemIconShape:
 	details.append(_points(flat))
+	detail_tints.append(_tint)
 	return self
 
 
 func bright(flat: Array) -> ItemIconShape:
 	brights.append(_points(flat))
+	bright_tints.append(_tint)
 	return self
 
 
 func dot(x: float, y: float, r: float) -> ItemIconShape:
 	dots.append(xf * Vector2(x, y))
 	dot_sizes.append(r * xf.get_scale().x)
+	dot_tints.append(_tint)
 	return self
 
 

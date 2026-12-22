@@ -48,6 +48,7 @@ var phase: int = 0
 var memo: Dictionary = {}
 ## A parked bullet does not move or sweep (a mine); its behaviours still run.
 var parked: bool = false
+var _teleported: bool = false
 var _lifetime: float = 1.0
 var _stats := ProjectileStats.new()
 var _pierce_left: int = 0
@@ -211,6 +212,20 @@ func get_hit_radius() -> float:
 	return _stats.get_radius()
 
 
+## Changes the size in flight: drawing and hit radius (snowball).
+func set_size(size: float) -> void:
+	_stats.size = size
+	scale = Vector2.ONE * size
+	(_sweep.shape as CircleShape2D).radius = _stats.get_radius()
+
+
+## Puts the bullet somewhere else from inside on_wall() (wall portal).
+func teleport(at: Vector2) -> void:
+	_teleported = true
+	global_position = at
+	reset_physics_interpolation()
+
+
 ## Lets the bullet hit enemies it already hit (orbit, boomerang).
 func clear_hits() -> void:
 	_hit_rids.clear()
@@ -251,6 +266,9 @@ func _travel(motion: Vector2) -> bool:
 				Sfx.play_at(&"hit_wall", contact)
 				for behavior: BulletBehavior in _behaviors:
 					if behavior.on_wall(self, contact):
+						if _teleported:
+							_teleported = false
+							return true
 						global_position = from + motion * fractions[0]
 						return true
 				queue_free()
@@ -313,7 +331,7 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 	if _homing_target == collider:
 		_homing_target = null
 	if collider != null and collider.has_method(&"take_damage"):
-		collider.call(&"take_damage", _stats.damage_against(collider))
+		_stats.deal_hit(collider, contact)
 		Sfx.play_at(&"hit", contact)
 	if _stats.knockback > 0.0 and collider is Enemy:
 		(collider as Enemy).push(velocity.normalized() * _stats.knockback)
@@ -355,7 +373,8 @@ func _spawn_fragments(origin: Vector2, source: RID, count: int, fan_degrees: flo
 ## _homing_rate radians per second, and looks for a new target when needed.
 func _steer(delta: float) -> void:
 	_retarget_left -= delta
-	if not _is_valid_target(_homing_target):
+	# Checked first: a freed target cannot even be passed as a Node2D.
+	if not is_instance_valid(_homing_target) or not _is_valid_target(_homing_target):
 		_homing_target = null
 		if _retarget_left <= 0.0:
 			_retarget_left = RETARGET_INTERVAL
@@ -401,7 +420,8 @@ func _find_target() -> Node2D:
 	return best
 
 
-func _is_valid_target(target: Node2D) -> bool:
+func _is_valid_target(target: Variant) -> bool:
+	# Variant: a freed target cannot be passed as a Node2D.
 	# Pooled enemies are hidden: a hidden target is gone.
 	return is_instance_valid(target) and target.is_visible_in_tree()
 

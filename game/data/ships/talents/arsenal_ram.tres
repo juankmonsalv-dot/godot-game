@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="5_stat"]
+
+[sub_resource type="Resource" id="stat_0"]
+script = ExtResource("5_stat")
+stat = &"knockback"
+flat = 60.0
+
+[sub_resource type="Resource" id="stat_1"]
+script = ExtResource("5_stat")
+stat = &"blast_radius_multiplier"
+percent = 0.08
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_ram"
+display_name = "Impacto"
+description = "Tus balas empujan a los enemigos y tus explosiones son un 8 % más grandes por rango."
+icon = &"arsenal_ram"
+branch = 1
+tier = 4
+column = 0
+max_rank = 2
+cost = 4
+stat_modifiers = Array[ExtResource("5_stat")]([SubResource("stat_0"), SubResource("stat_1")])

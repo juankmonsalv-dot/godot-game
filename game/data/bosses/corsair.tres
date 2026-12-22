@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CorsairData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/corsair/corsair_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/bosses/corsair/corsair.tscn" id="2_scene"]
+[ext_resource type="Resource" path="res://data/enemies/scrapper.tres" id="3_enemy"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"corsair"
+display_name = "Corsario Ancla"
+scene = ExtResource("2_scene")
+max_health = 1150
+color = Color(1, 0.6, 0.2, 1)
+edge_color = Color(1, 0.604, 0.18, 1)
+arena_margin = 130.0
+projectile_speed = 250.0
+projectile_lifetime = 3.2
+projectile_color = Color(1, 0.69, 0.251, 1)
+projectile_reserve = 110
+crew_enemy = ExtResource("3_enemy")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="2_effect"]
+[ext_resource type="Script" path="res://systems/items/effects/scrap_wave_effect.gd" id="3_script"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_script")
+
+[resource]
+script = ExtResource("1_item")
+id = &"scrap_compactor"
+display_name = "Compactadora"
+description = "Cada 12 piezas de chatarra que recoges sueltan una onda que hace 9 de daño alrededor."
+rarity = 1
+color = Color(1.0, 0.604, 0.235, 1)
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_1")])

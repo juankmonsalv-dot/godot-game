@@ -7,6 +7,7 @@ script = ExtResource("1_node")
 id = &"arsenal_1"
 display_name = "Calibre"
 description = "+2 % de daño por rango."
+icon = &"arsenal_1"
 branch = 1
 tier = 1
 column = 0

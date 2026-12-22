@@ -36,6 +36,7 @@ func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
 	_card_hand = card_hand
 	_spawner = spawner
 	_player.hp_changed.connect(_on_stats_changed.unbind(2))
+	_player.shield_changed.connect(_on_stats_changed.unbind(2))
 	GameState.loot_changed.connect(_on_stats_changed.unbind(2))
 	GameState.floor_changed.connect(_on_stats_changed.unbind(1))
 	_card_hand.hand_changed.connect(_on_stats_changed.unbind(1))
@@ -173,8 +174,10 @@ func show_game_over(floor_number: int) -> void:
 
 
 func _on_stats_changed() -> void:
-	_stats_label.text = "Casco %d/%d · Piso %d · $%d · Min %d" % [
-		_player.hp, _player.max_hp, GameState.floor_number, GameState.money, GameState.minerals,
+	var shield: PlayerShield = _player.get_shield()
+	var shield_text: String = " · Escudo %d/%d" % [shield.points, shield.capacity] if shield != null else ""
+	_stats_label.text = "Casco %d/%d%s · Piso %d · $%d · Min %d" % [
+		_player.hp, _player.max_hp, shield_text, GameState.floor_number, GameState.money, GameState.minerals,
 	]
 
 

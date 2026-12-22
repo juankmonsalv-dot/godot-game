@@ -67,6 +67,66 @@ func on_mounts_requested(host: Enemy) -> void:
 	_spawn_mounts.call_deferred(host)
 
 
+## Powder kegs: deferred, so a chain of kegs never nests inside a hit. Kills count as the player's.
+func on_blast_requested(source: EnemyData, center: Vector2) -> void:
+	_blast.call_deferred(source, center)
+
+
+## Clouds, burning circles and walls (deferred: walls add a physics body).
+func on_zone_requested(source: Enemy, center: Vector2, angle: float) -> void:
+	var zone := EnemyZone.new()
+	zone.setup(source, source.data.zone_kind if source.data.zone_interval > 0.0 else EnemyZone.Kind.CLOUD, _spawner._target)
+	_add_zone.call_deferred(zone, center, angle)
+
+
+## Salvagers: the wreck returns with part of its health, once.
+func on_revive_requested(source: Enemy, wreck: Dictionary) -> void:
+	_revive.call_deferred(wreck, source.data.revive_health)
+
+
+func on_alarm_raised(source: Enemy) -> void:
+	for enemy: Enemy in _spawner.get_active_enemies():
+		if enemy != source:
+			enemy._tactics.alert()
+
+
+## End of a wave: no zones, no wrecks for the next one.
+func clear_field() -> void:
+	EnemyTactics.wrecks.clear()
+	for child: Node in _spawner.get_children():
+		if child is EnemyZone:
+			child.queue_free()
+
+
+func _blast(source: EnemyData, center: Vector2) -> void:
+	if not _spawner.is_running:
+		return
+	var damage: float = float(source.blast_enemy_damage) * Balance.ENEMY_HEALTH_TUNING \
+			* _spawner.current_wave.enemy_health_multiplier * DifficultyModifiers.enemy_health
+	for enemy: Enemy in _spawner.get_active_enemies():
+		var reach: float = source.blast_radius + enemy._radius
+		if enemy.is_active and enemy.global_position.distance_squared_to(center) <= reach * reach:
+			enemy.take_damage(damage)
+
+
+func _add_zone(zone: EnemyZone, center: Vector2, angle: float) -> void:
+	if not _spawner.is_running:
+		zone.free()
+		return
+	_spawner.add_child(zone)
+	zone.global_position = center
+	zone.rotation = angle
+
+
+func _revive(wreck: Dictionary, health_share: float) -> void:
+	if not _spawner.is_running:
+		return
+	var enemy: Enemy = _spawner._spawn_enemy(wreck["data"], wreck["position"], wreck["affix"])
+	enemy.health = maxi(1, ceili(float(enemy.max_health) * health_share))
+	enemy._tactics.is_revived = true
+	NeonFx.ring(enemy.global_position, enemy.accent_color, enemy._radius * 2.5)
+
+
 func on_minions_requested(enemy_data: EnemyData, count: int, center: Vector2) -> void:
 	if enemy_data != null and count > 0:
 		# Deferred: the boss may ask in the middle of a physics step.

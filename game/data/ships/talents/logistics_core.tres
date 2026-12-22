@@ -7,6 +7,7 @@ script = ExtResource("1_node")
 id = &"logistics_core"
 display_name = "Núcleo afinado"
 description = "−5 % de recarga de la habilidad por rango."
+icon = &"logistics_core"
 branch = 2
 tier = 3
 column = 0

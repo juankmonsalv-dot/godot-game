@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="3_base"]
+[ext_resource type="Script" path="res://systems/items/effects/full_energy_start_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("4_effect")
+
+
+[resource]
+script = ExtResource("1_node")
+id = &"logistics_hotstart"
+display_name = "Encendido rápido"
+description = "Empiezas cada piso con la energía llena."
+icon = &"logistics_hotstart"
+branch = 2
+tier = 4
+column = 2
+max_rank = 1
+cost = 8
+effects = Array[ExtResource("3_base")]([SubResource("effect")])

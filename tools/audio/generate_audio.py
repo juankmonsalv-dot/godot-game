@@ -485,6 +485,79 @@ def sfx_shield_block() -> np.ndarray:
     return tone * env_exp(n, 0.28) * 0.6 + highpass(noise(n), 5000) * env_exp(n, 0.03) * 0.3
 
 
+def sfx_crit_hit() -> np.ndarray:
+    """Critical hit: a hard metallic snap with a bright ping on top."""
+    n = int(0.26 * SR)
+    snap = highpass(noise(n), 2500) * env_exp(n, 0.018)
+    punch = sine(exp_sweep(420, 110, n)) * env_exp(n, 0.06)
+    ping = (sine(1975.0, n) + 0.6 * sine(2960.0, n) + 0.3 * sine(4435.0, n)) * env_exp(n, 0.12)
+    return drive(snap * 0.7 + punch * 0.9, 1.6) * 0.7 + ping * 0.35
+
+
+def sfx_shield_break() -> np.ndarray:
+    """Shield gone: glass bursting over a falling tone."""
+    n = int(0.6 * SR)
+    fall = sine(exp_sweep(1100, 140, n)) * env_exp(n, 0.2) + saw(exp_sweep(550, 70, n)) * env_exp(n, 0.16) * 0.3
+    out = fall * 0.6 + highpass(noise(n), 3500) * env_exp(n, 0.07) * 0.6
+    for i, f in enumerate((3100.0, 4200.0, 2600.0, 3700.0, 5100.0)):
+        m = int(0.12 * SR)
+        out = out + at(sine(f, m) * env_exp(m, 0.04), 0.03 + 0.045 * i, n) * 0.22
+    return out + fit(reverb(out, 0.6), n) * 0.2
+
+
+def sfx_shield_recharge() -> np.ndarray:
+    """One shield point back: a soft rising hum that locks with a chime."""
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    rise = sine(exp_sweep(260, 780, n)) * np.clip(t / 0.25, 0, 1) * np.clip((0.45 - t) / 0.2, 0, 1)
+    m = int(0.22 * SR)
+    lock = (sine(1174.7, m) + 0.4 * sine(2349.3, m)) * env_exp(m, 0.09)
+    return rise * 0.4 + at(lock, 0.22, n) * 0.5
+
+
+def sfx_bullet_portal() -> np.ndarray:
+    """A bullet goes through a wall: a quick swallow and its mirror image."""
+    n = int(0.13 * SR)
+    swallow = sine(exp_sweep(900, 260, n)) * env_adsr(n, 0.005, 0.03, 0.7, 0.05)
+    total = int(0.3 * SR)
+    out = fit(swallow, total) + at(swallow[::-1], 0.12, total)
+    return out * 0.7 + fit(bandpass(noise(total), 800, 3000), total) * env_exp(total, 0.1) * 0.15
+
+
+def sfx_bullet_well() -> np.ndarray:
+    """Small singularity: a deep warble that sucks inwards and closes."""
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    body = sine(exp_sweep(180, 48, n) * (1.0 + 0.12 * np.sin(2 * np.pi * 11 * t)))
+    air = lowpass_sweep(noise(n), exp_sweep(3000, 150, n)) * 0.5
+    return (body + air) * np.clip(t / 0.05, 0, 1) * np.clip((0.9 - t) / 0.35, 0, 1)
+
+
+def sfx_bullet_split() -> np.ndarray:
+    """A bullet divides: two wet little pops, the second one higher."""
+    total = int(0.16 * SR)
+    n = int(0.07 * SR)
+    pop = sine(exp_sweep(320, 900, n)) * env_exp(n, 0.025)
+    pop2 = sine(exp_sweep(480, 1350, n)) * env_exp(n, 0.025)
+    return fit(pop, total) + at(pop2, 0.05, total) * 0.8
+
+
+def sfx_web_burn() -> np.ndarray:
+    """An enemy crosses a laser beam: a short electric sizzle."""
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    buzz = square(1250.0, n, 0.3) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 95 * t)))
+    return lowpass(buzz, 5000) * env_exp(n, 0.05) * 0.5 + highpass(noise(n), 5000) * env_exp(n, 0.04) * 0.35
+
+
+def sfx_fire_burn() -> np.ndarray:
+    """Embers burning an enemy: a breath of flame with crackles."""
+    n = int(0.28 * SR)
+    flame = bandpass(noise(n), 250, 1800) * env_adsr(n, 0.02, 0.06, 0.5, 0.16)
+    crackle = highpass(noise(n), 3000) * (np.random.default_rng(196).random(n) > 0.994) * 2.5
+    return flame + lowpass(crackle, 7000) * env_exp(n, 0.18)
+
+
 def sfx_heal() -> np.ndarray:
     notes = [midi_hz(m) for m in (72, 76, 79, 84)]
     return chime(notes, 0.35, 0.05, sine, 0.3) * 0.5
@@ -599,7 +672,7 @@ def sfx_portal() -> np.ndarray:
 
 
 def sfx_crystal() -> np.ndarray:
-    return chime([midi_hz(93), midi_hz(100)], 0.45, 0.03, sine, 0.4) * 0.5
+    return chime([midi_hz(88), midi_hz(95)], 0.25, 0.04, sine, 0.22) * 0.5
 
 
 def sfx_decision_open() -> np.ndarray:
@@ -610,6 +683,60 @@ def sfx_decision_open() -> np.ndarray:
     bell = at(chime([midi_hz(81)], 1.0, 0, sine, 0.9), 0.4, n) * 0.25
     out = pad + bell
     return out + reverb(out, 1.5) * 0.5
+
+
+# Punch card machine: the codex and the end-of-run report (Juan, 2026-12-21).
+
+def _clack(freq: float = 1800.0, dur: float = 0.045) -> np.ndarray:
+    n = int(dur * SR)
+    snap = bandpass(noise(n), freq * 0.5, freq * 1.6) * env_exp(n, dur, 0.0005) * 2.0
+    return snap + sine(exp_sweep(240, 110, n)) * env_exp(n, dur) * 0.7
+
+
+def _clacks(parts: list[tuple[float, np.ndarray, float]], dur: float) -> np.ndarray:
+    n = int(dur * SR)
+    out = np.zeros(n)
+    for offset, sound, gain in parts:
+        out += at(sound, offset, n) * gain
+    return fade_out(out)
+
+
+def sfx_report_tick() -> np.ndarray:
+    return _clack(1700)
+
+
+def sfx_report_bars() -> np.ndarray:
+    return _clacks([(k * 0.05, _clack(1100 + k * 60, 0.03), 0.6 + 0.02 * k) for k in range(20)], 1.1)
+
+
+def sfx_report_stamp() -> np.ndarray:
+    thud = explosion(0.35, 1400, 90, 70, 0.05) * 1.3
+    ring = chime([196, 294], 0.6, 0.0, square, 0.3) * 0.25
+    return fade_out(mix(thud, _clack(700, 0.12) * 1.4, at(ring, 0.05, int(0.8 * SR))))
+
+
+def sfx_map_unfold() -> np.ndarray:
+    folds = []
+    for i, offset in enumerate((0.0, 0.11, 0.2, 0.28)):
+        n = int(0.12 * SR)
+        paper = bandpass(noise(n), 900 + i * 350, 5200) * env_adsr(n, 0.02, 0.04, 0.4, 0.05)
+        folds.append((offset, paper, 0.8 - i * 0.1))
+    folds.append((0.34, _clack(900, 0.08), 0.7))
+    return _clacks(folds, 0.5)
+
+
+def sfx_codex_open() -> np.ndarray:
+    return _clacks([(0.0, _clack(600, 0.12), 1.2), (0.13, _clack(1400), 0.8), (0.2, _clack(1900), 0.8), (0.27, _clack(2400), 0.8)], 0.42)
+
+
+def sfx_codex_move() -> np.ndarray:
+    return _clacks([(0.0, _clack(2200, 0.03), 0.9), (0.045, _clack(1300, 0.03), 0.6)], 0.09)
+
+
+def sfx_codex_find() -> np.ndarray:
+    punches = [(k * 0.028, _clack(1200 + k * 90, 0.03), 0.6) for k in range(7)]
+    bell = chime([440, 660], 0.45, 0.08, square, 0.3) * 0.4
+    return _clacks(punches + [(0.21, _clack(700, 0.1), 1.1), (0.22, bell, 1.0)], 0.85)
 
 
 def sfx_ui_hover() -> np.ndarray:
@@ -627,6 +754,62 @@ def sfx_ui_click() -> np.ndarray:
 def sfx_ui_back() -> np.ndarray:
     n = int(0.1 * SR)
     return sine(exp_sweep(1400, 600, n)) * env_exp(n, 0.1) * 0.5
+
+
+def sfx_menu_open() -> np.ndarray:
+    """The menu powers up: a low hum opening its filter and a rising glass arpeggio."""
+    n = int(2.2 * SR)
+    hum = sum(saw(np.full(n, midi_hz(m) * d)) for m in (33, 45, 52) for d in (0.996, 1.004)) / 6
+    hum = lowpass_sweep(hum, exp_sweep(120, 2200, n)) * env_adsr(n, 0.7, 0.4, 0.5, 0.9)
+    bells = at(chime([midi_hz(m) for m in (69, 76, 81, 88)], 0.9, 0.11, sine, 0.7), 0.55, n) * 0.22
+    out = hum * 0.7 + bells
+    return out + reverb(out, 1.6) * 0.4
+
+
+def sfx_menu_travel() -> np.ndarray:
+    """The ship changes course on the menu: a short puff of thrusters and a soft radar ping."""
+    n = int(0.42 * SR)
+    puff = lowpass_sweep(noise(n), exp_sweep(2600, 260, n)) * env_adsr(n, 0.03, 0.1, 0.35, 0.22)
+    ping = sine(np.full(n, midi_hz(81))) * env_exp(n, 0.14) + sine(np.full(n, midi_hz(88))) * env_exp(n, 0.09) * 0.4
+    return puff * 0.5 + ping * 0.28
+
+
+def sfx_menu_gate() -> np.ndarray:
+    """The ship dives into the big gate: the field charges, swallows it and leaves a tail."""
+    n = int(1.7 * SR)
+    t = np.arange(n) / SR
+    rise = int(0.55 * SR)
+    charge = np.zeros(n)
+    f = exp_sweep(70, 900, rise)
+    charge[:rise] = (saw(f) * 0.4 + sine(f * 2.0) * 0.3) * np.linspace(0.05, 1.0, rise) ** 1.6
+    charge = lowpass(charge, 3500) * (0.75 + 0.25 * np.sin(2 * np.pi * 17 * t))
+    boom_n = n - rise
+    boom = drive(sine(exp_sweep(150, 32, boom_n)) * env_exp(boom_n, 0.45), 1.6)
+    wash = lowpass_sweep(noise(boom_n), exp_sweep(7000, 250, boom_n)) * env_exp(boom_n, 0.5) * 0.5
+    out = charge + at(boom + wash, rise / SR, n) + at(chime([midi_hz(76), midi_hz(83)], 0.8, 0.05, sine, 0.6), rise / SR, n) * 0.2
+    return out + reverb(out, 1.4) * 0.35
+
+
+def sfx_holo_project() -> np.ndarray:
+    """The holo table draws another ship: a flutter of light that settles on a glassy fifth."""
+    n = int(0.75 * SR)
+    t = np.arange(n) / SR
+    flutter = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * sweep(34, 9, n) * t))
+    beam = bandpass(noise(n), 1800, 7000) * flutter * env_exp(n, 0.16) * 0.5
+    rise = sine(exp_sweep(320, 1320, n)) * env_adsr(n, 0.04, 0.12, 0.25, 0.4) * 0.35
+    glass = at(chime([midi_hz(83), midi_hz(90)], 0.5, 0.03, sine, 0.4), 0.14, n) * 0.35
+    out = beam + rise + glass
+    return out + echo(out, 0.09, 0.3) * 0.25
+
+
+def sfx_ship_launch() -> np.ndarray:
+    """The chosen ship takes off: engines light up, two confirming notes and a long roar away."""
+    n = int(1.5 * SR)
+    ignite = drive(sine(exp_sweep(48, 130, n)) + saw(exp_sweep(50, 210, n)) * 0.35, 1.8) * env_adsr(n, 0.12, 0.3, 0.6, 0.8)
+    roar = lowpass_sweep(noise(n), exp_sweep(400, 5200, n)) * env_adsr(n, 0.25, 0.3, 0.55, 0.8)
+    notes = chime([midi_hz(76), midi_hz(83)], 0.6, 0.1, triangle, 0.5)
+    out = lowpass(ignite, 2600) * 0.5 + roar * 0.45 + at(notes, 0.0, n) * 0.35
+    return out + reverb(out, 1.2) * 0.25
 
 
 def sfx_pause() -> np.ndarray:
@@ -1255,6 +1438,228 @@ def sfx_shot_fortress(pitch: float = 1.0) -> np.ndarray:
     return drive(mix(thump, crack * 0.6, clink), 1.5)
 
 
+def ship_bell(pitch: float = 1.0, dur: float = 1.8) -> np.ndarray:
+    n = int(dur * SR)
+    partials = ((1.0, 1.0), (2.0, .6), (2.76, .45), (5.4, .25), (8.9, .12))
+    return sum(sine(420 * pitch * f, n) * g * env_exp(n, dur / f ** 0.4) for f, g in partials) * 0.5
+
+
+def chain_rattle(dur: float, rate: float, pitch: float = 1.0) -> np.ndarray:
+    n = int(dur * SR)
+    out = np.zeros(n)
+    for i in range(int(dur * rate)):
+        m = int(0.05 * SR)
+        f = rng.uniform(1700, 3200) * pitch
+        link = (sine(f, m) + sine(f * 1.47, m) * 0.6 + bandpass(noise(m), 1500, 7000) * 0.6) * env_exp(m, 0.045)
+        out += at(link * rng.uniform(0.5, 1.0), i / rate + rng.uniform(0, 0.012), n)
+    return out * 0.5
+
+
+def cannon(pitch: float = 1.0) -> np.ndarray:
+    return explosion(0.7, 4200, 120, 120 * pitch, crackle=0.4)
+
+
+def choir(dur: float, chord: list[float], vowel=(500, 900, 2500), detune: float = 0.008) -> np.ndarray:
+    """Dark voices: detuned buzz chords through fixed formants."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    buzz = np.zeros(n)
+    for m in chord:
+        for k in (-1, 0, 1):
+            vib = 1 + 0.006 * np.sin(2 * np.pi * (4.6 + 0.5 * k) * t + m)
+            buzz += saw(midi_hz(m) * (1 + k * detune) * vib)
+    return sum(bandpass(buzz, f * 0.85, f * 1.18) * g for f, g in zip(vowel, (1.0, .7, .3))) / len(chord)
+
+
+def hammer(pitch: float = 1.0) -> np.ndarray:
+    n = int(1.4 * SR)
+    ring = sum(sine(f * pitch, n) * g * env_exp(n, d) for f, g, d in
+               ((196, 1, 1.2), (523, .6, 1.0), (1187, .5, .7), (2311, .3, .4), (3620, .2, .25)))
+    return drive(mix(explosion(0.6, 3500, 90, 90 * pitch, crackle=0.6), ring * 0.55), 1.8)
+
+
+def shatter(dur: float = 1.0, pitch: float = 1.0) -> np.ndarray:
+    n = int(dur * SR)
+    out = highpass(noise(n), 3500) * env_exp(n, 0.16) * 0.6
+    for _ in range(int(34 * dur)):
+        m = int(rng.uniform(0.05, 0.22) * SR)
+        ping = sine(rng.uniform(1800, 6800) * pitch, m) * env_exp(m, m / SR)
+        out += at(ping * rng.uniform(0.1, 0.35), rng.uniform(0, dur * 0.7) ** 1.3, n)
+    return out
+
+
+def sfx_roar_corsair(bell: bool = True) -> np.ndarray:
+    """a: ship's bell, anchor chain and a horn. b: a full broadside with the horn on top."""
+    total = int(2.8 * SR)
+    n = int(1.6 * SR)
+    f = 82 * (1 + 0.012 * np.sin(2 * np.pi * 5 * np.arange(n) / SR))
+    horn = lowpass(saw(f) + saw(f * 1.5) * 0.6 + saw(f * 2.01) * 0.4, 900) * env_adsr(n, 0.12, 0.2, 0.8, 0.5) * 0.7
+    out = at(horn, 0.7 if bell else 0.95, total)
+    if bell:
+        out += at(ship_bell(1.0), 0.0, total) * 0.8 + at(ship_bell(1.0), 0.32, total) * 0.8
+        out += at(chain_rattle(1.2, 24), 0.5, total) * 0.7
+    else:
+        for i in range(4):
+            out += at(cannon(rng.uniform(0.85, 1.15)), i * 0.2, total) * 0.9
+    return drive(out, 1.4) + reverb(out, 1.4, 3200) * 0.35
+
+
+def sfx_phase_corsair() -> np.ndarray:
+    total = int(1.6 * SR)
+    out = at(ship_bell(1.2, 1.0), 0, total) + at(ship_bell(1.2, 1.2), 0.18, total) + at(chain_rattle(0.8, 30), 0.3, total)
+    return out + at(cannon(0.9), 0.35, total)
+
+
+def sfx_death_corsair() -> np.ndarray:
+    total = int(3.6 * SR)
+    out = np.zeros(total)
+    for i in range(7):
+        out += at(cannon(rng.uniform(0.7, 1.2)), i * 0.21 + rng.uniform(0, .06), total) * 0.6
+    n = int(1.6 * SR)
+    creak = bandpass(saw(exp_sweep(95, 38, n) * (1 + 0.2 * lowpass(noise(n), 14) * 12)), 200, 1600) * env_adsr(n, 0.2, 0.2, 0.8, 0.6)
+    out += at(creak, 0.6, total) * 1.2 + at(explosion(1.9, 2600, 50, 48, crackle=0.8), 1.6, total) * 1.2
+    out += at(ship_bell(0.55, 1.8), 1.75, total) * 0.6
+    return out + reverb(out, 1.7, 2500) * 0.3
+
+
+def sfx_shot_corsair() -> np.ndarray:
+    return fit(cannon(1.3), int(0.35 * SR)) * env_exp(int(0.35 * SR), 0.32)
+
+
+def sfx_corsair_anchor() -> np.ndarray:
+    """The anchor flies out: launch, chain paying out and the bite."""
+    total = int(1.3 * SR)
+    whip = lowpass_sweep(noise(int(0.3 * SR)), exp_sweep(6000, 500, int(0.3 * SR))) * env_exp(int(0.3 * SR), 0.28)
+    return at(cannon(1.5) * 0.7, 0, total) + at(whip, 0, total) * 0.6 + at(chain_rattle(0.7, 42), 0.05, total) + at(hammer(1.5) * 0.5, 0.75, total)
+
+
+def sfx_roar_oracle(chant: bool = True) -> np.ndarray:
+    """a: a low choir that swells over a gong. b: reversed whispers sucked into the void."""
+    total = int(3.0 * SR)
+    if chant:
+        n = int(2.4 * SR)
+        voices = choir(2.4, [38, 45, 50, 51]) * env_adsr(n, 0.7, 0.2, 0.9, 0.7) * 2.4
+        gong = ship_bell(0.22, 2.6)
+        out = at(gong, 0, total) * 0.8 + at(voices, 0.15, total)
+    else:
+        n = int(1.9 * SR)
+        t = np.arange(n) / SR
+        rise = np.linspace(0, 1, n) ** 2.5
+        whisper = bandpass(noise(n), 1200, 5200) * (0.5 + 0.5 * np.sin(2 * np.pi * 11 * t)) * rise
+        pull = sine(exp_sweep(60, 420, n)) * rise
+        out = at(whisper * 0.8 + pull, 0, total) + at(explosion(1.0, 1500, 50, 55, 0.1), 1.9, total)
+        out += at(choir(1.0, [38, 39, 44]) * env_exp(int(1.0 * SR), 0.9) * 2.0, 1.9, total)
+    return out + reverb(out, 1.9, 3000) * 0.6
+
+
+def sfx_phase_oracle() -> np.ndarray:
+    total = int(1.8 * SR)
+    out = at(shatter(0.9, 0.8), 0, total) + at(choir(1.4, [45, 46, 52]) * env_adsr(int(1.4 * SR), 0.1, 0.2, 0.8, 0.7) * 2.0, 0.1, total)
+    return out + reverb(out, 1.6, 3500) * 0.4
+
+
+def sfx_death_oracle() -> np.ndarray:
+    total = int(3.8 * SR)
+    n = int(2.2 * SR)
+    t = np.arange(n) / SR
+    buzz = sum(saw(midi_hz(m) * exp_sweep(1.0, 0.35, n)) for m in (50, 57, 58)) / 3
+    fall = (bandpass(buzz, 350, 750) + bandpass(buzz, 900, 1400) * 0.6) * (1 + 0.3 * np.sin(2 * np.pi * 7 * t)) * env_adsr(n, 0.05, 0.3, 0.9, 0.8) * 1.8
+    out = at(shatter(1.4), 0, total) * 0.8 + at(fall, 0.1, total) + at(explosion(1.6, 1800, 45, 45, 0.2), 2.1, total)
+    return out + reverb(out, 2.0, 2800) * 0.5
+
+
+def sfx_shot_oracle() -> np.ndarray:
+    n = int(0.35 * SR)
+    hum = sine(exp_sweep(620, 340, n)) + sine(exp_sweep(930, 505, n)) * 0.5
+    return hum * env_adsr(n, 0.015, 0.05, 0.6, 0.2) * 0.7 + bandpass(noise(n), 2000, 5000) * env_exp(n, 0.1) * 0.25
+
+
+def sfx_oracle_reflect() -> np.ndarray:
+    n = int(0.45 * SR)
+    ping = sum(sine(f, n) * env_exp(n, d) * g for f, d, g in ((1568, .4, .6), (2349, .3, .4), (3729, .2, .25)))
+    return ping + sine(exp_sweep(500, 1500, n)) * env_exp(n, 0.2) * 0.4
+
+
+def sfx_roar_forge(strikes: bool = True) -> np.ndarray:
+    """a: three hammer blows that light the furnace. b: a machine siren over pistons."""
+    total = int(3.0 * SR)
+    out = np.zeros(total)
+    n = int(1.7 * SR)
+    fire = lowpass_sweep(noise(n), np.concatenate([exp_sweep(150, 2600, n // 2), exp_sweep(2600, 300, n - n // 2)])) * env_adsr(n, 0.5, 0.2, 0.8, 0.7)
+    if strikes:
+        for i, p in enumerate((1.0, 1.0, 0.75)):
+            out += at(hammer(p), i * 0.45, total) * (0.8 + 0.2 * i)
+        out += at(fire, 1.0, total) * 1.3
+    else:
+        t = np.arange(n) / SR
+        siren = lowpass(saw(180 * 2 ** (np.minimum(t / 0.9, 1.0)) + 5 * np.sin(2 * np.pi * 6 * t)), 1800) * env_adsr(n, 0.1, 0.2, 0.8, 0.6)
+        for i in range(6):
+            out += at(hammer(1.3), i * 0.24, total) * 0.35
+        out += at(siren, 0.5, total) * 0.8 + at(fire, 0.8, total) * 0.7 + at(robot_voice(1.3, 44, 0.8), 1.1, total) * 0.6
+    return drive(out, 1.3) + reverb(out, 1.5, 3000) * 0.35
+
+
+def sfx_phase_forge() -> np.ndarray:
+    total = int(1.7 * SR)
+    hiss = highpass(noise(int(1.0 * SR)), 2500) * env_adsr(int(1.0 * SR), 0.02, 0.2, 0.5, 0.6) * 0.5
+    return at(hammer(0.85), 0, total) + at(hammer(1.1), 0.22, total) * 0.8 + at(hiss, 0.3, total) + at(servo(0.7, 60, 190), 0.5, total) * 0.7
+
+
+def sfx_death_forge() -> np.ndarray:
+    total = int(4.2 * SR)
+    out = np.zeros(total)
+    for i in range(6):
+        out += at(hammer(rng.uniform(0.7, 1.4)), i * 0.27, total) * 0.5
+    n = int(2.0 * SR)
+    power_down = lowpass(saw(exp_sweep(420, 22, n)), 1500) * env_adsr(n, 0.02, 0.3, 0.8, 0.8)
+    out += at(power_down, 0.6, total) * 0.6 + at(explosion(2.3, 3400, 45, 42, crackle=1.0), 1.8, total) * 1.4
+    return drive(out, 1.4) + reverb(out, 1.9, 2300) * 0.35
+
+
+def sfx_shot_forge() -> np.ndarray:
+    n = int(0.3 * SR)
+    return drive(bandpass(noise(n), 300, 2600) * env_exp(n, 0.16) + sine(exp_sweep(240, 70, n)) * env_exp(n, 0.25), 1.6)
+
+
+def sfx_forge_hammer() -> np.ndarray:
+    total = int(1.6 * SR)
+    out = at(hammer(0.62), 0, total) * 1.2 + at(explosion(1.2, 900, 40, 46, crackle=0.9), 0.0, total)
+    return out + reverb(out, 1.4, 2400) * 0.3
+
+
+def sfx_roar_mirror(glass: bool = True) -> np.ndarray:
+    """a: glass that un-shatters into your ship. b: your engine, slowed and bent."""
+    total = int(2.6 * SR)
+    if glass:
+        out = at(shatter(1.5)[::-1], 0, total) * 1.2
+        n = int(1.1 * SR)
+        out += at((sine(220, n) + sine(233, n) + sine(329, n) * 0.6) * env_exp(n, 1.1), 1.45, total) * 0.6
+        out += at(zap(300, 1500, 0.25, square) * 0.5, 1.45, total)
+    else:
+        n = int(2.1 * SR)
+        engine = saw(np.concatenate([exp_sweep(45, 160, n // 2), exp_sweep(160, 70, n - n // 2)]))
+        engine = lowpass(engine + np.roll(engine, 900) * 0.8, 1300) * env_adsr(n, 0.3, 0.2, 0.9, 0.6)
+        out = at(bitcrush(engine, 5, 5), 0, total) + at(sfx_shot()[::-1], 0.9, total) * 0.5 + at(sfx_shot()[::-1], 1.15, total) * 0.5
+    return out + reverb(out, 1.3, 5000) * 0.35
+
+
+def sfx_phase_mirror() -> np.ndarray:
+    total = int(1.4 * SR)
+    return at(shatter(0.8), 0, total) + at(shatter(0.7, 0.7)[::-1], 0.6, total) + at(zap(1200, 200, 0.4, square) * 0.4, 0, total)
+
+
+def sfx_death_mirror() -> np.ndarray:
+    total = int(3.2 * SR)
+    out = at(shatter(0.8, 0.8), 0, total) + at(shatter(1.0), 0.5, total) + at(shatter(1.6, 1.2), 1.1, total) * 1.4
+    out += at(explosion(1.4, 5000, 80, 70, 0.4), 1.1, total)
+    return out + reverb(out, 1.8, 6000) * 0.4
+
+
+def sfx_shot_mirror() -> np.ndarray:
+    x = sfx_shot()
+    return bitcrush(np.interp(np.arange(0, x.size, 0.62), np.arange(x.size), x), 5, 3)
+
+
 # ---------------------------------------------------------------- cards
 
 def card_whoosh(dur: float = 0.25) -> np.ndarray:
@@ -1847,6 +2252,26 @@ EXTRA_SOUNDS = [
     ("boss_phase_fortress_elite", lambda: sfx_phase_fortress(0.8, 1.8), "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
     ("boss_death_fortress_elite", lambda: sfx_death_fortress(0.8, 1.8), "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
     ("boss_shot_fortress_elite", lambda: sfx_shot_fortress(0.8), "sfx", "SFX", -14.0, 0.08, 3, 0.07, True),
+    ("boss_roar_corsair", sfx_roar_corsair, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_corsair", sfx_phase_corsair, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_corsair", sfx_death_corsair, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_corsair", sfx_shot_corsair, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("boss_roar_oracle", sfx_roar_oracle, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_oracle", sfx_phase_oracle, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_oracle", sfx_death_oracle, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_oracle", sfx_shot_oracle, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("boss_roar_forge", sfx_roar_forge, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_forge", sfx_phase_forge, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_forge", sfx_death_forge, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_forge", sfx_shot_forge, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("boss_roar_mirror", sfx_roar_mirror, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_mirror", sfx_phase_mirror, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_mirror", sfx_death_mirror, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_mirror", sfx_shot_mirror, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("corsair_anchor", sfx_corsair_anchor, "sfx", "SFX", -6.0, 0.03, 1, 0.2, True),
+    ("oracle_reflect", sfx_oracle_reflect, "sfx", "SFX", -12.0, 0.08, 3, 0.06, True),
+    ("forge_hammer", sfx_forge_hammer, "sfx", "SFX", -4.0, 0.04, 2, 0.1, True),
+    ("mirror_shatter", lambda: shatter(0.7), "sfx", "SFX", -9.0, 0.08, 2, 0.1, True),
     ("boss_shot", sfx_shot_fortress, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
     # Cards
     ("card_play_patch_hull", sfx_card_patch_hull, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
@@ -2070,6 +2495,308 @@ EXTRA_SOUNDS += [
 ]
 
 
+# ---------------------------------------------------------------- items, batch 2
+
+def sfx_item_cargo_net() -> np.ndarray:
+    n = int(0.6 * SR)
+    pull = bandpass(noise(n), 500, 3500) * env_adsr(n, 0.25, 0.1, 0.4, 0.2) * 0.35
+    clinks = sum(at(chime([f], 0.12, 0, triangle, 0.07) * 0.35, 0.12 + 0.07 * i, n)
+                 for i, f in enumerate((1900, 2300, 1700, 2600, 2900)))
+    return mix(pull, clinks)
+
+
+def sfx_item_flight_recorder() -> np.ndarray:
+    n = int(0.4 * SR)
+    beeps = sum(at(chime([1250], 0.07, 0, square, 0.06) * 0.3, t, n) for t in (0.0, 0.1))
+    return mix(beeps, at(zap(300, 900, 0.18, triangle) * 0.35, 0.18, n))
+
+
+def sfx_item_flight_medal() -> np.ndarray:
+    x = chime([midi_hz(m) for m in (79, 83, 86, 91)], 0.7, 0.08, triangle, 0.3) * 0.5
+    return x + reverb(x, 0.8) * 0.25
+
+
+def sfx_item_launch_catapult() -> np.ndarray:
+    n = int(0.75 * SR)
+    clank = at(chime([210, 317, 489], 0.18, 0, square, 0.07) * 0.35, 0.0, n)
+    roar = lowpass_sweep(noise(n), exp_sweep(400, 7000, n)) * env_adsr(n, 0.12, 0.1, 0.5, 0.45) * 0.5
+    return mix(clank, roar, at(zap(90, 420, 0.5, saw, curve=0.7) * 0.18, 0.06, n))
+
+
+def sfx_item_taximeter() -> np.ndarray:
+    n = int(0.22 * SR)
+    click = highpass(noise(n), 3000) * env_exp(n, 0.012) * 0.4
+    return mix(click, at(chime([2100, 2800], 0.16, 0.03, triangle, 0.1) * 0.4, 0.03, n))
+
+
+def sfx_item_last_bell() -> np.ndarray:
+    # Boxing bell: two inharmonic strikes.
+    n = int(1.3 * SR)
+    m = int(1.0 * SR)
+    strike = sum(sine(620 * r, m) * env_exp(m, 0.42 / (1 + i * 0.5)) * a
+                 for i, (r, a) in enumerate(((1, 0.5), (2.0, 0.35), (2.74, 0.3), (4.1, 0.18), (5.4, 0.1))))
+    return mix(at(strike * 0.6, 0.0, n), at(strike * 0.7, 0.24, n))
+
+
+def sfx_item_return_coil() -> np.ndarray:
+    n = int(0.35 * SR)
+    hum = saw(sweep(110, 330, n)) * env_adsr(n, 0.05, 0.08, 0.4, 0.15) * 0.2
+    return mix(lowpass(hum, 1800), at(zap(500, 1500, 0.2, sine) * 0.4, 0.08, n))
+
+
+def sfx_item_scrap_compactor() -> np.ndarray:
+    n = int(0.75 * SR)
+    hiss = highpass(noise(n), 2500) * env_adsr(n, 0.01, 0.12, 0.1, 0.1) * 0.25
+    crunch = at(bitcrush(explosion(0.4, 2600, 200, 70, 0.6), 5, 6) * 0.7, 0.1, n)
+    metal = at(chime([180, 271, 433], 0.35, 0, square, 0.12) * 0.25, 0.1, n)
+    return mix(hiss, crunch, metal)
+
+
+def sfx_item_ticket_punch() -> np.ndarray:
+    n = int(0.2 * SR)
+    press = bandpass(noise(n), 700, 2600) * env_exp(n, 0.02) * 0.6
+    snap = at(highpass(noise(int(0.08 * SR)), 3500) * env_exp(int(0.08 * SR), 0.014) * 0.7, 0.07, n)
+    return mix(press, snap, at(chime([1568], 0.1, 0, triangle, 0.06) * 0.25, 0.08, n))
+
+
+def sfx_item_plasma_wake() -> np.ndarray:
+    n = int(0.9 * SR)
+    flame = lowpass_sweep(noise(n), exp_sweep(5500, 500, n)) * env_adsr(n, 0.02, 0.2, 0.45, 0.5) * 0.55
+    crackle = highpass(noise(n), 5000) * (noise(n) > 0.985) * env_exp(n, 0.5) * 0.6
+    return mix(flame, crackle, at(zap(180, 60, 0.4, saw) * 0.25, 0.0, n))
+
+
+def sfx_item_spiked_bumper() -> np.ndarray:
+    n = int(0.45 * SR)
+    hit = at(explosion(0.3, 3200, 300, 95, 0.2) * 0.6, 0.0, n)
+    return mix(hit, chime([390, 733, 1187, 1621], 0.45, 0, triangle, 0.13) * 0.4)
+
+
+def sfx_item_streak_counter() -> np.ndarray:
+    n = int(0.45 * SR)
+    tick = highpass(noise(n), 2500) * env_exp(n, 0.01) * 0.3
+    return mix(tick, chime([midi_hz(m) for m in (69, 76, 81)], 0.4, 0.05, square, 0.14) * 0.28)
+
+
+def sfx_item_decoy_projector() -> np.ndarray:
+    n = int(0.6 * SR)
+    t = np.arange(n) / SR
+    beam = sine(exp_sweep(420, 1300, n)) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 26 * t))) * env_adsr(n, 0.03, 0.1, 0.5, 0.25) * 0.4
+    return echo(mix(beam, highpass(noise(n), 6000) * env_exp(n, 0.2) * 0.1), 0.07, 0.3)
+
+
+def sfx_item_chrono_brake() -> np.ndarray:
+    # Tape stop, then slow ticks.
+    n = int(1.1 * SR)
+    stop = saw(exp_sweep(700, 45, n)) * env_adsr(n, 0.005, 0.2, 0.5, 0.6) * 0.35
+    ticks = sum(at(chime([1700 - 150 * i], 0.05, 0, square, 0.02) * 0.3, t, n)
+                for i, t in enumerate((0.05, 0.2, 0.42, 0.72)))
+    return mix(lowpass_sweep(stop, exp_sweep(4000, 300, n)), ticks)
+
+
+def sfx_item_laser_guillotine() -> np.ndarray:
+    n = int(0.32 * SR)
+    fall = zap(3200, 500, 0.12, saw, curve=0.5) * 0.3
+    slice_ = at(highpass(noise(int(0.16 * SR)), 3000) * env_exp(int(0.16 * SR), 0.04) * 0.5, 0.08, n)
+    return mix(at(fall, 0.0, n), slice_, at(zap(220, 70, 0.14, sine) * 0.5, 0.09, n))
+
+
+def sfx_item_twin_reactor() -> np.ndarray:
+    n = int(0.5 * SR)
+    hum = lowpass(square(sweep(70, 140, n)), 900) * env_adsr(n, 0.1, 0.1, 0.5, 0.2) * 0.25
+    return mix(hum, chime([midi_hz(74), midi_hz(81)], 0.4, 0.1, triangle, 0.2) * 0.4)
+
+
+def sfx_item_salvage_drone() -> np.ndarray:
+    n = int(0.18 * SR)
+    servo = square(sweep(500, 760, n), duty=0.3) * env_adsr(n, 0.01, 0.03, 0.4, 0.06) * 0.12
+    return mix(servo, at(chime([2350], 0.1, 0, triangle, 0.05) * 0.35, 0.05, n))
+
+
+def sfx_item_pocket_hole() -> np.ndarray:
+    n = int(1.4 * SR)
+    t = np.arange(n) / SR
+    suck = lowpass_sweep(noise(n), exp_sweep(200, 2600, n)) * env_adsr(n, 0.9, 0.05, 0.6, 0.3) * 0.4
+    drone = sine(48 + 10 * np.sin(2 * np.pi * 3 * t)) * env_adsr(n, 0.1, 0.1, 0.8, 0.4) * 0.6
+    return mix(suck, drone, at(zap(1200, 90, 0.5, sine) * 0.25, 0.0, n))
+
+
+def sfx_item_chronos_heart() -> np.ndarray:
+    # One slow heartbeat under a glassy tick.
+    n = int(0.8 * SR)
+    beat = at(zap(75, 42, 0.18, sine) * 0.8, 0.0, n) + at(zap(66, 38, 0.22, sine) * 0.6, 0.22, n)
+    return mix(beat, at(chime([1046, 1568], 0.5, 0.0, sine, 0.25) * 0.16, 0.02, n))
+
+
+def sfx_item_golden_hull() -> np.ndarray:
+    n = int(0.6 * SR)
+    clang = chime([523, 1244, 1871, 2690], 0.5, 0, triangle, 0.2) * 0.4
+    coins = sum(at(chime([f], 0.1, 0, triangle, 0.05) * 0.3, 0.16 + 0.06 * i, n)
+                for i, f in enumerate((2637, 3136, 2349, 2794)))
+    return mix(clang, coins)
+
+
+def sfx_item_combat_ai() -> np.ndarray:
+    n = int(0.45 * SR)
+    chatter = sum(at(chime([f], 0.05, 0, square, 0.04) * 0.22, 0.045 * i, n)
+                  for i, f in enumerate((880, 1320, 990, 1760, 1180)))
+    return mix(bitcrush(chatter, 6, 3), at(zap(600, 1900, 0.16, triangle) * 0.35, 0.24, n))
+
+
+def sfx_item_star_forge() -> np.ndarray:
+    # Hammer on the anvil, then the star rings.
+    n = int(1.4 * SR)
+    hammer = chime([310, 822, 1377, 2210], 0.35, 0, triangle, 0.1) * 0.45
+    x = mix(at(hammer, 0.0, n), at(hammer, 0.18, n),
+            at(chime([midi_hz(m) for m in (72, 79, 84, 88, 91)], 0.95, 0.05, sine, 0.45) * 0.4, 0.36, n))
+    return x + reverb(x, 1.0)[:n] * 0.25
+
+
+ITEM_SOUNDS = [
+    # name, volume, voices, min_interval
+    ("cargo_net", sfx_item_cargo_net, -9.0, 1, 0.3),
+    ("flight_recorder", sfx_item_flight_recorder, -10.0, 1, 0.1),
+    ("flight_medal", sfx_item_flight_medal, -9.0, 1, 0.3),
+    ("launch_catapult", sfx_item_launch_catapult, -8.0, 1, 0.3),
+    ("taximeter", sfx_item_taximeter, -13.0, 2, 0.05),
+    ("last_bell", sfx_item_last_bell, -9.0, 1, 0.3),
+    ("return_coil", sfx_item_return_coil, -12.0, 1, 0.1),
+    ("scrap_compactor", sfx_item_scrap_compactor, -8.0, 2, 0.1),
+    ("ticket_punch", sfx_item_ticket_punch, -9.0, 1, 0.1),
+    ("plasma_wake", sfx_item_plasma_wake, -9.0, 1, 0.2),
+    ("spiked_bumper", sfx_item_spiked_bumper, -7.0, 2, 0.05),
+    ("streak_counter", sfx_item_streak_counter, -11.0, 1, 0.1),
+    ("decoy_projector", sfx_item_decoy_projector, -10.0, 1, 0.2),
+    ("chrono_brake", sfx_item_chrono_brake, -8.0, 1, 0.3),
+    ("laser_guillotine", sfx_item_laser_guillotine, -12.0, 4, 0.05),
+    ("twin_reactor", sfx_item_twin_reactor, -12.0, 1, 0.2),
+    ("salvage_drone", sfx_item_salvage_drone, -16.0, 2, 0.06),
+    ("pocket_hole", sfx_item_pocket_hole, -9.0, 1, 0.3),
+    ("chronos_heart", sfx_item_chronos_heart, -12.0, 1, 0.8),
+    ("golden_hull", sfx_item_golden_hull, -7.0, 1, 0.1),
+    ("combat_ai", sfx_item_combat_ai, -11.0, 1, 0.2),
+    ("star_forge", sfx_item_star_forge, -8.0, 1, 0.3),
+]
+EXTRA_SOUNDS += [("item_" + name, fn, "sfx", "SFX", volume, 0.04, voices, interval, False)
+                 for name, fn, volume, voices, interval in ITEM_SOUNDS]
+def sfx_ship_ability_dive() -> np.ndarray:
+    # Enjambre "Al ataque": digital order and the low buzz of the drones.
+    n = int(1.0 * SR)
+    wobble = 1.0 + 0.6 * np.sin(2.0 * np.pi * 28.0 * np.arange(n) / SR)
+    buzz = lowpass(saw(sweep(110, 190, n), n) * wobble, 1800) * env_adsr(n, 0.08, 0.2, 0.7, 0.3)
+    return mix(buzz * 0.5, at(chime([880, 1320, 1760], 0.3, 0.06) * 0.5, 0.0, n))
+
+
+def sfx_ship_ability_charge() -> np.ndarray:
+    # Taladro "Embestida": a giant excavator. Deep diesel, gravel under the teeth, ground hit.
+    n = int(1.3 * SR)
+    t = np.arange(n) / SR
+    teeth = 0.45 + 0.55 * np.abs(np.sin(np.pi * 13.0 * t)) ** 2
+    diesel = drive(lowpass(saw(sweep(34, 58, n), n) + 0.7 * square(sweep(51, 87, n), n, 0.4), 420), 3.0)
+    engine = diesel * env_adsr(n, 0.05, 0.15, 0.85, 0.45) * teeth
+    gravel = bandpass(noise(n), 90, 900) * teeth * env_adsr(n, 0.08, 0.1, 0.8, 0.5)
+    hit = at(zap(85, 28, 0.6, sine), 0.0, n)
+    return mix(engine * 0.6, gravel * 0.55, hit * 0.7)
+
+
+def sfx_ship_ability_decoy_jump() -> np.ndarray:
+    # Fantasma "Salto y señuelo": air sucked in and a snap.
+    n = int(0.75 * SR)
+    m = int(0.28 * SR)
+    suction = bandpass(noise(m), 500, 3500) * np.linspace(0.0, 1.0, m) ** 3
+    return mix(at(suction * 0.8, 0.0, n), at(zap(2200, 160, 0.2, sine), 0.28, n), at(noise(int(0.03 * SR)) * 0.4, 0.28, n))
+
+
+def sfx_ship_decoy_burst() -> np.ndarray:
+    # The decoy goes off: hollow boom with a glassy tail.
+    n = int(0.8 * SR)
+    tail = at(chime([740, 1110], 0.35, 0.04, sine) * 0.25, 0.05, n)
+    return mix(at(explosion(0.5, 3200, 160, 60, 0.3) * 0.8, 0.0, n), echo(tail, 0.09, 0.4)[:n])
+
+
+def sfx_card_hive_frenzy() -> np.ndarray:
+    n = int(0.9 * SR)
+    swarm = [at(zap(260 + 50 * i, 700 + 80 * i, 0.3, square, 0.25) * 0.16, 0.05 + 0.05 * i, n) for i in range(6)]
+    return mix(card_whoosh(), *swarm)
+
+
+def sfx_card_deep_core() -> np.ndarray:
+    n = int(1.0 * SR)
+    grind = bandpass(noise(n), 80, 600) * env_adsr(n, 0.05, 0.1, 0.6, 0.5) * 0.5
+    return mix(card_whoosh(), at(zap(100, 32, 0.5, sine) * 0.8, 0.06, n), grind)
+
+
+def sfx_card_ambush() -> np.ndarray:
+    n = int(0.9 * SR)
+    m = int(0.35 * SR)
+    breath = highpass(noise(m), 1500) * np.linspace(0.0, 1.0, m) ** 2 * 0.35
+    return mix(card_whoosh(), at(breath, 0.05, n), at(chime([466, 698], 0.35, 0.05, sine) * 0.4, 0.4, n))
+
+
+EXTRA_SOUNDS += [
+    ("ship_ability_dive", sfx_ship_ability_dive, "sfx", "SFX", -8.0, 0.0, 1, 0.1, False),
+    ("ship_ability_charge", sfx_ship_ability_charge, "sfx", "SFX", -5.0, 0.03, 2, 0.1, False),
+    ("ship_ability_decoy_jump", sfx_ship_ability_decoy_jump, "sfx", "SFX", -7.0, 0.03, 2, 0.1, False),
+    ("ship_decoy_burst", sfx_ship_decoy_burst, "sfx", "SFX", -7.0, 0.05, 2, 0.1, False),
+    ("card_play_hive_frenzy", sfx_card_hive_frenzy, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_deep_core", sfx_card_deep_core, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_ambush", sfx_card_ambush, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+]
+
+
+def sfx_ship_ability_purge() -> np.ndarray:
+    # Reactor "Purga": steam valve blowing open.
+    n = int(1.2 * SR)
+    return mix(at(explosion(0.6, 5000, 180, 48, 0.3), 0.0, n), highpass(noise(n), 2500) * env_exp(n, 0.45) * 0.5)
+
+
+def sfx_reactor_warning() -> np.ndarray:
+    n = int(0.35 * SR)
+    return mix(at(zap(700, 700, 0.09, square) * 0.4, 0.0, n), at(zap(880, 880, 0.12, square) * 0.4, 0.13, n))
+
+
+def sfx_reactor_overheat() -> np.ndarray:
+    # The weapons lock: power dying down and a hiss.
+    n = int(1.1 * SR)
+    return mix(at(zap(520, 55, 0.7, saw, curve=0.6) * 0.45, 0.0, n), bandpass(noise(n), 2500, 8000) * env_exp(n, 0.35) * 0.4)
+
+
+def sfx_ship_ability_blood_pact() -> np.ndarray:
+    # Cultista "Pacto de sangre": two heartbeats and a low choir.
+    n = int(1.3 * SR)
+    beat = zap(110, 38, 0.2, sine)
+    choir = sum(lowpass(saw(np.full(n, hz), n), 900) for hz in (110.0, 130.8, 164.8)) * env_adsr(n, 0.3, 0.2, 0.7, 0.5)
+    return mix(at(beat, 0.0, n), at(beat * 0.8, 0.22, n), choir * 0.22)
+
+
+def sfx_blood_heal() -> np.ndarray:
+    n = int(0.5 * SR)
+    return mix(at(zap(95, 40, 0.18, sine) * 0.7, 0.0, n), at(chime([330, 392, 494], 0.25, 0.05, sine) * 0.4, 0.05, n))
+
+
+def sfx_card_open_core() -> np.ndarray:
+    n = int(0.9 * SR)
+    roar = lowpass(noise(n), 900) * env_adsr(n, 0.1, 0.1, 0.6, 0.4) * 0.6
+    return mix(card_whoosh(), roar, at(zap(120, 480, 0.4, saw, curve=0.6) * 0.25, 0.05, n))
+
+
+def sfx_card_dark_offering() -> np.ndarray:
+    n = int(1.2 * SR)
+    bell = (sine(196.0, n) * env_exp(n, 0.5) + sine(541.0, n) * env_exp(n, 0.3) * 0.5 + sine(1058.0, n) * env_exp(n, 0.15) * 0.3)
+    return mix(card_whoosh(), bell * 0.4)
+
+
+EXTRA_SOUNDS += [
+    ("ship_ability_purge", sfx_ship_ability_purge, "sfx", "SFX", -6.0, 0.03, 2, 0.1, False),
+    ("ship_ability_blood_pact", sfx_ship_ability_blood_pact, "sfx", "SFX", -7.0, 0.0, 1, 0.1, False),
+    ("reactor_warning", sfx_reactor_warning, "sfx", "SFX", -14.0, 0.0, 1, 0.3, False),
+    ("reactor_overheat", sfx_reactor_overheat, "sfx", "SFX", -8.0, 0.0, 1, 0.3, False),
+    ("blood_heal", sfx_blood_heal, "sfx", "SFX", -10.0, 0.03, 2, 0.1, False),
+    ("card_play_open_core", sfx_card_open_core, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_dark_offering", sfx_card_dark_offering, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+]
+
+
 EXTRA_MUSIC = {
     # Second versions of the stage tracks (other chords and grooves).
     "music_stage1__b": dict(seed=22, bpm=100, bars=16, intensity=1,
@@ -2116,6 +2843,84 @@ EXTRA_MUSIC = {
 }
 
 
+# ---------------------------------------------------------------- special beacons and harvest orbs
+
+def _notes(*midi: float) -> list[float]:
+    return [midi_hz(m) for m in midi]
+
+
+def sfx_beacon_drifter() -> np.ndarray:
+    return reverb(chime(_notes(76, 83, 81, 88), 0.4, 0.13, sine, 0.4), 1.0)
+
+
+def sfx_beacon_guarded() -> np.ndarray:
+    total = int(1.1 * SR)
+    n = int(0.25 * SR)
+    m = int(0.2 * SR)
+    thud = lowpass(noise(n), 700) * env_exp(n, 0.12) * 1.4
+    latch = bandpass(noise(m), 1500, 4000) * env_exp(m, 0.06)
+    return mix(thud, at(latch, 0.22, total), at(chime(_notes(57, 64, 69), 0.6, 0.03, saw, 0.4) * 0.5, 0.38, total))
+
+
+def sfx_beacon_pulse() -> np.ndarray:
+    total = int(1.4 * SR)
+    n = int(0.45 * SR)
+    rise = sine(sweep(120, 900, n)) * env_adsr(n, 0.3, 0.02, 0.9, 0.05) * 0.5
+    return mix(rise, at(explosion(0.8, 5000, 200, 70, 0.1), 0.45, total), at(zap(1400, 90, 0.6, sine), 0.45, total) * 0.6)
+
+
+def sfx_beacon_aid() -> np.ndarray:
+    return mix(chime(_notes(72, 76, 79, 84, 88), 0.5, 0.09, sine, 0.45) * 0.7,
+               at(chime(_notes(60, 67), 0.9, 0.02, triangle, 0.7), 0.1, int(1.3 * SR)) * 0.4)
+
+
+def sfx_beacon_corsair() -> np.ndarray:
+    n = int(0.9 * SR)
+    horn = saw(110 * (1 + 0.05 * np.sin(2 * np.pi * 7 * t_axis(0.9)))) * env_adsr(n, 0.05, 0.1, 0.8, 0.3)
+    call = chime(_notes(62, 65, 68), 0.3, 0.12, lambda f, k: square(np.full(k, f), duty=0.3), 0.25)
+    return mix(call * 0.5, at(drive(horn, 2.5) * 0.5, 0.4, int(1.5 * SR)))
+
+
+def sfx_orb_gold() -> np.ndarray:
+    n = int(0.3 * SR)
+    coin = chime(_notes(83, 88), 0.4, 0.07, lambda f, k: square(np.full(k, f), duty=0.5), 0.3)
+    return mix(coin * 0.4, at(highpass(noise(n), 7000) * env_exp(n, 0.2) * 0.15, 0.07, int(0.5 * SR)))
+
+
+def sfx_orb_cluster() -> np.ndarray:
+    return chime(_notes(84, 88, 91, 88, 91, 96), 0.22, 0.055, sine, 0.2)
+
+
+def sfx_orb_swift() -> np.ndarray:
+    n = int(0.35 * SR)
+    whoosh = bandpass(noise(n), 1500, 8000) * env_adsr(n, 0.15, 0.05, 0.5, 0.12)
+    return mix(whoosh * 0.5, at(zap(700, 2400, 0.22, triangle), 0.12, int(0.5 * SR)) * 0.7)
+
+
+def sfx_orb_volatile() -> np.ndarray:
+    return mix(zap(300, 1500, 0.14, square) * 0.4, at(explosion(0.7, 6000, 250, 80, 0.4), 0.13, int(0.95 * SR)))
+
+
+def sfx_orb_corrupt() -> np.ndarray:
+    n = int(0.7 * SR)
+    env = env_exp(n, 0.5)
+    return bitcrush(mix(saw(sweep(260, 60, n)) * env * 0.6, square(sweep(277, 55, n)) * env * 0.4), 5, 6)
+
+
+EXTRA_SOUNDS += [
+    ("beacon_drifter", sfx_beacon_drifter, "sfx", "SFX", -9.0, 0.0, 1, 0.3, False),
+    ("beacon_guarded", sfx_beacon_guarded, "sfx", "SFX", -8.0, 0.0, 1, 0.3, False),
+    ("beacon_pulse", sfx_beacon_pulse, "sfx", "SFX", -6.0, 0.0, 1, 0.3, False),
+    ("beacon_aid", sfx_beacon_aid, "sfx", "SFX", -9.0, 0.0, 1, 0.3, False),
+    ("beacon_corsair", sfx_beacon_corsair, "sfx", "SFX", -8.0, 0.0, 1, 0.5, False),
+    ("orb_gold", sfx_orb_gold, "sfx", "SFX", -11.0, 0.05, 2, 0.06, False),
+    ("orb_cluster", sfx_orb_cluster, "sfx", "SFX", -10.0, 0.05, 2, 0.06, False),
+    ("orb_swift", sfx_orb_swift, "sfx", "SFX", -10.0, 0.05, 2, 0.06, False),
+    ("orb_volatile", sfx_orb_volatile, "sfx", "SFX", -8.0, 0.05, 2, 0.06, False),
+    ("orb_corrupt", sfx_orb_corrupt, "sfx", "SFX", -9.0, 0.05, 2, 0.06, False),
+]
+
+
 # ---------------------------------------------------------------- bank
 
 # id: (generator, kind, bus, volume_db, pitch_jitter, max_voices, min_interval, positional)
@@ -2151,6 +2956,14 @@ SOUNDS = [
     ("player_hurt", sfx_player_hurt, "sfx", "SFX", -5.0, 0.04, 1, 0.1, False),
     ("player_death", sfx_player_death, "sfx", "SFX", -3.0, 0.0, 1, 1.0, False),
     ("shield_block", sfx_shield_block, "sfx", "SFX", -8.0, 0.05, 1, 0.1, False),
+    ("crit_hit", sfx_crit_hit, "sfx", "SFX", -11.0, 0.08, 3, 0.05, True),
+    ("shield_break", sfx_shield_break, "sfx", "SFX", -7.0, 0.04, 1, 0.1, False),
+    ("shield_recharge", sfx_shield_recharge, "sfx", "SFX", -12.0, 0.02, 1, 0.1, False),
+    ("bullet_portal", sfx_bullet_portal, "sfx", "SFX", -17.0, 0.1, 2, 0.08, True),
+    ("bullet_well", sfx_bullet_well, "sfx", "SFX", -11.0, 0.06, 2, 0.2, True),
+    ("bullet_split", sfx_bullet_split, "sfx", "SFX", -20.0, 0.12, 2, 0.07, True),
+    ("web_burn", sfx_web_burn, "sfx", "SFX", -18.0, 0.1, 2, 0.09, True),
+    ("fire_burn", sfx_fire_burn, "sfx", "SFX", -17.0, 0.12, 2, 0.12, True),
     ("heal", sfx_heal, "sfx", "SFX", -10.0, 0.0, 1, 0.2, False),
     # Cards, items, loot
     ("card_play", sfx_card_play, "sfx", "SFX", -7.0, 0.04, 2, 0.05, False),
@@ -2173,15 +2986,291 @@ SOUNDS = [
     ("black_hole_loop", loop_black_hole, "loop", "SFX", -6.0, 0.0, 1, 0.0, False),
     ("ion_storm_loop", loop_ion_storm, "loop", "SFX", -14.0, 0.0, 1, 0.0, False),
     # UI
+    ("report_tick", sfx_report_tick, "sfx", "UI", -14.0, 0.03, 3, 0.02, False),
+    ("report_bars", sfx_report_bars, "sfx", "UI", -13.0, 0.0, 1, 0.1, False),
+    ("report_stamp", sfx_report_stamp, "sfx", "UI", -7.0, 0.0, 1, 0.1, False),
+    ("map_unfold", sfx_map_unfold, "sfx", "UI", -9.0, 0.03, 1, 0.1, False),
+    ("codex_open", sfx_codex_open, "sfx", "UI", -10.0, 0.02, 1, 0.1, False),
+    ("codex_move", sfx_codex_move, "sfx", "UI", -15.0, 0.05, 2, 0.03, False),
+    ("codex_find", sfx_codex_find, "sfx", "UI", -10.0, 0.02, 2, 0.05, False),
     ("ui_hover", sfx_ui_hover, "sfx", "UI", -18.0, 0.04, 2, 0.03, False),
     ("ui_click", sfx_ui_click, "sfx", "UI", -10.0, 0.0, 2, 0.03, False),
     ("ui_back", sfx_ui_back, "sfx", "UI", -10.0, 0.0, 2, 0.03, False),
+    ("menu_open", sfx_menu_open, "sfx", "UI", -14.0, 0.0, 1, 1.0, False),
+    ("menu_travel", sfx_menu_travel, "sfx", "UI", -17.0, 0.05, 2, 0.08, False),
+    ("menu_gate", sfx_menu_gate, "sfx", "UI", -8.0, 0.0, 1, 0.5, False),
+    ("holo_project", sfx_holo_project, "sfx", "UI", -14.0, 0.03, 2, 0.08, False),
+    ("ship_launch", sfx_ship_launch, "sfx", "UI", -9.0, 0.0, 1, 0.5, False),
     ("pause", sfx_pause, "sfx", "UI", -10.0, 0.0, 1, 0.05, False),
+]
+
+
+# ---------------------------------------------------------------- floor events of issue #209
+
+def _timeline(total: float, *hits) -> np.ndarray:
+    """Mixes (sound, offset in seconds) pairs into one clip of `total` seconds."""
+    n = int(total * SR)
+    return sum(at(x, offset, n) for x, offset in hits)
+
+
+def _roomy(x: np.ndarray, amount: float = 0.35, size: float = 1.2, tail: float = 0.6) -> np.ndarray:
+    x = np.pad(x, (0, int(tail * SR)))
+    return x + reverb(x, size) * amount
+
+
+def _horn(freqs: list[float], dur: float) -> np.ndarray:
+    n = int(dur * SR)
+    voices = sum(lowpass(saw(f * np.linspace(0.97, 1.0, n)), 1400) for f in freqs) / len(freqs)
+    return voices * env_adsr(n, 0.05, 0.1, 0.8, 0.25)
+
+
+def _clank(freq: float) -> np.ndarray:
+    n = int(0.25 * SR)
+    return (sine(freq, n) + 0.6 * sine(freq * 2.76, n) + 0.4 * sine(freq * 5.4, n)) * env_exp(n, 0.12)
+
+
+def _bell(freq: float, dur: float) -> np.ndarray:
+    n = int(dur * SR)
+    return sum(sine(freq * k, n) * a for k, a in ((1.0, 1.0), (2.01, 0.5), (3.02, 0.25))) * env_exp(n, dur * 0.5, 0.02)
+
+
+def _squelch(freq: float) -> np.ndarray:
+    n = int(0.12 * SR)
+    return lowpass(noise(n), 700) * env_exp(n, 0.06) * 1.2 + sine(exp_sweep(freq, 90, n)) * env_exp(n, 0.07)
+
+
+def sfx_event_cargo_train() -> np.ndarray:
+    """Two horn blasts, then the wheels."""
+    chord = [233.0, 277.0, 349.0]
+    wheels = [(_clank(320) * 0.3, 1.5 + i * 0.16) for i in range(6)]
+    return _roomy(_timeline(2.6, (_horn(chord, 0.45), 0.0), (_horn(chord, 0.9), 0.55), *wheels))
+
+
+def sfx_event_sealed_vault() -> np.ndarray:
+    """The dial clicks round and a heavy bolt falls."""
+    clicks = [(_clank(900) * 0.3, i * 0.09) for i in range(9)]
+    bolt = mix(_clank(140), explosion(0.4, 700, 120, 70, 0.0) * 0.7)
+    return _roomy(_timeline(2.2, *clicks, (bolt, 0.95), (chime([523, 659, 784], 0.4, 0.09) * 0.5, 1.25)))
+
+
+def sfx_event_abandoned_turrets() -> np.ndarray:
+    """A servo spins up, beeps and fires twice."""
+    n = int(0.6 * SR)
+    servo = lowpass(saw(exp_sweep(80, 520, n)), 1800) * env_adsr(n, 0.2, 0.1, 0.8, 0.1) * 0.6
+    shot = zap(1400, 400, 0.12) * 0.5
+    return _roomy(_timeline(1.7, (servo, 0.0), (chime([660, 990], 0.25, 0.1, square) * 0.35, 0.6),
+                            (_clank(260) * 0.6, 0.62), (shot, 1.0), (shot, 1.14)))
+
+
+def sfx_event_orbital_strike() -> np.ndarray:
+    """Three rising bells and a distant blast."""
+    bells = [(_bell(f, 1.4) * 0.4, i * 0.35) for i, f in enumerate((196.0, 294.0, 392.0))]
+    return _roomy(_timeline(2.7, *bells, (explosion(0.9, 1800, 80, 50, 0.1), 1.4)), 0.6, 1.6, 1.0)
+
+
+def sfx_event_nests() -> np.ndarray:
+    beats = [(_squelch(180.0 + i * 30.0), t) for i, t in enumerate((0.0, 0.17, 0.5, 0.66, 0.95, 1.05, 1.14))]
+    n = int(0.5 * SR)
+    return _roomy(_timeline(2.0, *beats, (lowpass(noise(n), 1600) * env_exp(n, 0.2), 1.3)))
+
+
+def sfx_event_ring_race() -> np.ndarray:
+    n = int(0.6 * SR)
+    whoosh = highpass(noise(n), 1200) * np.hanning(n) * 0.35
+    return _roomy(_timeline(1.6, (chime([784, 988, 1175, 1568], 0.4, 0.08) * 0.6, 0.0), (whoosh, 0.35),
+                            (chime([1175, 1568, 1976], 0.4, 0.07) * 0.5, 0.7)), 0.5)
+
+
+def sfx_event_frigate_assault() -> np.ndarray:
+    """Brass fanfare over a huge engine."""
+    n = int(2.0 * SR)
+    call = [147.0, 220.0, 294.0]
+    engine = lowpass(noise(n), 130) * 1.3 * np.hanning(n)
+    return _roomy(_timeline(2.2, (_horn(call, 0.3), 0.0), (_horn(call, 0.3), 0.35),
+                            (_horn([196.0, 294.0, 392.0], 1.3), 0.7), (engine, 0.0)), 0.55, 1.6, 0.9)
+
+
+def sfx_vault_lock() -> np.ndarray:
+    return _roomy(_timeline(0.7, (_clank(700) * 0.5, 0.0), (mix(_clank(140), explosion(0.3, 700, 120, 70, 0.0) * 0.6), 0.1),
+                            (chime([659, 988], 0.3, 0.08) * 0.4, 0.2)), 0.25, 1.0, 0.3)
+
+
+def sfx_turret_online() -> np.ndarray:
+    n = int(0.35 * SR)
+    servo = lowpass(saw(exp_sweep(90, 520, n)), 1800) * env_adsr(n, 0.1, 0.05, 0.8, 0.08) * 0.6
+    return _timeline(0.8, (servo, 0.0), (chime([660, 990], 0.25, 0.1, square) * 0.35, 0.33))
+
+
+def sfx_relay_on() -> np.ndarray:
+    return _roomy(_bell(294.0, 0.7), 0.4, 1.4, 0.4)
+
+
+def sfx_orbital_blast() -> np.ndarray:
+    n = int(0.35 * SR)
+    fall = lowpass(saw(exp_sweep(1400, 90, n)), 3000) * env_exp(n, 0.3) * 0.5
+    return _roomy(_timeline(1.5, (fall, 0.0), (explosion(1.1, 3000, 80, 55, 0.4), 0.25)), 0.4, 1.5, 0.6)
+
+
+def sfx_nest_hatch() -> np.ndarray:
+    n = int(0.4 * SR)
+    return _timeline(0.8, (lowpass(noise(n), 1800) * env_exp(n, 0.15), 0.0), (_squelch(320.0), 0.12), (_squelch(260.0), 0.24),
+                     (_squelch(380.0), 0.38))
+
+
+def sfx_race_ring() -> np.ndarray:
+    n = int(0.3 * SR)
+    whoosh = highpass(noise(n), 1500) * np.hanning(n) * 0.3
+    return _timeline(0.6, (chime([1175, 1568], 0.35, 0.06) * 0.6, 0.0), (whoosh, 0.0))
+
+
+EXTRA_SOUNDS += [
+    ("event_start_cargo_train", sfx_event_cargo_train, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_sealed_vault", sfx_event_sealed_vault, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_abandoned_turrets", sfx_event_abandoned_turrets, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_orbital_strike", sfx_event_orbital_strike, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_nests", sfx_event_nests, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_ring_race", sfx_event_ring_race, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_frigate_assault", sfx_event_frigate_assault, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("vault_lock", sfx_vault_lock, "sfx", "SFX", -5.0, 0.0, 1, 0.1, False),
+    ("turret_online", sfx_turret_online, "sfx", "SFX", -7.0, 0.0, 2, 0.1, False),
+    ("relay_on", sfx_relay_on, "sfx", "SFX", -7.0, 0.0, 3, 0.05, False),
+    ("orbital_blast", sfx_orbital_blast, "sfx", "SFX", -3.0, 0.0, 1, 0.3, False),
+    ("nest_hatch", sfx_nest_hatch, "sfx", "SFX", -6.0, 0.05, 3, 0.05, True),
+    ("race_ring", sfx_race_ring, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
 ]
 
 
 SOUNDS += EXTRA_SOUNDS
 MUSIC.update(EXTRA_MUSIC)
+
+
+# ---------------------------------------------------------------- enemies of issue 211: skills and deaths
+
+def _n(seconds: float) -> int:
+    return int(seconds * SR)
+
+
+def sfx_skill_boarder() -> np.ndarray:
+    """Cadena que sale, golpe metalico, cabrestante."""
+    n = _n(1.1)
+    x = at(sfx_enemy_dash() * .5, 0, n)
+    for i in range(14):
+        x += at(bandpass(noise(_n(.03)), 2500, 7000) * env_exp(_n(.03), .03), .04 + i * .028, n) * .7
+    x += at(sum(sine(f, _n(.4)) for f in (620, 947, 1510)) * env_exp(_n(.4), .3) * .35, .45, n)
+    m = _n(.6)
+    return x + at(lowpass(saw(sweep(70, 130, m)), 900) * env_adsr(m, .05, .1, .7, .2) * .5, .5, n)
+
+
+def sfx_skill_broadsider() -> np.ndarray:
+    """Cuatro canonazos seguidos."""
+    n = _n(1.0)
+    x = np.zeros(n)
+    for i in range(4):
+        x += at(explosion(.4, 3200, 150, 110 - i * 6, .3), i * .11, n) * .7
+    return x
+
+
+def sfx_skill_spore_larva() -> np.ndarray:
+    """Bolsa que revienta y soplido."""
+    n = _n(1.2)
+    x = at(death_organic(.8, .4), 0, n)
+    m = _n(1.0)
+    return x + at(bandpass(noise(m), 400, 2200) * env_adsr(m, .1, .2, .5, .6) * .5, .15, n)
+
+
+def sfx_skill_salvager() -> np.ndarray:
+    """Arco de soldadura y maquina que arranca."""
+    n = _n(1.4)
+    m = _n(.8)
+    f = np.repeat(rng.uniform(80, 240, m // 300 + 1), 300)[:m]
+    x = at(bandpass(square(f) * (rng.uniform(0, 1, m) > .35), 700, 8000) * .5, 0, n)
+    k = _n(.6)
+    return x + at(lowpass(saw(exp_sweep(50, 260, k)), 1400) * env_adsr(k, .1, .1, .7, .2) * .7, .75, n)
+
+
+def sfx_skill_alarm_buoy() -> np.ndarray:
+    """Sirena de dos tonos."""
+    x = np.concatenate([lowpass(square(f, _n(.22), .35), 2600) * env_adsr(_n(.22), .01, .03, .8, .04) for f in (740, 520) * 3])
+    return x * .5 + fit(reverb(x), x.size) * .25
+
+
+def sfx_skill_patroller() -> np.ndarray:
+    """Tres disparos a la vez, limpios."""
+    n = _n(.5)
+    return sum(at(zap(2100 * k, 700 * k, .22, triangle), i * .006, n) for i, k in enumerate((1, 1.25, 1.5))) * .5
+
+
+def sfx_skill_inquisitor() -> np.ndarray:
+    """Campana y zumbido de zona."""
+    n = _n(1.6)
+    x = at(sum(sine(f, _n(1.2)) * a for f, a in ((392, 1), (588, .6), (1047, .35), (1570, .2))) * env_exp(_n(1.2), 1.1) * .5, 0, n)
+    m = _n(1.0)
+    return x + at(lowpass(square(110, m, .3), 900) * env_adsr(m, .3, .1, .7, .4) * .35, .5, n)
+
+
+def sfx_skill_powder_keg() -> np.ndarray:
+    """Racimo de bombas: un golpe grave y dos secundarios."""
+    n = _n(1.1)
+    x = at(death_boom(.7, .8), 0, n)
+    for i in range(2):
+        x += at(explosion(.35, 4000, 300, 120, .4), .12 + i * .1, n) * .5
+    return x
+
+
+def sfx_skill_urchin() -> np.ndarray:
+    """Rebote: golpe seco de caparazon y muelle corto."""
+    n = _n(.35)
+    t = np.arange(n) / SR
+    boing = triangle(exp_sweep(170, 330, n) * (1 + .06 * np.sin(2 * np.pi * 22 * t))) * env_exp(n, .3) * .7
+    return boing + at(lowpass(noise(_n(.06)), 1800) * env_exp(_n(.06), .05), 0, n)
+
+
+def sfx_skill_assembler() -> np.ndarray:
+    """Chapa que se atornilla: golpe metalico y dos giros de llave."""
+    n = _n(.6)
+    m = _n(.12)
+    x = at(sum(sine(f, _n(.3)) for f in (480, 733, 1210)) * env_exp(_n(.3), .22) * .35, 0, n)
+    for i in range(2):
+        x += at(lowpass(saw(sweep(140, 320, m)), 2400) * env_adsr(m, .01, .02, .7, .04) * .5, .16 + i * .16, n)
+    return x
+
+
+def sfx_skill_custodian() -> np.ndarray:
+    """Muro de luz: barrido ascendente y acorde que queda vibrando."""
+    n = _n(1.6)
+    m = _n(1.0)
+    k = _n(.6)
+    x = at(lowpass(saw(exp_sweep(90, 520, m)), 1800) * np.linspace(.05, 1, m) * .4, 0, n)
+    chord = sum(sine(f, k) for f in (523, 784, 1047)) * (1 + .3 * np.sin(np.arange(k) / SR * 70))
+    return x + at(chord * env_exp(k, .5) * .3, 1.0, n)
+
+
+def _seeded(name: str, fn):
+    """Same noise every time it is generated, whatever was rendered before."""
+    def build() -> np.ndarray:
+        global rng
+        rng = np.random.default_rng(zlib.crc32(name.encode()))
+        return fn()
+    return build
+
+
+NEW_ENEMY_DEATHS = {
+    "boarder": ("metal", 0.95, 0.5), "broadsider": ("boom", 0.75, 0.75), "powder_keg": ("boom", 0.95, 0.4),
+    "spore_larva": ("organic", 0.8, 0.5), "urchin": ("organic", 1.2, 0.4), "salvager": ("electric", 0.7, 0.5),
+    "assembler": ("metal", 0.85, 0.55), "cargo_pod": ("metal", 0.6, 0.7), "alarm_buoy": ("electric", 1.1, 0.4),
+    "patroller": ("pop", 1.3, 0.3), "inquisitor": ("metal", 1.1, 0.6), "custodian": ("metal", 1.25, 0.6),
+}
+ENEMY_DEATHS.update(NEW_ENEMY_DEATHS)
+NEW_ENEMY_SOUNDS = [("enemy_death_%s" % eid, make_enemy_death(eid), "sfx", "SFX", -10.0, 0.06, 3, 0.04, True)
+                    for eid in NEW_ENEMY_DEATHS]
+NEW_ENEMY_SOUNDS += [(sound_id, _seeded(sound_id, fn), "sfx", "SFX", vol, 0.05, 2, 0.1, True) for sound_id, fn, vol in (
+    ("enemy_skill_boarder", sfx_skill_boarder, -11.0), ("enemy_skill_broadsider", sfx_skill_broadsider, -11.0),
+    ("enemy_skill_powder_keg", sfx_skill_powder_keg, -8.0), ("enemy_skill_spore_larva", sfx_skill_spore_larva, -12.0),
+    ("enemy_skill_urchin", sfx_skill_urchin, -14.0), ("enemy_skill_salvager", sfx_skill_salvager, -12.0),
+    ("enemy_skill_assembler", sfx_skill_assembler, -13.0), ("enemy_skill_alarm_buoy", sfx_skill_alarm_buoy, -11.0),
+    ("enemy_shot_patroller", sfx_skill_patroller, -14.0), ("enemy_skill_inquisitor", sfx_skill_inquisitor, -12.0),
+    ("enemy_skill_custodian", sfx_skill_custodian, -12.0))]
+SOUNDS += NEW_ENEMY_SOUNDS
 
 
 def write_wav(path: str, x: np.ndarray) -> None:

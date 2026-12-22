@@ -17,6 +17,8 @@ var is_active: bool = false
 
 var _velocity: Vector2 = Vector2.ZERO
 var _damage: int = 1
+## Who fired it (HitSource id).
+var _source: StringName = &""
 var _lifetime: float = 0.0
 var _color: Color = Color.WHITE
 var _query := PhysicsRayQueryParameters2D.new()
@@ -33,7 +35,8 @@ func _ready() -> void:
 
 
 func launch(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
-		pierces_rocks: bool = false) -> void:
+		pierces_rocks: bool = false, source: StringName = &"") -> void:
+	_source = source
 	_query.collision_mask = PLAYER_MASK if pierces_rocks else HIT_MASK
 	global_position = start_position
 	rotation = direction.angle()
@@ -78,12 +81,17 @@ func _physics_process(delta: float) -> void:
 			return
 	var from: Vector2 = global_position
 	var to: Vector2 = from + _velocity * delta
+	if not EnemyTactics.blockers.is_empty() and EnemyTactics.blocks(from, to):
+		NeonFx.hit(from, _color, _velocity)
+		expire()
+		return
 	_query.from = from
 	_query.to = to
 	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(_query)
 	if not hit.is_empty():
 		var target: Object = hit["collider"]
 		if target != null and target.has_method(&"take_damage"):
+			HitSource.mark(_source)
 			target.call(&"take_damage", _damage)
 		expire()
 		return

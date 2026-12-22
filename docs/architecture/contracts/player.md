@@ -10,10 +10,13 @@
 - `projectile_parent`: nodo donde se crean las balas (si está vacío, la escena actual).
 - Balas: `projectile_modifiers: Array[ProjectileModifier]`, `add_projectile_modifier()`, `remove_projectile_modifier()`, `get_projectile_stats() -> ProjectileStats`.
   Tubería: stats de la nave → suma lo fijo de cada modificador → multiplica → `ProjectileStats` → una ráfaga de `count` balas en abanico. `shot_fired` se emite una vez por ráfaga.
+- Crítico: `crit_chance` (0-1) y `crit_multiplier`. `signal hit_dealt(target, at, amount, critical)` por cada golpe de bala, láser o mina.
+- Escudo: `max_shield` (0 = sin escudo), `shield_recharge_delay`, `get_shield() -> PlayerShield` (null sin escudo; `points`, `capacity`, `is_full()`, `hurry(seconds)`), `signal shield_changed(shield, max_shield)`, `signal shield_broken()`. Se gasta antes que los `damage_filters`.
 
 ## Balas del jugador (`PlayerProjectile`)
 - `setup(posición, dirección, velocidad, daño, vida)` para una bala simple; `setup_with_stats(posición, dirección, stats)` para todo lo demás (copia los stats).
 - `ProjectileStats`: `damage`, `speed`, `lifetime`, `size`, `pierce`, `count`, `spread_degrees`, `homing_turn_rate`, `fragments`, `fragment_damage_ratio`, `barrels`, `rear_shot`, `bounces`, `chain_jumps`, `chain_range`, `chain_damage_ratio`, `charge_time`, `charge_damage_multiplier`.
+- `ProjectileStats.deal_hit(target, at, ratio = 1.0)`: única forma de hacer un golpe que pueda ser crítico (daño, número dorado, sonido y `hit_dealt`).
 - `Player.get_volley(stats) -> Array[Transform2D]`: de dónde sale y hacia dónde va cada bala de una ráfaga (origen + eje x). La usan las balas y el láser.
 - `Player.bullet_weapon_enabled`: en `false` el clic no dispara balas (lo pone el láser). `Player.is_shot_charged()`: la próxima ráfaga va cargada.
 - Armas con lógica propia (`game/entities/player/weapons/`): `LaserBeam`, `OrbitDrones`, `ChargeGlow` son hijos de la nave; `ChainLightning.strike(padre, origen, rid_origen, stats)` hace el daño del arco y deja el destello.

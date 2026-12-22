@@ -120,10 +120,12 @@ func _explode(bullet: PlayerProjectile) -> void:
 	var stats: ProjectileStats = bullet.get_stats()
 	var center: Vector2 = bullet.global_position
 	var blast_radius: float = rules.mine_blast_radius * stats.blast_radius_multiplier
+	if bullet.has_synergy(&"snowball_mine"):
+		blast_radius *= lerpf(1.0, rules.snowball_mine_radius, SnowballBehavior.get_growth(bullet))
 	for hit: Dictionary in _enemies_near(bullet, blast_radius, MAX_BLAST_TARGETS):
 		var target: Object = hit["collider"]
 		if target != null and target.has_method(&"take_damage"):
-			target.call(&"take_damage", stats.damage_against(target) * rules.mine_damage_ratio)
+			stats.deal_hit(target, (target as Node2D).global_position, rules.mine_damage_ratio)
 	NeonFx.explosion(center, COLOR, blast_radius * 0.4)
 	NeonFx.ring(center, COLOR, blast_radius)
 	NeonFx.shake(0.12)
@@ -133,6 +135,12 @@ func _explode(bullet: PlayerProjectile) -> void:
 			(pool as EnemyProjectilePool).clear_in_radius(center, blast_radius)
 	if bullet.has_synergy(&"mine_fragments"):
 		bullet.spawn_fragments(center, stats.fragments * rules.mine_fragments_per_point, 360.0)
+	if bullet.has_synergy(&"singularity_mine"):
+		BulletWell.open(bullet.get_parent(), center)
+	if bullet.has_synergy(&"mine_fire"):
+		for i: int in rules.mine_fire_embers:
+			var angle: float = TAU * i / rules.mine_fire_embers
+			FireTrail.add_ember(center + Vector2.from_angle(angle) * blast_radius * 0.6, stats.damage * rules.fire_damage_ratio)
 	if bullet.has_synergy(&"mine_chain"):
 		ChainLightning.strike(bullet.get_parent(), center, RID(), stats)
 	bullet.queue_free()

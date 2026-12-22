@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="buff"]
+[ext_resource type="Script" path="res://systems/cards/effects/shield_card_effect.gd" id="shield"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("shield")
+blocks = 1
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("buff")
+stat = &"damage"
+flat = 0.0
+percent = 0.6
+duration = 6.0
+
+[resource]
+script = ExtResource("card")
+id = &"deep_core"
+display_name = "Núcleo profundo"
+description = "Carta del Taladro. Bloquea el próximo golpe de este piso y durante 6 s haces +60 % de daño."
+cost = 3
+card_type = 3
+rarity = 2
+effects = Array[ExtResource("eff")]([SubResource("e0"), SubResource("e1")])
+uses = 2
+cooldown = 18.0

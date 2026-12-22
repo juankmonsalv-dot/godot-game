@@ -98,7 +98,7 @@ func _physics_process(delta: float) -> void:
 	if _player == null:
 		return
 	_tick_left -= delta
-	if _player.is_dead or not Input.is_action_pressed(Player.ACTION_SHOOT):
+	if _player.is_dead or _player.weapon_locked or not Input.is_action_pressed(Player.ACTION_SHOOT):
 		# Ready to burn at once when the button is pressed again.
 		_tick_left = maxf(_tick_left, 0.0)
 		if not _beams.is_empty():
@@ -107,13 +107,13 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 		return
 	var stats: ProjectileStats = _player.get_projectile_stats()
-	var interval: float = 1.0 / maxf(_player.attack_speed * tick_rate_multiplier, Player.MIN_ATTACK_SPEED)
+	var interval: float = 1.0 / maxf(_player.attack_speed * _player.fire_rate_factor * tick_rate_multiplier, Player.MIN_ATTACK_SPEED)
 	_tick_left = maxf(_tick_left, -interval)
 	var ticks: int = 0
 	while _tick_left <= 0.0:
 		ticks += 1
 		_tick_left += interval
-	_width = width_for_dps(stats.damage * _player.attack_speed * tick_rate_multiplier)
+	_width = width_for_dps(stats.damage * _player.attack_speed * _player.fire_rate_factor * tick_rate_multiplier)
 	_rect.size.y = _width
 	var length: float = minf(stats.speed * stats.lifetime, MAX_LENGTH)
 	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
@@ -182,8 +182,10 @@ func _burn(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vector2, stats: 
 		if target == null or not target.has_method(&"take_damage"):
 			continue
 		# Main beam: variant bonus and crits like a bullet (arcs do plain damage).
-		var dealt: float = damage * stats.damage_against(target) / maxf(stats.damage, 0.001) if chain else damage
-		target.call(&"take_damage", dealt)
+		if chain:
+			stats.deal_hit(target, target.global_position, damage / maxf(stats.damage, 0.001))
+		else:
+			target.call(&"take_damage", damage)
 		Sfx.play_at(&"laser_hit", target.global_position)
 		var distance: float = from.distance_squared_to(target.global_position)
 		if distance < closest_distance:

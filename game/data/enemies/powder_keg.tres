@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"powder_keg"
+color = Color(1, 0.604, 0.18, 1)
+theme = &"pirates"
+behavior = 0
+look = 5
+max_health = 9
+speed = 70.0
+contact_damage = 1
+radius = 14.0
+threat = 2
+blast_radius = 105.0
+blast_damage = 2
+blast_enemy_damage = 14
+max_squad_size = 4

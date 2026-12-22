@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"broadsider"
+color = Color(1, 0.604, 0.18, 1)
+theme = &"pirates"
+behavior = 6
+look = 7
+max_health = 26
+speed = 125.0
+contact_damage = 2
+radius = 22.0
+threat = 4
+turn_rate = 1.6
+preferred_distance = 260.0
+distance_tolerance = 120.0
+fire_range = 480.0
+fire_interval = 2.4
+fire_windup = 0.6
+burst_count = 4
+burst_line_spacing = 13.0
+projectile_speed = 250.0
+projectile_damage = 1
+projectile_lifetime = 2.4
+broadside_degrees = 35.0
+max_squad_size = 2

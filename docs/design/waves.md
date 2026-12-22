@@ -14,6 +14,8 @@ Cada piso es una oleada. Todo son datos (`.tres`): crear enemigos, escuadrones o
 - `CHASE`: va directo hacia la nave. Con `weave_amplitude` > 0 serpentea de lado a lado.
 - `ORBIT`: gira alrededor de la nave y se va cerrando (`orbit_close_in_speed` = 0 → gira siempre a la misma distancia).
 - `RANGED`: se queda a `preferred_distance` (± `distance_tolerance`) moviéndose de lado y dispara cada `fire_interval` s si la nave está a menos de `fire_range`; antes brilla `fire_windup` s. `burst_count` y `burst_spread_degrees` hacen abanicos. Con `fire_range` = 0 no dispara (nodriza, reparador). Con `aim_line` fija la dirección al empezar a brillar, dibuja la línea y dispara por ella (francotirador). Con `ring_pattern` dispara en todas direcciones y gira `spin_degrees_per_shot` cada vez (espiral). Nunca sale de la arena.
+- `BROADSIDE`: navega de costado alrededor de la nave a `preferred_distance` y descarga una andanada por la borda cuando la nave queda a menos de `broadside_degrees` de su costado.
+- `BOUNCE`: cruza la arena en línea recta y rebota en los bordes; cada rebote suma `bounce_speed_gain` hasta `bounce_max_speed`.
 - `DASH`: se acerca; a menos de `dash_range` se para, marca una franja `dash_windup` s y embiste a `dash_speed` durante `dash_distance` px (se para en la pared). Luego se recupera `dash_recover` s.
 - `BLINK`: se acerca despacio; cada `blink_interval` s marca un punto a `blink_distance` de la nave, se queda quieto brillando `blink_windup` s y aparece allí.
 - `TRACE`: corre en línea recta por los ejes y cada `trace_turn_interval` s (o al tocar la pared) gira 90° hacia el lado de la nave.
@@ -32,6 +34,15 @@ Cada piso es una oleada. Todo son datos (`.tres`): crear enemigos, escuadrones o
 - **Escudo frontal** (`guard_degrees`): bloquea todo daño mientras la nave está dentro de ese ángulo de su frente. Se combina con `turn_rate` bajo.
 - **Estela** (`trail_duration`, `trail_damage`): deja una línea de neón que daña durante esos segundos. Al matarlo, su estela desaparece.
 - **Atracción** (`pull_strength`, `pull_max`): un pozo de gravedad pequeño que atrae nave, balas y enemigos. Nunca traga nada.
+- **Garfio** (`hook_*`): tras un aviso lanza un gancho en línea recta; si engancha, arrastra la nave hacia él.
+- **Explosión** (`blast_radius`, `blast_damage`, `blast_enemy_damage`): al morir daña a la nave y a los enemigos cercanos, y puede encadenar otras explosiones.
+- **Nube al morir** (`cloud_radius`, `cloud_seconds`, `cloud_slow`): deja una nube que frena la nave.
+- **Cobertura** (`blocks_bullets`, `contact_harmless`): para las balas de los dos bandos y no hace daño al tocarlo.
+- **Revivir** (`revive_seconds`, `revive_health`): suelda el último enemigo caído y lo devuelve con parte de su vida. Se corta matándolo a él.
+- **Chatarra** (`scrap_radius`, `scrap_max`): cada enemigo que cae cerca le da un cañón más.
+- **Foco de alarma** (`search_*`): un foco que gira; si te ve, los demás enemigos disparan enseguida.
+- **Formación** (`formation_size`, `formation_spacing`): vuelan juntos y disparan a la vez.
+- **Zona** (`zone_*`): marca una zona y, tras `zone_warn` s, la convierte en suelo ardiente (`BURN`) o en un muro de luz (`WALL`).
 
 ## Variantes (`game/data/enemies/affixes/`, tipo `EnemyAffix`)
 El mismo enemigo, mejorado. Se reconocen por un contorno de color.
@@ -73,6 +84,18 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `missile` | Misil | `CHASE` a 215 px/s, giro 2,2 rad/s | 1 | Teledirigido pero torpe: quiebra en el último momento. Se apaga a los 4,5 s |
 | `tracer` | Trazador | `TRACE` a 240 px/s | 2 | Deja una estela de neón de 2,6 s que daña: te va cerrando el espacio |
 | `magnet` | Imán | `RANGED` sin disparar a 320 px | 6 | Atrae la nave (hasta 90 px/s) y curva las balas: mátalo primero |
+| `boarder` | Abordador (Piratas) | `RANGED` sin disparar a 300 px | 12 | Lanza un garfio y te arrastra: sal de la línea cuando avise |
+| `broadsider` | Cañonero (Piratas) | `BROADSIDE` a 260 px | 26 | 4 balas por la borda: quédate en su proa o su popa |
+| `powder_keg` | Polvorín (Piratas) | `CHASE` lento | 9 | Explota al morir y daña a los suyos: reviéntalo lejos de ti y cerca de ellos |
+| `spore_larva` | Larva espora (Criaturas) | `CHASE` serpenteando | 10 | Deja una nube que frena 4 s: no la mates encima de ti |
+| `urchin` | Erizo (Criaturas) | `BOUNCE` a 190 px/s | 12 | Más rápido con cada rebote: mátalo pronto |
+| `salvager` | Reanimador (Derrelictos) | `RANGED` sin disparar a 400 px | 11 | Revive caídos con media vida: mátalo primero |
+| `assembler` | Ensamblador (Derrelictos) | `RANGED` a 330 px | 14 | Hasta 4 cañones más si otros caen cerca de él |
+| `cargo_pod` | Contenedor (Derrelictos) | `BOUNCE` a 45 px/s | 60 | Inofensivo, para las balas de los dos bandos: úsalo de escudo. Se va a los 22 s |
+| `alarm_buoy` | Boya de alarma (Derrelictos) | Quieta | 12 | Su foco avisa a los demás: esquívalo o destrúyela |
+| `patroller` | Patrulla (Orden) | `RANGED` a 360 px, en trío | 8 | Los tres disparan a la vez: rompe el trío |
+| `inquisitor` | Inquisidor (Orden) | `RANGED` a 430 px | 24 | Marca el suelo bajo la nave y arde 5 s: no te quedes quieto |
+| `custodian` | Custodio (Orden) | `RANGED` a 430 px | 24 | Levanta un muro de luz de 5 s que te corta el paso |
 
 Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al terminar la oleada o al morir la nave.
 
@@ -121,6 +144,17 @@ Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al te
 | `kamikaze_wing` | Kamikazes | 5 chaser Kamikaze |
 | `titan_charger` | Titán embestidor | 1 charger Titán + 3 chaser Sobrecargados |
 | `overcharged_snipers` | Francotiradores sobrecargados | 3 sniper Sobrecargados |
+| `boarder_raid` | Abordaje | 2 boarder + 1 scrapper |
+| `broadsider_solo` | Cañonero | 1 broadsider |
+| `powder_keg_convoy` | Convoy de pólvora | 2 powder_keg + 2 scrapper |
+| `spore_larva_brood` | Larvas espora | 3 spore_larva |
+| `urchin_roll` | Erizos rodantes | 2 urchin |
+| `salvager_crew` | Cuadrilla de rescate | 1 salvager + 2 turret |
+| `assembler_scrapyard` | Desguace | 1 assembler + 1 cargo_pod + 2 dead_turret |
+| `alarm_buoy_post` | Puesto de alarma | 1 alarm_buoy + 2 turret |
+| `patroller_wing` | Patrulla en trío | 3 patroller |
+| `inquisitor_trial` | Juicio del Inquisidor | 1 inquisitor + 2 chaser |
+| `custodian_gate` | Custodio del muro | 1 custodian + 3 patroller |
 
 ## Los 20 pisos
 Cada piso normal manda escuadrones durante unos 13 a 18 s; con la limpieza final dura de 20 a 30 s. Los pisos de jefe duran lo que tarde el jefe (objetivo: 90 s o más). La dificultad no sube por duración sino por enemigos: cada piso sube la vida un 6 % y el daño un 5 % respecto al piso 1 (`enemy_health_multiplier`, `enemy_damage_multiplier`). El daño se redondea: un golpe de 1 pasa a 2 desde el piso 11. Cada etapa presenta enemigos nuevos de uno en uno y luego los mezcla. «A / B» = la línea elige al azar.

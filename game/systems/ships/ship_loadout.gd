@@ -18,6 +18,8 @@ static func apply(ship: ShipData, player: Player, card_hand: CardHand = null,
 	player.projectile_lifetime = ship.projectile_lifetime
 	player.projectile_size = ship.projectile_size
 	player.invulnerability_time = ship.invulnerability_time
+	player.crit_chance = ship.crit_chance
+	player.crit_multiplier = ship.crit_multiplier
 	player.refresh_base_stats()
 	var body: ShipBody = player.get_node_or_null(^"Body") as ShipBody
 	if body != null:
@@ -25,6 +27,11 @@ static func apply(ship: ShipData, player: Player, card_hand: CardHand = null,
 		body.color = ship.color
 	for modifier: ProjectileModifier in ship.projectile_modifiers:
 		player.add_projectile_modifier(modifier)
+	for scene: PackedScene in ship.attachments:
+		if scene != null:
+			var attachment: Node = scene.instantiate()
+			ShipTalents.tweak_attachment(attachment, ship.attachment_talents)
+			player.add_child(attachment)
 	for item: ItemData in ship.starting_items:
 		if item == null:
 			continue

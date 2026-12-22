@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_4"
+display_name = "Tuneladora"
+description = "Embestida dura un 35 % más: llegas más lejos y sigues sin recibir daño."
+icon = &"drill_hull_4"
+branch = 0
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_hull"
+ability_property = &"charge_seconds"
+ability_property_multiplier = 1.35

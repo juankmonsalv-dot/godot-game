@@ -1,11 +1,14 @@
 extends Node2D
 ## Boss sandbox (F6): fight one boss at a time with the real ship.
-## 1 = Sanguijuela madre · 2 = Fortaleza torreta · 3 = Fortaleza reforzada · K = 10 % damage to the boss
+## 1 = Sanguijuela madre · 2 = Fortaleza torreta · 3 = Forja Titán · 4 = Corsario Ancla
+## · 5 = Oráculo del Vacío · 6 = Doble Espejo · K = 10 % damage to the boss
 ## · H = repair the ship. Test-only keys, not part of the game controls.
 
 const SPAWN_MARGIN: float = 48.0
 
 @export var bosses: Array[WaveData] = []
+## Bosses fought alone (no squads), on the keys after `bosses`.
+@export var extra_bosses: Array[BossData] = []
 
 @onready var _arena: Arena = $Arena
 @onready var _player: Player = $Player
@@ -15,9 +18,14 @@ const SPAWN_MARGIN: float = 48.0
 
 
 func _ready() -> void:
+	for boss: BossData in extra_bosses:
+		var wave := WaveData.new()
+		wave.boss = boss
+		wave.display_name = boss.display_name
+		bosses.append(wave)
 	_spawner.spawn_bounds = _arena.get_bounds().grow(-SPAWN_MARGIN)
 	_spawner.boss_spawned.connect(_boss_bar.show_boss)
-	_spawner.wave_cleared.connect(func(_w: WaveData) -> void: _status.text = "¡Jefe derrotado! Pulsa 1, 2 o 3 para otro.")
+	_spawner.wave_cleared.connect(func(_w: WaveData) -> void: _status.text = "¡Jefe derrotado! Pulsa un número para otro.")
 	_player.hp_changed.connect(_on_hp_changed)
 	_start(0)
 
@@ -27,12 +35,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo:
 		return
 	match key.physical_keycode:
-		KEY_1:
-			_start(0)
-		KEY_2:
-			_start(1)
-		KEY_3:
-			_start(2)
+		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
+			_start(key.physical_keycode - KEY_1)
 		KEY_K:
 			_hurt_boss()
 		KEY_H:
@@ -60,6 +64,6 @@ func _hurt_boss() -> void:
 
 func _on_hp_changed(hp: int, max_hp: int) -> void:
 	if hp <= 0:
-		_status.text = "Nave destruida: pulsa H para reparar y 1, 2 o 3 para reintentar."
+		_status.text = "Nave destruida: pulsa H para reparar y un número para reintentar."
 	else:
 		_status.text = "Casco %d/%d" % [hp, max_hp]

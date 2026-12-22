@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"boarder"
+color = Color(1, 0.604, 0.18, 1)
+theme = &"pirates"
+behavior = 2
+look = 0
+max_health = 12
+speed = 105.0
+contact_damage = 2
+radius = 16.0
+threat = 3
+preferred_distance = 300.0
+distance_tolerance = 60.0
+strafe_speed = 60.0
+fire_range = 0.0
+hook_range = 430.0
+hook_windup = 0.7
+hook_speed = 900.0
+hook_drag_speed = 300.0
+hook_seconds = 1.0
+hook_interval = 3.6
+max_squad_size = 3

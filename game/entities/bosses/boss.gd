@@ -34,6 +34,7 @@ var _intro_left: float = 0.0
 var _death_left: float = 0.0
 var _telegraph: AttackTelegraph
 var _damage_carry: float = 0.0
+var _hazards: BossHazards
 
 
 ## Called by the spawner before the boss enters the tree.
@@ -52,6 +53,10 @@ func start(spawn_position: Vector2) -> void:
 	_telegraph = AttackTelegraph.new()
 	_telegraph.name = &"Telegraph"
 	add_child(_telegraph)
+	_hazards = BossHazards.new()
+	_hazards.name = &"Hazards"
+	_hazards.setup(self)
+	add_child(_hazards)
 	_build()
 	_intro_left = data.intro_time
 	_telegraph.warn_circle(spawn_position, _get_intro_radius(), data.intro_time, data.color)
@@ -100,6 +105,34 @@ func get_telegraph() -> AttackTelegraph:
 	return _telegraph
 
 
+## Blasts and burning pools on the ground.
+func get_hazards() -> BossHazards:
+	return _hazards
+
+
+## Hurts the target if it is within `radius` of `center`. Returns true if it was there.
+func hurt_target_near(center: Vector2, radius: float, amount: int) -> bool:
+	var target: Node2D = get_target()
+	if target == null or target.global_position.distance_squared_to(center) > radius * radius:
+		return false
+	hurt_target(amount)
+	return true
+
+
+## Every hit on the target that is not a bullet or a bump goes through here.
+func hurt_target(amount: int) -> void:
+	var target: Node2D = get_target()
+	if target != null and amount > 0 and target.has_method(&"take_damage"):
+		HitSource.mark(data.id)
+		target.call(&"take_damage", amount)
+
+
+## Enemies in play besides the boss (its minions and the floor's squads).
+func count_minions() -> int:
+	var spawner: WaveSpawner = get_parent() as WaveSpawner
+	return maxi(0, spawner.alive_count - 1) if spawner != null else 0
+
+
 func _process(delta: float) -> void:
 	if is_defeated:
 		_death_left -= delta
@@ -134,8 +167,14 @@ func _draw() -> void:
 func fire_bullet(from: Vector2, direction: Vector2, speed_multiplier: float = 1.0) -> void:
 	if _projectiles != null:
 		_projectiles.fire(from, direction, data.projectile_speed * speed_multiplier,
-				data.projectile_damage, data.projectile_lifetime, data.projectile_color)
+				data.projectile_damage, data.projectile_lifetime, data.projectile_color, false, data.id)
 		Sfx.play_variant_at(&"boss_shot", data.id, from)
+
+
+## Fires `count` bullets all around, the first one toward `angle`.
+func fire_ring(from: Vector2, count: int, angle: float = 0.0, speed_multiplier: float = 1.0) -> void:
+	for i: int in count:
+		fire_bullet(from, Vector2.from_angle(angle + TAU * float(i) / float(count)), speed_multiplier)
 
 
 ## Fires `count` bullets fanned over `spread_degrees` around `direction`.
@@ -157,6 +196,7 @@ func _defeat() -> void:
 	is_defeated = true
 	_death_left = DEATH_TIME
 	_telegraph.clear()
+	_hazards.clear()
 	_on_defeated()
 	defeated.emit(self)
 	queue_redraw()

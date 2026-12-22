@@ -32,11 +32,20 @@ extends Resource
 ## Seconds without taking damage after a hit.
 @export var invulnerability_time: float = 0.5
 
+## Critical hits: chance (0-1) and damage multiplier.
+@export var crit_chance: float = 0.05
+@export var crit_multiplier: float = 2.0
+
 @export_group("Weapon")
 ## Permanent bullet changes of the hull (Tanque: double barrel). Not items.
 @export var projectile_modifiers: Array[ProjectileModifier] = []
 ## Items owned from the start (Láser: Láser continuo). They count as owned.
 @export var starting_items: Array[ItemData] = []
+## Scenes added as children of the Player for the whole run (Enjambre: its drones). Not items.
+@export var attachments: Array[PackedScene] = []
+## Damage per second of the attachments next to the ship's own (1.35 = +135 %),
+## only for the bar of the selection screen.
+@export var support_damage_ratio: float = 0.0
 
 @export_group("Cards")
 @export var starter_deck: CardPool
@@ -48,8 +57,11 @@ extends Resource
 @export var ability: ShipAbility
 
 @export_group("Talents")
-## Talent tree (meta progression): 3 branches x 3 tiers. ShipTalents.
+## Talent tree (meta progression): 3 branches of 5 rows. ShipTalents.
 @export var talents: Array[TalentNode] = []
+## Owned talents that change the attachments; only filled in the run's copy
+## (ShipTalents.apply_to_ship), applied by ShipLoadout.
+var attachment_talents: Array[TalentNode] = []
 
 @export_group("Unlock")
 ## False = locked until unlock_hint is met (meta progression, not built yet).

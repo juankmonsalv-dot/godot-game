@@ -7,6 +7,7 @@ script = ExtResource("1_node")
 id = &"hull_stabilizers"
 display_name = "Estabilizadores"
 description = "+6 % de aceleración por rango."
+icon = &"hull_stabilizers"
 branch = 0
 tier = 1
 column = 2

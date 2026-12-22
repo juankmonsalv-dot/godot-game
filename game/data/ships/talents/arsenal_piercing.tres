@@ -12,6 +12,7 @@ script = ExtResource("1_node")
 id = &"arsenal_piercing"
 display_name = "Punta perforante"
 description = "Las balas atraviesan 1 enemigo más, −5 % de daño."
+icon = &"arsenal_piercing"
 branch = 1
 tier = 3
 column = 2

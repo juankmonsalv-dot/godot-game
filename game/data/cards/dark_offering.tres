@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="buff"]
+[ext_resource type="Script" path="res://systems/cards/effects/heal_effect.gd" id="heal"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("heal")
+amount = 2
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("buff")
+stat = &"attack_speed"
+flat = 0.0
+percent = 0.4
+duration = 5.0
+
+[resource]
+script = ExtResource("card")
+id = &"dark_offering"
+display_name = "Ofrenda oscura"
+description = "Carta del Cultista. Repara 2 de casco y durante 5 s disparas un 40 % más rápido."
+cost = 3
+card_type = 3
+rarity = 2
+effects = Array[ExtResource("eff")]([SubResource("e0"), SubResource("e1")])
+uses = 1
+cooldown = 0.0

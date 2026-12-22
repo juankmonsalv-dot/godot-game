@@ -24,7 +24,12 @@ const FLASH_LIFE: float = 0.06
 ## Enemies at least this big (radius) get a short hit-stop when they die.
 const BIG_ENEMY_RADIUS: float = 26.0
 
+## Gold of critical hits (numbers, sparks).
+const CRIT_COLOR: Color = Color(1.0, 0.8, 0.15)
+
 static var _instance: NeonFx
+## True while a critical hit is landing: its damage number is drawn golden.
+static var critical_hit: bool = false
 
 @export var player: Player
 @export var spawner: WaveSpawner
@@ -80,7 +85,7 @@ static func hit(at: Vector2, color: Color, direction: Vector2 = Vector2.ZERO) ->
 ## Floating damage number over `source` (merged with recent hits on it).
 static func damage_number(source: Node2D, amount: float, color: Color = Color(1.0, 1.0, 1.0)) -> void:
 	if _instance != null and _instance.damage_numbers_enabled and is_instance_valid(source):
-		_instance._overlay.add_number(source, amount, color)
+		_instance._overlay.add_number(source, amount, CRIT_COLOR if critical_hit else color, critical_hit)
 
 
 ## Explosion: sparks, shockwave ring and a ripple on the floor grid.
@@ -88,6 +93,16 @@ static func damage_number(source: Node2D, amount: float, color: Color = Color(1.
 static func explosion(at: Vector2, color: Color, size: float = 16.0) -> void:
 	if _instance != null:
 		_instance._spawn_explosion(at, color, size)
+
+
+## Critical hit: golden sparks, a small ring and a bright flash.
+static func critical(at: Vector2) -> void:
+	if _instance == null:
+		return
+	_instance._spawn_sparks(at, CRIT_COLOR, Vector2.ZERO)
+	_instance._add_ring(at, _instance._palette.glow(CRIT_COLOR, 1.6), 26.0)
+	_instance._add_flash(at, 14.0, _instance._palette.glow(CRIT_COLOR, 2.0))
+	shake(0.05)
 
 
 ## Expanding ring (shields, pickups, pulses).

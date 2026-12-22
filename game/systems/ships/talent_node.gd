@@ -12,6 +12,8 @@ enum Branch { HULL, ARSENAL, LOGISTICS }
 @export var id: StringName = &""
 @export var display_name: String = ""
 @export_multiline var description: String = ""
+## Picture: assets/textures/talents/<icon>.png (tools/talents/generate_icons.py).
+@export var icon: StringName = &""
 @export var branch: Branch = Branch.HULL
 ## Row 1..5 of the branch; it opens with ShipTalents.ROW_REQUIREMENTS cores
 ## spent in the branch.
@@ -21,6 +23,9 @@ enum Branch { HULL, ARSENAL, LOGISTICS }
 @export_range(1, 5) var max_rank: int = 1
 ## Cores per rank.
 @export var cost: int = 2
+## Nodes of a ship that share a `choice` exclude each other: buying one gives
+## the other back (the two capstones of a branch). Empty = no rival.
+@export var choice: StringName = &""
 
 @export_group("Stats")
 @export var max_hp_add: int = 0
@@ -39,6 +44,13 @@ enum Branch { HULL, ARSENAL, LOGISTICS }
 ## Permanent bullet change (weapon variants): not an item.
 @export var projectile_modifier: ProjectileModifier
 
+@export_group("Run")
+## Player stats that ShipData does not have (knockback, blast radius...).
+@export var stat_modifiers: Array[StatModifier] = []
+## Effects with their own logic, the same ones items use. They hang from the
+## run's ItemInventory (ShipTalents.attach_effects) but are not items.
+@export var effects: Array[ItemEffect] = []
+
 @export_group("Ability")
 @export var ability_cooldown_multiplier: float = 1.0
 ## A number property of the ship's ability, or of its card effects
@@ -46,3 +58,10 @@ enum Branch { HULL, ARSENAL, LOGISTICS }
 @export var ability_property: StringName = &""
 @export var ability_property_add: float = 0.0
 @export var ability_property_multiplier: float = 1.0
+
+@export_group("Attachment")
+## A number property of the ship's attachments (ShipData.attachments: drones,
+## reactor heat, blood rite), changed as value * mult + add before they start.
+@export var attachment_property: StringName = &""
+@export var attachment_property_add: float = 0.0
+@export var attachment_property_multiplier: float = 1.0
