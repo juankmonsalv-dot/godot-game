@@ -98,7 +98,7 @@ func _fire(from: Vector2, direction: Vector2) -> void:
 	stats.lifetime = missile_lifetime
 	stats.size = missile_size
 	stats.homing_turn_rate = maxf(stats.homing_turn_rate, missile_homing)
-	var missile: PlayerProjectile = Player.PROJECTILE_SCENE.instantiate()
+	var missile: PlayerProjectile = PlayerProjectile.create()
 	missile.setup_with_stats(from, direction, stats)
 	missile.modulate = DRONE_COLOR
 	var parent: Node = _player.projectile_parent if _player.projectile_parent else get_tree().current_scene

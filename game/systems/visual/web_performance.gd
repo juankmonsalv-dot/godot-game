@@ -110,6 +110,6 @@ func _warm_up() -> void:
 	var ids: Array[StringName] = []
 	ids.append_array(ShipDesigns.PLAYER_IDS)
 	ids.append_array(ShipDesigns.ENEMY_IDS)
-	for id: StringName in ids:
+	for id: StringName in ids.filter(PixelShipArt.needs_bake):
 		PixelShipArt.get_art(id, ShipDesigns.get_shape(id)["radius"])
 		await get_tree().process_frame

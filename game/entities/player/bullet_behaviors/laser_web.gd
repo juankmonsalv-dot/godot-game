@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 	_lines.clear()
 	var alive: Array[PlayerProjectile] = []
 	for bullet: PlayerProjectile in _bullets:
-		if is_instance_valid(bullet) and not bullet.is_queued_for_deletion():
+		if is_instance_valid(bullet) and not bullet.is_retired():
 			alive.append(bullet)
 	_bullets.clear()
 	for i: int in range(alive.size() - 1, 0, -1):

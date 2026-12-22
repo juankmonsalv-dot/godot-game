@@ -14,6 +14,7 @@
 - Escudo: `max_shield` (0 = sin escudo), `shield_recharge_delay`, `get_shield() -> PlayerShield` (null sin escudo; `points`, `capacity`, `is_full()`, `hurry(seconds)`), `signal shield_changed(shield, max_shield)`, `signal shield_broken()`. Se gasta antes que los `damage_filters`.
 
 ## Balas del jugador (`PlayerProjectile`)
+- Se reutilizan: pedir una con `PlayerProjectile.create()`, luego `setup_with_stats(...)` y `add_child`. Se retira con `retire()` (nunca `queue_free()`); quien guarde una bala para después comprueba `is_retired()`.
 - `setup(posición, dirección, velocidad, daño, vida)` para una bala simple; `setup_with_stats(posición, dirección, stats)` para todo lo demás (copia los stats).
 - `ProjectileStats`: `damage`, `speed`, `lifetime`, `size`, `pierce`, `count`, `spread_degrees`, `homing_turn_rate`, `fragments`, `fragment_damage_ratio`, `barrels`, `rear_shot`, `bounces`, `chain_jumps`, `chain_range`, `chain_damage_ratio`, `charge_time`, `charge_damage_multiplier`.
 - `ProjectileStats.deal_hit(target, at, ratio = 1.0)`: única forma de hacer un golpe que pueda ser crítico (daño, número dorado, sonido y `hit_dealt`).

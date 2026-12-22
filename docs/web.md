@@ -28,8 +28,8 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 
 ## Limitaciones conocidas
 - **Renderizador**: en web Godot usa *Compatibility* (WebGL 2), no Forward+. El brillo (glow) HDR se ve más suave o no aparece; el resto se ve igual.
-- **Descarga**: ~57 MB (35 MB del motor + 22 MB del juego). La primera carga en datos móviles tarda; luego queda en caché.
-- **Audio**: los sonidos son WAV pregenerados, funcionan. El navegador solo deja sonar después del primer toque o clic.
+- **Descarga**: ~52 MB (35 MB del motor + 17 MB del juego). La primera carga en datos móviles tarda; luego queda en caché.
+- **Audio**: los sonidos son WAV pregenerados, funcionan. Se importan comprimidos (`compress/mode=2`, QOA, en su `.import`): un sonido nuevo debe llevar lo mismo. El navegador solo deja sonar después del primer toque o clic.
 - **Texto pequeño en celular**: la interfaz está pensada para 1600×900; en un teléfono horizontal se lee pero es chica.
 - **Rendimiento**: en celulares de gama baja puede bajar de 60 FPS en pisos con muchas balas. Si pasa, la primera palanca es reducir partículas/glow cuando `OS.has_feature("web")`.
 - Godot imprime un error inofensivo (`!is_inside_tree()` en `can_process`) al tocar *Jugar* en pantallas táctiles; no afecta la partida.

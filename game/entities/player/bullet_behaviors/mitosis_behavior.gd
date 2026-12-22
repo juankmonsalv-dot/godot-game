@@ -36,7 +36,7 @@ func on_frame(bullet: PlayerProjectile, _delta: float) -> void:
 	for i: int in rules.mitosis_copies:
 		var side: float = 1.0 if i % 2 == 0 else -1.0
 		var angle: float = deg_to_rad(rules.mitosis_angle_degrees) * (i / 2 + 1) * side
-		var copy: PlayerProjectile = Player.PROJECTILE_SCENE.instantiate()
+		var copy: PlayerProjectile = PlayerProjectile.create()
 		copy.setup_with_stats(bullet.global_position, bullet.velocity.rotated(angle), stats)
 		copy.shooter = bullet.shooter
 		copy.modulate = COLOR

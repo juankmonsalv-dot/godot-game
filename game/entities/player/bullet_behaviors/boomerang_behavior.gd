@@ -37,7 +37,7 @@ func get_motion(bullet: PlayerProjectile, delta: float) -> Vector2:
 	var to_ship: Vector2 = ship.global_position - bullet.global_position
 	if to_ship.length() <= rules.boomerang_catch_radius:
 		_catch(bullet)
-		return bullet.velocity * delta if not bullet.is_queued_for_deletion() else Vector2.ZERO
+		return bullet.velocity * delta if not bullet.is_retired() else Vector2.ZERO
 	var speed: float = bullet.get_stats().speed * rules.boomerang_return_speed_ratio
 	var rate: float = deg_to_rad(rules.boomerang_return_turn_degrees) * delta
 	var turn: float = clampf(angle_difference(bullet.velocity.angle(), to_ship.angle()), -rate, rate)
@@ -61,4 +61,4 @@ func _catch(bullet: PlayerProjectile) -> void:
 		bullet.clear_hits()
 		bullet.set_motion(orbit)
 		return
-	bullet.queue_free()
+	bullet.retire()

@@ -100,6 +100,7 @@ func _bake_ships(ship: ShipData) -> void:
 		ids.append(ship.design)
 	ids.append_array(ShipDesigns.PLAYER_IDS)
 	ids.append_array(ShipDesigns.ENEMY_IDS)
+	ids = ids.filter(PixelShipArt.needs_bake)
 	var start: int = Time.get_ticks_msec()
 	for i: int in ids.size():
 		PixelShipArt.get_art(ids[i], ShipDesigns.get_shape(ids[i])["radius"])
