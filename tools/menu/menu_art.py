@@ -1,4 +1,5 @@
-"""Pixel art of the main menu: the four stations, the jump gate and the logo.
+"""Pixel art of the main menu: the four stations, the jump gate, the logo
+and the command bridge of the ship selection.
 Same helpers and shading as the arena backdrops (tools/backdrops/engine.py), so everything shares
 one pixel size. Run: python3 tools/menu/menu_art.py [name...]  (needs numpy and Pillow)."""
 import sys
@@ -328,6 +329,73 @@ def logo(im):
     for sgn in (-1, 1):
         e = (XX - CX) * sgn; line = (e > half) & (e < ww / 2) & (np.abs(YY - y) < 1.5); put(im, (e > half - 2) & (e < ww / 2 + 2) & (np.abs(YY - y) < 3), hx("#0a0820")); put(im, line, hx("#ff70e0"))
         put(im, (np.abs(e - half) + np.abs(YY - y)) < 5, hx("#ffffff"))
+
+
+# --- command bridge (holo table) ----------------------------------------------------------------
+
+@art
+def bridge(im):
+    """Dark command bridge: a panoramic window (left empty for the backdrop) and the holo table."""
+    ax = np.abs(XX - CX); wide = ax < 660; screen = wide & (YY >= -20) & (YY < 562)
+    sill = 296 + (ax / 480) ** 2 * 26; top = 40 + (ax / 480) ** 2 * 26
+    hole = (YY > top) & (YY < sill) & (ax < 452 + (YY - 40) * .1)
+    wall = screen & ~hole
+    put(im, wall, ramp(.2 + .1 * np.clip((YY - 280) / 260, 0, 1) - ax / 4200 + (cell((XX + 900) / 46, (YY + 60) / 23, 6) - .5) * .06, HULL, 14))
+    put(im, wall & (((XX + 900) % 46 < 1) | ((YY + 60) % 23 < 1)), hx(HULL[0]), .7)
+    put(im, wall & ((XX + 900) % 46 > 43) & ((YY + 60) % 23 > 20), hx(HULL[3]), .6)
+    # window frame: bevel, bolts, light strip, slanted mullions
+    rim = screen & ~hole & (YY > top - 14) & (YY < sill + 15) & (ax < 468 + (YY - 40) * .1)
+    put(im, rim, ramp(np.where(YY < top, .5 - (top - YY) / 40, np.where(YY > sill, .55 - (YY - sill) / 34, .36)), HULL, 8)); put(im, rim & ((XX + 900) % 38 < 1.2), hx(HULL[1]))
+    put(im, rim & ((XX + 900) % 38 > 17) & ((XX + 900) % 38 < 20) & ((np.abs(YY - top + 8) < 1.2) | (np.abs(YY - sill - 9) < 1.2)), hx(HULL[-1]))
+    put(im, hole & ((YY < top + 3) | (YY > sill - 2)), hx(HULL[1]))
+    put(im, screen & (np.abs(YY - sill - 3) < 1), hx(CYAN))
+    for s in (-1, 1):
+        x = CX + s * (212 + (YY - 40) * .16); q = hole & (np.abs(XX - x) < 9); e = (XX - x) * s
+        put(im, hole & (np.abs(XX - x) < 11), hx(DARK)); put(im, q, ramp(.46 - e / 26, HULL, 8)); put(im, q & (np.abs(e) < 1), hx(HULL[1])); put(im, q & (YY % 32 < 1), hx(HULL[1])); put(im, q & (np.abs(e - 5) < 1) & (YY % 32 > 13) & (YY % 32 < 17), hx(HULL[-1]))
+    # ceiling: beams, cable trays and lamps
+    ceiling = screen & (YY < top - 14); put(im, ceiling & ((XX + 900) % 92 < 16), hx(HULL[2])); put(im, ceiling & ((XX + 900) % 92 < 2), hx(HULL[4]))
+    put(im, ceiling & (np.abs(YY - 9 - 3 * np.sin(XX / 30)) < 1.4), hx("#4a2038")); put(im, ceiling & (np.abs(YY - 13 - 2 * np.sin(XX / 21 + 2)) < 1.2), hx("#1e3c58"))
+    # floor in perspective behind the table
+    fy = 352; floor = screen & (YY > fy); depth = 90 / np.maximum(YY - fy + 14, 1)
+    put(im, floor, ramp(.13 + .16 * np.exp(-((ax / 330) ** 2)) * np.clip((YY - fy) / 60, 0, 1) + .05 * ((np.floor((XX - CX) * depth / 34) + np.floor(depth * 9)) % 2), HULL, 12))
+    put(im, floor & ((np.abs((XX - CX) * depth) % 34 < 1.2 * depth) | ((depth * 9) % 1 < .07)), hx(HULL[0]))
+    put(im, screen & (np.abs(YY - fy) < 2), hx(HULL[4])); add(im, screen * np.exp(-np.abs(YY - fy - 3) / 9) * (YY > fy) * .25, CYAN, 6)
+    # wall consoles with screens on both sides
+    r = np.random.RandomState(4)
+    for s in (-1, 1):
+        for k in range(4):
+            x = CX + s * (262 + k * 88); x0, x1 = x - 38, x + 38; y0 = 322 + k * 4
+            plate(im, x0, y0 + 2, x1, y0 + 62, HULL, .36, 12, 5 + k)
+            q = (XX >= x0 + 4) & (XX < x1 - 4) & (YY >= y0 + 6) & (YY < y0 + 32); c = [CYAN, PINK, GREEN, AMBER][(k + (s > 0)) % 4]
+            put(im, q, hx(c) * .1); put(im, q & (YY % 2 < 1), hx(c) * .16); X, Y = XX - x0 - 4, YY - y0 - 6
+            if k % 4 == 0: put(im, q & (np.abs(Y - 13 - 6 * np.sin(X / 5) * np.sin(X / 17)) < 1), hx(c)); put(im, q & (X % 11 < 1), hx(c) * .3)
+            elif k % 4 == 1: h = cell(X / 5, X * 0, 5 + s) * 20 + 3; put(im, q & (Y > 25 - h) & (X % 5 < 3), hx(c) * .8)
+            elif k % 4 == 2:
+                g = np.hypot(X - 18, Y - 13); put(im, q & ((np.abs(g - 11) < .7) | (np.abs(g - 6) < .6) | ((np.abs(X - 18) < .6) & (g < 11)) | ((np.abs(Y - 13) < .6) & (g < 11))), hx(c) * .7); put(im, q & (X > 36) & (Y % 4 < 1.5) & (X < 40 + cell(Y / 4, Y * 0, 8) * 26), hx(c) * .8)
+            else: put(im, q & (Y % 4 < 2) & (X > 3) & (X < 8 + cell(Y / 4, Y * 0, 3) * 54) & (X % 6 < 4), hx(c) * .8)
+            put(im, (XX >= x0 + 3) & (XX < x1 - 3) & (YY >= y0 + 5) & (YY < y0 + 33) & ~q, hx(DARK))
+            windows(im, x0 + 6, y0 + 38, 16, 4, c, 4, 5, 30 + k, 2, 2, .42)
+    # holo table: base, thick rim, glass with a glowing map
+    tx, ty, rx, ry = CX, 414, 318, 78
+    def oval(dy, k=1.): return np.hypot((XX - tx) / (rx * k), (YY - ty - dy) / (ry * k))
+    foot = (ax < 170 + (YY - 480) * .5) & (YY > 440) & screen; put(im, foot & (ax < 172 + (YY - 480) * .5), ramp(.3 - (XX - CX) / 900, HULL, 9)); put(im, foot & ((XX + 900) % 28 < 1.5), hx(HULL[0])); put(im, foot & ((XX + 900) % 28 > 11) & ((XX + 900) % 28 < 15) & (YY > 492), hx(CYAN), .5)
+    add(im, screen * np.clip(1.5 - oval(16), 0, 1) ** 2 * (oval(26) > 1) * .5, "#2a7ac0", 8)
+    side = np.zeros_like(screen)
+    for k in range(29): side |= oval(k) < 1
+    put(im, side, ramp(.52 - (XX - tx) / 1100 - np.clip((YY - ty - ry * np.sqrt(np.clip(1 - ((XX - tx) / rx) ** 2, 0, 1))) / 60, -.2, .5), HULL, 10))
+    bev = side & (oval(0) >= 1); drop = YY - ty - ry * np.sqrt(np.clip(1 - ((XX - tx) / rx) ** 2, 0, 1)); ph = np.degrees(np.arcsin(np.clip((XX - tx) / rx, -1, 1))) + 90
+    put(im, bev & (ph % 9 < .5), hx(HULL[0])); put(im, bev & (np.abs(drop - 18) < 1.5) & (ph % 9 > 1.5) & (ph % 9 < 7.5), hx(CYAN)); put(im, bev & (np.abs(drop - 9) < 2.6) & (ph % 9 > 5) & (ph % 9 < 7.5), hx(HULL[1])); put(im, bev & (np.abs(drop - 9) < 1.2) & (ph % 9 > 5.4) & (ph % 9 < 7), hx([PINK, AMBER][0]), .9); put(im, bev & (drop > 26), hx(DARK))
+    put(im, (oval(0) < 1) & (oval(0) > .9), ramp(.62 - (YY - ty) / 300 - (XX - tx) / 1500, HULL, 9)); put(im, (np.abs(oval(0) - .995) < .006), hx(HULL[-1])); put(im, (np.abs(oval(0) - .9) < .008), hx(CYAN))
+    tt = np.degrees(np.arctan2((YY - ty) / ry, (XX - tx) / rx)) % 360; put(im, (oval(0) < .985) & (oval(0) > .92) & (tt % 6 < 2.2) & (tt % 30 > 6), hx(HULL[2]))
+    glass = oval(0) < .892; g = oval(0)
+    put(im, glass, ramp(.12 + .5 * np.clip(1 - g, 0, 1) ** 1.2, ["#04101e", "#0a2a44", "#125a80", "#1c86a8"], 8))
+    persp = np.maximum(YY - ty + 230, 40) / 230; gx = (XX - tx) / persp; gy = 100 * np.log(np.maximum(persp, .2)) * 2.4
+    put(im, glass & ((np.abs((gx + 900) % 36) < 1.1) | (np.abs((gy + 900) % 22) < 1.4)), hx("#2a8cb4"), .55)
+    for q in (.3, .52, .72): put(im, glass & (np.abs(g - q) < .006) & (tt % 5 < 3.4), hx("#7ae8ff"), .8)
+    # foreground: seat backs in the lower corners, so the camera stands behind the crew
+    for s in (-1, 1):
+        x = CX + s * 408; d = np.maximum(np.abs(XX - x) / 56, (556 - YY) / 88); q = (np.abs((XX - x) / 58) ** 4 + np.abs((YY - 560) / 92) ** 4 < 1) & (YY < 562)
+        put(im, np.abs((XX - x) / 60.5) ** 4 + np.abs((YY - 560) / 94.5) ** 4 < 1, hx(CYAN) * .45); put(im, q, ramp(.11 + .1 * (np.abs(XX - x) < 34) - (XX - x) * s / 900, HULL, 14)); put(im, q & (np.abs(np.abs(XX - x) - 34) < 1.2), hx(DARK)); put(im, q & (np.abs(YY - 508) < 1.2), hx(DARK)); put(im, q & (np.abs(XX - x) < 9) & (np.abs(YY - 490) < 3), hx(PINK), .6)
 
 
 def save(name):

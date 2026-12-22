@@ -1,21 +1,29 @@
 extends Control
-## Ship selection before a run: one card per ship of the catalog (stats,
-## weapon, ability, deck). Picking one stores it in Game.selected_ship and
-## starts the run. Esc / Volver goes back to the main menu.
-## Above the ships, the stages: locked ones show a padlock and the boss key
-## that opens them; picking an open one sets Game.start_stage.
-## Under each ship, "Árbol de talentos" opens its TalentTreeScreen; the card
-## shows the stats with the nodes bought.
+## Ship selection before a run, on the command bridge (Juan picked the holo table for it,
+## 2026-12-21): the chosen ship is projected over the table, the consoles at the sides show
+## its stats and ability, and every ship of the catalog waits along the table's rim.
+## Picking a ship projects it; picking it again (or DESPEGAR) stores it in Game.selected_ship
+## and starts the run. Esc / Volver goes back to the main menu.
+## At the top, the stages: locked ones show a padlock and the boss key that opens them;
+## picking an open one sets Game.start_stage. "Árbol de talentos" opens the ship's
+## TalentTreeScreen; the stats shown include the nodes bought.
 
-const CARD_SIZE: Vector2 = Vector2(300.0, 540.0)
-const PREVIEW_HEIGHT: float = 100.0
-const PREVIEW_RADIUS: float = 34.0
+const ShipHologram := preload("res://ui/menus/ship_select/ship_hologram.gd")
+const MenuFrame := preload("res://ui/menus/main_menu/menu_frame.gd")
+const PANEL_WIDTH: float = 340.0
+const PICK_SIZE: Vector2 = Vector2(150.0, 124.0)
+const PICK_SPACING: float = 180.0
+## Middle and half width of the table's glass, from the centre of the screen (bridge texels).
+const TABLE_CENTER := Vector2(0.0, 144.0)
+const TABLE_HALF_WIDTH: float = 284.0
 ## Bars are relative to these values (the strongest ship fills about 90 %).
 const BAR_MAX_HP: float = 9.0
 const BAR_MAX_SPEED: float = 380.0
 const BAR_MAX_DPS: float = 30.0
+const BAR_CELLS: int = 18
+const LAUNCH_TIME: float = 0.55
 
-const STAGE_SIZE: Vector2 = Vector2(300.0, 92.0)
+const STAGE_SIZE: Vector2 = Vector2(280.0, 74.0)
 
 @export var catalog: ShipCatalog = preload("res://data/ships/ship_catalog.tres")
 @export var stage_keys: StageKeyCatalog = preload("res://data/meta/stage_keys.tres")
@@ -24,31 +32,55 @@ var _buttons: Array[Button] = []
 var _stage_buttons: Array[Button] = []
 var _tree_buttons: Array[Button] = []
 var _tree: TalentTreeScreen
+var _ships: Array[ShipData] = []
+var _picks: Array[Node2D] = []
+var _selected: int = -1
+var _hologram: Node2D
+var _stats := VBoxContainer.new()
+var _systems := VBoxContainer.new()
+var _frames: Array[Control] = []
+var _launching: bool = false
 
-@onready var _cards: HBoxContainer = %Cards
+@onready var _bridge: Sprite2D = $Bridge
 @onready var _back_button: Button = %BackButton
+@onready var _launch_button: Button = %LaunchButton
 
 
 func _ready() -> void:
+	theme = theme.duplicate()
+	theme.default_font = NeonUi.PIXEL_FONT
+	($Backdrop as PixelBackdrop).show_scene(&"spiral_galaxy")
 	_back_button.pressed.connect(_go_back)
+	_launch_button.pressed.connect(_launch)
 	_add_stage_row()
 	ShipTalents.refund_legacy(get_node_or_null(^"/root/Profile"))
-	_add_cards()
+	_hologram = ShipHologram.new()
+	_hologram.name = "Hologram"
+	add_child(_hologram)
+	for panel: VBoxContainer in [_stats, _systems]:
+		panel.custom_minimum_size.x = PANEL_WIDTH
+		panel.add_theme_constant_override(&"separation", 7)
+		var frame := MenuFrame.new(panel)
+		add_child(frame)
+		add_child(panel)
+		_frames.append(frame)
+	_add_picks()
+	resized.connect(_layout)
+	_layout()
 	if not _buttons.is_empty():
-		_buttons[0].grab_focus()
-	var controls: Array[Control] = []
-	controls.assign(_buttons)
-	NeonUi.stagger_in.call_deferred(controls)
+		_project(_first_open(), false)
+		_buttons[_selected].grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _tree != null:
+	if _tree != null or _launching:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_go_back()
 
 
+## One per ship, in the catalog's order; locked ships are disabled.
 func get_ship_buttons() -> Array[Button]:
 	return _buttons
 
@@ -61,7 +93,12 @@ func get_tree_buttons() -> Array[Button]:
 	return _tree_buttons
 
 
-## Opens the ship's talent tree over the cards.
+## The ship projected on the table.
+func get_projected_ship() -> ShipData:
+	return _ships[_selected] if _selected >= 0 else null
+
+
+## Opens the ship's talent tree over the bridge.
 func open_tree(ship: ShipData) -> TalentTreeScreen:
 	if _tree != null:
 		_tree.queue_free()
@@ -75,9 +112,9 @@ func open_tree(ship: ShipData) -> TalentTreeScreen:
 
 func _on_tree_closed(ship: ShipData) -> void:
 	_tree = null
-	_add_cards()
+	_fill_consoles()
 	for button: Button in _tree_buttons:
-		if button.name == "Tree_" + String(ship.id):
+		if button.name == "Tree_" + String(ship.id) and button.visible:
 			button.grab_focus()
 
 
@@ -99,78 +136,174 @@ func _go_back() -> void:
 	Game.change_screen("main_menu")
 
 
-func _add_cards() -> void:
-	for child: Node in _cards.get_children():
-		_cards.remove_child(child)
-		child.queue_free()
-	_buttons.clear()
-	_tree_buttons.clear()
-	for ship: ShipData in catalog.ships:
-		if ship != null:
-			_add_card(ship)
+## The projected ship takes off and the run starts.
+func _launch() -> void:
+	if _launching or _selected < 0 or _buttons[_selected].disabled:
+		return
+	_launching = true
+	Sfx.play(&"ship_launch")
+	await _hologram.launch(LAUNCH_TIME)
+	pick(_ships[_selected])
 
 
-func _add_card(ship: ShipData) -> void:
+func _first_open() -> int:
+	for i: int in _buttons.size():
+		if not _buttons[i].disabled and (Game.selected_ship == null or Game.selected_ship.id == _ships[i].id):
+			return i
+	return 0
+
+
+func _add_picks() -> void:
 	var profile: Node = get_node_or_null(^"/root/Profile")
-	var talents: Array[TalentNode] = ShipTalents.get_owned(profile, ship)
-	var column := VBoxContainer.new()
-	column.name = String(ship.id) + "_column"
-	column.add_theme_constant_override(&"separation", 8)
-	_cards.add_child(column)
-	var button := Button.new()
-	button.custom_minimum_size = CARD_SIZE
-	button.name = String(ship.id)
-	button.disabled = not ShipCatalog.is_open(ship, get_node_or_null(^"/root/Profile"), Game.is_test_mode)
-	button.pressed.connect(pick.bind(ship))
-	column.add_child(button)
-	_buttons.append(button)
-	if not ship.talents.is_empty():
-		var tree_button := Button.new()
-		tree_button.name = "Tree_" + String(ship.id)
-		tree_button.text = "Árbol de talentos  %d/%d" % [ShipTalents.get_spent(profile, ship), ShipTalents.CAP]
-		tree_button.disabled = button.disabled
-		tree_button.pressed.connect(open_tree.bind(ship))
-		column.add_child(tree_button)
-		_tree_buttons.append(tree_button)
-	var shown: ShipData = ShipTalents.apply_to_ship(ship, talents)
+	for ship: ShipData in catalog.ships:
+		if ship == null:
+			continue
+		var index: int = _ships.size()
+		_ships.append(ship)
+		var button := Button.new()
+		button.name = String(ship.id)
+		button.size = PICK_SIZE
+		button.disabled = not ShipCatalog.is_open(ship, profile, Game.is_test_mode)
+		button.text = ship.display_name
+		var box := StyleBoxEmpty.new()
+		box.content_margin_top = PICK_SIZE.y - 30.0
+		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus", &"hover_pressed"]:
+			button.add_theme_stylebox_override(state, box)
+		var color: Color = ship.color if not button.disabled else ShipHologram.LOCKED
+		for state: StringName in [&"font_color", &"font_disabled_color"]:
+			button.add_theme_color_override(state, Color(color, 0.9))
+		for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color"]:
+			button.add_theme_color_override(state, color.lightened(0.5))
+		button.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+		button.add_theme_constant_override(&"outline_size", 8)
+		button.add_theme_font_size_override(&"font_size", 24)
+		button.pressed.connect(_on_pick_pressed.bind(index))
+		button.focus_entered.connect(_on_pick_focused.bind(index))
+		button.gui_input.connect(_on_pick_input.bind(index))
+		add_child(button)
+		_buttons.append(button)
+		var pick_art: Node2D = ShipHologram.new()
+		pick_art.mini = true
+		pick_art.ship = ship
+		pick_art.locked = button.disabled
+		pick_art.position = Vector2(PICK_SIZE.x * 0.5, 42.0)
+		pick_art.show_behind_parent = true
+		button.add_child(pick_art)
+		_picks.append(pick_art)
+		if button.disabled:
+			var lock := KeyIcon.new()
+			lock.locked = true
+			lock.size = Vector2(44.0, 44.0)
+			lock.position = Vector2(PICK_SIZE.x * 0.5 - 22.0, 16.0)
+			button.add_child(lock)
 
-	var box := VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_theme_constant_override(&"separation", 6)
-	button.add_child(box)
 
-	var preview := Control.new()
-	preview.custom_minimum_size = Vector2(0.0, PREVIEW_HEIGHT)
-	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.add_child(preview)
-	var body := ShipBody.new()
-	body.design = ship.design
-	body.color = ship.color
-	body.radius = PREVIEW_RADIUS
-	body.rotation = -PI * 0.5
-	body.position = Vector2(CARD_SIZE.x * 0.5 - 14.0, PREVIEW_HEIGHT * 0.5)
-	preview.add_child(body)
+func _on_pick_pressed(index: int) -> void:
+	if index == _selected:
+		_launch()
+	else:
+		_project(index)
 
-	_add_label(box, ship.display_name.to_upper(), 26, ship.color, true)
-	_add_label(box, ship.description, 13, Color(1, 1, 1, 0.7))
+
+## Keyboard and gamepad: moving to a ship projects it. A click also gives focus, but there the
+## press decides (project first, launch on the second one).
+func _on_pick_focused(index: int) -> void:
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_project(index)
+
+
+## Locked ships do not send `pressed`, but a click still shows them and how to unlock them.
+func _on_pick_input(event: InputEvent, index: int) -> void:
+	var click := event as InputEventMouseButton
+	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT and _buttons[index].disabled:
+		_project(index)
+
+
+func _project(index: int, with_sound: bool = true) -> void:
+	if index == _selected or _launching:
+		return
+	_selected = index
+	if with_sound:
+		Sfx.play(&"holo_project")
+	for i: int in _picks.size():
+		_picks[i].selected = i == index
+	_hologram.project(_ships[index], _buttons[index].disabled)
+	_launch_button.visible = not _buttons[index].disabled
+	_fill_consoles()
+
+
+func _layout() -> void:
+	var middle: Vector2 = size * 0.5
+	var zoom: float = maxf(size.x / 1300.0, size.y / 540.0)
+	_bridge.position = middle
+	_bridge.scale = Vector2.ONE * zoom
+	var table: Vector2 = middle + TABLE_CENTER * zoom
+	_hologram.position = Vector2(table.x, table.y - 285.0)
+	_hologram.beam_height = 262.0
+	var half: float = TABLE_HALF_WIDTH * zoom - PICK_SIZE.x * 0.5
+	var spacing: float = minf(PICK_SPACING, half * 2.0 / maxf(1.0, _buttons.size() - 1.0))
+	for i: int in _buttons.size():
+		var x: float = (i - (_buttons.size() - 1) * 0.5) * spacing
+		# Along the front of the oval.
+		var y: float = 66.0 * sqrt(maxf(0.0, 1.0 - pow(x / (half + PICK_SIZE.x), 2.0)))
+		_buttons[i].position = table + Vector2(x, y) - Vector2(PICK_SIZE.x * 0.5, 80.0)
+	_stats.position = Vector2(48.0, 188.0)
+	_systems.position = Vector2(size.x - PANEL_WIDTH - 48.0, 188.0)
+
+
+## Fills both consoles with the projected ship.
+func _fill_consoles() -> void:
+	for panel: VBoxContainer in [_stats, _systems]:
+		for child: Node in panel.get_children():
+			panel.remove_child(child)
+			child.queue_free()
+		panel.size = Vector2(PANEL_WIDTH, 0.0)
+	_tree_buttons.clear()
+	var ship: ShipData = _ships[_selected]
+	var locked: bool = _buttons[_selected].disabled
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	var shown: ShipData = ShipTalents.apply_to_ship(ship, ShipTalents.get_owned(profile, ship))
+	var tint: Color = ship.color if not locked else ShipHologram.LOCKED
+	for frame: Control in _frames:
+		frame.color = tint
+		frame.queue_redraw()
+
+	_add_label(_stats, ship.display_name.to_upper(), 40, tint)
+	_add_label(_stats, ship.description, 18, Color(1, 1, 1, 0.8))
 	var dps: float = shown.damage * shown.attack_speed
 	for modifier: ProjectileModifier in shown.projectile_modifiers:
 		dps *= (1.0 + modifier.extra_barrels) * (1.0 + modifier.extra_projectiles) * modifier.damage_multiplier
-	_add_bar(box, "Casco", shown.max_hp / BAR_MAX_HP, str(shown.max_hp), ship.color)
-	_add_bar(box, "Velocidad", shown.move_speed / BAR_MAX_SPEED, str(roundi(shown.move_speed)), ship.color)
-	_add_bar(box, "Daño/s", dps / BAR_MAX_DPS, str(roundi(dps)), ship.color)
-	_add_label(box, "+ " + ship.advantage, 14, Color(0.5, 1.0, 0.6))
-	_add_label(box, "- " + ship.disadvantage, 14, Color(1.0, 0.5, 0.45))
-	_add_label(box, "Arma: " + ship.weapon_name, 14, Color(1, 1, 1, 0.9))
+	_add_bar(_stats, "Casco", shown.max_hp / BAR_MAX_HP, str(shown.max_hp), tint)
+	_add_bar(_stats, "Velocidad", shown.move_speed / BAR_MAX_SPEED, str(roundi(shown.move_speed)), tint)
+	_add_bar(_stats, "Daño/s", dps / BAR_MAX_DPS, str(roundi(dps)), tint)
+	_add_label(_stats, "+ " + ship.advantage, 18, Color(0.5, 1.0, 0.6))
+	_add_label(_stats, "- " + ship.disadvantage, 18, Color(1.0, 0.55, 0.5))
+
+	if locked:
+		_add_label(_systems, "NAVE BLOQUEADA", 24, Color(1, 0.8, 0.3))
+		_add_label(_systems, ship.unlock_hint, 19, Color(1, 0.9, 0.65))
+	_add_label(_systems, "ARMA", 17, Color(1, 1, 1, 0.55))
+	_add_label(_systems, ship.weapon_name, 25, tint)
 	if ship.ability != null:
-		_add_label(box, "Habilidad [Espacio]: " + ship.ability.display_name, 15, ship.ability.color)
-		_add_label(box, ship.ability.description, 13, Color(1, 1, 1, 0.7))
+		_add_label(_systems, "HABILIDAD · ESPACIO", 17, Color(1, 1, 1, 0.55))
+		_add_label(_systems, ship.ability.display_name, 25, ship.ability.color if not locked else tint)
+		_add_label(_systems, ship.ability.description, 18, Color(1, 1, 1, 0.8))
 	if ship.starter_deck != null:
-		_add_label(box, "Mazo inicial: %d cartas" % ship.starter_deck.cards.size(), 13, Color(1, 1, 1, 0.6))
-	if button.disabled:
-		_add_label(box, "Bloqueada: " + ship.unlock_hint, 14, Color(1, 0.8, 0.3))
-		body.modulate = Color(0.25, 0.25, 0.3, 1.0)
+		_add_label(_systems, "MAZO INICIAL", 17, Color(1, 1, 1, 0.55))
+		_add_label(_systems, "%d cartas" % ship.starter_deck.cards.size(), 22, Color(1, 1, 1, 0.9))
+	# One tree button per ship; only the projected ship's is on the console.
+	for other: ShipData in _ships:
+		if other.talents.is_empty():
+			continue
+		var button := Button.new()
+		button.name = "Tree_" + String(other.id)
+		button.text = "Árbol de talentos  %d/%d" % [ShipTalents.get_spent(profile, other), ShipTalents.CAP]
+		button.disabled = _buttons[_ships.find(other)].disabled
+		button.visible = other == ship
+		button.pressed.connect(open_tree.bind(other))
+		button.add_theme_font_size_override(&"font_size", 21)
+		_systems.add_child(button)
+		_tree_buttons.append(button)
 
 
 func _add_stage_row() -> void:
@@ -183,8 +316,10 @@ func _add_stage_row() -> void:
 	row.name = "Stages"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 16)
-	_cards.get_parent().add_child(row)
-	_cards.get_parent().move_child(row, _cards.get_index())
+	row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	row.offset_top = 84.0
+	add_child(row)
 	var group := ButtonGroup.new()
 	for stage: int in range(1, StageKeyCatalog.STAGE_COUNT + 1):
 		var key: StageKeyData = stage_keys.for_stage(stage)
@@ -200,7 +335,7 @@ func _add_stage_row() -> void:
 		row.add_child(button)
 		_stage_buttons.append(button)
 		var line := HBoxContainer.new()
-		line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
+		line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 6)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		line.add_theme_constant_override(&"separation", 10)
 		button.add_child(line)
@@ -209,7 +344,7 @@ func _add_stage_row() -> void:
 			var icon := KeyIcon.new()
 			icon.color = color
 			icon.locked = not open
-			icon.custom_minimum_size = Vector2(60.0, 60.0)
+			icon.custom_minimum_size = Vector2(44.0, 44.0)
 			icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			line.add_child(icon)
 		var text := VBoxContainer.new()
@@ -217,48 +352,38 @@ func _add_stage_row() -> void:
 		text.add_theme_constant_override(&"separation", 0)
 		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line.add_child(text)
-		_add_label(text, "ETAPA %d" % stage, 20, color if open else Color(1, 1, 1, 0.45)).custom_minimum_size.x = 200.0
-		_add_label(text, "Pisos " + stage_keys.floors_text(stage), 13, Color(1, 1, 1, 0.7 if open else 0.4)).custom_minimum_size.x = 200.0
+		_add_label(text, "ETAPA %d" % stage, 22, color if open else Color(1, 1, 1, 0.45)).custom_minimum_size.x = 210.0
+		_add_label(text, "Pisos " + stage_keys.floors_text(stage), 16, Color(1, 1, 1, 0.7 if open else 0.4)).custom_minimum_size.x = 210.0
 		if key != null:
 			var note: String = key.display_name if open else "Falta: " + key.display_name
-			_add_label(text, note, 12, Color(color, 0.85) if open else Color(1, 0.8, 0.3)).custom_minimum_size.x = 200.0
+			_add_label(text, note, 15, Color(color, 0.85) if open else Color(1, 0.8, 0.3)).custom_minimum_size.x = 210.0
 
 
-func _add_label(parent: Control, text: String, size: int, color: Color, centered: bool = false) -> Label:
+func _add_label(parent: Control, text: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size = Vector2(CARD_SIZE.x - 28.0, 0.0)
-	label.add_theme_font_size_override(&"font_size", size)
+	label.custom_minimum_size = Vector2(PANEL_WIDTH, 0.0)
+	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", color)
+	label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.85))
+	label.add_theme_constant_override(&"outline_size", 5)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if centered:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	parent.add_child(label)
 	return label
 
 
+## A stat as a row of cells, like the gauges of the bridge.
 func _add_bar(parent: Control, title: String, ratio: float, value: String, color: Color) -> void:
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(row)
-	var name_label: Label = _add_label(row, title, 13, Color(1, 1, 1, 0.75))
-	name_label.custom_minimum_size = Vector2(84.0, 0.0)
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.min_value = 0.0
-	bar.max_value = 1.0
-	bar.value = clampf(ratio, 0.05, 1.0)
-	bar.custom_minimum_size = Vector2(140.0, 10.0)
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var bar := Control.new()
+	bar.custom_minimum_size = Vector2(PANEL_WIDTH, 26.0)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	var back := StyleBoxFlat.new()
-	back.bg_color = Color(1, 1, 1, 0.1)
-	bar.add_theme_stylebox_override(&"fill", fill)
-	bar.add_theme_stylebox_override(&"background", back)
-	row.add_child(bar)
-	var value_label: Label = _add_label(row, value, 13, Color(1, 1, 1, 0.9))
-	value_label.custom_minimum_size = Vector2(40.0, 0.0)
-	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	bar.draw.connect(func() -> void:
+		var font: Font = NeonUi.PIXEL_FONT
+		bar.draw_string(font, Vector2(0.0, 20.0), title, HORIZONTAL_ALIGNMENT_LEFT, 90.0, 19, Color(1, 1, 1, 0.8))
+		bar.draw_string(font, Vector2(PANEL_WIDTH - 46.0, 20.0), value, HORIZONTAL_ALIGNMENT_RIGHT, 46.0, 21, Color.WHITE)
+		var lit: int = clampi(roundi(ratio * BAR_CELLS), 1, BAR_CELLS)
+		for i: int in BAR_CELLS:
+			var cell := Rect2(92.0 + i * 11.0, 6.0, 8.0, 15.0)
+			bar.draw_rect(cell, color.lerp(Color.WHITE, 0.35 * i / BAR_CELLS) if i < lit else Color(1, 1, 1, 0.1)))
+	parent.add_child(bar)

@@ -33,7 +33,7 @@ func _draw() -> void:
 	var c: float = STEP * 3.0
 	var shape := PackedVector2Array([Vector2(c, 0), Vector2(w - c, 0), Vector2(w - c, STEP), Vector2(w - STEP, c - STEP),
 			Vector2(w, c), Vector2(w, h - c), Vector2(w - c, h), Vector2(c, h), Vector2(0, h - c), Vector2(0, c)])
-	draw_colored_polygon(shape, Color(0.02, 0.03, 0.08, 0.78))
+	draw_colored_polygon(shape, Color(0.02, 0.03, 0.08, 0.86))
 	for y: int in range(int(STEP * 2.0), int(h - STEP), 6):
 		draw_rect(Rect2(STEP, y, w - STEP * 2.0, 1.0), Color(color, 0.035))
 	# Edges, brighter on top; corners in steps.
