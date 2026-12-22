@@ -86,14 +86,14 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `magnet` | Imán | `RANGED` sin disparar a 320 px | 6 | Atrae la nave (hasta 90 px/s) y curva las balas: mátalo primero |
 | `boarder` | Abordador (Piratas) | `RANGED` sin disparar a 300 px | 12 | Lanza un garfio y te arrastra: sal de la línea cuando avise |
 | `broadsider` | Cañonero (Piratas) | `BROADSIDE` a 260 px | 26 | 4 balas por la borda: quédate en su proa o su popa |
-| `powder_keg` | Barril de pólvora (Piratas) | `CHASE` lento | 9 | Explota al morir y daña a los suyos: reviéntalo lejos de ti y cerca de ellos |
+| `powder_keg` | Polvorín (Piratas) | `CHASE` lento | 9 | Explota al morir y daña a los suyos: reviéntalo lejos de ti y cerca de ellos |
 | `spore_larva` | Larva espora (Criaturas) | `CHASE` serpenteando | 10 | Deja una nube que frena 4 s: no la mates encima de ti |
-| `urchin` | Erizo rodante (Criaturas) | `BOUNCE` a 190 px/s | 12 | Más rápido con cada rebote: mátalo pronto |
+| `urchin` | Erizo (Criaturas) | `BOUNCE` a 190 px/s | 12 | Más rápido con cada rebote: mátalo pronto |
 | `salvager` | Reanimador (Derrelictos) | `RANGED` sin disparar a 400 px | 11 | Revive caídos con media vida: mátalo primero |
 | `assembler` | Ensamblador (Derrelictos) | `RANGED` a 330 px | 14 | Hasta 4 cañones más si otros caen cerca de él |
 | `cargo_pod` | Contenedor (Derrelictos) | `BOUNCE` a 45 px/s | 60 | Inofensivo, para las balas de los dos bandos: úsalo de escudo. Se va a los 22 s |
 | `alarm_buoy` | Boya de alarma (Derrelictos) | Quieta | 12 | Su foco avisa a los demás: esquívalo o destrúyela |
-| `patroller` | Patrullero (Orden) | `RANGED` a 360 px, en trío | 8 | Los tres disparan a la vez: rompe el trío |
+| `patroller` | Patrulla (Orden) | `RANGED` a 360 px, en trío | 8 | Los tres disparan a la vez: rompe el trío |
 | `inquisitor` | Inquisidor (Orden) | `RANGED` a 430 px | 24 | Marca el suelo bajo la nave y arde 5 s: no te quedes quieto |
 | `custodian` | Custodio (Orden) | `RANGED` a 430 px | 24 | Levanta un muro de luz de 5 s que te corta el paso |
 
