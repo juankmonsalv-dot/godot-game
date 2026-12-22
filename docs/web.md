@@ -42,7 +42,7 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 ## Modo ligero solo en celular
 En celulares y tablets (Android, iPhone, iPad) la página activa un **modo ligero**; en PC no cambia nada.
 - **Resolución adaptativa**: el script de cabecera (`html/head_include` del preset) dibuja el canvas a **720 px en el lado corto** (nunca más que la densidad real de la pantalla) y lo estira a la pantalla. Antes se dibujaba al 75 % del tamaño CSS (~290 px de alto en un teléfono con densidad 3) y por eso se veía borroso.
-  `WebPerformance` (`game/systems/visual/web_performance.gd`) mide los FPS cada 2 s; si se quedan por debajo de 45 baja un escalón (720 → 540 → 400 → el 75 % de antes). Si bajar no sube los FPS al menos un 10 % (p. ej. un iPhone en ahorro de batería, limitado a 30), deshace el paso y se detiene. La entrada táctil sigue cayendo en su sitio.
+  `WebPerformance` (`game/systems/visual/web_performance.gd`) mide los FPS cada 2 s; si dos muestras seguidas quedan por debajo de 45 baja un escalón (720 → 540 → 400 → el 75 % de antes). Si bajar no sube los FPS al menos un 10 % (p. ej. un iPhone en ahorro de batería, limitado a 30), deshace el paso y se detiene. Tras 12 s fluidos (57 FPS o más) vuelve a subir un escalón; si no aguanta, baja otra vez y espera el doble antes de reintentar. La entrada táctil sigue cayendo en su sitio.
 - **Mitad de partículas**: `NeonFx` usa la mitad de emisores, partículas, anillos y destellos; las ilustraciones de decisión, la mitad de partículas. (Hasta este PR no se activaba: `JavaScriptBridge.eval` devuelve los booleanos como enteros y la comparación fallaba en silencio.)
 - **Glow**: ya estaba apagado en toda la web (WebGL 2 no tiene HDR 2D).
 - Todo pasa por `PerformanceProfile` (`game/systems/visual/performance_profile.gd`).
@@ -55,6 +55,11 @@ En celulares y tablets (Android, iPhone, iPad) la página activa un **modo liger
 ### La partida se volvía lenta piso a piso (issue #218)
 Cada salto por portal dejaba vivo un portal de salida que se redibujaba en cada cuadro. Ojo en GDScript: una lambda recibe una **copia** de las variables locales; asignar una dentro no cambia la de fuera (usar un array o una propiedad). Además, los portales solo se redibujan cuando están en pantalla y cada capa se pinta con pocas llamadas.
 Al medir con el piloto automático, no ocultar `RouteDirector`: tapa justo este tipo de costo.
+
+### El fondo era lo más caro (issue #224)
+La nebulosa (`nebula.gdshader`) calcula 15 octavas de ruido por píxel y se pintaba entera en cada cuadro. En web y en modo ligero, `PixelBackdrop` la pinta una vez en una textura con 128 px de margen y la desliza con la cámara; solo se repinta al salir del margen o al cambiar de colores (salto por portal). En PC nativo sigue igual.
+Medido en Chromium por software (sin GPU), oleada cargada a 1600×720: de unos 175 a unos 110 ms por cuadro. En un celular real las cifras serán otras: comprobar con `?fps=1`.
+Para dibujar muchos círculos pequeños usar `NeonFxTextures.draw_disc`, que los agrupa en una sola llamada; `draw_circle` hace una por círculo.
 
 ### Medir antes y después
 Añadir parámetros a la URL del juego:
