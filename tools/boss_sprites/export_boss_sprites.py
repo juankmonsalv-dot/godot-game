@@ -18,7 +18,7 @@ sys.path.insert(0, HERE)
 import designs  # noqa: E402
 import engine  # noqa: E402
 
-LOOK = {"corsair": "a", "oracle": "a", "forge": "a"}
+LOOK = {"corsair": "a", "oracle": "b", "forge": "a"}
 OUT = os.path.join(HERE, "..", "..", "game", "assets", "textures", "bosses")
 # Supermuestreo 4 en vez de 6: a este tamaño el resultado es igual y tarda la tercera parte.
 engine.mask.__defaults__ = (4,)
