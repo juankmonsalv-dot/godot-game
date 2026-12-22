@@ -58,3 +58,10 @@ enum Branch { HULL, ARSENAL, LOGISTICS }
 @export var ability_property: StringName = &""
 @export var ability_property_add: float = 0.0
 @export var ability_property_multiplier: float = 1.0
+
+@export_group("Attachment")
+## A number property of the ship's attachments (ShipData.attachments: drones,
+## reactor heat, blood rite), changed as value * mult + add before they start.
+@export var attachment_property: StringName = &""
+@export var attachment_property_add: float = 0.0
+@export var attachment_property_multiplier: float = 1.0

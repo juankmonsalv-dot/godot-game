@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"logistics_4"
+display_name = "Aletas de enfriado"
+description = "Tarda un 25 % más en sobrecalentarse."
+icon = &"reactor_logistics_4"
+branch = 2
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_logistics"
+attachment_property = &"seconds_to_overheat"
+attachment_property_multiplier = 1.25

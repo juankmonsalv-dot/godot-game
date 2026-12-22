@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_4"
+display_name = "Válvula de seguridad"
+description = "El bloqueo por sobrecalentamiento dura la mitad."
+icon = &"reactor_hull_4"
+branch = 0
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_hull"
+attachment_property = &"lock_seconds"
+attachment_property_multiplier = 0.5

@@ -59,6 +59,9 @@ extends Resource
 @export_group("Talents")
 ## Talent tree (meta progression): 3 branches of 5 rows. ShipTalents.
 @export var talents: Array[TalentNode] = []
+## Owned talents that change the attachments; only filled in the run's copy
+## (ShipTalents.apply_to_ship), applied by ShipLoadout.
+var attachment_talents: Array[TalentNode] = []
 
 @export_group("Unlock")
 ## False = locked until unlock_hint is met (meta progression, not built yet).

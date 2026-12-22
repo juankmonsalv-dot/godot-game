@@ -28,6 +28,13 @@ Inspirado en WoW Lich King (issues 172 y 195). Cada nave tiene 3 ramas (Casco, A
 | Tanque | Coraza pesada / Escudo de proa | Metralla / Obús | Amplificador / Onda demoledora |
 | Láser | Disipadores / Llamarada | Haz en cadena / Haz concentrado | Celdas estables / Sobrecarga larga |
 | Cristal | Facetas / Cristal templado | Prisma / Punta de diamante | Refracción larga / Eco de cristal |
+| Enjambre | Enjambre protector / Miel reparadora | Aguijón perforante / Cuarto dron | Picada larga / Picada feroz |
+| Taladro | Blindaje de mina / Tuneladora | Carga hueca minera / Esquirlas largas | Broca reforzada / Motor de percusión |
+| Fantasma | Señuelo tenaz / Cuerpo etéreo | Hojas gemelas / Hojas errantes | Paso ligero / Señuelo cargado |
+| Reactor | Escudo térmico / Válvula de seguridad | Balas al rojo / Núcleo al límite | Purga total / Aletas de enfriado |
+| Cultista | Reliquia de hueso / Cáliz | Lanza doble / Estigmas | Pacto largo / Letanía |
+
+Un talento cambia la habilidad con `ability_property` y las piezas acopladas (drones, calor, rito) con `attachment_property`.
 
 La pantalla es un **circuito** (elegido por Juan entre tres estilos): la energía sale de la nave y recorre un carril por rama, con las filas de izquierda a derecha. Placa, cables, marcos y fichas usan tonos del color de la nave (`TalentTreeLayout.lane_color`); solo los iconos y los Núcleos tienen color propio.
 

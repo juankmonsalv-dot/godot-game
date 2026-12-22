@@ -6,11 +6,12 @@
 script = ExtResource("1_node")
 id = &"logistics_3"
 display_name = "Paso ligero"
-description = "Salto y señuelo recarga 20 % más rápido."
-icon = &"crystal_logistics_3"
+description = "Salto y señuelo recarga un 20 % más rápido."
+icon = &"ghost_logistics_3"
 branch = 2
 tier = 5
-column = 1
+column = 0
 max_rank = 1
 cost = 10
+choice = &"capstone_logistics"
 ability_cooldown_multiplier = 0.8

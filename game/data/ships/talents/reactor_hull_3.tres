@@ -6,11 +6,12 @@
 script = ExtResource("1_node")
 id = &"hull_3"
 display_name = "Escudo térmico"
-description = "+1 de casco."
-icon = &"laser_hull_4"
+description = "+1 de casco máximo."
+icon = &"reactor_hull_3"
 branch = 0
 tier = 5
-column = 1
+column = 0
 max_rank = 1
 cost = 10
+choice = &"capstone_hull"
 max_hp_add = 1
