@@ -21,9 +21,19 @@ func _ready() -> void:
 	_fit.call_deferred()
 
 
+## A panel refilled with wrapping text settles some frames later, without a last `resized`.
+func _process(_delta: float) -> void:
+	if size != _wanted_size():
+		_fit()
+
+
+func _wanted_size() -> Vector2:
+	return target.size.max(target.get_combined_minimum_size()) + margin * 2.0
+
+
 func _fit() -> void:
 	position = target.position - margin
-	size = target.size + margin * 2.0
+	size = _wanted_size()
 	queue_redraw()
 
 

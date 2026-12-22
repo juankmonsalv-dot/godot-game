@@ -39,6 +39,8 @@ func _process(_delta: float) -> bool:
 			var scene: Node = current_scene
 			if scene == null or scene.name != "Run":
 				return false
+			# The ship does not dodge, and dying stops the music.
+			scene.get_node(^"Player").set(&"hp", 9999)
 			Input.action_press(&"shoot")
 			_wait = 120
 		2:

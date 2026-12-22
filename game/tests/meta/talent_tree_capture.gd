@@ -46,7 +46,7 @@ func _run() -> void:
 	var screen := TalentTreeScreen.new()
 	root.add_child(screen)
 	screen.open(ship, profile)
-	screen.show_node(ShipTalents.get_row(ship, TalentNode.Branch.HULL, 5)[1])
+	screen.show_node(ShipTalents.get_row(ship, TalentNode.Branch.HULL, 5).back())
 	for i: int in 20:
 		await process_frame
 	await RenderingServer.frame_post_draw

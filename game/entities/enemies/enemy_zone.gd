@@ -23,6 +23,8 @@ var damage: int = 1
 var color: Color = Color.WHITE
 var target: Node2D
 var owner_enemy: Enemy
+## Who made it (HitSource id).
+var source_id: StringName = &""
 var _owner_life: int = 0
 var _warn_time: float = 0.0
 var _age: float = 0.0
@@ -33,6 +35,7 @@ var _burn_wait: float = 0.0
 func setup(source: Enemy, zone_kind: Kind, zone_target: Node2D) -> void:
 	var data: EnemyData = source.data
 	kind = zone_kind
+	source_id = data.id
 	target = zone_target
 	color = source.accent_color
 	if kind == Kind.CLOUD:
@@ -91,6 +94,7 @@ func _physics_process(delta: float) -> void:
 			target.call(&"apply_slow", slow_factor, 0.15)
 	elif _burn_wait <= 0.0 and target.has_method(&"take_damage"):
 		_burn_wait = BURN_INTERVAL
+		HitSource.mark(source_id)
 		target.call(&"take_damage", damage)
 
 

@@ -584,6 +584,7 @@ func _blow_up() -> void:
 	NeonFx.ring(global_position, shot_color, data.blast_radius)
 	if is_instance_valid(_target) and _target.has_method(&"take_damage") \
 			and _target.global_position.distance_to(global_position) <= data.blast_radius + TARGET_RADIUS:
+		HitSource.mark(data.id)
 		_target.call(&"take_damage", get_scaled_damage(data.blast_damage))
 	blast_requested.emit(data, global_position)
 

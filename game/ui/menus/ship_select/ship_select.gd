@@ -34,6 +34,8 @@ var _tree_buttons: Array[Button] = []
 var _tree: TalentTreeScreen
 var _ships: Array[ShipData] = []
 var _picks: Array[Node2D] = []
+## The padlock over each ship, null when it is open.
+var _locks: Array[KeyIcon] = []
 var _selected: int = -1
 var _hologram: Node2D
 var _stats := VBoxContainer.new()
@@ -190,12 +192,14 @@ func _add_picks() -> void:
 		pick_art.show_behind_parent = true
 		button.add_child(pick_art)
 		_picks.append(pick_art)
+		var lock: KeyIcon = null
 		if button.disabled:
-			var lock := KeyIcon.new()
+			lock = KeyIcon.new()
 			lock.locked = true
 			lock.size = Vector2(44.0, 44.0)
 			lock.position = Vector2(PICK_SIZE.x * 0.5 - 22.0, 16.0)
 			button.add_child(lock)
+		_locks.append(lock)
 
 
 func _on_pick_pressed(index: int) -> void:
@@ -246,7 +250,12 @@ func _layout() -> void:
 		var x: float = (i - (_buttons.size() - 1) * 0.5) * spacing
 		# Along the front of the oval.
 		var y: float = 66.0 * sqrt(maxf(0.0, 1.0 - pow(x / (half + PICK_SIZE.x), 2.0)))
-		_buttons[i].position = table + Vector2(x, y) - Vector2(PICK_SIZE.x * 0.5, 80.0)
+		# With many ships the buttons get narrower, so none takes its neighbour's clicks.
+		_buttons[i].size.x = minf(PICK_SIZE.x, spacing)
+		_buttons[i].position = table + Vector2(x, y) - Vector2(_buttons[i].size.x * 0.5, 80.0)
+		_picks[i].position.x = _buttons[i].size.x * 0.5
+		if _locks[i] != null:
+			_locks[i].position.x = _buttons[i].size.x * 0.5 - 22.0
 	_stats.position = Vector2(48.0, 188.0)
 	_systems.position = Vector2(size.x - PANEL_WIDTH - 48.0, 188.0)
 
