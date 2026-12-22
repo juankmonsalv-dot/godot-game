@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"patroller"
+color = Color(0.478, 0.659, 1, 1)
+theme = &"order"
+behavior = 2
+look = 0
+max_health = 8
+speed = 120.0
+contact_damage = 1
+radius = 12.0
+threat = 2
+preferred_distance = 360.0
+distance_tolerance = 70.0
+strafe_speed = 70.0
+fire_range = 700.0
+fire_interval = 1.7
+fire_windup = 0.4
+projectile_speed = 360.0
+projectile_damage = 1
+projectile_lifetime = 2.4
+formation_size = 3
+formation_spacing = 46.0
+max_squad_size = 6

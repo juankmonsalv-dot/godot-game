@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"cargo_pod"
+color = Color(0.91, 0.227, 0.227, 1)
+theme = &"derelict"
+behavior = 7
+look = 12
+max_health = 60
+speed = 45.0
+contact_damage = 0
+radius = 26.0
+threat = 1
+bounce_speed_gain = 0.0
+bounce_spin_degrees = 12.0
+blocks_bullets = true
+contact_harmless = true
+lifetime = 22.0
+max_squad_size = 2

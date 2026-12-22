@@ -14,13 +14,15 @@ const PLAYER_IDS: Array[StringName] = [&"player", &"interceptor", &"gunship", &"
 	&"hive", &"excavator", &"revenant", &"twin_core", &"cathedral"]
 ## Every enemy in game/data/enemies, in alphabetical order.
 const ENEMY_IDS: Array[StringName] = [
-	&"acolyte", &"anemone", &"ark", &"arrow_satellite", &"battering_ram", &"blinker", &"bomber", &"bulwark",
-	&"carrier", &"centurion", &"charger", &"chaser", &"comet", &"dead_turret", &"dish_antenna", &"dreadnought",
-	&"dreadnought_turret", &"driller", &"geode", &"ironclad", &"jammer", &"javelin", &"laser_spar", &"leech",
+	&"acolyte", &"alarm_buoy", &"anemone", &"ark", &"arrow_satellite", &"assembler", &"battering_ram", &"blinker",
+	&"boarder", &"bomber", &"broadsider", &"bulwark", &"cargo_pod", &"carrier", &"centurion", &"charger",
+	&"chaser", &"comet", &"custodian", &"dead_turret", &"dish_antenna", &"dreadnought", &"dreadnought_turret",
+	&"driller", &"geode", &"inquisitor", &"ironclad", &"jammer", &"javelin", &"laser_spar", &"leech",
 	&"leechling", &"linker", &"living_hole", &"magnet", &"manta", &"medic", &"mine", &"mine_layer", &"missile",
-	&"missile_pod", &"monolith", &"node_station", &"orbiter", &"phaser", &"plasma_sail", &"ringed_star",
-	&"rotor_drone", &"scatter_turret", &"scrapper", &"shieldbearer", &"siphon", &"sniper", &"spiral_turret",
-	&"swarmling", &"sweeper", &"tracer", &"turret", &"veiled", &"wallbreaker", &"warden", &"wraith",
+	&"missile_pod", &"monolith", &"node_station", &"orbiter", &"patroller", &"phaser", &"plasma_sail",
+	&"powder_keg", &"ringed_star", &"rotor_drone", &"salvager", &"scatter_turret", &"scrapper", &"shieldbearer",
+	&"siphon", &"sniper", &"spiral_turret", &"spore_larva", &"swarmling", &"sweeper", &"tracer", &"turret",
+	&"urchin", &"veiled", &"wallbreaker", &"warden", &"wraith",
 ]
 const BOSS_IDS: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"forge", &"fortress_elite"]
 
@@ -532,6 +534,33 @@ static func _build() -> void:
 	_add(&"dreadnought_turret", "Torreta de dreadnought", titan, 11.0, Look.TURRET, regular(6, 0.9), {
 		"parts": [bar(0.4, 1.4, 0.0, 0.3)], "cores": [[Vector2.ZERO, 0.3]]})
 
+	# Pirates, Creatures, Derelicts and Order (issue 211): simple shapes; in play they use their PNG.
+	var pirate := Color(1.0, 0.604, 0.18)
+	var acid := Color(0.776, 0.91, 0.196)
+	var alarm := Color(0.91, 0.227, 0.227)
+	var order := Color(0.478, 0.659, 1.0)
+	_add(&"boarder", "Abordador", pirate, 16.0, Look.DART, mirror([Vector2(0.8, 0.0), Vector2(0.3, -0.35),
+		Vector2(-0.6, -1.0), Vector2(-0.8, 0.0)]), {"parts": [bar(0.7, 1.4, 0.0, 0.2)], "cores": [[Vector2.ZERO, 0.22]]})
+	_add(&"broadsider", "Cañonero", pirate, 22.0, Look.CARRIER, mirror([Vector2(1.2, 0.0), Vector2(0.5, -0.5),
+		Vector2(-0.9, -0.5), Vector2(-1.0, 0.0)]), {"panels": [[Vector2(0.4, -0.9), Vector2(0.4, 0.9)],
+		[Vector2(0.0, -0.9), Vector2(0.0, 0.9)], [Vector2(-0.4, -0.9), Vector2(-0.4, 0.9)]]})
+	_add(&"powder_keg", "Polvorín", pirate, 14.0, Look.BOMB, regular(8, 0.9, PI / 8.0), {
+		"parts": [regular(6, 0.35, 0.0), regular(6, 0.3, 0.0)], "cores": [[Vector2.ZERO, 0.35]]})
+	_add(&"spore_larva", "Larva espora", acid, 16.0, Look.BLOB, mirror([Vector2(1.1, 0.0), Vector2(0.5, -0.5),
+		Vector2(-0.5, -0.6), Vector2(-1.1, 0.0)]), {"cores": [[Vector2(0.1, -0.25), 0.2], [Vector2(0.1, 0.25), 0.2]]})
+	_add(&"urchin", "Erizo", acid, 17.0, Look.BLOB, star(8, 1.1, 0.7), {"cores": [[Vector2.ZERO, 0.22]]})
+	_add(&"salvager", "Reanimador", alarm, 16.0, Look.MEDIC, star(5, 1.1, 0.6), {"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"assembler", "Ensamblador", alarm, 16.0, Look.TURRET, regular(7, 0.9), {
+		"parts": [bar(0.6, 1.3, 0.0, 0.25)], "cores": [[Vector2.ZERO, 0.28]]})
+	_add(&"cargo_pod", "Contenedor", alarm, 26.0, Look.POD, regular(8, 1.0, PI / 8.0, Vector2(1.1, 0.7)), {
+		"panels": [[Vector2(0.4, -0.65), Vector2(0.4, 0.65)], [Vector2(-0.4, -0.65), Vector2(-0.4, 0.65)]]})
+	_add(&"alarm_buoy", "Boya de alarma", alarm, 15.0, Look.LINKER, regular(3, 1.1), {"cores": [[Vector2.ZERO, 0.35]]})
+	_add(&"patroller", "Patrulla", order, 12.0, Look.DART, mirror([Vector2(1.2, 0.0), Vector2(0.1, -0.3),
+		Vector2(-0.8, -1.0), Vector2(-0.6, 0.0)]), {"cores": [[Vector2(0.1, 0.0), 0.18]]})
+	_add(&"inquisitor", "Inquisidor", order, 18.0, Look.MEDIC, mirror([Vector2(1.1, 0.0), Vector2(0.4, -0.4),
+		Vector2(0.4, -1.0), Vector2(-0.3, -0.9), Vector2(-1.0, 0.0)]), {"cores": [[Vector2(0.2, 0.0), 0.3]]})
+	_add(&"custodian", "Custodio", order, 18.0, Look.LINKER, mirror([Vector2(1.3, 0.0), Vector2(0.0, -0.3),
+		Vector2(-1.2, 0.0)]), {"panels": [regular(16, 1.0)] as Array, "cores": [[Vector2.ZERO, 0.2]]})
 
 static func _translated(points: PackedVector2Array, offset: Vector2) -> PackedVector2Array:
 	var result := PackedVector2Array()

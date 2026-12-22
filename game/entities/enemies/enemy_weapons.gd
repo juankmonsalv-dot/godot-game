@@ -56,7 +56,7 @@ func fire() -> void:
 		e.rotation = e._beam_angle
 		e.queue_redraw()
 		return
-	var count: int = data.burst_count
+	var count: int = data.burst_count + e._tactics.scrap_level
 	Sfx.play_variant_at(&"enemy_shot", data.id, e.global_position)
 	if data.ring_pattern:
 		for i: int in count:
@@ -70,7 +70,10 @@ func fire() -> void:
 		for i: int in count:
 			shoot(aim, data.projectile_speed, side * (float(i) - float(count - 1) * 0.5))
 		return
+	e._tactics.on_fired(aim)
 	var spread: float = deg_to_rad(data.burst_spread_degrees)
+	if e._tactics.scrap_level > 0:
+		spread = deg_to_rad(EnemyTactics.SCRAP_FAN_DEGREES) * float(count - 1)
 	for i: int in count:
 		var t: float = 0.0 if count == 1 else float(i) / float(count - 1) - 0.5
 		shoot(aim.rotated(t * spread), data.projectile_speed)

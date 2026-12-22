@@ -1,7 +1,7 @@
 """Exporta los sprites de enemigos que eligió Juan (catálogo de temáticas, 2026-12-20).
 
 Uso (desde la raíz del repo):
-    python3 tools/enemy_sprites/export_enemy_sprites.py
+    python3 tools/enemy_sprites/export_enemy_sprites.py [id ...]   (sin ids: todos)
 
 Escribe game/assets/textures/enemies/<enemy_id>[_<theme>].png:
 - Sin anillo: el juego pone el anillo con el color de la temática (o el aura del afijo).
@@ -23,6 +23,7 @@ from themes import THEMES, P, GAS, GAS2, CRYS  # noqa: E402
 import themes_v3  # noqa: E402
 from themes_v3 import taper, spec  # noqa: E402
 import themes_v4  # noqa: E402
+import themes_v5  # noqa: E402
 from themes_v4 import NEBD, PNK, PWH  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "..", "game", "assets", "textures", "enemies")
@@ -59,6 +60,11 @@ PICKS = {
     "ironclad": "r3a-tit-0", "ark": "r3b-tit-0", "manta": "r3b-tit-1", "battering_ram": "r3a-tit-3",
     "wallbreaker": "r4-ariete1", "javelin": "r3b-tit-3", "driller": "r4-taladro", "dreadnought": "r3a-tit-2",
     "dreadnought_turret": "r1-tit-3",
+    # Ronda 5: Piratas, Criaturas, Derrelictos y Orden (issue 211).
+    "boarder": "r6-boarder_a", "broadsider": "r6-broadsider_a", "powder_keg": "r6-powder_keg_b",
+    "spore_larva": "r6-spore_larva_a", "urchin": "r6-urchin_b", "salvager": "r6-salvager_b", "assembler": "r6-salvager_a",
+    "cargo_pod": "r6-cargo_pod_b", "alarm_buoy": "r6-alarm_buoy_a", "patroller": "r6-patroller_a",
+    "inquisitor": "r6-inquisitor_a", "custodian": "r6-inquisitor_b",
 }
 
 # Lado mayor del sprite vectorial anterior sin su anillo (texeles), por enemigo.
@@ -78,6 +84,9 @@ OLD_EXTENT = {
     "ironclad": 97, "ark": 97, "manta": 106, "battering_ram": 88,
     "wallbreaker": 97, "javelin": 79, "driller": 79, "dreadnought": 132,
     "dreadnought_turret": 48,
+    # Ronda 5 (issue 211): ~4,4 texeles por unidad de radio.
+    "boarder": 72, "broadsider": 98, "powder_keg": 62, "spore_larva": 72, "urchin": 80, "salvager": 72,
+    "assembler": 72, "cargo_pod": 110, "alarm_buoy": 68, "patroller": 56, "inquisitor": 84, "custodian": 88,
 }
 
 
@@ -92,6 +101,8 @@ def catalog() -> dict:
                 out[f"r3{'ab'[j]}-{t[0]}-{i}"] = sprite[2]
     for key, sprite in themes_v4.NEW.items():
         out[f"r4-{key}"] = sprite[2]
+    for key, sprite in themes_v5.NEW.items():
+        out[f"r6-{key}"] = sprite
     out["r5-fan"] = FANTASMA
     return out
 
@@ -121,7 +132,10 @@ def bake(sprite: dict, target: int) -> np.ndarray:
 def main() -> None:
     os.makedirs(OUT, exist_ok=True)
     sprites = catalog()
+    wanted = sys.argv[1:]
     for name, sid in PICKS.items():
+        if wanted and name not in wanted:
+            continue
         arr = bake(sprites[sid], OLD_EXTENT[name])
         # Facing up -> facing +x (clockwise quarter turn).
         Image.fromarray(arr, "RGBA").rotate(-90, expand=True).save(os.path.join(OUT, name + ".png"))

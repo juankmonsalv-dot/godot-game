@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"custodian"
+color = Color(0.478, 0.659, 1, 1)
+theme = &"order"
+behavior = 2
+look = 9
+max_health = 24
+speed = 70.0
+contact_damage = 1
+radius = 18.0
+threat = 4
+preferred_distance = 430.0
+distance_tolerance = 90.0
+strafe_speed = 45.0
+fire_range = 0.0
+projectile_damage = 1
+zone_interval = 7.0
+zone_kind = 2
+zone_radius = 280.0
+zone_warn = 1.0
+zone_seconds = 5.0
+max_squad_size = 1

@@ -3144,6 +3144,135 @@ SOUNDS += EXTRA_SOUNDS
 MUSIC.update(EXTRA_MUSIC)
 
 
+# ---------------------------------------------------------------- enemies of issue 211: skills and deaths
+
+def _n(seconds: float) -> int:
+    return int(seconds * SR)
+
+
+def sfx_skill_boarder() -> np.ndarray:
+    """Cadena que sale, golpe metalico, cabrestante."""
+    n = _n(1.1)
+    x = at(sfx_enemy_dash() * .5, 0, n)
+    for i in range(14):
+        x += at(bandpass(noise(_n(.03)), 2500, 7000) * env_exp(_n(.03), .03), .04 + i * .028, n) * .7
+    x += at(sum(sine(f, _n(.4)) for f in (620, 947, 1510)) * env_exp(_n(.4), .3) * .35, .45, n)
+    m = _n(.6)
+    return x + at(lowpass(saw(sweep(70, 130, m)), 900) * env_adsr(m, .05, .1, .7, .2) * .5, .5, n)
+
+
+def sfx_skill_broadsider() -> np.ndarray:
+    """Cuatro canonazos seguidos."""
+    n = _n(1.0)
+    x = np.zeros(n)
+    for i in range(4):
+        x += at(explosion(.4, 3200, 150, 110 - i * 6, .3), i * .11, n) * .7
+    return x
+
+
+def sfx_skill_spore_larva() -> np.ndarray:
+    """Bolsa que revienta y soplido."""
+    n = _n(1.2)
+    x = at(death_organic(.8, .4), 0, n)
+    m = _n(1.0)
+    return x + at(bandpass(noise(m), 400, 2200) * env_adsr(m, .1, .2, .5, .6) * .5, .15, n)
+
+
+def sfx_skill_salvager() -> np.ndarray:
+    """Arco de soldadura y maquina que arranca."""
+    n = _n(1.4)
+    m = _n(.8)
+    f = np.repeat(rng.uniform(80, 240, m // 300 + 1), 300)[:m]
+    x = at(bandpass(square(f) * (rng.uniform(0, 1, m) > .35), 700, 8000) * .5, 0, n)
+    k = _n(.6)
+    return x + at(lowpass(saw(exp_sweep(50, 260, k)), 1400) * env_adsr(k, .1, .1, .7, .2) * .7, .75, n)
+
+
+def sfx_skill_alarm_buoy() -> np.ndarray:
+    """Sirena de dos tonos."""
+    x = np.concatenate([lowpass(square(f, _n(.22), .35), 2600) * env_adsr(_n(.22), .01, .03, .8, .04) for f in (740, 520) * 3])
+    return x * .5 + fit(reverb(x), x.size) * .25
+
+
+def sfx_skill_patroller() -> np.ndarray:
+    """Tres disparos a la vez, limpios."""
+    n = _n(.5)
+    return sum(at(zap(2100 * k, 700 * k, .22, triangle), i * .006, n) for i, k in enumerate((1, 1.25, 1.5))) * .5
+
+
+def sfx_skill_inquisitor() -> np.ndarray:
+    """Campana y zumbido de zona."""
+    n = _n(1.6)
+    x = at(sum(sine(f, _n(1.2)) * a for f, a in ((392, 1), (588, .6), (1047, .35), (1570, .2))) * env_exp(_n(1.2), 1.1) * .5, 0, n)
+    m = _n(1.0)
+    return x + at(lowpass(square(110, m, .3), 900) * env_adsr(m, .3, .1, .7, .4) * .35, .5, n)
+
+
+def sfx_skill_powder_keg() -> np.ndarray:
+    """Racimo de bombas: un golpe grave y dos secundarios."""
+    n = _n(1.1)
+    x = at(death_boom(.7, .8), 0, n)
+    for i in range(2):
+        x += at(explosion(.35, 4000, 300, 120, .4), .12 + i * .1, n) * .5
+    return x
+
+
+def sfx_skill_urchin() -> np.ndarray:
+    """Rebote: golpe seco de caparazon y muelle corto."""
+    n = _n(.35)
+    t = np.arange(n) / SR
+    boing = triangle(exp_sweep(170, 330, n) * (1 + .06 * np.sin(2 * np.pi * 22 * t))) * env_exp(n, .3) * .7
+    return boing + at(lowpass(noise(_n(.06)), 1800) * env_exp(_n(.06), .05), 0, n)
+
+
+def sfx_skill_assembler() -> np.ndarray:
+    """Chapa que se atornilla: golpe metalico y dos giros de llave."""
+    n = _n(.6)
+    m = _n(.12)
+    x = at(sum(sine(f, _n(.3)) for f in (480, 733, 1210)) * env_exp(_n(.3), .22) * .35, 0, n)
+    for i in range(2):
+        x += at(lowpass(saw(sweep(140, 320, m)), 2400) * env_adsr(m, .01, .02, .7, .04) * .5, .16 + i * .16, n)
+    return x
+
+
+def sfx_skill_custodian() -> np.ndarray:
+    """Muro de luz: barrido ascendente y acorde que queda vibrando."""
+    n = _n(1.6)
+    m = _n(1.0)
+    k = _n(.6)
+    x = at(lowpass(saw(exp_sweep(90, 520, m)), 1800) * np.linspace(.05, 1, m) * .4, 0, n)
+    chord = sum(sine(f, k) for f in (523, 784, 1047)) * (1 + .3 * np.sin(np.arange(k) / SR * 70))
+    return x + at(chord * env_exp(k, .5) * .3, 1.0, n)
+
+
+def _seeded(name: str, fn):
+    """Same noise every time it is generated, whatever was rendered before."""
+    def build() -> np.ndarray:
+        global rng
+        rng = np.random.default_rng(zlib.crc32(name.encode()))
+        return fn()
+    return build
+
+
+NEW_ENEMY_DEATHS = {
+    "boarder": ("metal", 0.95, 0.5), "broadsider": ("boom", 0.75, 0.75), "powder_keg": ("boom", 0.95, 0.4),
+    "spore_larva": ("organic", 0.8, 0.5), "urchin": ("organic", 1.2, 0.4), "salvager": ("electric", 0.7, 0.5),
+    "assembler": ("metal", 0.85, 0.55), "cargo_pod": ("metal", 0.6, 0.7), "alarm_buoy": ("electric", 1.1, 0.4),
+    "patroller": ("pop", 1.3, 0.3), "inquisitor": ("metal", 1.1, 0.6), "custodian": ("metal", 1.25, 0.6),
+}
+ENEMY_DEATHS.update(NEW_ENEMY_DEATHS)
+NEW_ENEMY_SOUNDS = [("enemy_death_%s" % eid, make_enemy_death(eid), "sfx", "SFX", -10.0, 0.06, 3, 0.04, True)
+                    for eid in NEW_ENEMY_DEATHS]
+NEW_ENEMY_SOUNDS += [(sound_id, _seeded(sound_id, fn), "sfx", "SFX", vol, 0.05, 2, 0.1, True) for sound_id, fn, vol in (
+    ("enemy_skill_boarder", sfx_skill_boarder, -11.0), ("enemy_skill_broadsider", sfx_skill_broadsider, -11.0),
+    ("enemy_skill_powder_keg", sfx_skill_powder_keg, -8.0), ("enemy_skill_spore_larva", sfx_skill_spore_larva, -12.0),
+    ("enemy_skill_urchin", sfx_skill_urchin, -14.0), ("enemy_skill_salvager", sfx_skill_salvager, -12.0),
+    ("enemy_skill_assembler", sfx_skill_assembler, -13.0), ("enemy_skill_alarm_buoy", sfx_skill_alarm_buoy, -11.0),
+    ("enemy_shot_patroller", sfx_skill_patroller, -14.0), ("enemy_skill_inquisitor", sfx_skill_inquisitor, -12.0),
+    ("enemy_skill_custodian", sfx_skill_custodian, -12.0))]
+SOUNDS += NEW_ENEMY_SOUNDS
+
+
 def write_wav(path: str, x: np.ndarray) -> None:
     x = np.clip(x, -1.0, 1.0)
     data = (x * 32767).astype("<i2")
