@@ -15,6 +15,9 @@ const BAR_MAX_HP: float = 9.0
 const BAR_MAX_SPEED: float = 380.0
 const BAR_MAX_DPS: float = 30.0
 
+## Free space at the sides of the row of ships; more ships than fit scroll sideways.
+const SCROLL_MARGIN: float = 80.0
+
 const STAGE_SIZE: Vector2 = Vector2(300.0, 92.0)
 
 @export var catalog: ShipCatalog = preload("res://data/ships/ship_catalog.tres")
@@ -25,6 +28,7 @@ var _stage_buttons: Array[Button] = []
 var _tree_buttons: Array[Button] = []
 var _tree: TalentTreeScreen
 
+@onready var _scroll: ScrollContainer = %Scroll
 @onready var _cards: HBoxContainer = %Cards
 @onready var _back_button: Button = %BackButton
 
@@ -34,6 +38,9 @@ func _ready() -> void:
 	_add_stage_row()
 	ShipTalents.refund_legacy(get_node_or_null(^"/root/Profile"))
 	_add_cards()
+	resized.connect(_fit_scroll)
+	_cards.minimum_size_changed.connect(_fit_scroll)
+	_fit_scroll()
 	if not _buttons.is_empty():
 		_buttons[0].grab_focus()
 	var controls: Array[Control] = []
@@ -47,6 +54,29 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_go_back()
+
+
+## The row takes the width of its cards, or the screen's when they do not fit.
+func _fit_scroll() -> void:
+	var wanted: Vector2 = _cards.get_combined_minimum_size()
+	var width: float = minf(wanted.x, size.x - SCROLL_MARGIN)
+	var bar: float = _scroll.get_h_scroll_bar().get_combined_minimum_size().y if wanted.x > width else 0.0
+	_scroll.custom_minimum_size = Vector2(width, wanted.y + bar)
+
+
+## The mouse wheel moves the row, one ship per notch.
+func _input(event: InputEvent) -> void:
+	var button: InputEventMouseButton = event as InputEventMouseButton
+	if _tree != null or button == null or not button.pressed:
+		return
+	var step: int = roundi(_cards.size.x / maxi(1, _cards.get_child_count()))
+	if button.button_index == MOUSE_BUTTON_WHEEL_UP:
+		step = -step
+	elif button.button_index != MOUSE_BUTTON_WHEEL_DOWN:
+		return
+	if _scroll.get_global_rect().has_point(button.global_position):
+		_scroll.scroll_horizontal += step
+		get_viewport().set_input_as_handled()
 
 
 func get_ship_buttons() -> Array[Button]:
@@ -157,6 +187,7 @@ func _add_card(ship: ShipData) -> void:
 	var dps: float = shown.damage * shown.attack_speed
 	for modifier: ProjectileModifier in shown.projectile_modifiers:
 		dps *= (1.0 + modifier.extra_barrels) * (1.0 + modifier.extra_projectiles) * modifier.damage_multiplier
+	dps *= 1.0 + ship.support_damage_ratio
 	_add_bar(box, "Casco", shown.max_hp / BAR_MAX_HP, str(shown.max_hp), ship.color)
 	_add_bar(box, "Velocidad", shown.move_speed / BAR_MAX_SPEED, str(roundi(shown.move_speed)), ship.color)
 	_add_bar(box, "Daño/s", dps / BAR_MAX_DPS, str(roundi(dps)), ship.color)
@@ -183,8 +214,8 @@ func _add_stage_row() -> void:
 	row.name = "Stages"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 16)
-	_cards.get_parent().add_child(row)
-	_cards.get_parent().move_child(row, _cards.get_index())
+	_scroll.get_parent().add_child(row)
+	_scroll.get_parent().move_child(row, _scroll.get_index())
 	var group := ButtonGroup.new()
 	for stage: int in range(1, StageKeyCatalog.STAGE_COUNT + 1):
 		var key: StageKeyData = stage_keys.for_stage(stage)

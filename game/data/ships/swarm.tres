@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="ShipData" load_steps=38 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/ship_data.gd" id="1_ship"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/ships/swarm_deck.tres" id="4_deck"]
+[ext_resource type="Script" path="res://systems/ships/abilities/drone_dive_ability.gd" id="5_ab"]
+[ext_resource type="PackedScene" path="res://entities/player/weapons/swarm_drones.tscn" id="6_att"]
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="t_node"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_1.tres" id="t_0"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_2.tres" id="t_1"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_stabilizers.tres" id="t_2"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_evasive.tres" id="t_3"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_jets.tres" id="t_4"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_frame.tres" id="t_5"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_plating.tres" id="t_6"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_chassis.tres" id="t_7"]
+[ext_resource type="Resource" path="res://data/ships/talents/swarm_hull_3.tres" id="t_8"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_1.tres" id="t_9"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_2.tres" id="t_10"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_barrel.tres" id="t_11"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_sights.tres" id="t_12"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_rounds.tres" id="t_13"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_overcharge.tres" id="t_14"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_piercing.tres" id="t_15"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_feed.tres" id="t_16"]
+[ext_resource type="Resource" path="res://data/ships/talents/swarm_arsenal_3.tres" id="t_17"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_1.tres" id="t_18"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_2.tres" id="t_19"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_cycle.tres" id="t_20"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_cells.tres" id="t_21"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_contracts.tres" id="t_22"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_core.tres" id="t_23"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_overdrive.tres" id="t_24"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_kit.tres" id="t_25"]
+[ext_resource type="Resource" path="res://data/ships/talents/swarm_logistics_3.tres" id="t_26"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="sig_card_script"]
+[ext_resource type="Resource" path="res://data/cards/hive_frenzy.tres" id="sig_card"]
+
+[sub_resource type="Resource" id="ability"]
+script = ExtResource("5_ab")
+id = &"dive"
+display_name = "Al ataque"
+description = "Durante 3 s los drones se lanzan en picada contra lo que apuntas."
+cooldown = 8.0
+color = Color(0.66, 0.91, 0.41, 1)
+dive_seconds = 3.0
+ram_ratio = 1.0
+
+[resource]
+script = ExtResource("1_ship")
+id = &"swarm"
+display_name = "Enjambre"
+description = "Una portadrones: sus tres drones disparan solos al enemigo más cercano mientras tú esquivas."
+advantage = "Hace daño aunque huyas o no apuntes"
+disadvantage = "Su propio cañón es el más débil"
+weapon_name = "Cañón ligero y 3 drones"
+design = &"hive"
+color = Color(0.66, 0.91, 0.41, 1)
+max_hp = 4
+move_speed = 240.0
+acceleration = 1700.0
+damage = 2.0
+attack_speed = 2.5
+projectile_speed = 780.0
+projectile_lifetime = 1.3
+projectile_size = 0.8
+projectile_modifiers = Array[ExtResource("2_mod")]([])
+starting_items = Array[ExtResource("3_item")]([])
+attachments = Array[PackedScene]([ExtResource("6_att")])
+support_damage_ratio = 1.35
+starter_deck = ExtResource("4_deck")
+signature_cards = Array[ExtResource("sig_card_script")]([ExtResource("sig_card")])
+energy_regen_multiplier = 1.0
+ability = SubResource("ability")
+unlocked_by_default = true
+unlock_hint = "Vence a un jefe con el Láser."
+talents = Array[ExtResource("t_node")]([ExtResource("t_0"), ExtResource("t_1"), ExtResource("t_2"), ExtResource("t_3"), ExtResource("t_4"), ExtResource("t_5"), ExtResource("t_6"), ExtResource("t_7"), ExtResource("t_8"), ExtResource("t_9"), ExtResource("t_10"), ExtResource("t_11"), ExtResource("t_12"), ExtResource("t_13"), ExtResource("t_14"), ExtResource("t_15"), ExtResource("t_16"), ExtResource("t_17"), ExtResource("t_18"), ExtResource("t_19"), ExtResource("t_20"), ExtResource("t_21"), ExtResource("t_22"), ExtResource("t_23"), ExtResource("t_24"), ExtResource("t_25"), ExtResource("t_26")])

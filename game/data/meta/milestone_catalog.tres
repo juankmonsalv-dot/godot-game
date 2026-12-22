@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=61 format=3]
+[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=79 format=3]
 
 [ext_resource type="Script" path="res://systems/meta/milestone_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://systems/meta/milestone_data.gd" id="2_milestone"]
@@ -342,9 +342,9 @@ target = 1
 script = ExtResource("2_milestone")
 id = &"laser_ace"
 title = "Haz certero"
-description = "Vence a un jefe con el Láser. Abre su carta Foco total."
+description = "Vence a un jefe con el Láser. Abre el Enjambre y la carta Foco total del Láser."
 condition = SubResource("c_laser_ace")
-unlocks = PackedStringArray("card:total_focus")
+unlocks = PackedStringArray("ship:swarm", "card:total_focus")
 color = Color(1, 0.3, 0.45, 1)
 
 [sub_resource type="Resource" id="c_crystal_ace"]
@@ -389,6 +389,132 @@ condition = SubResource("c_long_haul")
 unlocks = PackedStringArray("event:smuggler_beacon")
 color = Color(1, 0.78, 0.2, 1)
 
+[sub_resource type="Resource" id="c_ship_drill"]
+script = ExtResource("3_stat")
+stat = &"ship_bosses_swarm"
+target = 1
+
+[sub_resource type="Resource" id="m_ship_drill"]
+script = ExtResource("2_milestone")
+id = &"ship_drill"
+title = "Reina de la colmena"
+description = "Vence a un jefe con el Enjambre. Abre el Taladro y la carta Colmena furiosa del Enjambre."
+condition = SubResource("c_ship_drill")
+unlocks = PackedStringArray("ship:drill", "card:hive_frenzy")
+color = Color(0.66, 0.91, 0.41, 1)
+
+[sub_resource type="Resource" id="c_ship_ghost"]
+script = ExtResource("3_stat")
+stat = &"ship_bosses_drill"
+target = 1
+
+[sub_resource type="Resource" id="m_ship_ghost"]
+script = ExtResource("2_milestone")
+id = &"ship_ghost"
+title = "Hasta el fondo"
+description = "Vence a un jefe con el Taladro. Abre el Fantasma y la carta Núcleo profundo del Taladro."
+condition = SubResource("c_ship_ghost")
+unlocks = PackedStringArray("ship:ghost", "card:deep_core")
+color = Color(1, 0.88, 0.3, 1)
+
+[sub_resource type="Resource" id="c_ghost_ace"]
+script = ExtResource("3_stat")
+stat = &"ship_bosses_ghost"
+target = 1
+
+[sub_resource type="Resource" id="m_ghost_ace"]
+script = ExtResource("2_milestone")
+id = &"ghost_ace"
+title = "Nadie en casa"
+description = "Vence a un jefe con el Fantasma. Abre su carta Emboscada."
+condition = SubResource("c_ghost_ace")
+unlocks = PackedStringArray("card:ambush")
+color = Color(0.36, 0.5, 1, 1)
+
+[sub_resource type="Resource" id="c_flawless_swarm"]
+script = ExtResource("3_stat")
+stat = &"flawless_boss_swarm"
+target = 1
+
+[sub_resource type="Resource" id="m_flawless_swarm"]
+script = ExtResource("2_milestone")
+id = &"flawless_swarm"
+title = "Intocable: Enjambre"
+description = "Vence a un jefe sin recibir daño con el Enjambre."
+condition = SubResource("c_flawless_swarm")
+cores = 10
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_master_swarm"]
+script = ExtResource("3_stat")
+stat = &"ship_wins_swarm"
+target = 1
+
+[sub_resource type="Resource" id="m_master_swarm"]
+script = ExtResource("2_milestone")
+id = &"master_swarm"
+title = "Maestría: Enjambre"
+description = "Gana una partida con el Enjambre."
+condition = SubResource("c_master_swarm")
+cores = 15
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_flawless_drill"]
+script = ExtResource("3_stat")
+stat = &"flawless_boss_drill"
+target = 1
+
+[sub_resource type="Resource" id="m_flawless_drill"]
+script = ExtResource("2_milestone")
+id = &"flawless_drill"
+title = "Intocable: Taladro"
+description = "Vence a un jefe sin recibir daño con el Taladro."
+condition = SubResource("c_flawless_drill")
+cores = 10
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_master_drill"]
+script = ExtResource("3_stat")
+stat = &"ship_wins_drill"
+target = 1
+
+[sub_resource type="Resource" id="m_master_drill"]
+script = ExtResource("2_milestone")
+id = &"master_drill"
+title = "Maestría: Taladro"
+description = "Gana una partida con el Taladro."
+condition = SubResource("c_master_drill")
+cores = 15
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_flawless_ghost"]
+script = ExtResource("3_stat")
+stat = &"flawless_boss_ghost"
+target = 1
+
+[sub_resource type="Resource" id="m_flawless_ghost"]
+script = ExtResource("2_milestone")
+id = &"flawless_ghost"
+title = "Intocable: Fantasma"
+description = "Vence a un jefe sin recibir daño con el Fantasma."
+condition = SubResource("c_flawless_ghost")
+cores = 10
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_master_ghost"]
+script = ExtResource("3_stat")
+stat = &"ship_wins_ghost"
+target = 1
+
+[sub_resource type="Resource" id="m_master_ghost"]
+script = ExtResource("2_milestone")
+id = &"master_ghost"
+title = "Maestría: Fantasma"
+description = "Gana una partida con el Fantasma."
+condition = SubResource("c_master_ghost")
+cores = 15
+color = Color(1, 0.55, 0.9, 1)
+
 [resource]
 script = ExtResource("1_catalog")
-milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_ship_tank"), SubResource("m_ship_laser"), SubResource("m_ship_crystal"), SubResource("m_laser_ace"), SubResource("m_crystal_ace"), SubResource("m_explorer"), SubResource("m_long_haul"), SubResource("m_build_lightning"), SubResource("m_build_lead"), SubResource("m_build_smart"), SubResource("m_build_cursed"), SubResource("m_build_tycoon"), SubResource("m_flawless_fighter"), SubResource("m_master_fighter"), SubResource("m_flawless_tank"), SubResource("m_master_tank"), SubResource("m_flawless_laser"), SubResource("m_master_laser"), SubResource("m_flawless_crystal"), SubResource("m_master_crystal")])
+milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_ship_tank"), SubResource("m_ship_laser"), SubResource("m_ship_crystal"), SubResource("m_laser_ace"), SubResource("m_crystal_ace"), SubResource("m_explorer"), SubResource("m_long_haul"), SubResource("m_build_lightning"), SubResource("m_build_lead"), SubResource("m_build_smart"), SubResource("m_build_cursed"), SubResource("m_build_tycoon"), SubResource("m_flawless_fighter"), SubResource("m_master_fighter"), SubResource("m_flawless_tank"), SubResource("m_master_tank"), SubResource("m_flawless_laser"), SubResource("m_master_laser"), SubResource("m_flawless_crystal"), SubResource("m_master_crystal"), SubResource("m_ship_drill"), SubResource("m_ship_ghost"), SubResource("m_ghost_ace"), SubResource("m_flawless_swarm"), SubResource("m_master_swarm"), SubResource("m_flawless_drill"), SubResource("m_master_drill"), SubResource("m_flawless_ghost"), SubResource("m_master_ghost")])

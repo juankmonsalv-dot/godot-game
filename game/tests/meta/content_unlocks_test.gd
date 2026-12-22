@@ -45,8 +45,8 @@ func _test_ship_chain() -> void:
 	profile.show_notices = false
 	root.add_child(profile)
 	_check(_open_ids(ships, profile) == ["fighter"], "new profile: only the Caza (got %s)" % [_open_ids(ships, profile)])
-	_check(ships.get_unlocked(profile, true).size() == 4, "test mode opens every ship")
-	_check(profile.get_locked_ids("card:").size() == 4, "the 4 signature cards start locked")
+	_check(ships.get_unlocked(profile, true).size() == 7, "test mode opens every ship")
+	_check(profile.get_locked_ids("card:").size() == 7, "the 7 signature cards start locked")
 	profile.add_stat(ProfileStats.ship_bosses(&"fighter"))
 	_check(_open_ids(ships, profile) == ["fighter", "tank"], "boss with the Caza opens the Tanque")
 	_check(not profile.get_locked_ids("card:").has(&"ace_rush"), "and the Caza card")
@@ -54,6 +54,10 @@ func _test_ship_chain() -> void:
 	_check(_open_ids(ships, profile).has("laser"), "boss with the Tanque opens the Láser")
 	profile.add_stat(ProfileStats.stage_boss(2))
 	_check(_open_ids(ships, profile).size() == 4, "stage 2 boss opens the Cristal")
+	for step: Array in [[&"laser", "swarm"], [&"swarm", "drill"], [&"drill", "ghost"]]:
+		_check(not _open_ids(ships, profile).has(step[1]), "%s starts locked" % step[1])
+		profile.add_stat(ProfileStats.ship_bosses(step[0]))
+		_check(_open_ids(ships, profile).has(step[1]), "boss with %s opens %s" % [step[0], step[1]])
 	profile.queue_free()
 
 

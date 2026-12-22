@@ -355,7 +355,8 @@ func _spawn_fragments(origin: Vector2, source: RID, count: int, fan_degrees: flo
 ## _homing_rate radians per second, and looks for a new target when needed.
 func _steer(delta: float) -> void:
 	_retarget_left -= delta
-	if not _is_valid_target(_homing_target):
+	# Checked first: a freed target cannot even be passed as a Node2D.
+	if not is_instance_valid(_homing_target) or not _is_valid_target(_homing_target):
 		_homing_target = null
 		if _retarget_left <= 0.0:
 			_retarget_left = RETARGET_INTERVAL

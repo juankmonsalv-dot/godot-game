@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="mod"]
+script = ExtResource("2_mod")
+extra_pierce = 1
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_3"
+display_name = "Drones perforantes"
+description = "Variante del arma: tus balas y las de los drones atraviesan 1 enemigo, −15 % de daño."
+branch = 1
+tier = 5
+column = 1
+max_rank = 1
+cost = 10
+damage_multiplier = 0.85
+projectile_modifier = SubResource("mod")

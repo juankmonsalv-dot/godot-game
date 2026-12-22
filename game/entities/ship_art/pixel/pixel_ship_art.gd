@@ -9,6 +9,10 @@ extends RefCounted
 ## Engines and state-coloured cores are drawn on top as HDR glow (the ShipArt vector pieces),
 ## so effects shine while the pixel art itself stays crisp.
 
+## Hand-made sprites of playable ships (tools/ship_sprites/export_ship_sprites.py): they face +x,
+## have no ring and are 1 texel = PixelArt.TEXEL at the design's base radius.
+const SHIP_DIR: String = "res://assets/textures/ships"
+
 static var _cache: Dictionary = {}
 
 var texture: ImageTexture
@@ -21,14 +25,40 @@ var vector: ShipArt
 ## The edge is cool for the player and warm for enemies (PixelArt.edges); `mark` (variant aura)
 ## replaces that colour.
 static func get_art(design_id: StringName, radius: float, mark: Color = Color.TRANSPARENT) -> PixelShipArt:
-	var side: Color = PixelArt.PLAYER_EDGE if design_id == &"player" else PixelArt.ENEMY_EDGE
+	var hand_made: bool = has_ship_sprite(design_id)
+	var side: Color = PixelArt.PLAYER_EDGE if hand_made or design_id == &"player" else PixelArt.ENEMY_EDGE
 	var key: String = "%s|%d|%s|%d" % [design_id, roundi(radius * 10.0), mark.to_html() if mark.a > 0.0 else "", PixelArt.edge_style]
 	var art: PixelShipArt = _cache.get(key)
 	if art == null:
-		art = PixelShipArt.new()
-		art._build(design_id, radius, PixelArt.edges(side, mark))
+		if hand_made:
+			art = _from_ship_sprite(design_id, radius, mark if mark.a > 0.0 else side)
+		else:
+			art = PixelShipArt.new()
+			art._build(design_id, radius, PixelArt.edges(side, mark))
 		_cache[key] = art
 	return art
+
+
+static func has_ship_sprite(design_id: StringName) -> bool:
+	return ResourceLoader.exists("%s/%s.png" % [SHIP_DIR, design_id])
+
+
+## The PNG of a playable ship with its ring; the engines still glow on top.
+static func _from_ship_sprite(design_id: StringName, radius: float, edge: Color) -> PixelShipArt:
+	var art: PixelShipArt = from_image(load_ship_image(design_id, edge), radius / float(ShipDesigns.get_shape(design_id)["radius"]))
+	art.vector = ShipArt.get_art(design_id, radius)
+	return art
+
+
+## A PNG of SHIP_DIR (ships and their parts, like the drones) with a ring of colour `edge`.
+static func load_ship_image(file_name: StringName, edge: Color) -> Image:
+	var image: Image = (load("%s/%s.png" % [SHIP_DIR, file_name]) as Texture2D).get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	if PixelArt.edge_style != PixelArt.EdgeStyle.DARK:
+		image = PixelBaker.add_ring(image, edge, EnemySprites.SOLID_ALPHA)
+	return image
 
 
 ## Bakes every enemy design (and the player's) ahead of time, one per frame, so no bake stalls a
