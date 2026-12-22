@@ -114,9 +114,10 @@ func _check_floor_waits(run: Node, label: String) -> void:
 	Engine.time_scale = 4.0
 	spawner.current_wave = spawner.current_wave
 	spawner.set(&"_pending_squads", 0)
-	_kill_all(run)
-	await process_frame
-	await process_frame
+	# Some enemies leave others behind when they die: keep at it for a few frames.
+	for i: int in 10:
+		_kill_all(run)
+		await process_frame
 	_check(spawner.is_running and spawner.alive_count == 0 and _last_result == -1, label + ": an empty field waits for the event")
 	Engine.time_scale = 1.0
 

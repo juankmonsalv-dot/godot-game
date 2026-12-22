@@ -9,6 +9,7 @@ const MAX_FRAMES: int = 3000
 var _frames: int = 0
 var _step: int = 0
 var _wait: int = 0
+var _report_since: int = -1
 
 
 func _initialize() -> void:
@@ -71,6 +72,11 @@ func _process(_delta: float) -> bool:
 			var pause: PauseMenu = scene.get_node("PauseMenu")
 			if pause.enabled:
 				return _fail("pause still enabled after death")
+			# The report ignores the keys for a moment, so it is not skipped by accident.
+			if _report_since < 0:
+				_report_since = Time.get_ticks_msec()
+			if Time.get_ticks_msec() - _report_since <= RunSummaryScreen.KEY_GUARD_MS:
+				return false
 			_press_action(&"ui_accept")
 			_wait = 3
 		6:
