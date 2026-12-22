@@ -37,6 +37,9 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 ## Off-screen arrows go here (the RunHud). Optional.
 @export var hud: CanvasLayer
 @export var run_map: RunMap
+## For the special beacons: guardians and ambush, and the scrap they pay. Optional.
+@export var spawner: WaveSpawner
+@export var scrap: ScrapField
 ## Seconds after the wave starts before the signals appear.
 @export_range(0.0, 30.0) var beacon_delay: float = 4.0
 @export_range(1.0, 15.0) var capture_time: float = 3.0
@@ -44,6 +47,11 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 @export var portal_inset: float = 0.0
 ## Beacons keep at least this far from the ship and from each other.
 @export var beacon_spacing: float = 420.0
+
+@export_group("Special beacons")
+## Chance that a beacon is one of the special kinds (BeaconKind).
+@export_range(0.0, 1.0) var special_chance: float = 0.45
+@export var special_from_floor: int = 3
 
 @export_group("Travel")
 ## Portal jumps move to a new arena (false = the old instant jump).
@@ -68,6 +76,8 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 var rng := RandomNumberGenerator.new()
 var beacons: Array[RouteBeacon] = []
 var portals: Array[RoutePortal] = []
+## Kinds of the next beacons, in order, instead of rolling them (tests, debug).
+var forced_kinds: Array[BeaconKind.Type] = []
 var is_choosing: bool = false
 var is_traveling: bool = false
 
@@ -115,6 +125,11 @@ func _process(_delta: float) -> void:
 		for beacon: RouteBeacon in beacons:
 			beacon.global_position += shift
 		_arena_anchor = center
+	var roam: Rect2 = _beacon_area()
+	for beacon: RouteBeacon in beacons:
+		beacon.roam_bounds = roam
+		if not beacon.is_captured:
+			BeaconEffects.on_progress(beacon, spawner)
 
 
 ## Signals for the places reachable next (only those not known yet).
@@ -128,6 +143,15 @@ func start_beacons(nodes: Array[MapNode]) -> void:
 		return
 	_beacon_timer = get_tree().create_timer(beacon_delay, false)
 	_beacon_timer.timeout.connect(_spawn_beacons.bind(_beacon_timer))
+
+
+## Beacons of these `kinds` for `nodes` right away (tests, sandbox).
+func spawn_beacons_now(nodes: Array[MapNode], kinds: Array[BeaconKind.Type]) -> void:
+	forced_kinds = kinds
+	start_beacons(nodes)
+	if _beacon_timer != null:
+		_spawn_beacons(_beacon_timer)
+	forced_kinds = []
 
 
 func stop_beacons() -> void:
@@ -202,15 +226,17 @@ func clear() -> void:
 func _spawn_beacons(timer: SceneTreeTimer) -> void:
 	if timer != _beacon_timer or _pending.is_empty():
 		return
-	var bounds: Rect2 = arena.get_bounds().grow(-160.0) if arena != null else Rect2(-1000, -1000, 2000, 2000)
+	var bounds: Rect2 = _beacon_area()
 	if arena != null:
 		_arena_anchor = arena.get_bounds().get_center()
 	var taken: Array[Vector2] = []
 	if player != null:
 		taken.append(player.global_position)
+	var kinds: Array[BeaconKind.Type] = _pick_kinds(_pending.size())
 	for node: MapNode in _pending:
 		var beacon: RouteBeacon = BEACON_SCRIPT.new() as RouteBeacon
 		beacon.node = node
+		beacon.kind = kinds[beacons.size()]
 		beacon.target = player
 		beacon.capture_time = capture_time / maxf(0.1, run_map.beacon_speed if run_map != null else 1.0)
 		beacon.global_position = _free_spot(bounds, taken)
@@ -219,8 +245,23 @@ func _spawn_beacons(timer: SceneTreeTimer) -> void:
 		add_child(beacon)
 		beacon.captured.connect(_on_beacon_captured)
 		beacons.append(beacon)
-		_add_indicator(beacon, RouteBeacon.SIGNAL_COLOR, "Señal")
+		BeaconEffects.prepare(beacon, spawner, rng)
+		_add_indicator(beacon, beacon.get_color(), "Señal")
 	_pending.clear()
+
+
+func _beacon_area() -> Rect2:
+	return arena.get_bounds().grow(-160.0) if arena != null else Rect2(-1000, -1000, 2000, 2000)
+
+
+func _pick_kinds(count: int) -> Array[BeaconKind.Type]:
+	var kinds: Array[BeaconKind.Type] = forced_kinds.slice(0, count)
+	var state: Node = get_node_or_null(^"/root/GameState")
+	var floor_number: int = int(state.get(&"floor_number")) if state != null else 0
+	var chance: float = special_chance if floor_number >= special_from_floor else 0.0
+	var has_boss: bool = spawner != null and spawner.current_wave != null and spawner.current_wave.has_boss()
+	kinds.append_array(BeaconKind.roll(count - kinds.size(), chance, not has_boss, rng))
+	return kinds
 
 
 func _free_spot(bounds: Rect2, taken: Array[Vector2]) -> Vector2:
@@ -241,6 +282,7 @@ func _free_spot(bounds: Rect2, taken: Array[Vector2]) -> Vector2:
 
 
 func _on_beacon_captured(beacon: RouteBeacon) -> void:
+	BeaconEffects.on_captured(beacon, spawner, player as Player, scrap)
 	beacon_captured.emit(beacon.node)
 
 

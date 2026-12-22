@@ -3,6 +3,12 @@
 Cada etapa tiene un mapa de ruta **oculto** (nodos por piso que convergen en el jefe). El jugador no lo ve: elige su camino en la arena.
 
 - **Balizas**: unos segundos después de empezar una oleada aparece una baliza por cada lugar al que se puede saltar desde este piso. Si la nave se queda dentro de su anillo 3 s (sin dejar de pelear), la señal se descifra y ese lugar queda revelado. Fuera del anillo el progreso baja poco a poco. Al terminar la oleada, las balizas que no capturaste se pierden.
+- **Balizas especiales** (elegidas por Juan, 2026-12-21): desde el piso 3, cada baliza tiene un 45 % de ser especial. Ocupa el lugar de una normal y también revela su portal. No se repiten en el mismo piso; Blindada y Corsaria no salen juntas ni con jefe. Las cifras son una primera propuesta.
+  - *Errante*: se mueve despacio por la arena (55 px/s).
+  - *Blindada*: cerrada hasta derribar a sus dos guardianes, enemigos del piso marcados con un hilo. Da 8 trozos de chatarra.
+  - *De pulso*: al descifrarla borra balas enemigas y empuja a los enemigos a menos de 420 px. No hace daño.
+  - *De auxilio*: tarda el doble y repara el 10 % del casco (mínimo 1).
+  - *Corsaria*: al 50 % llama a una banda de chatarreros. Da 18 trozos de chatarra.
 - **Portales**: al terminar el piso (después de la recompensa y el objeto, o al cerrar una decisión, la tienda o el taller) se abre un portal por cada lugar siguiente en el **borde de la arena**: oeste (camino a la izquierda), norte (recto) y este (a la derecha). Una flecha en el borde de la pantalla indica dónde está cada uno. Los revelados muestran su icono y nombre; los demás dicen "Desconocido". Se vuela dentro de uno para ir. El portal del jefe siempre se conoce.
 - El primer piso de cada etapa se elige solo (todos son oleadas).
 - **Mapa estelar** (objeto de rareza 4, también premio de la cadena de misiones): revela todos los lugares y con **M** se ve el mapa completo de la etapa (pausa; M o Esc cierra).

@@ -32,6 +32,17 @@ Decisiones mías, por confirmar con Juan: las cifras de arriba, que los meteoros
 | Nave en apuros | 2 | Al limpiar la oleada | 1 carta o 1 objeto (al azar, el HUD dice cuál) | Una nave aliada dañada aparece a 600 px o más. Quédate a menos de 230 px para cargar el remolque (12 s; si te alejas baja despacio) mientras la oleada ataca. Los enemigos y sus balas también la dañan. Falla si la destruyen o si limpias la oleada antes de rescatarla. |
 | Portal inestable | 4 | Al limpiar la grieta o la oleada normal | Dinero y minerales ×2, +1 objeto raro | El piso empieza tranquilo con un portal cerca que colapsa a los 12 s. Si entras: la pantalla se tiñe de morado y llega la oleada del piso con enemigos con ×1,6 de vida, ×1,15 de velocidad y 50 % de escuadrones dobles. Si lo ignoras, oleada normal sin extra. |
 
+Orbes de **Recolección** (elegidos por Juan, 2026-12-21; cifras por confirmar). Lo que suma cada uno a la cuota y su peso al aparecer:
+
+| Orbe | Suma | Peso | Extra |
+|---|---|---|---|
+| Cristal | 1 | 50 | El de siempre, con sprite nuevo |
+| Dorado | 1 | 12 | +5 de dinero; dura 6 s en vez de 9 |
+| Racimo | 3 | 8 | Aparece a 560 px o más de la nave |
+| Fugaz | 2 | 10 | Huye a 215 px/s si la nave está a menos de 340 px |
+| Volátil | 1 | 10 | Explota: 8 veces el daño de la nave en 220 px; a ti no te daña |
+| Corrupto | -1 | 10 | Máximo 2 a la vez; el total no baja de cero |
+
 Decisiones mías, por confirmar con Juan: todas las cifras; que el mercader no quite la recompensa normal del piso; que la recompensa de la nave en apuros se decida al azar al aparecer; y que limpiar la oleada antes del rescate cuente como fallo.
 
 ## Probar
