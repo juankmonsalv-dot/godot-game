@@ -236,6 +236,7 @@ func _show_summary(reason: RunSummary.Reason) -> void:
 	_summary_screen = RunSummaryScreen.new()
 	add_child(_summary_screen)
 	_summary_screen.closed.connect(Game.change_screen.bind("main_menu"))
+	_summary_screen.restart_requested.connect(Game.change_screen.bind("run"))
 	_summary_screen.show_summary(tracker.finish_run(reason))
 
 

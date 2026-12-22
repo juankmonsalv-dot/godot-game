@@ -1,32 +1,38 @@
 class_name RunSummaryScreen
 extends CanvasLayer
-## End-of-run summary as the ship's post-mission report, over the frozen arena:
-## a header (why it ended, ship, stage, floor, time), the ship as a hologram,
-## a bar chart floor by floor, this run vs the ship's records, punched log
-## cards (combat, loot, bosses and milestones) and the hold (items taken).
-## Accept or Esc emits `closed`. Built in code; works while the tree is paused.
+## End-of-run summary as the ship's post-mission report, over the frozen arena
+## (Juan, 2026-12-21: "cabina ampliada"): who shot the ship down and how to
+## avoid it, the floors as a chart, the most destroyed enemies, this run vs the
+## ship's records, what stays in the profile and the final build. The folded
+## map button (or M) opens the second sheet, FlightMap.
+## "Volver al menú" (Enter, Esc) emits `closed`; "Otra partida" (R) emits
+## `restart_requested`; C opens the codex. Built in code; works while paused.
 ## Pieces: ui/meta/run_report/.
 
 signal closed()
+signal restart_requested()
 
-const WIDTH: float = 1440.0
-const SIDE_WIDTH: float = 380.0
-const BODY_HEIGHT: float = 470.0
-const MAX_STAGE: int = 3
+const SHEET := Vector2(1600.0, 900.0)
 const TITLES: Dictionary = {
 	RunSummary.Reason.DEATH: "NAVE DESTRUIDA",
 	RunSummary.Reason.KEY: "CLAVE HALLADA",
 	RunSummary.Reason.VICTORY: "VICTORIA",
 }
-const STATUS: Dictionary = {
-	RunSummary.Reason.DEATH: "ESTADO: SEÑAL PERDIDA",
-	RunSummary.Reason.KEY: "ESTADO: REGRESO A BASE",
-	RunSummary.Reason.VICTORY: "ESTADO: MISIÓN CUMPLIDA",
-}
+## Keys pressed in the heat of the fight do not close the report this soon.
+const KEY_GUARD_MS: int = 600
+const CHART_TIME: float = 1.3
+const RECORD_DELAY: float = 1.2
+const STAMP_DELAY: float = 2.6
 
 var _shown: bool = false
+var _opened_at: int = 0
 var _palette: NeonPalette
-var _cells: Array[Control] = []
+var _summary: RunSummary
+var _sheet: Control
+var _map: FlightMap
+var _codex: CodexScreen
+var _menu_button: Button
+var _panels: Array[Control] = []
 
 
 func _init() -> void:
@@ -36,180 +42,236 @@ func _init() -> void:
 
 func show_summary(summary: RunSummary) -> void:
 	_shown = true
+	_opened_at = Time.get_ticks_msec()
+	_summary = summary
 	_palette = NeonPalette.current()
 	var root := Control.new()
 	root.theme = NeonUi.hud_theme()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
 	var shade := ColorRect.new()
-	shade.color = Color(_palette.background, 0.82)
+	shade.color = Color(_palette.background, 0.86)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(shade)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.add_child(center)
-	var box := VBoxContainer.new()
-	box.custom_minimum_size = Vector2(WIDTH, 0.0)
-	box.add_theme_constant_override(&"separation", 12)
-	center.add_child(box)
+	_sheet = Control.new()
+	_sheet.custom_minimum_size = SHEET
+	_sheet.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_sheet.offset_left = -SHEET.x * 0.5
+	_sheet.offset_right = SHEET.x * 0.5
+	_sheet.offset_top = -SHEET.y * 0.5
+	_sheet.offset_bottom = SHEET.y * 0.5
+	root.add_child(_sheet)
 	var lost: bool = summary.reason == RunSummary.Reason.DEATH
-	var title_color: Color = _palette.danger if lost else _palette.heal
-	box.add_child(_build_header(summary, title_color))
-	var body := HBoxContainer.new()
-	body.custom_minimum_size.y = BODY_HEIGHT
-	body.add_theme_constant_override(&"separation", 12)
-	box.add_child(body)
-	body.add_child(_build_hologram(summary))
-	body.add_child(_build_charts(summary, lost))
-	body.add_child(_build_cards(summary))
-	box.add_child(_build_hold(summary))
-	_add_label(box, "[Enter] volver al menú", 20, Color(_palette.text, 0.55), HORIZONTAL_ALIGNMENT_CENTER)
-	NeonUi.pop_in(box, 0.35)
-	NeonUi.stagger_in(_cells, 0.08)
+	var rank: ReportRank = _build_header(lost)
+	_build_left(lost)
+	var chart: ReportFloorChart = _build_chart(lost)
+	_build_trophies()
+	var bars: ReportRecordBars = _build_records()
+	var gains := ReportGains.new()
+	gains.summary = summary
+	_place(gains, Rect2(1170, 488, 370, 174), "GANADO PARA SIEMPRE", _palette.heal)
+	var build := ReportBuild.new()
+	build.set_build(summary.items, summary.deck)
+	_place(build, Rect2(60, 674, 1480, 146), "TU CONSTRUCCIÓN · %d OBJETOS Y %d CARTAS" % [summary.items.size(), summary.deck.size()], _palette.primary)
+	_build_buttons()
+	_map = FlightMap.new()
+	_map.closed.connect(_menu_button.grab_focus)
+	root.add_child(_map)
+	NeonUi.stagger_in(_panels, 0.07)
+	_play_intro(chart, bars, rank)
 
 
 func is_open() -> bool:
 	return _shown
 
 
+func open_map() -> void:
+	_map.open(_summary)
+
+
+func is_map_open() -> bool:
+	return _map != null and _map.visible
+
+
+func open_codex() -> void:
+	if _codex == null:
+		_codex = CodexScreen.new()
+		_sheet.get_parent().add_child(_codex)
+		_codex.closed.connect(_menu_button.grab_focus)
+	if _summary.killer != &"":
+		_codex.open_entry(_summary.killer)
+	else:
+		_codex.open()
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if not _shown:
+	if not _shown or is_map_open() or (_codex != null and _codex.visible):
+		return
+	var key: InputEventKey = event as InputEventKey
+	if Time.get_ticks_msec() - _opened_at < KEY_GUARD_MS:
 		return
 	if event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
-		_shown = false
-		closed.emit()
+		_leave(closed)
+	elif key != null and key.pressed and not key.echo:
+		match key.physical_keycode:
+			KEY_M:
+				open_map()
+			KEY_R:
+				_leave(restart_requested)
+			KEY_C:
+				open_codex()
+			_:
+				return
+		get_viewport().set_input_as_handled()
 
 
-func _build_header(summary: RunSummary, title_color: Color) -> Control:
-	var panel := ReportPanel.new("BITÁCORA DE VUELO · REPORTE POST-MISIÓN", title_color)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 24)
-	panel.add_child(row)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override(&"separation", -6)
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(left)
-	_add_label(left, TITLES.get(summary.reason, "FIN"), 56, title_color)
-	_add_label(left, STATUS.get(summary.reason, ""), 20, Color(title_color, 0.75))
-	var ship_name: String = summary.ship.display_name if summary.ship != null and summary.ship.display_name != "" else "Nave"
-	var ship_color: Color = summary.ship.color if summary.ship != null else _palette.primary
+func _leave(exit: Signal) -> void:
+	if not _shown:
+		return
+	_shown = false
+	exit.emit()
+
+
+## Puts `content` in a titled report panel. `rect` includes the title tab.
+func _place(content: Control, rect: Rect2, title: String, color: Color) -> void:
+	var panel := ReportPanel.new(title, color)
+	panel.position = rect.position
+	panel.size = rect.size
+	_sheet.add_child(panel)
+	panel.add_child(content)
+	_panels.append(panel)
+
+
+func _build_header(lost: bool) -> ReportRank:
+	var color: Color = _palette.danger if lost else _palette.heal
+	var row := Control.new()
+	_place(row, Rect2(60, 20, 1480, 130), "BITÁCORA DE VUELO · REPORTE POST-MISIÓN", color)
+	_label(row, Vector2(8.0, -12.0), TITLES.get(_summary.reason, "FIN"), 60, color)
+	var place: String = "Piso %d · Etapa %d de 3" % [_summary.floor_number, _summary.stage]
+	var last_theme: EnemyTheme = null
+	if not _summary.floor_themes.is_empty():
+		last_theme = ThemeCatalog.get_theme(_summary.floor_themes[-1])
+	if last_theme != null:
+		place += " · " + last_theme.display_name
+	_label(row, Vector2(10.0, 54.0), place, 21, Color(color, 0.85))
+	var ship: ShipData = _summary.ship
 	var readouts := ReportReadouts.new()
-	readouts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	readouts.entries = [
-		["NAVE", ship_name.to_upper(), ship_color, 0, 0],
-		["ETAPA", "%d / %d" % [summary.stage, MAX_STAGE], _palette.secondary, summary.stage, MAX_STAGE],
-		["PISO", str(summary.floor_number), _palette.heal, 0, 0],
-		["TIEMPO", summary.time_text(), _palette.primary, 0, 0],
+		["NAVE", (ship.display_name if ship != null and ship.display_name != "" else "Nave").to_upper(), ship.color if ship != null else _palette.primary, 0, 0],
+		["TIEMPO", _summary.time_text(), _palette.primary, 0, 0],
+		["PUNTAJE", MetaInk.number(_summary.score()), _palette.accent, 0, 0],
 	]
 	row.add_child(readouts)
-	_cells.append(panel)
-	return panel
+	readouts.position = Vector2(1230.0 - readouts.custom_minimum_size.x, 4.0)
+	readouts.size = readouts.custom_minimum_size
+	var best: int = _summary.best_before(RunSummary.SCORE)
+	_label(row, Vector2(1246.0, 8.0), "RANGO", 17, _palette.text_dim)
+	_label(row, Vector2(1246.0, 34.0), "Mejor: %s" % (RunSummary.rank_for(best) if best > 0 else "-"), 17, _palette.accent)
+	var rank := ReportRank.new()
+	rank.letter = _summary.rank()
+	rank.position = Vector2(1346.0, -12.0)
+	rank.size = Vector2(98.0, 98.0)
+	row.add_child(rank)
+	return rank
 
 
-func _build_hologram(summary: RunSummary) -> Control:
-	var panel := ReportPanel.new("PROYECCIÓN DE LA NAVE", _palette.primary)
-	panel.custom_minimum_size.x = SIDE_WIDTH
-	var column := VBoxContainer.new()
-	panel.add_child(column)
+## What ended the run, or the ship itself when it made it (or nobody knows).
+func _build_left(lost: bool) -> void:
+	var rect := Rect2(60, 164, 350, 498)
+	if lost and _summary.killer != &"":
+		var killer := ReportKiller.new()
+		killer.killer = _summary.killer
+		_place(killer, rect, "DERRIBADO POR", _palette.danger)
+		return
 	var holo := ReportHologram.new()
-	holo.ship = summary.ship
+	holo.ship = _summary.ship
 	holo.holo_color = Color(_palette.primary, 1.0).lightened(0.2)
-	holo.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(holo)
-	_add_label(column, _route_text(summary), 19, _palette.text_dim, HORIZONTAL_ALIGNMENT_CENTER)
-	_cells.append(panel)
-	return panel
+	_place(holo, rect, "PROYECCIÓN DE LA NAVE", _palette.primary)
 
 
-## "Etapa 1 > 2 > 3" with the reached stage bright.
-func _route_text(summary: RunSummary) -> String:
-	var parts: PackedStringArray = []
-	for stage: int in range(summary.start_stage, maxi(summary.stage, summary.start_stage) + 1):
-		parts.append("E%d" % stage)
-	return "RUTA  " + "  >  ".join(parts) + "   ·   %d pisos" % maxi(summary.floor_numbers.size(), 1)
-
-
-func _build_charts(summary: RunSummary, lost: bool) -> Control:
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override(&"separation", 12)
-	var chart_panel := ReportPanel.new("TELEMETRÍA POR PISO", _palette.primary)
-	chart_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(chart_panel)
+func _build_chart(lost: bool) -> ReportFloorChart:
 	var chart := ReportFloorChart.new()
-	chart.numbers = summary.floor_numbers
-	chart.kills = summary.floor_kills
-	chart.hits = summary.floor_damage_taken
+	chart.numbers = _summary.floor_numbers
+	chart.kills = _summary.floor_kills
+	chart.hits = _summary.floor_damage_taken
+	chart.themes = _summary.floor_themes
+	chart.items = _summary.floor_items
 	chart.lost = lost
-	chart_panel.add_child(chart)
-	var record_panel := ReportPanel.new("RENDIMIENTO VS RÉCORD DE LA NAVE", _palette.accent)
-	column.add_child(record_panel)
+	_place(chart, Rect2(430, 164, 720, 312), "TELEMETRÍA POR PISO", _palette.primary)
+	return chart
+
+
+func _build_trophies() -> void:
+	var trophies := ReportTrophies.new()
+	trophies.rows = _summary.top_kills(ReportTrophies.SHOWN)
+	_place(trophies, Rect2(430, 488, 720, 174), "MÁS CAZADOS · %d EN TOTAL" % _summary.kills, _palette.secondary)
+
+
+func _build_records() -> ReportRecordBars:
 	var bars := ReportRecordBars.new()
-	bars.rows = [
-		["Piso", summary.floor_number, summary.best_before(RunSummary.FLOOR), _palette.heal, summary.is_record(RunSummary.FLOOR)],
-		["Enemigos", summary.kills, summary.best_before(RunSummary.KILLS), _palette.primary, summary.is_record(RunSummary.KILLS)],
-		["Daño hecho", summary.damage_dealt, summary.best_before(RunSummary.DAMAGE), _palette.secondary, summary.is_record(RunSummary.DAMAGE)],
-	]
-	record_panel.add_child(bars)
-	_cells.append(chart_panel)
-	_cells.append(record_panel)
-	var tween: Tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(chart, "progress", 1.0, 1.1).set_delay(0.3)
-	tween.tween_property(bars, "progress", 1.0, 0.9).set_delay(0.6)
-	return column
+	var streak: int = int(_summary.longest_streak)
+	for row: Array in [["Piso", _summary.floor_number, RunSummary.FLOOR], ["Enemigos", _summary.kills, RunSummary.KILLS],
+			["Daño hecho", _summary.damage_dealt, RunSummary.DAMAGE], ["Mejor golpe", _summary.best_hit, RunSummary.BEST_HIT],
+			["Racha sin daño", streak, RunSummary.STREAK]]:
+		var best: int = _summary.best_before(row[2])
+		var is_time: bool = row[2] == RunSummary.STREAK
+		bars.rows.append([row[0], row[1], best, MetaInk.clock(row[1]) if is_time else MetaInk.number(row[1]),
+				MetaInk.clock(best) if is_time else MetaInk.number(best), _summary.is_record(row[2])])
+	_place(bars, Rect2(1170, 164, 370, 312), "CONTRA TU RÉCORD", _palette.accent)
+	return bars
 
 
-func _build_cards(summary: RunSummary) -> Control:
-	var column := VBoxContainer.new()
-	column.custom_minimum_size.x = SIDE_WIDTH
-	column.add_theme_constant_override(&"separation", 10)
-	var combat := ReportCard.new("Registro de combate", _palette.primary, [
-		["Enemigos destruidos", str(summary.kills), _palette.primary],
-		["Daño hecho", str(summary.damage_dealt), _palette.primary],
-		["Casco perdido", str(summary.damage_taken), _palette.danger],
-		["Cartas jugadas", str(summary.cards_played), _palette.secondary],
-	], "combat")
-	column.add_child(combat)
-	var loot := ReportCard.new("Registro de botín", _palette.accent, [
-		["Dinero", str(summary.money_earned), _palette.accent],
-		["Minerales", str(summary.minerals_earned), _palette.accent],
-		["Núcleos", str(summary.cores), _palette.secondary],
-	], "loot")
-	column.add_child(loot)
-	var log_lines: Array = []
-	for boss: String in summary.bosses:
-		log_lines.append(["Jefe vencido", boss, _palette.secondary])
-	for milestone: MilestoneData in summary.milestones:
-		log_lines.append(["★ Milestone", milestone.title, milestone.color])
-	if log_lines.is_empty():
-		log_lines.append(["Jefes vencidos", "0", _palette.text_dim])
-	var feats := ReportCard.new("Hitos de la misión", _palette.secondary, log_lines.slice(0, 4), "feats")
-	column.add_child(feats)
-	for card: Control in [combat, loot, feats]:
-		_cells.append(card)
-	return column
+func _build_buttons() -> void:
+	var map_button := MapButton.new()
+	map_button.position = Vector2(60.0, 824.0)
+	map_button.size = map_button.custom_minimum_size
+	map_button.pressed.connect(open_map)
+	_sheet.add_child(map_button)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 14)
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.position = Vector2(560.0, 836.0)
+	row.size = Vector2(980.0, 48.0)
+	_sheet.add_child(row)
+	var codex: Button = _button(row, "Ver en el codex (C)" if _summary.killer != &"" else "Codex (C)", _palette.secondary)
+	codex.pressed.connect(open_codex)
+	_button(row, "Otra partida (R)", _palette.accent).pressed.connect(func() -> void: _leave(restart_requested))
+	_menu_button = _button(row, "Volver al menú (Enter)", _palette.primary)
+	_menu_button.pressed.connect(func() -> void: _leave(closed))
+	create_tween().tween_callback(_menu_button.grab_focus).set_delay(KEY_GUARD_MS / 1000.0)
 
 
-func _build_hold(summary: RunSummary) -> Control:
-	var panel := ReportPanel.new("BODEGA · OBJETOS (%d)" % summary.items.size(), _palette.secondary)
-	if summary.items.is_empty():
-		_add_label(panel, "Bodega vacía", 20, _palette.text_dim, HORIZONTAL_ALIGNMENT_CENTER)
-	else:
-		var strip := ItemStrip.new()
-		var columns: int = mini(summary.items.size(), floori((WIDTH - 40.0) / ItemStrip.SLOT))
-		strip.custom_minimum_size = Vector2(columns * ItemStrip.SLOT, 0.0)
-		strip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		panel.add_child(strip)
-		strip.set_items(summary.items)
-	_cells.append(panel)
-	return panel
+## Bars grow, records fill and the grade is stamped, each with its sound.
+func _play_intro(chart: ReportFloorChart, bars: ReportRecordBars, rank: ReportRank) -> void:
+	var tween: Tween = create_tween().set_parallel()
+	tween.tween_property(chart, "progress", 1.0, CHART_TIME).set_delay(0.3)
+	tween.tween_property(bars, "progress", 1.0, 1.1).set_delay(RECORD_DELAY).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var ticks: int = clampi(_summary.floor_numbers.size(), 1, 16)
+	for i: int in ticks:
+		tween.tween_callback(Sfx.play.bind(&"report_tick", 0.0, 0.9 + 0.02 * i)).set_delay(0.3 + CHART_TIME * float(i) / float(ticks))
+	tween.tween_callback(Sfx.play.bind(&"report_bars")).set_delay(RECORD_DELAY + 0.1)
+	tween.tween_property(rank, "stamp", 1.0, 0.16).set_delay(STAMP_DELAY).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(Sfx.play.bind(&"report_stamp")).set_delay(STAMP_DELAY + 0.13)
 
 
-func _add_label(parent: Control, text: String, font_size: int, color: Color, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
+func _button(parent: Control, text: String, color: Color) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size = Vector2(256.0, 48.0)
+	button.add_theme_font_size_override(&"font_size", 22)
+	button.add_theme_stylebox_override(&"normal", NeonUi.panel_style(color, 0.4, 0))
+	button.add_theme_stylebox_override(&"hover", NeonUi.panel_style(color, 0.9, 0))
+	button.add_theme_stylebox_override(&"pressed", NeonUi.panel_style(color, 1.0, 0))
+	button.add_theme_stylebox_override(&"focus", NeonUi.panel_style(color, 1.0, 0))
+	parent.add_child(button)
+	return button
+
+
+func _label(parent: Control, at: Vector2, text: String, font_size: int, color: Color) -> void:
 	var label := Label.new()
 	label.text = text
-	label.horizontal_alignment = align
+	label.position = at
 	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", color)
 	parent.add_child(label)

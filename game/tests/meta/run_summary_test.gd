@@ -90,6 +90,14 @@ func _play_run(kills: int, damage: int) -> RunSummary:
 		if child is RunSummaryScreen:
 			screen = child
 	_check(screen != null and screen.is_open(), "death opens the summary")
+	if screen != null:
+		screen.open_map()
+		_check(screen.is_map_open(), "the map button opens the flight map")
+		var cancel := InputEventAction.new()
+		cancel.action = &"ui_cancel"
+		cancel.pressed = true
+		root.push_input(cancel)
+		_check(not screen.is_map_open() and screen.is_open(), "Esc in the map goes back to the report")
 	var summary: RunSummary = tracker.summary
 	run.free()
 	return summary

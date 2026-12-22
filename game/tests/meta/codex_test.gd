@@ -43,6 +43,16 @@ func _test_catalog(profile: Node) -> void:
 	CodexCatalog.mark_seen(profile, CodexCatalog.ENEMY, &"chaser")
 	_check(CodexCatalog.is_seen(profile, CodexCatalog.ENEMY, &"chaser"), "mark_seen marks an enemy")
 	_check(CodexCatalog.progress(profile, CodexCatalog.ENEMY).x == 1, "progress counts it")
+	_check(CodexCatalog.is_new(profile, CodexCatalog.ENEMY, &"chaser"), "a seen entry starts as new")
+	_check(CodexCatalog.mastery(CodexCatalog.ENEMY, 4) == 0 and CodexCatalog.mastery(CodexCatalog.ENEMY, 50) == 3, "mastery marks")
+	for kind: StringName in [CodexCatalog.ENEMY, CodexCatalog.BOSS, CodexCatalog.SHIP]:
+		for entry: Dictionary in CodexCatalog.get_entries(kind):
+			var notes: Array = CodexNotes.plan(entry)
+			_check(notes.size() >= 3 and notes.size() <= 4, "%s has a technical plan" % entry["id"])
+			for note: Array in notes:
+				_check(CodexPlan.SPOTS.has(note[2]) and note[0] != "" and note[1] != "", "%s: complete note" % entry["id"])
+			if kind != CodexCatalog.SHIP:
+				_check(CodexNotes.texts(entry["id"], entry["resource"] as EnemyData)[1] != "", "%s has a tip" % entry["id"])
 
 
 func _test_tracker(profile: Node) -> void:
@@ -81,9 +91,29 @@ func _test_screen(_profile: Node) -> void:
 		return
 	var tiles: Array[Button] = codex.get_tiles()
 	_check(tiles.size() == ShipDesigns.ENEMY_IDS.size(), "enemy tab shows every enemy")
-	var chaser_index: int = ShipDesigns.ENEMY_IDS.find(&"chaser")
-	_check(tiles[chaser_index].tooltip_text == "Perseguidor", "a seen enemy shows its name")
-	_check(tiles[0].tooltip_text == "???", "an unseen enemy is ???")
+	var names: Dictionary = {}
+	for tile: Button in tiles:
+		names[(tile as CodexTile).entry["id"]] = tile.tooltip_text
+	_check(names[&"chaser"] == "Perseguidor", "a seen enemy shows its name")
+	_check(names[&"carrier"] == "???", "an unseen enemy is ???")
+	codex.only_missing = true
+	codex.show_kind(CodexCatalog.ENEMY)
+	_check(codex.get_tiles().size() == tiles.size() - 1, "only what is missing hides the seen one")
+	codex.only_missing = false
+	codex.open_entry(&"chaser")
+	await process_frame
+	await process_frame
+	_check(codex.get_detail_name() == "Perseguidor", "open_entry selects the entry")
+	_check(not CodexCatalog.is_new(_profile, CodexCatalog.ENEMY, &"chaser"), "opening its page clears the new mark")
+	codex.open_plan()
+	_check(codex.is_plan_open(), "the plan button opens the technical plan")
+	var cancel := InputEventAction.new()
+	cancel.action = &"ui_cancel"
+	cancel.pressed = true
+	root.push_input(cancel)
+	_check(not codex.is_plan_open() and codex.visible, "Esc in the plan goes back to the codex")
+	codex.show_kind(CodexCatalog.CARD)
+	_check(codex.get_tiles().size() == CodexCatalog.get_entries(CodexCatalog.CARD).size(), "cards have their tab")
 	codex.show_kind(CodexCatalog.SHIP)
 	await process_frame
 	codex.get_tiles()[0].focus_entered.emit()

@@ -612,6 +612,60 @@ def sfx_decision_open() -> np.ndarray:
     return out + reverb(out, 1.5) * 0.5
 
 
+# Punch card machine: the codex and the end-of-run report (Juan, 2026-12-21).
+
+def _clack(freq: float = 1800.0, dur: float = 0.045) -> np.ndarray:
+    n = int(dur * SR)
+    snap = bandpass(noise(n), freq * 0.5, freq * 1.6) * env_exp(n, dur, 0.0005) * 2.0
+    return snap + sine(exp_sweep(240, 110, n)) * env_exp(n, dur) * 0.7
+
+
+def _clacks(parts: list[tuple[float, np.ndarray, float]], dur: float) -> np.ndarray:
+    n = int(dur * SR)
+    out = np.zeros(n)
+    for offset, sound, gain in parts:
+        out += at(sound, offset, n) * gain
+    return fade_out(out)
+
+
+def sfx_report_tick() -> np.ndarray:
+    return _clack(1700)
+
+
+def sfx_report_bars() -> np.ndarray:
+    return _clacks([(k * 0.05, _clack(1100 + k * 60, 0.03), 0.6 + 0.02 * k) for k in range(20)], 1.1)
+
+
+def sfx_report_stamp() -> np.ndarray:
+    thud = explosion(0.35, 1400, 90, 70, 0.05) * 1.3
+    ring = chime([196, 294], 0.6, 0.0, square, 0.3) * 0.25
+    return fade_out(mix(thud, _clack(700, 0.12) * 1.4, at(ring, 0.05, int(0.8 * SR))))
+
+
+def sfx_map_unfold() -> np.ndarray:
+    folds = []
+    for i, offset in enumerate((0.0, 0.11, 0.2, 0.28)):
+        n = int(0.12 * SR)
+        paper = bandpass(noise(n), 900 + i * 350, 5200) * env_adsr(n, 0.02, 0.04, 0.4, 0.05)
+        folds.append((offset, paper, 0.8 - i * 0.1))
+    folds.append((0.34, _clack(900, 0.08), 0.7))
+    return _clacks(folds, 0.5)
+
+
+def sfx_codex_open() -> np.ndarray:
+    return _clacks([(0.0, _clack(600, 0.12), 1.2), (0.13, _clack(1400), 0.8), (0.2, _clack(1900), 0.8), (0.27, _clack(2400), 0.8)], 0.42)
+
+
+def sfx_codex_move() -> np.ndarray:
+    return _clacks([(0.0, _clack(2200, 0.03), 0.9), (0.045, _clack(1300, 0.03), 0.6)], 0.09)
+
+
+def sfx_codex_find() -> np.ndarray:
+    punches = [(k * 0.028, _clack(1200 + k * 90, 0.03), 0.6) for k in range(7)]
+    bell = chime([440, 660], 0.45, 0.08, square, 0.3) * 0.4
+    return _clacks(punches + [(0.21, _clack(700, 0.1), 1.1), (0.22, bell, 1.0)], 0.85)
+
+
 def sfx_ui_hover() -> np.ndarray:
     n = int(0.03 * SR)
     return sine(np.full(n, 2400.0)) * env_exp(n, 0.03) * 0.3
@@ -2173,6 +2227,13 @@ SOUNDS = [
     ("black_hole_loop", loop_black_hole, "loop", "SFX", -6.0, 0.0, 1, 0.0, False),
     ("ion_storm_loop", loop_ion_storm, "loop", "SFX", -14.0, 0.0, 1, 0.0, False),
     # UI
+    ("report_tick", sfx_report_tick, "sfx", "UI", -14.0, 0.03, 3, 0.02, False),
+    ("report_bars", sfx_report_bars, "sfx", "UI", -13.0, 0.0, 1, 0.1, False),
+    ("report_stamp", sfx_report_stamp, "sfx", "UI", -7.0, 0.0, 1, 0.1, False),
+    ("map_unfold", sfx_map_unfold, "sfx", "UI", -9.0, 0.03, 1, 0.1, False),
+    ("codex_open", sfx_codex_open, "sfx", "UI", -10.0, 0.02, 1, 0.1, False),
+    ("codex_move", sfx_codex_move, "sfx", "UI", -15.0, 0.05, 2, 0.03, False),
+    ("codex_find", sfx_codex_find, "sfx", "UI", -10.0, 0.02, 2, 0.05, False),
     ("ui_hover", sfx_ui_hover, "sfx", "UI", -18.0, 0.04, 2, 0.03, False),
     ("ui_click", sfx_ui_click, "sfx", "UI", -10.0, 0.0, 2, 0.03, False),
     ("ui_back", sfx_ui_back, "sfx", "UI", -10.0, 0.0, 2, 0.03, False),

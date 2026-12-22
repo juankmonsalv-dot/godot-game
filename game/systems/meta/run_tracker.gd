@@ -106,6 +106,8 @@ func finish_run(reason: RunSummary.Reason = RunSummary.Reason.DEATH) -> RunSumma
 	summary.stage = start_stage + bosses_this_run - (0 if reason == RunSummary.Reason.DEATH else 1)
 	if inventory != null:
 		summary.items = inventory.items.duplicate()
+	if card_hand != null:
+		summary.deck = card_hand.collection.duplicate()
 	if _profile == null:
 		return summary
 	_check_records()
@@ -141,6 +143,7 @@ func _track_summary() -> void:
 		player.hp_changed.connect(_on_hp_changed)
 	if card_hand != null:
 		card_hand.card_played.connect(_on_card_played)
+		card_hand.card_drawn.connect(_on_card_drawn)
 	if _profile != null:
 		_profile.milestone_reached.connect(_on_milestone_reached)
 
@@ -179,7 +182,7 @@ func _count_kill(data: EnemyData, _position: Vector2, killed_by_player: bool) ->
 		summary.kills += 1
 		summary.log_floor(&"floor_kills", 1)
 		if data != null:
-			summary.kills_by_enemy[data.id] = int(summary.kills_by_enemy.get(data.id, 0)) + 1
+			summary.log_kill(data.id)
 
 
 func _count_boss(boss: BossData, _position: Vector2) -> void:
@@ -246,6 +249,14 @@ func _on_card_played(card: CardData, _slot: int) -> void:
 		summary.cards_played += 1
 		if card != null:
 			summary.cards_by_id[card.id] = int(summary.cards_by_id.get(card.id, 0)) + 1
+			if _profile != null:
+				_profile.add_stat(ProfileStats.card_played(card.id))
+
+
+## A drawn card counts as seen in the codex.
+func _on_card_drawn(card: CardData, _slot: int) -> void:
+	if card != null:
+		_see(CodexCatalog.CARD, card.id)
 
 
 func _on_milestone_reached(milestone: MilestoneData) -> void:

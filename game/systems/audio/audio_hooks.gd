@@ -381,6 +381,8 @@ func _on_fugitive_caught(fugitive: Fugitive) -> void:
 # ---------------------------------------------------------------- UI
 
 func _hook_button(button: BaseButton) -> void:
+	if button is CodexTile:
+		return  # the codex plays its own punch card clacks
 	button.pressed.connect(_on_button_pressed.bind(button))
 	button.mouse_entered.connect(_on_button_hovered.bind(button))
 

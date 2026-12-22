@@ -51,6 +51,10 @@ var floor_themes: Array[StringName] = []
 var floor_items: Array[Array] = []
 ## Enemy id -> how many the player destroyed.
 var kills_by_enemy: Dictionary = {}
+## Same, floor by floor (one Dictionary per floor).
+var floor_enemies: Array[Dictionary] = []
+## Every card owned at the end (copies repeat).
+var deck: Array[CardData] = []
 ## What dealt the last blow (HitSource id; empty = unknown or not a death).
 var killer: StringName = &""
 ## Biggest single hit dealt.
@@ -92,6 +96,7 @@ func begin_floor(number: int) -> void:
 	floor_damage_taken.append(0)
 	floor_themes.append(&"")
 	floor_items.append([])
+	floor_enemies.append({})
 
 
 ## Adds to the current floor's telemetry (`field`: floor_kills,
@@ -120,11 +125,30 @@ func log_item(item: ItemData) -> void:
 	floor_items[floor_items.size() - 1].append(item)
 
 
-## The `count` most destroyed enemies, as [id, kills], most first.
-func top_kills(count: int) -> Array[Array]:
+## Counts a kill of a known enemy, in the run and on the current floor.
+func log_kill(enemy_id: StringName) -> void:
+	kills_by_enemy[enemy_id] = int(kills_by_enemy.get(enemy_id, 0)) + 1
+	if floor_numbers.is_empty():
+		begin_floor(maxi(1, floor_number))
+	var floor_kinds: Dictionary = floor_enemies[floor_enemies.size() - 1]
+	floor_kinds[enemy_id] = int(floor_kinds.get(enemy_id, 0)) + 1
+
+
+## Stage of the i-th floor played: each boss floor closes one.
+func stage_of(index: int) -> int:
+	var at_stage: int = start_stage
+	for i: int in index:
+		if String(floor_themes[i]).begins_with("boss:"):
+			at_stage += 1
+	return at_stage
+
+
+## The `count` most destroyed enemies, as [id, kills], most first. `from`: one floor's
+## Dictionary (floor_enemies) instead of the whole run.
+func top_kills(count: int, from: Dictionary = kills_by_enemy) -> Array[Array]:
 	var list: Array[Array] = []
-	for id: StringName in kills_by_enemy:
-		list.append([id, int(kills_by_enemy[id])])
+	for id: StringName in from:
+		list.append([id, int(from[id])])
 	list.sort_custom(func(a: Array, b: Array) -> bool:
 		return a[1] > b[1] if a[1] != b[1] else String(a[0]) < String(b[0]))
 	return list.slice(0, count)
