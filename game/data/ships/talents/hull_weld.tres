@@ -7,13 +7,13 @@
 [sub_resource type="Resource" id="effect"]
 script = ExtResource("4_effect")
 amount = 1
-every_waves = 5
+every_waves = 7
 
 [resource]
 script = ExtResource("1_node")
 id = &"hull_weld"
 display_name = "Soldadura"
-description = "Repara 1 de casco cada 5 oleadas superadas."
+description = "Repara 1 de casco cada 7 oleadas superadas."
 icon = &"hull_weld"
 branch = 0
 tier = 4

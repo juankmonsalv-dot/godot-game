@@ -7,8 +7,8 @@
 [sub_resource type="Resource" id="effect"]
 script = ExtResource("4_effect")
 trigger = 1
-radius = 150.0
-damage = 3
+radius = 130.0
+damage = 1
 clears_bullets = true
 color = Color(0.45, 1.0, 0.6, 1)
 
@@ -16,7 +16,7 @@ color = Color(0.45, 1.0, 0.6, 1)
 script = ExtResource("1_node")
 id = &"hull_rebound"
 display_name = "Contragolpe"
-description = "Al recibir un golpe, una onda borra las balas cercanas y daña a los enemigos."
+description = "Al recibir un golpe, una onda borra las balas cercanas."
 icon = &"hull_rebound"
 branch = 0
 tier = 2

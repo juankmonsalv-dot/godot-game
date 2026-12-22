@@ -14,7 +14,7 @@ El Láser recarga la energía de cartas un 25 % más lento (`energy_regen_multip
 ## Árbol de talentos (meta progresión)
 Inspirado en WoW Lich King (issues 172 y 195). Cada nave tiene 3 ramas (Casco, Arsenal, Logística) de 5 filas; los talentos tienen rangos y cada rango cuesta Núcleos. Una fila se abre con los Núcleos invertidos **en esa rama**: 0 / 10 / 20 / 30 / 40. Una rama completa cuesta 112 y el árbol 336 (los dos remates incluidos), pero **cada nave admite como máximo 80 Núcleos** (`ShipTalents.CAP`, elegido por Juan). Reiniciar es gratis y el clic derecho devuelve un solo rango, si ninguna fila comprada se queda sin su requisito.
 
-- **Filas 1-4 (comunes):** porcentajes pequeños en los lados y, desde la v3, talentos con efecto propio: Contragolpe, Adrenalina, Soldadura, Último aliento (Casco); Cazador, Carga volátil, Impacto, Emboscada (Arsenal); Chatarrero, Reciclaje, Regateo, Encendido rápido (Logística). Usan los mismos efectos que los objetos, más flojos.
+- **Filas 1-4 (comunes):** porcentajes pequeños en los lados y, desde la v3, talentos con efecto propio: Contragolpe, Adrenalina, Soldadura, Inercia (Casco); Cazador, Carga volátil, Impacto, Emboscada (Arsenal); Chatarrero, Reciclaje, Regateo, Encendido rápido (Logística). Usan los mismos efectos que los objetos, más flojos.
 - **Fila 5 (propia de la nave):** dos remates por rama y se elige uno; cambiar de uno a otro no cuesta. El de Arsenal es una variante del arma.
 
 | Nave | Casco | Arsenal | Logística |
@@ -22,7 +22,7 @@ Inspirado en WoW Lich King (issues 172 y 195). Cada nave tiene 3 ramas (Casco, A
 | Caza | Estela fantasma / Cola de cometa | Agujas / Doble cañón | Postquemador / Ritmo de combate |
 | Tanque | Coraza pesada / Escudo de proa | Metralla / Obús | Amplificador / Onda demoledora |
 | Láser | Disipadores / Llamarada | Haz en cadena / Haz concentrado | Celdas estables / Sobrecarga larga |
-| Cristal | Facetas / Cristal vivo | Prisma / Punta de diamante | Refracción larga / Eco de cristal |
+| Cristal | Facetas / Cristal templado | Prisma / Punta de diamante | Refracción larga / Eco de cristal |
 
 Iconos (64×64): `tools/talents/generate_icons.py`, uno por talento. Poder bajo a propósito: una build de 80 no debe subir más de ~1 piso la media alcanzada (`tests/meta/talent_balance_sim.gd`).
 

@@ -77,10 +77,11 @@ def icon_hull_adrenaline():
     i.poly("red", [32, 54, 9, 31, 8, 19, 15, 11, 25, 11, 32, 18, 39, 11, 49, 11, 56, 19, 55, 31], bevel=9)
     return i.line("white", 3, 4, 33, 20, 33, 26, 20, 33, 46, 39, 28, 43, 33, 60, 33, lit=True)
 
-def icon_hull_spark():
-    i = Icon("gold", (32, 32)).ship("dark", 32, 36, 1.35)
-    i.star("gold", 32, 30, 22, 6, 4, lit=True)
-    return i.star("white", 32, 30, 11, 4, 4, lit=True)
+def icon_hull_momentum():
+    i = Icon(H, (22, 40))
+    i.line("green", 4, 2, 60, 18, 44, lit=True).line("green", 3, 2, 44, 13, 33, lit=True).line("green", 3, 18, 62, 30, 51, lit=True)
+    i.ship("steel", 27, 36, 1.25, 45)
+    return i.bullet(45, 10, 17, 6, 45).bullet(55, 21, 17, 6, 45)
 
 def icon_hull_weld():
     i = Icon(H)

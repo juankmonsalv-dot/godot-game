@@ -161,11 +161,11 @@ func _test_effects() -> void:
 	player.max_hp = 5
 	for child: Node in inventory.get_children():
 		if child is FloorHealNode:
-			for wave: int in 4:
+			for wave: int in 6:
 				(child as FloorHealNode)._on_wave_cleared(null)
-			_check(player.hp == 1, "no repair before the fifth wave")
+			_check(player.hp == 1, "no repair before the seventh wave")
 			(child as FloorHealNode)._on_wave_cleared(null)
-			_check(player.hp == 2, "repairs on the fifth wave")
+			_check(player.hp == 2, "repairs on the seventh wave")
 			break
 	run.queue_free()
 	await process_frame

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cjqhr8pfhe3r1"
-path="res://.godot/imported/hull_spark.png-4e617c71cac7c43b3228714acfbc8601.ctex"
+uid="uid://dtfsu4m1efro7"
+path="res://.godot/imported/hull_momentum.png-e760752f404f98cb699efb61d1a83100.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/talents/hull_spark.png"
-dest_files=["res://.godot/imported/hull_spark.png-4e617c71cac7c43b3228714acfbc8601.ctex"]
+source_file="res://assets/textures/talents/hull_momentum.png"
+dest_files=["res://.godot/imported/hull_momentum.png-e760752f404f98cb699efb61d1a83100.ctex"]
 
 [params]
 
