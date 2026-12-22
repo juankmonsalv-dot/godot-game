@@ -6,7 +6,8 @@ extends RefCounted
 ## like a shield. Cards are punch cards and never use these.
 ##
 ## Add a design: a new `match` branch with the item id (ItemData.id, or
-## ItemData.icon when set). Unknown ids get the generic module.
+## ItemData.icon when set). Detailed icons (64 texels, several materials) live
+## in ItemIconDesignsFine. Unknown ids get the generic module.
 
 
 static func has_design(id: StringName) -> bool:
@@ -707,5 +708,5 @@ static func _build(id: StringName) -> ItemIconShape:
 					s.solid(top)
 			s.arrow(-0.6, 0.85, 0.6, 0.85, 0.14)
 		_:
-			return null
+			return ItemIconDesignsFine.build(id)
 	return s
