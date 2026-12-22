@@ -21,6 +21,14 @@ signal boost_requested(source: Enemy, center: Vector2, radius: float, factor: fl
 signal damaged(amount: int)
 ## Wants its data's mount_enemy riding on it (dreadnought turrets); see EnemyMounts.
 signal mounts_requested(host: Enemy)
+## Powder kegs: every other enemy within its blast_radius takes blast_enemy_damage.
+signal blast_requested(source: EnemyData, center: Vector2)
+## Wants an EnemyZone at `center` (wall: turned `angle`), with the numbers of its data.
+signal zone_requested(source: Enemy, center: Vector2, angle: float)
+## Salvagers: wants the wreck (see EnemyTactics.wrecks) back in play.
+signal revive_requested(source: Enemy, wreck: Dictionary)
+## Alarm buoys: the ship was seen, every enemy shoots.
+signal alarm_raised(source: Enemy)
 
 enum DashState { APPROACH, WINDUP, DASH, RECOVER }
 
@@ -183,6 +191,7 @@ var _weapons: EnemyWeapons = EnemyWeapons.new(self)
 var _abilities: EnemyAbilities = EnemyAbilities.new(self)
 var _drawer: EnemyDrawer = EnemyDrawer.new(self)
 var _mounts: EnemyMounts = EnemyMounts.new(self)
+var _tactics: EnemyTactics = EnemyTactics.new(self)
 
 
 func _ready() -> void:
@@ -322,6 +331,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	if data.deflects():
 		deflectors.append(self)
 	_mounts.reset()
+	_tactics.reset()
 	if data.has_mounts():
 		mounts_requested.emit(self)
 
@@ -372,6 +382,7 @@ func take_damage(raw_amount: float) -> void:
 	NeonFx.damage_number(self, mini(amount, health))
 	damaged.emit(mini(amount, health))
 	health -= amount
+	_tactics.on_damaged()
 	if health <= 0:
 		_die(true)
 	elif _hit_flash <= 0.0:
@@ -517,6 +528,8 @@ func _physics_process(delta: float) -> void:
 	if not _movement.update_gravity(delta):
 		return
 	_abilities.update(delta)
+	if is_active:
+		_tactics.update(delta)
 
 
 ## `base` damage times the floor multiplier, rounded; never below 1 if `base` hurts.
@@ -531,7 +544,7 @@ func _draw() -> void:
 
 
 func _on_contact(other: Node2D) -> void:
-	if not is_active or _is_ghost:
+	if not is_active or _is_ghost or data.contact_harmless:
 		return
 	if other.has_method(&"take_damage"):
 		other.call(&"take_damage", get_scaled_damage(_contact_damage))
@@ -548,9 +561,25 @@ func _die(killed_by_player: bool) -> void:
 			if affix.kamikaze:
 				count += affix.kamikaze_burst_count
 		_weapons.release_burst(count)
+	EnemyTactics.on_enemy_down(self, killed_by_player)
+	if data.cloud_radius > 0.0:
+		Sfx.play_variant_at(&"enemy_skill", data.id, global_position)
+		zone_requested.emit(self, global_position, 0.0)
+	if data.blast_radius > 0.0:
+		_blow_up()
 	_set_active(false)
 	_mounts.on_died(killed_by_player)
 	died.emit(self, killed_by_player)
+
+
+## Hurts the ship here and asks the spawner to hurt the enemies around.
+func _blow_up() -> void:
+	Sfx.play_variant_at(&"enemy_skill", data.id, global_position)
+	NeonFx.ring(global_position, shot_color, data.blast_radius)
+	if is_instance_valid(_target) and _target.has_method(&"take_damage") \
+			and _target.global_position.distance_to(global_position) <= data.blast_radius + TARGET_RADIUS:
+		_target.call(&"take_damage", get_scaled_damage(data.blast_damage))
+	blast_requested.emit(data, global_position)
 
 
 func _set_active(value: bool) -> void:
@@ -568,6 +597,7 @@ func _set_active(value: bool) -> void:
 	_shield_source = null
 	_hit_flash = 0.0
 	modulate = Color.WHITE
+	_tactics.release()
 	if _partner != null:
 		_abilities.unlink()
 	_linkers.erase(self)

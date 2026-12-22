@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundBank" load_steps=418 format=3]
+[gd_resource type="Resource" script_class="SoundBank" load_steps=464 format=3]
 
 [ext_resource type="Script" path="res://systems/audio/sound_bank.gd" id="bank_script"]
 [ext_resource type="Script" path="res://systems/audio/sound_data.gd" id="data_script"]
@@ -219,6 +219,29 @@
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_driller.wav" id="s_death_driller"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_dreadnought.wav" id="s_death_dreadnought"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_dreadnought_turret.wav" id="s_death_dreadnought_turret"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_boarder.wav" id="s_death_boarder"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_broadsider.wav" id="s_death_broadsider"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_powder_keg.wav" id="s_death_powder_keg"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_spore_larva.wav" id="s_death_spore_larva"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_urchin.wav" id="s_death_urchin"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_salvager.wav" id="s_death_salvager"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_assembler.wav" id="s_death_assembler"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_cargo_pod.wav" id="s_death_cargo_pod"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_alarm_buoy.wav" id="s_death_alarm_buoy"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_patroller.wav" id="s_death_patroller"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_inquisitor.wav" id="s_death_inquisitor"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_death_custodian.wav" id="s_death_custodian"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_boarder.wav" id="s_skill_boarder"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_broadsider.wav" id="s_skill_broadsider"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_powder_keg.wav" id="s_skill_powder_keg"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_spore_larva.wav" id="s_skill_spore_larva"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_urchin.wav" id="s_skill_urchin"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_salvager.wav" id="s_skill_salvager"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_assembler.wav" id="s_skill_assembler"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_alarm_buoy.wav" id="s_skill_alarm_buoy"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_shot_patroller.wav" id="s_shot_patroller"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_inquisitor.wav" id="s_skill_inquisitor"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/enemy_skill_custodian.wav" id="s_skill_custodian"]
 
 [sub_resource type="Resource" id="d0"]
 script = ExtResource("data_script")
@@ -2752,6 +2775,282 @@ min_interval = 0.03
 positional = true
 loop = false
 
+[sub_resource type="Resource" id="d_death_boarder"]
+script = ExtResource("data_script")
+id = &"enemy_death_boarder"
+streams = Array[AudioStream]([ExtResource("s_death_boarder")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_broadsider"]
+script = ExtResource("data_script")
+id = &"enemy_death_broadsider"
+streams = Array[AudioStream]([ExtResource("s_death_broadsider")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_powder_keg"]
+script = ExtResource("data_script")
+id = &"enemy_death_powder_keg"
+streams = Array[AudioStream]([ExtResource("s_death_powder_keg")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_spore_larva"]
+script = ExtResource("data_script")
+id = &"enemy_death_spore_larva"
+streams = Array[AudioStream]([ExtResource("s_death_spore_larva")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_urchin"]
+script = ExtResource("data_script")
+id = &"enemy_death_urchin"
+streams = Array[AudioStream]([ExtResource("s_death_urchin")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_salvager"]
+script = ExtResource("data_script")
+id = &"enemy_death_salvager"
+streams = Array[AudioStream]([ExtResource("s_death_salvager")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_assembler"]
+script = ExtResource("data_script")
+id = &"enemy_death_assembler"
+streams = Array[AudioStream]([ExtResource("s_death_assembler")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_cargo_pod"]
+script = ExtResource("data_script")
+id = &"enemy_death_cargo_pod"
+streams = Array[AudioStream]([ExtResource("s_death_cargo_pod")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_alarm_buoy"]
+script = ExtResource("data_script")
+id = &"enemy_death_alarm_buoy"
+streams = Array[AudioStream]([ExtResource("s_death_alarm_buoy")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_patroller"]
+script = ExtResource("data_script")
+id = &"enemy_death_patroller"
+streams = Array[AudioStream]([ExtResource("s_death_patroller")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_inquisitor"]
+script = ExtResource("data_script")
+id = &"enemy_death_inquisitor"
+streams = Array[AudioStream]([ExtResource("s_death_inquisitor")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_death_custodian"]
+script = ExtResource("data_script")
+id = &"enemy_death_custodian"
+streams = Array[AudioStream]([ExtResource("s_death_custodian")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_jitter = 0.06
+max_voices = 3
+min_interval = 0.04
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_boarder"]
+script = ExtResource("data_script")
+id = &"enemy_skill_boarder"
+streams = Array[AudioStream]([ExtResource("s_skill_boarder")])
+bus = &"SFX"
+volume_db = -11.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_broadsider"]
+script = ExtResource("data_script")
+id = &"enemy_skill_broadsider"
+streams = Array[AudioStream]([ExtResource("s_skill_broadsider")])
+bus = &"SFX"
+volume_db = -11.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_powder_keg"]
+script = ExtResource("data_script")
+id = &"enemy_skill_powder_keg"
+streams = Array[AudioStream]([ExtResource("s_skill_powder_keg")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_spore_larva"]
+script = ExtResource("data_script")
+id = &"enemy_skill_spore_larva"
+streams = Array[AudioStream]([ExtResource("s_skill_spore_larva")])
+bus = &"SFX"
+volume_db = -12.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_urchin"]
+script = ExtResource("data_script")
+id = &"enemy_skill_urchin"
+streams = Array[AudioStream]([ExtResource("s_skill_urchin")])
+bus = &"SFX"
+volume_db = -14.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_salvager"]
+script = ExtResource("data_script")
+id = &"enemy_skill_salvager"
+streams = Array[AudioStream]([ExtResource("s_skill_salvager")])
+bus = &"SFX"
+volume_db = -12.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_assembler"]
+script = ExtResource("data_script")
+id = &"enemy_skill_assembler"
+streams = Array[AudioStream]([ExtResource("s_skill_assembler")])
+bus = &"SFX"
+volume_db = -13.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_alarm_buoy"]
+script = ExtResource("data_script")
+id = &"enemy_skill_alarm_buoy"
+streams = Array[AudioStream]([ExtResource("s_skill_alarm_buoy")])
+bus = &"SFX"
+volume_db = -11.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_shot_patroller"]
+script = ExtResource("data_script")
+id = &"enemy_shot_patroller"
+streams = Array[AudioStream]([ExtResource("s_shot_patroller")])
+bus = &"SFX"
+volume_db = -14.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_inquisitor"]
+script = ExtResource("data_script")
+id = &"enemy_skill_inquisitor"
+streams = Array[AudioStream]([ExtResource("s_skill_inquisitor")])
+bus = &"SFX"
+volume_db = -12.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
+[sub_resource type="Resource" id="d_skill_custodian"]
+script = ExtResource("data_script")
+id = &"enemy_skill_custodian"
+streams = Array[AudioStream]([ExtResource("s_skill_custodian")])
+bus = &"SFX"
+volume_db = -12.0
+pitch_jitter = 0.05
+max_voices = 2
+min_interval = 0.1
+positional = true
+loop = false
+
 [resource]
 script = ExtResource("bank_script")
-sounds = Array[ExtResource("data_script")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3"), SubResource("d4"), SubResource("d5"), SubResource("d6"), SubResource("d7"), SubResource("d8"), SubResource("d9"), SubResource("d10"), SubResource("d11"), SubResource("d12"), SubResource("d13"), SubResource("d14"), SubResource("d15"), SubResource("d16"), SubResource("d17"), SubResource("d18"), SubResource("d19"), SubResource("d20"), SubResource("d21"), SubResource("d22"), SubResource("d23"), SubResource("d24"), SubResource("d25"), SubResource("d26"), SubResource("d27"), SubResource("d28"), SubResource("d29"), SubResource("d30"), SubResource("d31"), SubResource("d32"), SubResource("d33"), SubResource("d34"), SubResource("d35"), SubResource("d36"), SubResource("d37"), SubResource("d38"), SubResource("d39"), SubResource("d40"), SubResource("d41"), SubResource("d42"), SubResource("d43"), SubResource("d44"), SubResource("d45"), SubResource("d46"), SubResource("d47"), SubResource("d48"), SubResource("d49"), SubResource("d50"), SubResource("d51"), SubResource("d52"), SubResource("d53"), SubResource("d54"), SubResource("d55"), SubResource("d56"), SubResource("d57"), SubResource("d58"), SubResource("d59"), SubResource("d60"), SubResource("d61"), SubResource("d62"), SubResource("d63"), SubResource("d64"), SubResource("d65"), SubResource("d66"), SubResource("d67"), SubResource("d68"), SubResource("d69"), SubResource("d70"), SubResource("d71"), SubResource("d72"), SubResource("d73"), SubResource("d74"), SubResource("d75"), SubResource("d76"), SubResource("d77"), SubResource("d78"), SubResource("d79"), SubResource("d80"), SubResource("d81"), SubResource("d82"), SubResource("d83"), SubResource("d84"), SubResource("d85"), SubResource("d86"), SubResource("d87"), SubResource("d88"), SubResource("d89"), SubResource("d90"), SubResource("d91"), SubResource("d92"), SubResource("d93"), SubResource("d94"), SubResource("d95"), SubResource("d96"), SubResource("d97"), SubResource("d98"), SubResource("d99"), SubResource("d100"), SubResource("d101"), SubResource("d102"), SubResource("d103"), SubResource("d104"), SubResource("d105"), SubResource("d106"), SubResource("d107"), SubResource("d108"), SubResource("d109"), SubResource("d110"), SubResource("d111"), SubResource("d112"), SubResource("d113"), SubResource("d114"), SubResource("d115"), SubResource("d116"), SubResource("d117"), SubResource("d118"), SubResource("d119"), SubResource("d120"), SubResource("d121"), SubResource("d122"), SubResource("d123"), SubResource("d124"), SubResource("d125"), SubResource("d126"), SubResource("d127"), SubResource("d128"), SubResource("d129"), SubResource("d130"), SubResource("d131"), SubResource("d132"), SubResource("d133"), SubResource("d134"), SubResource("d135"), SubResource("d136"), SubResource("d137"), SubResource("d138"), SubResource("d139"), SubResource("d140"), SubResource("d141"), SubResource("d142"), SubResource("d143"), SubResource("d144"), SubResource("d145"), SubResource("d146"), SubResource("d147"), SubResource("d148"), SubResource("d149"), SubResource("d150"), SubResource("d151"), SubResource("d152"), SubResource("d153"), SubResource("d154"), SubResource("d_card_maneuver"), SubResource("d_card_rail_coil"), SubResource("d_card_heavy_slug"), SubResource("d_card_phase_shift"), SubResource("d_card_ballast"), SubResource("d_card_prism_burst"), SubResource("d_card_borrowed_beam"), SubResource("d_card_swarm"), SubResource("d_card_emergency_shield"), SubResource("d_card_power_surge"), SubResource("d_card_heat_flare"), SubResource("d_card_emp_burst"), SubResource("d_card_repulsor"), SubResource("d_death_jammer"), SubResource("d_death_siphon"), SubResource("d_death_swarmling"), SubResource("d_death_scrapper"), SubResource("d_death_dead_turret"), SubResource("d_death_shieldbearer"), SubResource("d_death_wraith"), SubResource("d_ship_ability_dash"), SubResource("d_ship_ability_shockwave"), SubResource("d_ship_ability_overcharge"), SubResource("d_ship_ability_phase"), SubResource("d_card_ace_rush"), SubResource("d_card_reactive_plating"), SubResource("d_card_total_focus"), SubResource("d_card_prismatic_refraction"), SubResource("d_dec_card_smuggler"), SubResource("d_dec_cloning_bay"), SubResource("d_dec_smuggler_beacon"), SubResource("d_card_overpressure"), SubResource("d_death_centurion"), SubResource("d_death_veiled"), SubResource("d_death_acolyte"), SubResource("d_death_monolith"), SubResource("d_death_ringed_star"), SubResource("d_death_anemone"), SubResource("d_death_living_hole"), SubResource("d_death_plasma_sail"), SubResource("d_death_comet"), SubResource("d_death_geode"), SubResource("d_death_arrow_satellite"), SubResource("d_death_dish_antenna"), SubResource("d_death_rotor_drone"), SubResource("d_death_node_station"), SubResource("d_death_laser_spar"), SubResource("d_death_ironclad"), SubResource("d_death_ark"), SubResource("d_death_manta"), SubResource("d_death_battering_ram"), SubResource("d_death_wallbreaker"), SubResource("d_death_javelin"), SubResource("d_death_driller"), SubResource("d_death_dreadnought"), SubResource("d_death_dreadnought_turret")])
+sounds = Array[ExtResource("data_script")]([SubResource("d0"), SubResource("d1"), SubResource("d2"), SubResource("d3"), SubResource("d4"), SubResource("d5"), SubResource("d6"), SubResource("d7"), SubResource("d8"), SubResource("d9"), SubResource("d10"), SubResource("d11"), SubResource("d12"), SubResource("d13"), SubResource("d14"), SubResource("d15"), SubResource("d16"), SubResource("d17"), SubResource("d18"), SubResource("d19"), SubResource("d20"), SubResource("d21"), SubResource("d22"), SubResource("d23"), SubResource("d24"), SubResource("d25"), SubResource("d26"), SubResource("d27"), SubResource("d28"), SubResource("d29"), SubResource("d30"), SubResource("d31"), SubResource("d32"), SubResource("d33"), SubResource("d34"), SubResource("d35"), SubResource("d36"), SubResource("d37"), SubResource("d38"), SubResource("d39"), SubResource("d40"), SubResource("d41"), SubResource("d42"), SubResource("d43"), SubResource("d44"), SubResource("d45"), SubResource("d46"), SubResource("d47"), SubResource("d48"), SubResource("d49"), SubResource("d50"), SubResource("d51"), SubResource("d52"), SubResource("d53"), SubResource("d54"), SubResource("d55"), SubResource("d56"), SubResource("d57"), SubResource("d58"), SubResource("d59"), SubResource("d60"), SubResource("d61"), SubResource("d62"), SubResource("d63"), SubResource("d64"), SubResource("d65"), SubResource("d66"), SubResource("d67"), SubResource("d68"), SubResource("d69"), SubResource("d70"), SubResource("d71"), SubResource("d72"), SubResource("d73"), SubResource("d74"), SubResource("d75"), SubResource("d76"), SubResource("d77"), SubResource("d78"), SubResource("d79"), SubResource("d80"), SubResource("d81"), SubResource("d82"), SubResource("d83"), SubResource("d84"), SubResource("d85"), SubResource("d86"), SubResource("d87"), SubResource("d88"), SubResource("d89"), SubResource("d90"), SubResource("d91"), SubResource("d92"), SubResource("d93"), SubResource("d94"), SubResource("d95"), SubResource("d96"), SubResource("d97"), SubResource("d98"), SubResource("d99"), SubResource("d100"), SubResource("d101"), SubResource("d102"), SubResource("d103"), SubResource("d104"), SubResource("d105"), SubResource("d106"), SubResource("d107"), SubResource("d108"), SubResource("d109"), SubResource("d110"), SubResource("d111"), SubResource("d112"), SubResource("d113"), SubResource("d114"), SubResource("d115"), SubResource("d116"), SubResource("d117"), SubResource("d118"), SubResource("d119"), SubResource("d120"), SubResource("d121"), SubResource("d122"), SubResource("d123"), SubResource("d124"), SubResource("d125"), SubResource("d126"), SubResource("d127"), SubResource("d128"), SubResource("d129"), SubResource("d130"), SubResource("d131"), SubResource("d132"), SubResource("d133"), SubResource("d134"), SubResource("d135"), SubResource("d136"), SubResource("d137"), SubResource("d138"), SubResource("d139"), SubResource("d140"), SubResource("d141"), SubResource("d142"), SubResource("d143"), SubResource("d144"), SubResource("d145"), SubResource("d146"), SubResource("d147"), SubResource("d148"), SubResource("d149"), SubResource("d150"), SubResource("d151"), SubResource("d152"), SubResource("d153"), SubResource("d154"), SubResource("d_card_maneuver"), SubResource("d_card_rail_coil"), SubResource("d_card_heavy_slug"), SubResource("d_card_phase_shift"), SubResource("d_card_ballast"), SubResource("d_card_prism_burst"), SubResource("d_card_borrowed_beam"), SubResource("d_card_swarm"), SubResource("d_card_emergency_shield"), SubResource("d_card_power_surge"), SubResource("d_card_heat_flare"), SubResource("d_card_emp_burst"), SubResource("d_card_repulsor"), SubResource("d_death_jammer"), SubResource("d_death_siphon"), SubResource("d_death_swarmling"), SubResource("d_death_scrapper"), SubResource("d_death_dead_turret"), SubResource("d_death_shieldbearer"), SubResource("d_death_wraith"), SubResource("d_ship_ability_dash"), SubResource("d_ship_ability_shockwave"), SubResource("d_ship_ability_overcharge"), SubResource("d_ship_ability_phase"), SubResource("d_card_ace_rush"), SubResource("d_card_reactive_plating"), SubResource("d_card_total_focus"), SubResource("d_card_prismatic_refraction"), SubResource("d_dec_card_smuggler"), SubResource("d_dec_cloning_bay"), SubResource("d_dec_smuggler_beacon"), SubResource("d_card_overpressure"), SubResource("d_death_centurion"), SubResource("d_death_veiled"), SubResource("d_death_acolyte"), SubResource("d_death_monolith"), SubResource("d_death_ringed_star"), SubResource("d_death_anemone"), SubResource("d_death_living_hole"), SubResource("d_death_plasma_sail"), SubResource("d_death_comet"), SubResource("d_death_geode"), SubResource("d_death_arrow_satellite"), SubResource("d_death_dish_antenna"), SubResource("d_death_rotor_drone"), SubResource("d_death_node_station"), SubResource("d_death_laser_spar"), SubResource("d_death_ironclad"), SubResource("d_death_ark"), SubResource("d_death_manta"), SubResource("d_death_battering_ram"), SubResource("d_death_wallbreaker"), SubResource("d_death_javelin"), SubResource("d_death_driller"), SubResource("d_death_dreadnought"), SubResource("d_death_dreadnought_turret"), SubResource("d_death_boarder"), SubResource("d_death_broadsider"), SubResource("d_death_powder_keg"), SubResource("d_death_spore_larva"), SubResource("d_death_urchin"), SubResource("d_death_salvager"), SubResource("d_death_assembler"), SubResource("d_death_cargo_pod"), SubResource("d_death_alarm_buoy"), SubResource("d_death_patroller"), SubResource("d_death_inquisitor"), SubResource("d_death_custodian"), SubResource("d_skill_boarder"), SubResource("d_skill_broadsider"), SubResource("d_skill_powder_keg"), SubResource("d_skill_spore_larva"), SubResource("d_skill_urchin"), SubResource("d_skill_salvager"), SubResource("d_skill_assembler"), SubResource("d_skill_alarm_buoy"), SubResource("d_shot_patroller"), SubResource("d_skill_inquisitor"), SubResource("d_skill_custodian")])

@@ -78,6 +78,10 @@ func _physics_process(delta: float) -> void:
 			return
 	var from: Vector2 = global_position
 	var to: Vector2 = from + _velocity * delta
+	if not EnemyTactics.blockers.is_empty() and EnemyTactics.blocks(from, to):
+		NeonFx.hit(from, _color, _velocity)
+		expire()
+		return
 	_query.from = from
 	_query.to = to
 	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(_query)

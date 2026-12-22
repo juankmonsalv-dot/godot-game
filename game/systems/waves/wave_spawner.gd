@@ -229,6 +229,7 @@ func stop_wave() -> void:
 	_despawn_enemies()
 	alive_count = 0
 	_projectiles.clear()
+	_requests.clear_field()
 
 
 ## Regular enemies in play right now (bosses not included). Builds an array:
@@ -391,6 +392,10 @@ func _create_enemy() -> Enemy:
 	enemy.heal_requested.connect(_requests.on_heal_requested)
 	enemy.boost_requested.connect(_requests.on_boost_requested)
 	enemy.mounts_requested.connect(_requests.on_mounts_requested)
+	enemy.blast_requested.connect(_requests.on_blast_requested)
+	enemy.zone_requested.connect(_requests.on_zone_requested)
+	enemy.revive_requested.connect(_requests.on_revive_requested)
+	enemy.alarm_raised.connect(_requests.on_alarm_raised)
 	return enemy
 
 
@@ -440,6 +445,7 @@ func _check_cleared() -> void:
 			return
 		is_running = false
 		_projectiles.clear()
+		_requests.clear_field()
 		wave_cleared.emit(current_wave)
 
 
