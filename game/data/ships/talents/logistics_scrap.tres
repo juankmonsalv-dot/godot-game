@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="3_base"]
+[ext_resource type="Script" path="res://systems/items/effects/loot_bonus_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("4_effect")
+scrap_value_multiplier = 1.1
+
+[resource]
+script = ExtResource("1_node")
+id = &"logistics_scrap"
+display_name = "Chatarrero"
+description = "Cada pieza de chatarra vale un 10 % más por rango."
+icon = &"logistics_scrap"
+branch = 2
+tier = 2
+column = 1
+max_rank = 2
+cost = 3
+effects = Array[ExtResource("3_base")]([SubResource("effect")])

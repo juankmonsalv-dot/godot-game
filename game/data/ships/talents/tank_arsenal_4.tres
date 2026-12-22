@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="mod"]
+script = ExtResource("2_mod")
+size_multiplier = 1.35
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_4"
+display_name = "Obús"
+description = "Variante del arma: balas 35 % más grandes con +25 % de daño, −12 % de cadencia."
+icon = &"tank_arsenal_4"
+branch = 1
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_arsenal"
+damage_multiplier = 1.25
+attack_speed_multiplier = 0.88
+projectile_modifier = SubResource("mod")

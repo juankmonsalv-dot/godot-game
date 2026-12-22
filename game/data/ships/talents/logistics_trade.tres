@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="3_base"]
+[ext_resource type="Script" path="res://systems/items/effects/route_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("4_effect")
+shop_price_multiplier = 0.95
+
+[resource]
+script = ExtResource("1_node")
+id = &"logistics_trade"
+display_name = "Regateo"
+description = "La tienda cobra un 5 % menos por rango."
+icon = &"logistics_trade"
+branch = 2
+tier = 4
+column = 0
+max_rank = 2
+cost = 4
+effects = Array[ExtResource("3_base")]([SubResource("effect")])

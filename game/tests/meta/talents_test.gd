@@ -21,7 +21,9 @@ func _run() -> void:
 	_clean()
 	_test_catalog()
 	_test_buy_and_reset()
+	_test_choice_and_refund()
 	_test_apply()
+	await _test_effects()
 	await _test_screen()
 	_clean()
 	if _failures == 0:
@@ -35,17 +37,19 @@ func _ships() -> Array:
 
 func _test_catalog() -> void:
 	for ship: Variant in _ships():
-		_check(ship.talents.size() == 27, "%s has 27 talents (%d)" % [ship.id, ship.talents.size()])
+		_check(ship.talents.size() == 42, "%s has 42 talents (%d)" % [ship.id, ship.talents.size()])
 		var ids: Dictionary = {}
 		for node: Variant in ship.talents:
 			_check(not ids.has(node.id), "%s talent ids are unique" % ship.id)
 			ids[node.id] = true
 			_check(node.cost > 0 and not node.display_name.is_empty(), "%s %s has cost and name" % [ship.id, node.id])
+			_check(TalentNodeButton.icon_of(node) != null, "%s %s has an icon" % [ship.id, node.id])
 		for branch: int in 3:
 			var full: int = ShipTalents.get_full_cost(ship, branch)
-			_check(full == 72, "%s branch %d costs 72 (%d)" % [ship.id, branch, full])
+			_check(full == 112, "%s branch %d costs 112 (%d)" % [ship.id, branch, full])
 			var capstone: Array = ShipTalents.get_row(ship, branch, 5)
-			_check(capstone.size() == 1, "%s branch %d has one capstone" % [ship.id, branch])
+			_check(capstone.size() == 2 and capstone[0].choice != &"" \
+					and capstone[0].choice == capstone[1].choice, "%s branch %d has two capstones to choose from" % [ship.id, branch])
 			# Rows 1-4 are enough to open the capstone.
 			var below: int = 0
 			for tier: int in range(1, 5):
@@ -82,7 +86,7 @@ func _test_buy_and_reset() -> void:
 		guard += 1
 		var bought: bool = false
 		for node: Variant in ship.talents:
-			if ShipTalents.buy(profile, ship, node):
+			if ShipTalents.get_owned_rival(profile, ship, node) == null and ShipTalents.buy(profile, ship, node):
 				bought = true
 				break
 		if not bought:
@@ -100,6 +104,71 @@ func _test_buy_and_reset() -> void:
 	_check(ShipTalents.refund_legacy(profile) == 25 and profile.get_cores() == cores + 25, "old tree refunded")
 	_check(profile.get_unlocks("talent:").is_empty(), "old unlocks removed")
 	profile.queue_free()
+
+
+## The capstones of a branch exclude each other; ranks come back one by one.
+func _test_choice_and_refund() -> void:
+	_clean()
+	var profile: Node = _new_profile()
+	var ship: Variant = _find(&"tank")
+	profile.add_cores(100)
+	for tier: int in range(1, 5):
+		for node: Variant in ShipTalents.get_row(ship, TalentNode.Branch.HULL, tier):
+			while ShipTalents.get_spent(profile, ship) < 40 and ShipTalents.buy(profile, ship, node):
+				pass
+	var row: Array = ShipTalents.get_row(ship, TalentNode.Branch.HULL, 5)
+	_check(ShipTalents.buy(profile, ship, row[0]), "buys a capstone")
+	var spent: int = ShipTalents.get_spent(profile, ship)
+	var cores: int = profile.get_cores()
+	_check(ShipTalents.get_owned_rival(profile, ship, row[1]) == row[0], "the other capstone knows its rival")
+	_check(ShipTalents.buy(profile, ship, row[1]), "swaps the capstone")
+	_check(not ShipTalents.is_owned(profile, ship, row[0]) and ShipTalents.is_owned(profile, ship, row[1]), "only one capstone")
+	_check(ShipTalents.get_spent(profile, ship) == spent and profile.get_cores() == cores, "the swap is free")
+	var first: Variant = ShipTalents.get_tier_node(ship, TalentNode.Branch.HULL, 1)
+	while ShipTalents.refund_rank(profile, ship, first):
+		pass
+	var above: int = ShipTalents.get_spent(profile, ship) - row[1].cost
+	_check(above >= 40 and above - first.cost < 40, "ranks come back until one holds a row (%d)" % above)
+	cores = profile.get_cores()
+	_check(ShipTalents.refund_rank(profile, ship, row[1]) and profile.get_cores() == cores + row[1].cost, "a capstone comes back")
+	_check(not ShipTalents.refund_rank(profile, ship, row[1]), "nothing left to give back")
+	profile.queue_free()
+
+
+## Talent effects hang from the inventory and are not items.
+func _test_effects() -> void:
+	var run: Node = (load("res://levels/run/run.tscn") as PackedScene).instantiate()
+	root.add_child(run)
+	await process_frame
+	var inventory: Variant = run.get_node("ItemInventory")
+	var player: Variant = run.get_node("Player")
+	var hand: Variant = run.get_node("CardHand")
+	var items: int = inventory.items.size()
+	var knockback: float = player.knockback
+	for ship: Variant in _ships():
+		var nodes: Array[TalentNode] = []
+		for node: Variant in ship.talents:
+			for rank: int in node.max_rank:
+				nodes.append(node)
+		var children: int = inventory.get_child_count()
+		ShipTalents.attach_effects(nodes, inventory)
+		_check(inventory.get_child_count() > children, "%s: effects attached" % ship.id)
+	_check(inventory.items.size() == items, "effects are not items")
+	_check(player.knockback > knockback, "bullets push")
+	_check(hand.start_with_full_energy, "floors start with full energy")
+	_check(inventory.shop_price_multiplier < 1.0, "cheaper shop")
+	player.hp = 1
+	player.max_hp = 5
+	for child: Node in inventory.get_children():
+		if child is FloorHealNode:
+			for wave: int in 4:
+				(child as FloorHealNode)._on_wave_cleared(null)
+			_check(player.hp == 1, "no repair before the fifth wave")
+			(child as FloorHealNode)._on_wave_cleared(null)
+			_check(player.hp == 2, "repairs on the fifth wave")
+			break
+	run.queue_free()
+	await process_frame
 
 
 func _test_apply() -> void:

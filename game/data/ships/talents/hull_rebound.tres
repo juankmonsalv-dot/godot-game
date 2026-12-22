@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="3_base"]
+[ext_resource type="Script" path="res://systems/items/effects/shockwave_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("4_effect")
+trigger = 1
+radius = 150.0
+damage = 3
+clears_bullets = true
+color = Color(0.45, 1.0, 0.6, 1)
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_rebound"
+display_name = "Contragolpe"
+description = "Al recibir un golpe, una onda borra las balas cercanas y daña a los enemigos."
+icon = &"hull_rebound"
+branch = 0
+tier = 2
+column = 1
+max_rank = 1
+cost = 6
+effects = Array[ExtResource("3_base")]([SubResource("effect")])

@@ -48,7 +48,7 @@ extends Resource
 @export var ability: ShipAbility
 
 @export_group("Talents")
-## Talent tree (meta progression): 3 branches x 3 tiers. ShipTalents.
+## Talent tree (meta progression): 3 branches of 5 rows. ShipTalents.
 @export var talents: Array[TalentNode] = []
 
 @export_group("Unlock")

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="3_base"]
+[ext_resource type="Script" path="res://systems/items/effects/floor_heal_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("4_effect")
+amount = 1
+every_waves = 5
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_weld"
+display_name = "Soldadura"
+description = "Repara 1 de casco cada 5 oleadas superadas."
+icon = &"hull_weld"
+branch = 0
+tier = 4
+column = 0
+max_rank = 1
+cost = 8
+effects = Array[ExtResource("3_base")]([SubResource("effect")])

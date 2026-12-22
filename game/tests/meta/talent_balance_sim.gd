@@ -69,7 +69,8 @@ func _next_run() -> void:
 		while bought:
 			bought = false
 			for node: Variant in ship.talents:
-				if (_nodes.is_empty() or _nodes.has(String(node.id))) and ShipTalents.buy(_profile, ship, node):
+				if ShipTalents.get_owned_rival(_profile, ship, node) == null \
+						and (_nodes.is_empty() or _nodes.has(String(node.id))) and ShipTalents.buy(_profile, ship, node):
 					bought = true
 					break
 	root.get_node("Game").set(&"selected_ship", ship)

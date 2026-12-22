@@ -12,6 +12,7 @@ script = ExtResource("1_node")
 id = &"arsenal_sights"
 display_name = "Mira de precisión"
 description = "+3 % de probabilidad de crítico por rango."
+icon = &"arsenal_sights"
 branch = 1
 tier = 2
 column = 0

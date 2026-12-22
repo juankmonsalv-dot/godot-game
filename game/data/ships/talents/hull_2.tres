@@ -7,6 +7,7 @@ script = ExtResource("1_node")
 id = &"hull_2"
 display_name = "Toberas"
 description = "+2 % de velocidad por rango."
+icon = &"hull_2"
 branch = 0
 tier = 1
 column = 1

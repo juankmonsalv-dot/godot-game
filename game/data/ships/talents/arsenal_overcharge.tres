@@ -7,6 +7,7 @@ script = ExtResource("1_node")
 id = &"arsenal_overcharge"
 display_name = "Sobrecarga"
 description = "+3 % de daño por rango."
+icon = &"arsenal_overcharge"
 branch = 1
 tier = 3
 column = 0
