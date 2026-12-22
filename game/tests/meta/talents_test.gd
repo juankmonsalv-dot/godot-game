@@ -186,6 +186,7 @@ func _test_apply() -> void:
 		_check(ship.max_hp == base_hp and ship.ability.cooldown == base_cooldown, "%s: catalog untouched" % ship.id)
 		_check(ShipTalents.get_start_money(full) == 75, "%s: start money" % ship.id)
 		_check(talented.ability != ship.ability, "%s: own ability copy" % ship.id)
+	_test_attachments()
 	var tank: Variant = _find(&"tank")
 	var speed: Variant = ShipTalents.get_row(tank, TalentNode.Branch.HULL, 1)[1]
 	var two: Array[TalentNode] = [speed, speed]
@@ -278,3 +279,26 @@ func _check(condition: bool, label: String) -> void:
 	if not condition:
 		_failures += 1
 		push_error("talents_test FAILED: " + label)
+
+
+## Every capstone that names a property changes it: on the ability or on the
+## scenes hanging from the ship (drones, heat, blood rite).
+func _test_attachments() -> void:
+	for ship: Variant in _ships():
+		for node: Variant in ship.talents:
+			var one: Array[TalentNode] = [node]
+			var copy: Variant = ShipTalents.apply_to_ship(ship, one)
+			if node.ability_property != &"" and not ship.ability is CardEffectsAbility:
+				_check(copy.ability.get(node.ability_property) != ship.ability.get(node.ability_property),
+						"%s %s changes %s" % [ship.id, node.id, node.ability_property])
+			if node.attachment_property == &"":
+				continue
+			_check(ship.attachment_talents.is_empty(), "%s: catalog keeps its attachments" % ship.id)
+			var plain: Node = ship.attachments[0].instantiate()
+			var changed: Node = ship.attachments[0].instantiate()
+			ShipTalents.tweak_attachment(changed, copy.attachment_talents)
+			_check(plain.get(node.attachment_property) != null
+					and changed.get(node.attachment_property) != plain.get(node.attachment_property),
+					"%s %s changes %s" % [ship.id, node.id, node.attachment_property])
+			plain.free()
+			changed.free()

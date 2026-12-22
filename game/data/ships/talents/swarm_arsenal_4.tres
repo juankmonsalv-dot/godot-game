@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_4"
+display_name = "Cuarto dron"
+description = "Variante del arma: +1 dron, −20 % de daño de la nave."
+icon = &"swarm_arsenal_4"
+branch = 1
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_arsenal"
+damage_multiplier = 0.8
+attachment_property = &"drone_count"
+attachment_property_add = 1.0

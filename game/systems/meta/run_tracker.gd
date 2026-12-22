@@ -132,6 +132,7 @@ func _track_summary() -> void:
 		_last_hp = player.hp
 		_last_max_hp = player.max_hp
 		player.hp_changed.connect(_on_hp_changed)
+		player.hull_paid.connect(_on_hull_paid)
 	if card_hand != null:
 		card_hand.card_played.connect(_on_card_played)
 	if _profile != null:
@@ -193,6 +194,11 @@ func _add_damage(amount: int) -> void:
 func _log_floor_start(floor_number: int) -> void:
 	if not _finished:
 		summary.begin_floor(floor_number)
+
+
+## Hull given up as a price (Cultista) is not a hit: it keeps a boss flawless.
+func _on_hull_paid(amount: int) -> void:
+	_last_hp -= amount
 
 
 func _on_hp_changed(hp: int, max_hp: int) -> void:

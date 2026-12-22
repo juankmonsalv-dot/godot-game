@@ -245,6 +245,8 @@ static func apply_to_ship(ship: ShipData, nodes: Array[TalentNode]) -> ShipData:
 		copy.energy_regen_multiplier *= node.energy_regen_multiplier
 		if node.projectile_modifier != null:
 			copy.projectile_modifiers.append(node.projectile_modifier)
+		if node.attachment_property != &"":
+			copy.attachment_talents.append(node)
 		if ability != null:
 			ability.cooldown *= node.ability_cooldown_multiplier
 			if node.ability_property != &"":
@@ -265,16 +267,31 @@ static func attach_effects(nodes: Array[TalentNode], inventory: ItemInventory) -
 				effect.attach(inventory)
 
 
+## Changes a new attachment before it enters the tree (ShipLoadout).
+static func tweak_attachment(attachment: Node, nodes: Array[TalentNode]) -> void:
+	for node: TalentNode in nodes:
+		_change_number(attachment, node.attachment_property, node.attachment_property_multiplier,
+				node.attachment_property_add)
+
+
 static func _tweak_ability(ability: ShipAbility, node: TalentNode) -> void:
 	var targets: Array[Object] = [ability]
 	if ability is CardEffectsAbility:
 		for effect: CardEffect in (ability as CardEffectsAbility).effects:
 			targets.append(effect)
 	for target: Object in targets:
-		if target == null:
-			continue
-		var value: Variant = target.get(node.ability_property)
-		if value is float or value is int:
-			var changed: float = float(value) * node.ability_property_multiplier + node.ability_property_add
-			target.set(node.ability_property, roundi(changed) if value is int else changed)
+		if _change_number(target, node.ability_property, node.ability_property_multiplier,
+				node.ability_property_add):
 			return
+
+
+## False when `target` has no number called `property`.
+static func _change_number(target: Object, property: StringName, multiplier: float, add: float) -> bool:
+	if target == null:
+		return false
+	var value: Variant = target.get(property)
+	if not (value is float or value is int):
+		return false
+	var changed: float = float(value) * multiplier + add
+	target.set(property, roundi(changed) if value is int else changed)
+	return true

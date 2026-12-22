@@ -25,6 +25,11 @@ static func apply(ship: ShipData, player: Player, card_hand: CardHand = null,
 		body.color = ship.color
 	for modifier: ProjectileModifier in ship.projectile_modifiers:
 		player.add_projectile_modifier(modifier)
+	for scene: PackedScene in ship.attachments:
+		if scene != null:
+			var attachment: Node = scene.instantiate()
+			ShipTalents.tweak_attachment(attachment, ship.attachment_talents)
+			player.add_child(attachment)
 	for item: ItemData in ship.starting_items:
 		if item == null:
 			continue

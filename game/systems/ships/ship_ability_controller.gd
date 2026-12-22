@@ -62,6 +62,16 @@ func get_cooldown_left() -> float:
 	return _cooldown_left
 
 
+## Takes seconds off the running cooldown (Taladro: each kill of the charge).
+func reduce_cooldown(seconds: float) -> void:
+	if _cooldown_left <= 0.0 or seconds <= 0.0:
+		return
+	_cooldown_left -= seconds
+	if _cooldown_left <= 0.0:
+		_cooldown_left = 0.0
+		ability_ready.emit(ability)
+
+
 ## 0 = ready, 1 = just used.
 func get_cooldown_ratio() -> float:
 	if ability == null or ability.cooldown <= 0.0:

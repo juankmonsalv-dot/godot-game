@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="3_base"]
+[ext_resource type="Script" path="res://systems/items/effects/floor_heal_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("4_effect")
+amount = 1
+every_waves = 6
+
+[resource]
+script = ExtResource("1_node")
+id = &"hull_4"
+display_name = "Miel reparadora"
+description = "Repara 1 de casco cada 6 oleadas superadas."
+icon = &"swarm_hull_4"
+branch = 0
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_hull"
+effects = Array[ExtResource("3_base")]([SubResource("effect")])

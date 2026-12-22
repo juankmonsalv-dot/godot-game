@@ -2070,6 +2070,124 @@ EXTRA_SOUNDS += [
 ]
 
 
+def sfx_ship_ability_dive() -> np.ndarray:
+    # Enjambre "Al ataque": digital order and the low buzz of the drones.
+    n = int(1.0 * SR)
+    wobble = 1.0 + 0.6 * np.sin(2.0 * np.pi * 28.0 * np.arange(n) / SR)
+    buzz = lowpass(saw(sweep(110, 190, n), n) * wobble, 1800) * env_adsr(n, 0.08, 0.2, 0.7, 0.3)
+    return mix(buzz * 0.5, at(chime([880, 1320, 1760], 0.3, 0.06) * 0.5, 0.0, n))
+
+
+def sfx_ship_ability_charge() -> np.ndarray:
+    # Taladro "Embestida": a giant excavator. Deep diesel, gravel under the teeth, ground hit.
+    n = int(1.3 * SR)
+    t = np.arange(n) / SR
+    teeth = 0.45 + 0.55 * np.abs(np.sin(np.pi * 13.0 * t)) ** 2
+    diesel = drive(lowpass(saw(sweep(34, 58, n), n) + 0.7 * square(sweep(51, 87, n), n, 0.4), 420), 3.0)
+    engine = diesel * env_adsr(n, 0.05, 0.15, 0.85, 0.45) * teeth
+    gravel = bandpass(noise(n), 90, 900) * teeth * env_adsr(n, 0.08, 0.1, 0.8, 0.5)
+    hit = at(zap(85, 28, 0.6, sine), 0.0, n)
+    return mix(engine * 0.6, gravel * 0.55, hit * 0.7)
+
+
+def sfx_ship_ability_decoy_jump() -> np.ndarray:
+    # Fantasma "Salto y señuelo": air sucked in and a snap.
+    n = int(0.75 * SR)
+    m = int(0.28 * SR)
+    suction = bandpass(noise(m), 500, 3500) * np.linspace(0.0, 1.0, m) ** 3
+    return mix(at(suction * 0.8, 0.0, n), at(zap(2200, 160, 0.2, sine), 0.28, n), at(noise(int(0.03 * SR)) * 0.4, 0.28, n))
+
+
+def sfx_ship_decoy_burst() -> np.ndarray:
+    # The decoy goes off: hollow boom with a glassy tail.
+    n = int(0.8 * SR)
+    tail = at(chime([740, 1110], 0.35, 0.04, sine) * 0.25, 0.05, n)
+    return mix(at(explosion(0.5, 3200, 160, 60, 0.3) * 0.8, 0.0, n), echo(tail, 0.09, 0.4)[:n])
+
+
+def sfx_card_hive_frenzy() -> np.ndarray:
+    n = int(0.9 * SR)
+    swarm = [at(zap(260 + 50 * i, 700 + 80 * i, 0.3, square, 0.25) * 0.16, 0.05 + 0.05 * i, n) for i in range(6)]
+    return mix(card_whoosh(), *swarm)
+
+
+def sfx_card_deep_core() -> np.ndarray:
+    n = int(1.0 * SR)
+    grind = bandpass(noise(n), 80, 600) * env_adsr(n, 0.05, 0.1, 0.6, 0.5) * 0.5
+    return mix(card_whoosh(), at(zap(100, 32, 0.5, sine) * 0.8, 0.06, n), grind)
+
+
+def sfx_card_ambush() -> np.ndarray:
+    n = int(0.9 * SR)
+    m = int(0.35 * SR)
+    breath = highpass(noise(m), 1500) * np.linspace(0.0, 1.0, m) ** 2 * 0.35
+    return mix(card_whoosh(), at(breath, 0.05, n), at(chime([466, 698], 0.35, 0.05, sine) * 0.4, 0.4, n))
+
+
+EXTRA_SOUNDS += [
+    ("ship_ability_dive", sfx_ship_ability_dive, "sfx", "SFX", -8.0, 0.0, 1, 0.1, False),
+    ("ship_ability_charge", sfx_ship_ability_charge, "sfx", "SFX", -5.0, 0.03, 2, 0.1, False),
+    ("ship_ability_decoy_jump", sfx_ship_ability_decoy_jump, "sfx", "SFX", -7.0, 0.03, 2, 0.1, False),
+    ("ship_decoy_burst", sfx_ship_decoy_burst, "sfx", "SFX", -7.0, 0.05, 2, 0.1, False),
+    ("card_play_hive_frenzy", sfx_card_hive_frenzy, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_deep_core", sfx_card_deep_core, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_ambush", sfx_card_ambush, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+]
+
+
+def sfx_ship_ability_purge() -> np.ndarray:
+    # Reactor "Purga": steam valve blowing open.
+    n = int(1.2 * SR)
+    return mix(at(explosion(0.6, 5000, 180, 48, 0.3), 0.0, n), highpass(noise(n), 2500) * env_exp(n, 0.45) * 0.5)
+
+
+def sfx_reactor_warning() -> np.ndarray:
+    n = int(0.35 * SR)
+    return mix(at(zap(700, 700, 0.09, square) * 0.4, 0.0, n), at(zap(880, 880, 0.12, square) * 0.4, 0.13, n))
+
+
+def sfx_reactor_overheat() -> np.ndarray:
+    # The weapons lock: power dying down and a hiss.
+    n = int(1.1 * SR)
+    return mix(at(zap(520, 55, 0.7, saw, curve=0.6) * 0.45, 0.0, n), bandpass(noise(n), 2500, 8000) * env_exp(n, 0.35) * 0.4)
+
+
+def sfx_ship_ability_blood_pact() -> np.ndarray:
+    # Cultista "Pacto de sangre": two heartbeats and a low choir.
+    n = int(1.3 * SR)
+    beat = zap(110, 38, 0.2, sine)
+    choir = sum(lowpass(saw(np.full(n, hz), n), 900) for hz in (110.0, 130.8, 164.8)) * env_adsr(n, 0.3, 0.2, 0.7, 0.5)
+    return mix(at(beat, 0.0, n), at(beat * 0.8, 0.22, n), choir * 0.22)
+
+
+def sfx_blood_heal() -> np.ndarray:
+    n = int(0.5 * SR)
+    return mix(at(zap(95, 40, 0.18, sine) * 0.7, 0.0, n), at(chime([330, 392, 494], 0.25, 0.05, sine) * 0.4, 0.05, n))
+
+
+def sfx_card_open_core() -> np.ndarray:
+    n = int(0.9 * SR)
+    roar = lowpass(noise(n), 900) * env_adsr(n, 0.1, 0.1, 0.6, 0.4) * 0.6
+    return mix(card_whoosh(), roar, at(zap(120, 480, 0.4, saw, curve=0.6) * 0.25, 0.05, n))
+
+
+def sfx_card_dark_offering() -> np.ndarray:
+    n = int(1.2 * SR)
+    bell = (sine(196.0, n) * env_exp(n, 0.5) + sine(541.0, n) * env_exp(n, 0.3) * 0.5 + sine(1058.0, n) * env_exp(n, 0.15) * 0.3)
+    return mix(card_whoosh(), bell * 0.4)
+
+
+EXTRA_SOUNDS += [
+    ("ship_ability_purge", sfx_ship_ability_purge, "sfx", "SFX", -6.0, 0.03, 2, 0.1, False),
+    ("ship_ability_blood_pact", sfx_ship_ability_blood_pact, "sfx", "SFX", -7.0, 0.0, 1, 0.1, False),
+    ("reactor_warning", sfx_reactor_warning, "sfx", "SFX", -14.0, 0.0, 1, 0.3, False),
+    ("reactor_overheat", sfx_reactor_overheat, "sfx", "SFX", -8.0, 0.0, 1, 0.3, False),
+    ("blood_heal", sfx_blood_heal, "sfx", "SFX", -10.0, 0.03, 2, 0.1, False),
+    ("card_play_open_core", sfx_card_open_core, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_dark_offering", sfx_card_dark_offering, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+]
+
+
 EXTRA_MUSIC = {
     # Second versions of the stage tracks (other chords and grooves).
     "music_stage1__b": dict(seed=22, bpm=100, bars=16, intensity=1,
