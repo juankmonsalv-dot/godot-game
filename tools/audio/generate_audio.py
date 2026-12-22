@@ -599,7 +599,7 @@ def sfx_portal() -> np.ndarray:
 
 
 def sfx_crystal() -> np.ndarray:
-    return chime([midi_hz(93), midi_hz(100)], 0.45, 0.03, sine, 0.4) * 0.5
+    return chime([midi_hz(88), midi_hz(95)], 0.25, 0.04, sine, 0.22) * 0.5
 
 
 def sfx_decision_open() -> np.ndarray:
@@ -2114,6 +2114,84 @@ EXTRA_MUSIC = {
                            bass_steps=1, bass_cutoff=400, pad_cutoff=1200,
                            gains=dict(pad=1.0, bass=0.6, arp=0.5)),
 }
+
+
+# ---------------------------------------------------------------- special beacons and harvest orbs
+
+def _notes(*midi: float) -> list[float]:
+    return [midi_hz(m) for m in midi]
+
+
+def sfx_beacon_drifter() -> np.ndarray:
+    return reverb(chime(_notes(76, 83, 81, 88), 0.4, 0.13, sine, 0.4), 1.0)
+
+
+def sfx_beacon_guarded() -> np.ndarray:
+    total = int(1.1 * SR)
+    n = int(0.25 * SR)
+    m = int(0.2 * SR)
+    thud = lowpass(noise(n), 700) * env_exp(n, 0.12) * 1.4
+    latch = bandpass(noise(m), 1500, 4000) * env_exp(m, 0.06)
+    return mix(thud, at(latch, 0.22, total), at(chime(_notes(57, 64, 69), 0.6, 0.03, saw, 0.4) * 0.5, 0.38, total))
+
+
+def sfx_beacon_pulse() -> np.ndarray:
+    total = int(1.4 * SR)
+    n = int(0.45 * SR)
+    rise = sine(sweep(120, 900, n)) * env_adsr(n, 0.3, 0.02, 0.9, 0.05) * 0.5
+    return mix(rise, at(explosion(0.8, 5000, 200, 70, 0.1), 0.45, total), at(zap(1400, 90, 0.6, sine), 0.45, total) * 0.6)
+
+
+def sfx_beacon_aid() -> np.ndarray:
+    return mix(chime(_notes(72, 76, 79, 84, 88), 0.5, 0.09, sine, 0.45) * 0.7,
+               at(chime(_notes(60, 67), 0.9, 0.02, triangle, 0.7), 0.1, int(1.3 * SR)) * 0.4)
+
+
+def sfx_beacon_corsair() -> np.ndarray:
+    n = int(0.9 * SR)
+    horn = saw(110 * (1 + 0.05 * np.sin(2 * np.pi * 7 * t_axis(0.9)))) * env_adsr(n, 0.05, 0.1, 0.8, 0.3)
+    call = chime(_notes(62, 65, 68), 0.3, 0.12, lambda f, k: square(np.full(k, f), duty=0.3), 0.25)
+    return mix(call * 0.5, at(drive(horn, 2.5) * 0.5, 0.4, int(1.5 * SR)))
+
+
+def sfx_orb_gold() -> np.ndarray:
+    n = int(0.3 * SR)
+    coin = chime(_notes(83, 88), 0.4, 0.07, lambda f, k: square(np.full(k, f), duty=0.5), 0.3)
+    return mix(coin * 0.4, at(highpass(noise(n), 7000) * env_exp(n, 0.2) * 0.15, 0.07, int(0.5 * SR)))
+
+
+def sfx_orb_cluster() -> np.ndarray:
+    return chime(_notes(84, 88, 91, 88, 91, 96), 0.22, 0.055, sine, 0.2)
+
+
+def sfx_orb_swift() -> np.ndarray:
+    n = int(0.35 * SR)
+    whoosh = bandpass(noise(n), 1500, 8000) * env_adsr(n, 0.15, 0.05, 0.5, 0.12)
+    return mix(whoosh * 0.5, at(zap(700, 2400, 0.22, triangle), 0.12, int(0.5 * SR)) * 0.7)
+
+
+def sfx_orb_volatile() -> np.ndarray:
+    return mix(zap(300, 1500, 0.14, square) * 0.4, at(explosion(0.7, 6000, 250, 80, 0.4), 0.13, int(0.95 * SR)))
+
+
+def sfx_orb_corrupt() -> np.ndarray:
+    n = int(0.7 * SR)
+    env = env_exp(n, 0.5)
+    return bitcrush(mix(saw(sweep(260, 60, n)) * env * 0.6, square(sweep(277, 55, n)) * env * 0.4), 5, 6)
+
+
+EXTRA_SOUNDS += [
+    ("beacon_drifter", sfx_beacon_drifter, "sfx", "SFX", -9.0, 0.0, 1, 0.3, False),
+    ("beacon_guarded", sfx_beacon_guarded, "sfx", "SFX", -8.0, 0.0, 1, 0.3, False),
+    ("beacon_pulse", sfx_beacon_pulse, "sfx", "SFX", -6.0, 0.0, 1, 0.3, False),
+    ("beacon_aid", sfx_beacon_aid, "sfx", "SFX", -9.0, 0.0, 1, 0.3, False),
+    ("beacon_corsair", sfx_beacon_corsair, "sfx", "SFX", -8.0, 0.0, 1, 0.5, False),
+    ("orb_gold", sfx_orb_gold, "sfx", "SFX", -11.0, 0.05, 2, 0.06, False),
+    ("orb_cluster", sfx_orb_cluster, "sfx", "SFX", -10.0, 0.05, 2, 0.06, False),
+    ("orb_swift", sfx_orb_swift, "sfx", "SFX", -10.0, 0.05, 2, 0.06, False),
+    ("orb_volatile", sfx_orb_volatile, "sfx", "SFX", -8.0, 0.05, 2, 0.06, False),
+    ("orb_corrupt", sfx_orb_corrupt, "sfx", "SFX", -9.0, 0.05, 2, 0.06, False),
+]
 
 
 # ---------------------------------------------------------------- bank

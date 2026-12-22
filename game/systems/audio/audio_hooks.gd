@@ -117,7 +117,7 @@ func _on_node_added(node: Node) -> void:
 	elif node is EventGate:
 		(node as EventGate).entered.connect(_play.bind(&"portal"))
 	elif node is CrystalField:
-		(node as CrystalField).collected.connect(_on_crystal_collected)
+		(node as CrystalField).orb_taken.connect(_on_orb_taken)
 	elif node is DefenseCore:
 		(node as DefenseCore).destroyed.connect(_play_at_node.bind(&"enemy_death_big", node))
 	elif node is DistressedShip:
@@ -370,8 +370,11 @@ func _on_merchant_warned(_hits_left: int) -> void:
 	_play(&"card_reject")
 
 
-func _on_crystal_collected(_total: int) -> void:
-	_play(&"crystal")
+func _on_orb_taken(kind: CrystalField.Kind, _at: Vector2) -> void:
+	if kind == CrystalField.Kind.CRYSTAL:
+		_play(&"crystal")
+	else:
+		_play(StringName("orb_%s" % CrystalField.IDS[kind]))
 
 
 func _on_fugitive_caught(fugitive: Fugitive) -> void:
