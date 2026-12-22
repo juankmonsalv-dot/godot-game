@@ -36,6 +36,14 @@ func _draw() -> void:
 	if design == &"" or not ShipDesigns.has_design(design):
 		return
 	var art: PixelShipArt = PixelShipArt.get_art(design, float(ShipDesigns.get_shape(design)["radius"]))
+	var boss: BossData = entry["resource"] as BossData
+	var turn: float = -PI * 0.5
+	if boss != null and design == &"mirror":
+		art = MirrorSkin.get_art(&"player", 34.0, boss.edge_color)
+	elif boss != null and BossSprites.has_sprite(design):
+		art = BossSprites.get_art(design, boss.edge_color)
+		# Only the ships lie on their side; the others already face the viewer.
+		turn = PI * 0.5 if design == &"corsair" else 0.0
 	var longest: float = maxf(art.rect.size.x, art.rect.size.y)
 	var scale: float = fit * 0.82 / longest if longest > 0.0 else 1.0
-	art.draw_at(self, center, -PI * 0.5, Color.WHITE, Vector2(scale, scale))
+	art.draw_at(self, center, turn, Color.WHITE, Vector2(scale, scale))

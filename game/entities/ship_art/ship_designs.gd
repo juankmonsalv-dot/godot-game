@@ -21,7 +21,7 @@ const ENEMY_IDS: Array[StringName] = [
 	&"rotor_drone", &"scatter_turret", &"scrapper", &"shieldbearer", &"siphon", &"sniper", &"spiral_turret",
 	&"swarmling", &"sweeper", &"tracer", &"turret", &"veiled", &"wallbreaker", &"warden", &"wraith",
 ]
-const BOSS_IDS: Array[StringName] = [&"mother_leech", &"fortress", &"fortress_elite"]
+const BOSS_IDS: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"forge", &"fortress_elite"]
 
 ## Mirrors EnemyData.Look, for the legacy placeholders.
 enum Look { DART, DIAMOND, BLOB, TURRET, RAM, BOMB, MINE, CARRIER, MEDIC, LINKER, PHASER, BULWARK, POD, MISSILE, TRACER, MAGNET }
@@ -469,6 +469,14 @@ static func _build() -> void:
 			arc(0.25, PI * 0.6, PI * 1.4, 6)],
 		"cores": [[Vector2(0.5, 0.0), 0.26], [Vector2(-1.35, 0.0), 0.1], [Vector2(-1.9, 0.0), 0.07]],
 	})
+
+	# Bosses with their own sprites (BossSprites, MirrorSkin): these are only fallback shapes.
+	_add(&"corsair", "Jefe: Corsario Ancla", Color(1.0, 0.6, 0.2), 60.0, Look.CARRIER, mirror([
+		Vector2(1.1, 0.0), Vector2(0.6, -0.45), Vector2(-0.5, -0.5), Vector2(-1.0, -0.25), Vector2(-1.0, 0.0)]), {"cores": [[Vector2(0.2, 0.0), 0.2]]})
+	_add(&"oracle", "Jefe: Oráculo del Vacío", Color(0.69, 0.36, 1.0), 50.0, Look.PHASER, regular(6, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"forge", "Jefe: Forja Titán", Color(1.0, 0.55, 0.15), 60.0, Look.CARRIER, regular(8, 1.0, PI / 8.0), {"cores": [[Vector2.ZERO, 0.36]]})
+	_add(&"mirror", "Jefe: Doble Espejo", Color(0.8, 0.72, 1.0), 34.0, Look.DART, mirror([
+		Vector2(1.2, 0.0), Vector2(0.1, -0.35), Vector2(-0.7, -1.0), Vector2(-0.8, 0.0)]), {"cores": [[Vector2(0.3, 0.0), 0.2]]})
 
 	# Titans (lote de 23): the game draws their PNG sprites; these are codex and fallback shapes.
 	var titan := Color(1.0, 0.8, 0.3)

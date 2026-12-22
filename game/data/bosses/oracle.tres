@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="OracleData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/oracle/oracle_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/bosses/oracle/oracle.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"oracle"
+display_name = "Oráculo del Vacío"
+scene = ExtResource("2_scene")
+max_health = 1500
+color = Color(0.69, 0.36, 1, 1)
+edge_color = Color(0.69, 0.36, 1, 1)
+arena_margin = 120.0
+projectile_speed = 235.0
+projectile_lifetime = 4.5
+projectile_color = Color(0.72, 0.4, 1, 1)
+projectile_reserve = 160

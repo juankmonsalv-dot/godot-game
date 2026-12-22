@@ -1,5 +1,15 @@
 # Jefes
 
+## Qué jefe sale en cada etapa
+El piso de jefe sortea uno al llegar (`WaveData.boss` + `boss_options`, peso `BossData.roll_weight`) y lo mantiene hasta que acaba el piso.
+| Piso | Jefes | Raro (peso 0,35) |
+| --- | --- | --- |
+| 7 | Sanguijuela madre, Corsario Ancla | |
+| 14 | Fortaleza torreta, Oráculo del Vacío | Doble Espejo |
+| 20 | Forja Titán | Doble Espejo (vida ×2,4) |
+
+La Fortaleza reforzada era el jefe final provisional: ya no sale en la partida, pero sigue en el panel Test.
+
 Un jefe es el enemigo principal de un piso. Todo su balance vive en `game/data/bosses/` (`.tres`): cambiar vida, velocidad o ataques no requiere tocar código.
 
 ## Reglas comunes (todos los jefes)
@@ -24,7 +34,7 @@ Una sanguijuela enorme que se divide al perder vida.
 - **Crías:** cada 8 s uno de los cuerpos brilla 1 s (anillo del color de las crías) y suelta 3 crías de sanguijuela (`leechling`), que cuentan para el piso.
 - Vida total 480. Además, desde el segundo 20 llega una pareja de sanguijuelas cada 20 s.
 
-## Fortaleza torreta (`fortress.tres`, piso 14, fin de la etapa 2; `fortress_elite.tres` en el piso 20)
+## Fortaleza torreta (`fortress.tres`, piso 14, fin de la etapa 2; `fortress_elite.tres` solo en el panel Test)
 Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
 - Vida = núcleo (300) + 4 torretas (175 cada una) = 1000.
 - **Escudo:** mientras quede una torreta, el núcleo para las balas pero no recibe daño.
@@ -33,7 +43,41 @@ Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
 - **Núcleo expuesto:** sin torretas cae el escudo y el núcleo dispara solo: abanicos de 9 balas más anchos y una espiral de 5 brazos.
 - Las fases de la fortaleza están en 67 % y 34 % para que coincidan con «la mitad de las torretas destruidas» y «núcleo expuesto».
 - En el piso salen escuadrones al azar (perseguidores, bombarderos o parpadeadores) cada 10 s desde el segundo 8, para obligar a moverse.
-- **Fortaleza reforzada** (piso 20, provisional hasta tener un tercer jefe): núcleo 450 + 6 torretas de 225 = 1800 de vida, fases al 63 % y 26 % (alineadas con las torretas) y cada fase un 35 % más rápida.
+- **Fortaleza reforzada** (solo en el panel Test): núcleo 450 + 6 torretas de 225 = 1800 de vida, fases al 63 % y 26 % (alineadas con las torretas) y cada fase un 35 % más rápida.
+
+## Corsario Ancla (`corsair.tres`, piso 7)
+Un galeón que pelea de costado. Delante y detrás no llega la andanada.
+- Vida 1150. Tiene 8 cañones; cada uno es una pieza con 45 de vida (que también cuenta para el jefe). Los rotos vuelven en la siguiente fase.
+- **Andanada:** marca una franja por cañón 0,9 s y dispara 4 balas por cada uno. Fase 1: solo el lado que mira a la nave; después, los dos.
+- **Minas de abordaje:** 3 anillos dorados alrededor de la nave que explotan y sueltan 6 balas.
+- **Ancla (fase 2):** una línea roja sigue a la nave 0,8 s, se congela 0,4 s y sale el ancla. Si toca, quita 1 y arrastra la nave hacia él. Con la nave intangible no engancha.
+- **Abordaje (fase 3):** cada 11 s llama 3 chatarreros (máximo 7 enemigos).
+
+## Oráculo del Vacío (`oracle.tres`, piso 14)
+Las balas que dan en sus espejos vuelven a la nave en rosa.
+- Vida 1500. **Espejos** (75 de vida, no cuentan para el jefe): 2 que se interponen y, en fase 3, 4 en órbita. Los rotos vuelven en la siguiente fase.
+- **Letanía:** marca un cono y barre 15 orbes que dibujan una curva; desde la fase 2, dos curvas cruzadas.
+- **Salto:** cada 6 s se teletransporta entre 3 puntos de un círculo alrededor de la nave (nunca a menos de 210 px).
+- **Clones (fase 2):** tras cada salto aparecen 2 copias. Solo el verdadero tiene sombra.
+
+## Forja Titán (`forge.tres`, piso 20, jefe final)
+Un herrero que camina despacio hacia la nave y fabrica torretas.
+- Vida 3990. **Martillo:** círculo rojo 1,15 s donde está la nave, golpe de 2 y dos ondas de 14 balas. Durante 2,2 s el horno queda abierto y recibe el doble.
+- **Cintas** (260 de vida cada una, cuentan para el jefe): sacan una torreta cada 8 s (máximo 5 enemigos). La segunda arranca en la fase 2. Una cinta rota no vuelve.
+- **Colada (fase 2):** 3 charcos entre el jefe y la nave que queman 4,5 s.
+- **Horno abierto (fase 3):** siempre recibe ×1,4 y dispara abanicos de 9 balas.
+
+## Doble Espejo (`mirror.tres`, pisos 14 y 20, raro)
+Una copia de cristal de la nave que llevas, sea cual sea (`MirrorSkin`).
+- Vida 1500 (3600 en el piso 20). Vuela por donde estaba la nave hace 1 s, sin acercarse a menos de 190 px.
+- **Tu arma:** ráfagas con tus cañones, abanico y disparo trasero (hasta 7 balas), al 55 % de tu cadencia.
+- **Esquirlas:** cada 9 % de vida perdida suelta 9 balas.
+- **Tu carta (fase 2):** enseña una carta de tu mano 1 s y la usa a su manera: defensa = se cura un 4 %, movimiento = salta al otro lado, el resto = anillo de 18 balas.
+- **Dos copias (fase 3):** comparten la vida.
+
+## Sprites y sonidos
+- PNG en `game/assets/textures/bosses/`, hechos con `tools/boss_sprites/` (`designs.py` tiene 3 versiones por jefe; `LOOK` en `export_boss_sprites.py` elige). El juego les pone el anillo (`BossSprites`).
+- Cada jefe tiene `boss_roar_`, `boss_phase_`, `boss_death_` y `boss_shot_` + id, y su efecto propio: `corsair_anchor`, `oracle_reflect`, `forge_hammer`, `mirror_shatter`.
 
 ## Crear o ajustar un jefe
 - **Ajustar:** abre el `.tres` de `game/data/bosses/` en el inspector y cambia valores.
@@ -41,5 +85,5 @@ Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
 - **Jefe nuevo:** necesita código (Gameplay): un script que extienda `Boss`, sus piezas (`BossPart`) y sus datos (extienden `BossData`). Ver `docs/architecture/contracts/waves.md`.
 
 ## Cómo probarlos
-- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Fortaleza reforzada, K = quitar 10 % al jefe, H = reparar la nave.
+- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Forja Titán, 4 = Corsario Ancla, 5 = Oráculo del Vacío, 6 = Doble Espejo, K = quitar 10 % al jefe, H = reparar la nave.
 - En la partida (F5) son los pisos 7, 14 y 20.
