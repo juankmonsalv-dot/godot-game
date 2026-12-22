@@ -34,6 +34,11 @@ extends Resource
 ## Boss of this floor (empty = none). Defeating it clears the floor: its
 ## minions and any squad still to come are removed.
 @export var boss: BossData
+## Other bosses this floor can bring instead of `boss`. The run draws one of all
+## of them (BossData.roll_weight) once per floor, see roll_boss().
+@export var boss_options: Array[BossData] = []
+## Health of a drawn boss that is_wildcard, times its own.
+@export_range(0.1, 10.0) var wildcard_health_multiplier: float = 1.0
 ## Seconds after the wave starts when the boss begins to appear.
 @export_range(0.0, 300.0) var boss_start_time: float = 0.0
 ## Enemy bullets created when the floor starts, so dense patterns (spiral
@@ -57,6 +62,32 @@ func roll_affix(rng: RandomNumberGenerator) -> EnemyAffix:
 	if affix_chance <= 0.0 or affixes.is_empty() or rng.randf() >= affix_chance:
 		return null
 	return affixes[rng.randi() % affixes.size()]
+
+
+## This floor with its boss drawn: itself when there is nothing to draw, or a
+## copy with one of `boss` + `boss_options`.
+func roll_boss(rng: RandomNumberGenerator) -> WaveData:
+	if boss == null or boss_options.is_empty():
+		return self
+	var bosses: Array[BossData] = [boss]
+	bosses.append_array(boss_options)
+	var total: float = 0.0
+	for option: BossData in bosses:
+		total += option.roll_weight
+	var pick: BossData = boss
+	var roll: float = rng.randf() * total
+	for option: BossData in bosses:
+		roll -= option.roll_weight
+		if roll < 0.0:
+			pick = option
+			break
+	if pick.is_wildcard and wildcard_health_multiplier != 1.0:
+		pick = pick.duplicate() as BossData
+		pick.max_health = roundi(float(pick.max_health) * wildcard_health_multiplier)
+	var wave: WaveData = duplicate() as WaveData
+	wave.boss = pick
+	wave.boss_options = []
+	return wave
 
 
 func has_boss() -> bool:

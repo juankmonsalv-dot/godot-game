@@ -1,15 +1,17 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
 [ext_resource type="Script" path="res://systems/waves/squad_data.gd" id="3_squad"]
-[ext_resource type="Resource" path="res://data/bosses/fortress_elite.tres" id="4_fortress_elite"]
+[ext_resource type="Resource" path="res://data/bosses/forge.tres" id="4_forge"]
 [ext_resource type="Resource" path="res://data/squads/chaos.tres" id="5_chaos"]
 [ext_resource type="Resource" path="res://data/squads/charger_pair.tres" id="6_charger_pair"]
 [ext_resource type="Resource" path="res://data/squads/blinker_trio.tres" id="7_blinker_trio"]
 [ext_resource type="Resource" path="res://data/squads/medic_squad.tres" id="8_medic_squad"]
 [ext_resource type="Resource" path="res://data/squads/bomber_escort.tres" id="9_bomber_escort"]
 [ext_resource type="Resource" path="res://data/squads/kamikaze_wing.tres" id="n_kamikaze_wing"]
+[ext_resource type="Resource" path="res://data/bosses/mirror.tres" id="b_mirror"]
+[ext_resource type="Script" path="res://entities/bosses/boss_data.gd" id="b_script"]
 
 [sub_resource type="Resource" id="spawn_1"]
 script = ExtResource("2_spawn")
@@ -27,7 +29,7 @@ interval = 15.0
 
 [resource]
 script = ExtResource("1_wave")
-display_name = "Piso 20: Fortaleza reforzada"
+display_name = "Piso 20: Forja Titán"
 stage = 3
 enemy_health_multiplier = 2.14
 enemy_speed_multiplier = 1.12
@@ -36,5 +38,7 @@ enemy_projectile_speed_multiplier = 1.475
 enemy_fire_rate_multiplier = 1.38
 enemy_predictive_chance = 0.85
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2")])
-boss = ExtResource("4_fortress_elite")
+boss = ExtResource("4_forge")
+boss_options = Array[ExtResource("b_script")]([ExtResource("b_mirror")])
+wildcard_health_multiplier = 2.4
 boss_start_time = 0.0

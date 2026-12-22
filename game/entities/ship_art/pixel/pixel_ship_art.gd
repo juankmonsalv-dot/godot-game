@@ -14,6 +14,8 @@ static var _cache: Dictionary = {}
 var texture: ImageTexture
 ## Where the texture goes, centred on the ship, in local units.
 var rect: Rect2
+## Turn that shows it as a portrait (codex, reports): ships lie on their side.
+var portrait_angle: float = -PI * 0.5
 ## Vector pieces for the glowing extras (cores, engine flames).
 var vector: ShipArt
 

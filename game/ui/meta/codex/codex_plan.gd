@@ -207,7 +207,7 @@ func _on_sprite(entry: Dictionary, spot: Vector2) -> Vector2:
 	var longest: float = maxf(image.get_width(), image.get_height())
 	for i: int in 12:
 		var tried: Vector2 = spot * (1.0 - i / 12.0)
-		var texel: Vector2 = tried.rotated(PI * 0.5) * longest + Vector2(image.get_size()) * 0.5
+		var texel: Vector2 = tried.rotated(-art.portrait_angle) * longest + Vector2(image.get_size()) * 0.5
 		if Rect2(Vector2.ZERO, image.get_size()).has_point(texel) and image.get_pixelv(Vector2i(texel)).a > 0.5:
 			return tried
 	return Vector2.ZERO

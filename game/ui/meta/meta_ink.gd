@@ -55,9 +55,11 @@ static func leds(canvas: CanvasItem, rect: Rect2, ratio: float, color: Color, st
 
 ## Draws `art` centred on `at` so its longest side measures `pixels`.
 static func sprite(canvas: CanvasItem, art: PixelShipArt, at: Vector2, pixels: float, tint: Color = Color.WHITE,
-		angle: float = -PI * 0.5) -> void:
+		angle: float = NAN) -> void:
 	if art == null:
 		return
+	if is_nan(angle):
+		angle = art.portrait_angle
 	var longest: float = maxf(art.rect.size.x, art.rect.size.y)
 	var scale: float = pixels / longest if longest > 0.0 else 1.0
 	art.draw_at(canvas, at, angle, tint, Vector2(scale, scale))

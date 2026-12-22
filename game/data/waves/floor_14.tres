@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=11 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="1_wave"]
 [ext_resource type="Script" path="res://systems/waves/wave_spawn.gd" id="2_spawn"]
@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://data/squads/bomber_escort.tres" id="6_bomber_escort"]
 [ext_resource type="Resource" path="res://data/squads/blinker_trio.tres" id="7_blinker_trio"]
 [ext_resource type="Resource" path="res://data/squads/medic_squad.tres" id="8_medic_squad"]
+[ext_resource type="Resource" path="res://data/bosses/oracle.tres" id="b_oracle"]
+[ext_resource type="Resource" path="res://data/bosses/mirror.tres" id="b_mirror"]
+[ext_resource type="Script" path="res://entities/bosses/boss_data.gd" id="b_script"]
 
 [sub_resource type="Resource" id="spawn_1"]
 script = ExtResource("2_spawn")
@@ -35,4 +38,5 @@ enemy_fire_rate_multiplier = 1.26
 enemy_predictive_chance = 0.6
 spawns = Array[ExtResource("2_spawn")]([SubResource("spawn_1"), SubResource("spawn_2")])
 boss = ExtResource("4_fortress")
+boss_options = Array[ExtResource("b_script")]([ExtResource("b_oracle"), ExtResource("b_mirror")])
 boss_start_time = 0.0

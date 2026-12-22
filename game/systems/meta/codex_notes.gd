@@ -64,6 +64,10 @@ const ENEMIES: Dictionary = {
 	&"mother_leech": ["Se parte en cuerpos más pequeños y suelta crías.", "Esquiva sus embestidas y reparte el daño entre los cuerpos."],
 	&"fortress": ["Cuatro torretas protegen su núcleo.", "Quita las torretas. Sin ellas, el núcleo queda expuesto."],
 	&"fortress_elite": ["Una Fortaleza con más torretas y ataques más rápidos.", "Igual que la otra, pero guarda tus cartas para el núcleo."],
+	&"corsair": ["Dispara andanadas por los costados y te lanza el ancla con una cadena.", "Quédate delante o detrás del barco y sal de la franja roja cuando marque el ancla."],
+	&"oracle": ["Sus espejos te devuelven las balas y desde la fase 2 crea copias.", "Rompe primero los espejos. El verdadero es el único con sombra."],
+	&"forge": ["Fabrica torretas y lanza un martillo donde estás.", "Sal del círculo rojo y dispara al horno abierto: recibe el doble."],
+	&"mirror": ["Copia tu nave y en la fase 3 se parte en dos.", "Aléjate del cono que marca. Las dos mitades comparten la vida: dispara a la que tengas más cerca."],
 }
 const HAZARDS: Dictionary = {
 	&"meteor": ["Roca de una lluvia de meteoritos.", "Se parte al dispararle. Rompe las grandes de lejos."],

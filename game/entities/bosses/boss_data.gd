@@ -15,6 +15,13 @@ extends Resource
 ## Each phase speeds up every attack by this much: 0.25 → ×1, ×1.25, ×1.5.
 @export_range(0.0, 2.0) var phase_tempo_step: float = 0.25
 @export var color: Color = Color(1.0, 0.3, 0.5)
+## Ring around its sprite (bosses drawn with BossSprites). Never cyan.
+@export var edge_color: Color = Color(1.0, 0.36, 0.29)
+## How often it comes up when a floor draws its boss (WaveData.boss_options).
+@export_range(0.0, 10.0) var roll_weight: float = 1.0
+## Fits floors of several stages: its health is multiplied by
+## WaveData.wildcard_health_multiplier there.
+@export var is_wildcard: bool = false
 @export_range(0, 100) var contact_damage: int = 2
 ## Seconds it glows where it is about to appear, untouchable and harmless.
 @export_range(0.0, 5.0) var intro_time: float = 1.2

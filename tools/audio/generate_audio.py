@@ -1365,6 +1365,228 @@ def sfx_shot_fortress(pitch: float = 1.0) -> np.ndarray:
     return drive(mix(thump, crack * 0.6, clink), 1.5)
 
 
+def ship_bell(pitch: float = 1.0, dur: float = 1.8) -> np.ndarray:
+    n = int(dur * SR)
+    partials = ((1.0, 1.0), (2.0, .6), (2.76, .45), (5.4, .25), (8.9, .12))
+    return sum(sine(420 * pitch * f, n) * g * env_exp(n, dur / f ** 0.4) for f, g in partials) * 0.5
+
+
+def chain_rattle(dur: float, rate: float, pitch: float = 1.0) -> np.ndarray:
+    n = int(dur * SR)
+    out = np.zeros(n)
+    for i in range(int(dur * rate)):
+        m = int(0.05 * SR)
+        f = rng.uniform(1700, 3200) * pitch
+        link = (sine(f, m) + sine(f * 1.47, m) * 0.6 + bandpass(noise(m), 1500, 7000) * 0.6) * env_exp(m, 0.045)
+        out += at(link * rng.uniform(0.5, 1.0), i / rate + rng.uniform(0, 0.012), n)
+    return out * 0.5
+
+
+def cannon(pitch: float = 1.0) -> np.ndarray:
+    return explosion(0.7, 4200, 120, 120 * pitch, crackle=0.4)
+
+
+def choir(dur: float, chord: list[float], vowel=(500, 900, 2500), detune: float = 0.008) -> np.ndarray:
+    """Dark voices: detuned buzz chords through fixed formants."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    buzz = np.zeros(n)
+    for m in chord:
+        for k in (-1, 0, 1):
+            vib = 1 + 0.006 * np.sin(2 * np.pi * (4.6 + 0.5 * k) * t + m)
+            buzz += saw(midi_hz(m) * (1 + k * detune) * vib)
+    return sum(bandpass(buzz, f * 0.85, f * 1.18) * g for f, g in zip(vowel, (1.0, .7, .3))) / len(chord)
+
+
+def hammer(pitch: float = 1.0) -> np.ndarray:
+    n = int(1.4 * SR)
+    ring = sum(sine(f * pitch, n) * g * env_exp(n, d) for f, g, d in
+               ((196, 1, 1.2), (523, .6, 1.0), (1187, .5, .7), (2311, .3, .4), (3620, .2, .25)))
+    return drive(mix(explosion(0.6, 3500, 90, 90 * pitch, crackle=0.6), ring * 0.55), 1.8)
+
+
+def shatter(dur: float = 1.0, pitch: float = 1.0) -> np.ndarray:
+    n = int(dur * SR)
+    out = highpass(noise(n), 3500) * env_exp(n, 0.16) * 0.6
+    for _ in range(int(34 * dur)):
+        m = int(rng.uniform(0.05, 0.22) * SR)
+        ping = sine(rng.uniform(1800, 6800) * pitch, m) * env_exp(m, m / SR)
+        out += at(ping * rng.uniform(0.1, 0.35), rng.uniform(0, dur * 0.7) ** 1.3, n)
+    return out
+
+
+def sfx_roar_corsair(bell: bool = True) -> np.ndarray:
+    """a: ship's bell, anchor chain and a horn. b: a full broadside with the horn on top."""
+    total = int(2.8 * SR)
+    n = int(1.6 * SR)
+    f = 82 * (1 + 0.012 * np.sin(2 * np.pi * 5 * np.arange(n) / SR))
+    horn = lowpass(saw(f) + saw(f * 1.5) * 0.6 + saw(f * 2.01) * 0.4, 900) * env_adsr(n, 0.12, 0.2, 0.8, 0.5) * 0.7
+    out = at(horn, 0.7 if bell else 0.95, total)
+    if bell:
+        out += at(ship_bell(1.0), 0.0, total) * 0.8 + at(ship_bell(1.0), 0.32, total) * 0.8
+        out += at(chain_rattle(1.2, 24), 0.5, total) * 0.7
+    else:
+        for i in range(4):
+            out += at(cannon(rng.uniform(0.85, 1.15)), i * 0.2, total) * 0.9
+    return drive(out, 1.4) + reverb(out, 1.4, 3200) * 0.35
+
+
+def sfx_phase_corsair() -> np.ndarray:
+    total = int(1.6 * SR)
+    out = at(ship_bell(1.2, 1.0), 0, total) + at(ship_bell(1.2, 1.2), 0.18, total) + at(chain_rattle(0.8, 30), 0.3, total)
+    return out + at(cannon(0.9), 0.35, total)
+
+
+def sfx_death_corsair() -> np.ndarray:
+    total = int(3.6 * SR)
+    out = np.zeros(total)
+    for i in range(7):
+        out += at(cannon(rng.uniform(0.7, 1.2)), i * 0.21 + rng.uniform(0, .06), total) * 0.6
+    n = int(1.6 * SR)
+    creak = bandpass(saw(exp_sweep(95, 38, n) * (1 + 0.2 * lowpass(noise(n), 14) * 12)), 200, 1600) * env_adsr(n, 0.2, 0.2, 0.8, 0.6)
+    out += at(creak, 0.6, total) * 1.2 + at(explosion(1.9, 2600, 50, 48, crackle=0.8), 1.6, total) * 1.2
+    out += at(ship_bell(0.55, 1.8), 1.75, total) * 0.6
+    return out + reverb(out, 1.7, 2500) * 0.3
+
+
+def sfx_shot_corsair() -> np.ndarray:
+    return fit(cannon(1.3), int(0.35 * SR)) * env_exp(int(0.35 * SR), 0.32)
+
+
+def sfx_corsair_anchor() -> np.ndarray:
+    """The anchor flies out: launch, chain paying out and the bite."""
+    total = int(1.3 * SR)
+    whip = lowpass_sweep(noise(int(0.3 * SR)), exp_sweep(6000, 500, int(0.3 * SR))) * env_exp(int(0.3 * SR), 0.28)
+    return at(cannon(1.5) * 0.7, 0, total) + at(whip, 0, total) * 0.6 + at(chain_rattle(0.7, 42), 0.05, total) + at(hammer(1.5) * 0.5, 0.75, total)
+
+
+def sfx_roar_oracle(chant: bool = True) -> np.ndarray:
+    """a: a low choir that swells over a gong. b: reversed whispers sucked into the void."""
+    total = int(3.0 * SR)
+    if chant:
+        n = int(2.4 * SR)
+        voices = choir(2.4, [38, 45, 50, 51]) * env_adsr(n, 0.7, 0.2, 0.9, 0.7) * 2.4
+        gong = ship_bell(0.22, 2.6)
+        out = at(gong, 0, total) * 0.8 + at(voices, 0.15, total)
+    else:
+        n = int(1.9 * SR)
+        t = np.arange(n) / SR
+        rise = np.linspace(0, 1, n) ** 2.5
+        whisper = bandpass(noise(n), 1200, 5200) * (0.5 + 0.5 * np.sin(2 * np.pi * 11 * t)) * rise
+        pull = sine(exp_sweep(60, 420, n)) * rise
+        out = at(whisper * 0.8 + pull, 0, total) + at(explosion(1.0, 1500, 50, 55, 0.1), 1.9, total)
+        out += at(choir(1.0, [38, 39, 44]) * env_exp(int(1.0 * SR), 0.9) * 2.0, 1.9, total)
+    return out + reverb(out, 1.9, 3000) * 0.6
+
+
+def sfx_phase_oracle() -> np.ndarray:
+    total = int(1.8 * SR)
+    out = at(shatter(0.9, 0.8), 0, total) + at(choir(1.4, [45, 46, 52]) * env_adsr(int(1.4 * SR), 0.1, 0.2, 0.8, 0.7) * 2.0, 0.1, total)
+    return out + reverb(out, 1.6, 3500) * 0.4
+
+
+def sfx_death_oracle() -> np.ndarray:
+    total = int(3.8 * SR)
+    n = int(2.2 * SR)
+    t = np.arange(n) / SR
+    buzz = sum(saw(midi_hz(m) * exp_sweep(1.0, 0.35, n)) for m in (50, 57, 58)) / 3
+    fall = (bandpass(buzz, 350, 750) + bandpass(buzz, 900, 1400) * 0.6) * (1 + 0.3 * np.sin(2 * np.pi * 7 * t)) * env_adsr(n, 0.05, 0.3, 0.9, 0.8) * 1.8
+    out = at(shatter(1.4), 0, total) * 0.8 + at(fall, 0.1, total) + at(explosion(1.6, 1800, 45, 45, 0.2), 2.1, total)
+    return out + reverb(out, 2.0, 2800) * 0.5
+
+
+def sfx_shot_oracle() -> np.ndarray:
+    n = int(0.35 * SR)
+    hum = sine(exp_sweep(620, 340, n)) + sine(exp_sweep(930, 505, n)) * 0.5
+    return hum * env_adsr(n, 0.015, 0.05, 0.6, 0.2) * 0.7 + bandpass(noise(n), 2000, 5000) * env_exp(n, 0.1) * 0.25
+
+
+def sfx_oracle_reflect() -> np.ndarray:
+    n = int(0.45 * SR)
+    ping = sum(sine(f, n) * env_exp(n, d) * g for f, d, g in ((1568, .4, .6), (2349, .3, .4), (3729, .2, .25)))
+    return ping + sine(exp_sweep(500, 1500, n)) * env_exp(n, 0.2) * 0.4
+
+
+def sfx_roar_forge(strikes: bool = True) -> np.ndarray:
+    """a: three hammer blows that light the furnace. b: a machine siren over pistons."""
+    total = int(3.0 * SR)
+    out = np.zeros(total)
+    n = int(1.7 * SR)
+    fire = lowpass_sweep(noise(n), np.concatenate([exp_sweep(150, 2600, n // 2), exp_sweep(2600, 300, n - n // 2)])) * env_adsr(n, 0.5, 0.2, 0.8, 0.7)
+    if strikes:
+        for i, p in enumerate((1.0, 1.0, 0.75)):
+            out += at(hammer(p), i * 0.45, total) * (0.8 + 0.2 * i)
+        out += at(fire, 1.0, total) * 1.3
+    else:
+        t = np.arange(n) / SR
+        siren = lowpass(saw(180 * 2 ** (np.minimum(t / 0.9, 1.0)) + 5 * np.sin(2 * np.pi * 6 * t)), 1800) * env_adsr(n, 0.1, 0.2, 0.8, 0.6)
+        for i in range(6):
+            out += at(hammer(1.3), i * 0.24, total) * 0.35
+        out += at(siren, 0.5, total) * 0.8 + at(fire, 0.8, total) * 0.7 + at(robot_voice(1.3, 44, 0.8), 1.1, total) * 0.6
+    return drive(out, 1.3) + reverb(out, 1.5, 3000) * 0.35
+
+
+def sfx_phase_forge() -> np.ndarray:
+    total = int(1.7 * SR)
+    hiss = highpass(noise(int(1.0 * SR)), 2500) * env_adsr(int(1.0 * SR), 0.02, 0.2, 0.5, 0.6) * 0.5
+    return at(hammer(0.85), 0, total) + at(hammer(1.1), 0.22, total) * 0.8 + at(hiss, 0.3, total) + at(servo(0.7, 60, 190), 0.5, total) * 0.7
+
+
+def sfx_death_forge() -> np.ndarray:
+    total = int(4.2 * SR)
+    out = np.zeros(total)
+    for i in range(6):
+        out += at(hammer(rng.uniform(0.7, 1.4)), i * 0.27, total) * 0.5
+    n = int(2.0 * SR)
+    power_down = lowpass(saw(exp_sweep(420, 22, n)), 1500) * env_adsr(n, 0.02, 0.3, 0.8, 0.8)
+    out += at(power_down, 0.6, total) * 0.6 + at(explosion(2.3, 3400, 45, 42, crackle=1.0), 1.8, total) * 1.4
+    return drive(out, 1.4) + reverb(out, 1.9, 2300) * 0.35
+
+
+def sfx_shot_forge() -> np.ndarray:
+    n = int(0.3 * SR)
+    return drive(bandpass(noise(n), 300, 2600) * env_exp(n, 0.16) + sine(exp_sweep(240, 70, n)) * env_exp(n, 0.25), 1.6)
+
+
+def sfx_forge_hammer() -> np.ndarray:
+    total = int(1.6 * SR)
+    out = at(hammer(0.62), 0, total) * 1.2 + at(explosion(1.2, 900, 40, 46, crackle=0.9), 0.0, total)
+    return out + reverb(out, 1.4, 2400) * 0.3
+
+
+def sfx_roar_mirror(glass: bool = True) -> np.ndarray:
+    """a: glass that un-shatters into your ship. b: your engine, slowed and bent."""
+    total = int(2.6 * SR)
+    if glass:
+        out = at(shatter(1.5)[::-1], 0, total) * 1.2
+        n = int(1.1 * SR)
+        out += at((sine(220, n) + sine(233, n) + sine(329, n) * 0.6) * env_exp(n, 1.1), 1.45, total) * 0.6
+        out += at(zap(300, 1500, 0.25, square) * 0.5, 1.45, total)
+    else:
+        n = int(2.1 * SR)
+        engine = saw(np.concatenate([exp_sweep(45, 160, n // 2), exp_sweep(160, 70, n - n // 2)]))
+        engine = lowpass(engine + np.roll(engine, 900) * 0.8, 1300) * env_adsr(n, 0.3, 0.2, 0.9, 0.6)
+        out = at(bitcrush(engine, 5, 5), 0, total) + at(sfx_shot()[::-1], 0.9, total) * 0.5 + at(sfx_shot()[::-1], 1.15, total) * 0.5
+    return out + reverb(out, 1.3, 5000) * 0.35
+
+
+def sfx_phase_mirror() -> np.ndarray:
+    total = int(1.4 * SR)
+    return at(shatter(0.8), 0, total) + at(shatter(0.7, 0.7)[::-1], 0.6, total) + at(zap(1200, 200, 0.4, square) * 0.4, 0, total)
+
+
+def sfx_death_mirror() -> np.ndarray:
+    total = int(3.2 * SR)
+    out = at(shatter(0.8, 0.8), 0, total) + at(shatter(1.0), 0.5, total) + at(shatter(1.6, 1.2), 1.1, total) * 1.4
+    out += at(explosion(1.4, 5000, 80, 70, 0.4), 1.1, total)
+    return out + reverb(out, 1.8, 6000) * 0.4
+
+
+def sfx_shot_mirror() -> np.ndarray:
+    x = sfx_shot()
+    return bitcrush(np.interp(np.arange(0, x.size, 0.62), np.arange(x.size), x), 5, 3)
+
+
 # ---------------------------------------------------------------- cards
 
 def card_whoosh(dur: float = 0.25) -> np.ndarray:
@@ -1957,6 +2179,26 @@ EXTRA_SOUNDS = [
     ("boss_phase_fortress_elite", lambda: sfx_phase_fortress(0.8, 1.8), "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
     ("boss_death_fortress_elite", lambda: sfx_death_fortress(0.8, 1.8), "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
     ("boss_shot_fortress_elite", lambda: sfx_shot_fortress(0.8), "sfx", "SFX", -14.0, 0.08, 3, 0.07, True),
+    ("boss_roar_corsair", sfx_roar_corsair, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_corsair", sfx_phase_corsair, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_corsair", sfx_death_corsair, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_corsair", sfx_shot_corsair, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("boss_roar_oracle", sfx_roar_oracle, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_oracle", sfx_phase_oracle, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_oracle", sfx_death_oracle, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_oracle", sfx_shot_oracle, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("boss_roar_forge", sfx_roar_forge, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_forge", sfx_phase_forge, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_forge", sfx_death_forge, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_forge", sfx_shot_forge, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("boss_roar_mirror", sfx_roar_mirror, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_mirror", sfx_phase_mirror, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_mirror", sfx_death_mirror, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_mirror", sfx_shot_mirror, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("corsair_anchor", sfx_corsair_anchor, "sfx", "SFX", -6.0, 0.03, 1, 0.2, True),
+    ("oracle_reflect", sfx_oracle_reflect, "sfx", "SFX", -12.0, 0.08, 3, 0.06, True),
+    ("forge_hammer", sfx_forge_hammer, "sfx", "SFX", -4.0, 0.04, 2, 0.1, True),
+    ("mirror_shatter", lambda: shatter(0.7), "sfx", "SFX", -9.0, 0.08, 2, 0.1, True),
     ("boss_shot", sfx_shot_fortress, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
     # Cards
     ("card_play_patch_hull", sfx_card_patch_hull, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
