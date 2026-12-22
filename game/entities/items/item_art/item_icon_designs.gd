@@ -707,6 +707,154 @@ static func _build(id: StringName) -> ItemIconShape:
 				else:
 					s.solid(top)
 			s.arrow(-0.6, 0.85, 0.6, 0.85, 0.14)
+		# --- bullets, criticals and shields (issue #196) ------------------------
+		&"snowball":
+			# A small ball that ends up huge, with its rolling track.
+			s.disc(0.3, 0.12, 0.6, 28)
+			s.detail_arc(0.3, 0.12, 0.42, 150.0, 260.0).detail_arc(0.3, 0.12, 0.42, -20.0, 60.0)
+			for i: int in 3:
+				var angle: float = PI * i / 3.0
+				var tip: Vector2 = Vector2.from_angle(angle) * 0.24
+				s.bright_rect(0.3, 0.12, 0.06, 0.06)
+				s.detail([0.3 - tip.x, 0.12 - tip.y, 0.3 + tip.x, 0.12 + tip.y])
+			s.disc(-0.58, -0.4, 0.22).dot(-0.86, -0.72, 0.1)
+			s.line([-0.95, 0.35, -0.42, 0.55]).line([-0.95, 0.62, -0.25, 0.82])
+		&"helix_barrel":
+			# Muzzle on the left; two strands with their rungs.
+			s.rect(-0.78, 0.0, 0.34, 0.95).detail_rect(-0.78, 0.0, 0.16, 0.6)
+			var upper: Array = []
+			var lower: Array = []
+			for i: int in 25:
+				var x: float = lerpf(-0.58, 0.82, i / 24.0)
+				var y: float = sin(i / 24.0 * TAU * 1.25) * 0.42
+				upper.append_array([x, y])
+				lower.append_array([x, -y])
+				if i % 4 == 2:
+					s.detail([x, y, x, -y])
+			s.line(upper).line(lower)
+			s.dot(0.86, upper[-1], 0.13).dot(0.86, lower[-1], 0.13)
+		&"fire_trail":
+			# A bullet with flames instead of a wake.
+			s.bullet(0.48, 0.0, 0.95, 0.44)
+			s.bright([0.0, -0.24, -0.35, -0.5, -0.3, -0.25, -0.85, -0.38, -0.55, -0.08, -0.98, 0.05,
+					-0.55, 0.14, -0.8, 0.42, -0.28, 0.27, -0.3, 0.52, 0.0, 0.24])
+			s.dot(-0.6, -0.68, 0.06).dot(-0.9, 0.65, 0.05).dot(-0.35, 0.75, 0.06)
+		&"wall_portal":
+			# Two oval gates; the bullet enters one and leaves the other.
+			for side: int in 2:
+				var x: float = -0.62 if side == 0 else 0.62
+				var oval: Array = []
+				var inner: Array = []
+				for i: int in 21:
+					var angle: float = TAU * i / 20.0
+					oval.append_array([x + cos(angle) * 0.26, sin(angle) * 0.85])
+					inner.append_array([x + cos(angle) * 0.14, sin(angle) * 0.62])
+				s.line(oval).detail(inner)
+			s.bullet(0.3, 0.0, 0.62, 0.3, 0.0, true)
+			s.line([-0.95, 0.0, -0.62, 0.0]).line([-0.95, -0.2, -0.75, -0.2]).line([-0.95, 0.2, -0.75, 0.2])
+		&"mitosis":
+			# A cell splitting in two, each half with its nucleus.
+			s.disc(-0.42, 0.0, 0.5, 24).disc(0.42, 0.0, 0.5, 24)
+			s.detail([0.0, -0.28, 0.0, 0.28])
+			s.dot(-0.42, 0.0, 0.17).dot(0.42, 0.0, 0.17)
+			s.detail_arc(-0.42, 0.0, 0.32, 110.0, 250.0).detail_arc(0.42, 0.0, 0.32, -70.0, 70.0)
+			s.arrow(-0.35, -0.78, -0.8, -0.78, 0.15).arrow(0.35, -0.78, 0.8, -0.78, 0.15)
+		&"singularity_core":
+			# Accretion disc around a dark core, held by two clamps.
+			s.disc(0.0, 0.0, 0.3, 24)
+			s.dot(0.0, 0.0, 0.1)
+			for arm: int in 3:
+				var spiral: Array = []
+				for i: int in 12:
+					var t: float = i / 11.0
+					var angle: float = TAU * arm / 3.0 + t * 2.5
+					spiral.append_array([cos(angle) * lerpf(0.34, 0.92, t), sin(angle) * lerpf(0.34, 0.92, t)])
+				s.line(spiral)
+			s.rect(0.0, -0.9, 0.5, 0.16).rect(0.0, 0.9, 0.5, 0.16)
+		&"laser_web":
+			# Emitter posts joined by beams.
+			var posts: Array = [-0.75, -0.55, 0.15, -0.8, 0.8, -0.1, 0.35, 0.75, -0.6, 0.55]
+			for i: int in 5:
+				var j: int = (i + 1) % 5
+				var k: int = (i + 2) % 5
+				s.line([posts[i * 2], posts[i * 2 + 1], posts[j * 2], posts[j * 2 + 1]])
+				s.detail([posts[i * 2], posts[i * 2 + 1], posts[k * 2], posts[k * 2 + 1]])
+			for i: int in 5:
+				s.disc(posts[i * 2], posts[i * 2 + 1], 0.17, 12).dot(posts[i * 2], posts[i * 2 + 1], 0.08)
+		&"precision_sight":
+			# Reflex sight on its rail with a reticle.
+			s.ring(0.0, -0.15, 0.68, 32).detail_ring(0.0, -0.15, 0.4)
+			s.line([-0.95, -0.15, -0.3, -0.15]).line([0.3, -0.15, 0.95, -0.15])
+			s.line([0.0, -0.95, 0.0, -0.45]).line([0.0, 0.15, 0.0, 0.5])
+			s.dot(0.0, -0.15, 0.1)
+			s.rect(0.0, 0.78, 1.1, 0.26).detail([-0.3, 0.66, -0.3, 0.9]).detail([0.0, 0.66, 0.0, 0.9]).detail([0.3, 0.66, 0.3, 0.9])
+		&"heavy_striker":
+			# Hammer falling on a cartridge.
+			s.place(-0.2, -0.25, -35.0)
+			s.rect(0.0, 0.0, 0.62, 0.95).detail_rect(0.0, 0.0, 0.34, 0.65)
+			s.rect(-0.62, 0.0, 0.66, 0.2)
+			s.reset()
+			s.bullet(0.45, 0.62, 0.8, 0.36, 0.0)
+			s.star(0.05, 0.42, 0.34, 0.12, 6)
+		&"cold_streak":
+			# Gauge that climbs, with a snowflake.
+			for i: int in 4:
+				var height: float = 0.3 + 0.32 * i
+				s.rect(-0.75 + 0.34 * i, 0.9 - height * 0.5, 0.24, height)
+			s.bright_rect(0.61, 0.25, 0.24, 1.3)
+			for i: int in 3:
+				var tip: Vector2 = Vector2.from_angle(PI * i / 3.0 + PI / 6.0) * 0.46
+				s.line([-0.4 - tip.x, -0.45 - tip.y, -0.4 + tip.x, -0.45 + tip.y])
+			s.dot(-0.4, -0.45, 0.1)
+		&"crit_siphon":
+			# Star drained through a hose into a battery.
+			s.star(-0.5, -0.5, 0.45, 0.16, 8)
+			s.line([-0.3, -0.3, 0.05, -0.15, 0.1, 0.2, 0.4, 0.3])
+			s.battery(0.5, 0.5, 0.75, 0.6, 2)
+			s.arrow(-0.75, 0.3, -0.75, 0.85, 0.16).detail([-0.5, 0.45, -0.1, 0.45]).detail([-0.5, 0.7, -0.1, 0.7])
+		&"crit_detonator":
+			# Plunger box with a critical star going off.
+			s.rect(0.0, 0.55, 1.3, 0.7).detail_rect(0.0, 0.55, 1.0, 0.42)
+			s.rect(0.0, 0.02, 0.14, 0.4).rect(0.0, -0.2, 0.75, 0.16)
+			s.star(0.0, 0.55, 0.26, 0.1, 6)
+			s.star(0.55, -0.62, 0.36, 0.13, 8).star(-0.6, -0.65, 0.24, 0.09, 8)
+			s.bolt(0.65, 0.3, 0.6, -0.35, 2, 0.08)
+		&"shield_cell":
+			# Hexagonal power cell.
+			var hex: Array = []
+			var hex_in: Array = []
+			for i: int in 6:
+				var angle: float = TAU * i / 6.0 + PI / 6.0
+				hex.append_array([cos(angle) * 0.92, sin(angle) * 0.92])
+				hex_in.append_array([cos(angle) * 0.66, sin(angle) * 0.66])
+			hex_in.append_array([hex_in[0], hex_in[1]])
+			s.solid(hex).detail(hex_in)
+			s.bright_rect(0.0, 0.0, 0.62, 0.16).bright_rect(0.0, 0.0, 0.16, 0.62)
+		&"shield_condenser":
+			# Shield with a coil winding up inside and a fast-forward mark.
+			s.solid([0.0, -0.95, 0.8, -0.65, 0.74, 0.1, 0.0, 0.95, -0.74, 0.1, -0.8, -0.65])
+			s.spring(0.0, -0.62, 0.0, 0.25, 4, 0.26)
+			s.bright([-0.28, 0.32, 0.0, 0.5, -0.28, 0.68]).bright([0.04, 0.32, 0.32, 0.5, 0.04, 0.68])
+		&"reactive_shield":
+			# Cracked shield with the blast coming out.
+			s.solid([0.0, -0.62, 0.52, -0.42, 0.48, 0.08, 0.0, 0.62, -0.48, 0.08, -0.52, -0.42])
+			s.bolt(0.08, -0.55, -0.05, 0.5, 4, 0.12)
+			for i: int in 8:
+				var from: Vector2 = Vector2.from_angle(TAU * i / 8.0 + PI / 8.0) * 0.72
+				var to: Vector2 = from * 1.36
+				s.line([from.x, from.y, to.x, to.y])
+		&"mirror_shield":
+			# Polished shield; a shot arrives and leaves at an angle.
+			s.solid([0.1, -0.92, 0.88, -0.62, 0.82, 0.1, 0.1, 0.92, -0.2, 0.55, -0.2, -0.75])
+			s.detail([0.25, -0.55, 0.6, -0.2]).detail([0.25, -0.2, 0.62, 0.17]).detail([0.25, 0.15, 0.45, 0.35])
+			s.arrow(-0.98, -0.7, -0.3, -0.08, 0.0).arrow(-0.3, 0.02, -0.95, 0.65, 0.2)
+			s.star(-0.24, -0.03, 0.22, 0.08, 6)
+		&"bastion":
+			# Fortress tower with battlements and a shield on its wall.
+			s.solid([-0.85, 0.92, -0.72, -0.35, -0.92, -0.45, -0.92, -0.92, -0.55, -0.92, -0.55, -0.68, -0.2, -0.68,
+					-0.2, -0.92, 0.2, -0.92, 0.2, -0.68, 0.55, -0.68, 0.55, -0.92, 0.92, -0.92, 0.92, -0.45, 0.72, -0.35, 0.85, 0.92])
+			s.detail([-0.72, -0.35, 0.72, -0.35])
+			s.bright([0.0, -0.18, 0.38, -0.04, 0.34, 0.32, 0.0, 0.7, -0.34, 0.32, -0.38, -0.04])
 		_:
 			return ItemIconDesignsFine.build(id)
 	return s

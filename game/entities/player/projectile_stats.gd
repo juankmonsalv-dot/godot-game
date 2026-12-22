@@ -45,6 +45,10 @@ var crit_chance: float = 0.0
 var crit_multiplier: float = 2.0
 ## Damage multiplier against enemy variants (enemies with an affix).
 var affix_damage_multiplier: float = 1.0
+## The ship that fired (Player.hit_dealt). May be null, or freed by now.
+var source: Node2D
+## Whether the last damage_against() rolled a critical hit.
+var last_hit_critical: bool = false
 ## Random deviation of each shot, ± degrees.
 var inaccuracy_degrees: float = 0.0
 ## See ProjectileModifier.kinetic_ratio (the Player applies it to damage).
@@ -87,6 +91,7 @@ func copy() -> ProjectileStats:
 	other.charge_damage_multiplier = charge_damage_multiplier
 	other.crit_chance = crit_chance
 	other.crit_multiplier = crit_multiplier
+	other.source = source if is_instance_valid(source) else null
 	other.affix_damage_multiplier = affix_damage_multiplier
 	other.inaccuracy_degrees = inaccuracy_degrees
 	other.kinetic_ratio = kinetic_ratio
@@ -111,6 +116,22 @@ func damage_against(target: Object) -> float:
 	var amount: float = damage
 	if affix_damage_multiplier != 1.0 and target is Enemy and (target as Enemy).affix != null:
 		amount *= affix_damage_multiplier
-	if crit_chance > 0.0 and randf() < crit_chance:
+	last_hit_critical = crit_chance > 0.0 and randf() < crit_chance
+	if last_hit_critical:
 		amount *= crit_multiplier
 	return amount
+
+
+## One hit on `target` at `at`: damage (times `ratio`), the golden number,
+## flash and sound of a critical, and the ship's hit_dealt signal.
+func deal_hit(target: Object, at: Vector2, ratio: float = 1.0) -> void:
+	var amount: float = damage_against(target) * ratio
+	var critical: bool = last_hit_critical
+	NeonFx.critical_hit = critical
+	target.call(&"take_damage", amount)
+	NeonFx.critical_hit = false
+	if critical:
+		NeonFx.critical(at)
+		Sfx.play_at(&"crit_hit", at)
+	if is_instance_valid(source) and source is Player:
+		(source as Player).hit_dealt.emit(target as Node2D, at, amount, critical)

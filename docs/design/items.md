@@ -9,5 +9,6 @@ Issue #10. Objetos al estilo roguelike: una vez recogidos duran toda la run y ca
 - [items-cursed.md](items-cursed.md): malditos (issue #73): premio grande a cambio de más dificultad.
 - [items-route-shop.md](items-route-shop.md): objetos de ruta y tienda (issue #74), incluidos los malditos de ruta.
 - [items-batch-2.md](items-batch-2.md): lote 2, 24 objetos de chatarra, habilidad de la nave, tiempo y dinero.
+- [items-crit-shield-bullets.md](items-crit-shield-bullets.md): golpe crítico, escudo que se recarga y balas nuevas (issue #196).
 
 Catálogo de economía más antiguo (chatarra, riesgo): `items-economy.md`. Rarezas: `item_rarity.md`.

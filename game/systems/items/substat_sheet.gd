@@ -17,6 +17,10 @@ const ENTRIES: Dictionary = {
 	&"knockback": ["empuje", 0.0, Kind.FLAT],
 	&"card_duration_multiplier": ["duración de cartas", 1.0, Kind.MULTIPLIER],
 	&"invulnerability_time": ["invulnerabilidad", 0.5, Kind.SECONDS],
+	&"crit_chance": ["crítico", 0.0, Kind.CHANCE],
+	&"crit_multiplier": ["daño crítico", 2.0, Kind.MULTIPLIER],
+	&"max_shield": ["escudo", 0.0, Kind.FLAT],
+	&"shield_recharge_delay": ["espera del escudo", 6.0, Kind.SECONDS],
 	&"pickup_radius": ["radio de recogida", 34.0, Kind.MULTIPLIER],
 }
 
@@ -73,6 +77,9 @@ static func describe_ship(player: Node, scrap_field: Node) -> PackedStringArray:
 			continue
 		var entry: Array = ENTRIES[stat]
 		var value: float = float(holder.get(stat))
+		if stat == &"crit_chance" and holder is Player:
+			# Items and talents also add chance through bullet modifiers.
+			value = (holder as Player).get_projectile_stats().crit_chance
 		var default: float = entry[1]
 		if is_equal_approx(value, default):
 			continue

@@ -485,6 +485,79 @@ def sfx_shield_block() -> np.ndarray:
     return tone * env_exp(n, 0.28) * 0.6 + highpass(noise(n), 5000) * env_exp(n, 0.03) * 0.3
 
 
+def sfx_crit_hit() -> np.ndarray:
+    """Critical hit: a hard metallic snap with a bright ping on top."""
+    n = int(0.26 * SR)
+    snap = highpass(noise(n), 2500) * env_exp(n, 0.018)
+    punch = sine(exp_sweep(420, 110, n)) * env_exp(n, 0.06)
+    ping = (sine(1975.0, n) + 0.6 * sine(2960.0, n) + 0.3 * sine(4435.0, n)) * env_exp(n, 0.12)
+    return drive(snap * 0.7 + punch * 0.9, 1.6) * 0.7 + ping * 0.35
+
+
+def sfx_shield_break() -> np.ndarray:
+    """Shield gone: glass bursting over a falling tone."""
+    n = int(0.6 * SR)
+    fall = sine(exp_sweep(1100, 140, n)) * env_exp(n, 0.2) + saw(exp_sweep(550, 70, n)) * env_exp(n, 0.16) * 0.3
+    out = fall * 0.6 + highpass(noise(n), 3500) * env_exp(n, 0.07) * 0.6
+    for i, f in enumerate((3100.0, 4200.0, 2600.0, 3700.0, 5100.0)):
+        m = int(0.12 * SR)
+        out = out + at(sine(f, m) * env_exp(m, 0.04), 0.03 + 0.045 * i, n) * 0.22
+    return out + fit(reverb(out, 0.6), n) * 0.2
+
+
+def sfx_shield_recharge() -> np.ndarray:
+    """One shield point back: a soft rising hum that locks with a chime."""
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    rise = sine(exp_sweep(260, 780, n)) * np.clip(t / 0.25, 0, 1) * np.clip((0.45 - t) / 0.2, 0, 1)
+    m = int(0.22 * SR)
+    lock = (sine(1174.7, m) + 0.4 * sine(2349.3, m)) * env_exp(m, 0.09)
+    return rise * 0.4 + at(lock, 0.22, n) * 0.5
+
+
+def sfx_bullet_portal() -> np.ndarray:
+    """A bullet goes through a wall: a quick swallow and its mirror image."""
+    n = int(0.13 * SR)
+    swallow = sine(exp_sweep(900, 260, n)) * env_adsr(n, 0.005, 0.03, 0.7, 0.05)
+    total = int(0.3 * SR)
+    out = fit(swallow, total) + at(swallow[::-1], 0.12, total)
+    return out * 0.7 + fit(bandpass(noise(total), 800, 3000), total) * env_exp(total, 0.1) * 0.15
+
+
+def sfx_bullet_well() -> np.ndarray:
+    """Small singularity: a deep warble that sucks inwards and closes."""
+    n = int(0.9 * SR)
+    t = np.arange(n) / SR
+    body = sine(exp_sweep(180, 48, n) * (1.0 + 0.12 * np.sin(2 * np.pi * 11 * t)))
+    air = lowpass_sweep(noise(n), exp_sweep(3000, 150, n)) * 0.5
+    return (body + air) * np.clip(t / 0.05, 0, 1) * np.clip((0.9 - t) / 0.35, 0, 1)
+
+
+def sfx_bullet_split() -> np.ndarray:
+    """A bullet divides: two wet little pops, the second one higher."""
+    total = int(0.16 * SR)
+    n = int(0.07 * SR)
+    pop = sine(exp_sweep(320, 900, n)) * env_exp(n, 0.025)
+    pop2 = sine(exp_sweep(480, 1350, n)) * env_exp(n, 0.025)
+    return fit(pop, total) + at(pop2, 0.05, total) * 0.8
+
+
+def sfx_web_burn() -> np.ndarray:
+    """An enemy crosses a laser beam: a short electric sizzle."""
+    n = int(0.12 * SR)
+    t = np.arange(n) / SR
+    buzz = square(1250.0, n, 0.3) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 95 * t)))
+    return lowpass(buzz, 5000) * env_exp(n, 0.05) * 0.5 + highpass(noise(n), 5000) * env_exp(n, 0.04) * 0.35
+
+
+def sfx_fire_burn() -> np.ndarray:
+    """Embers burning an enemy: a breath of flame with crackles."""
+    n = int(0.28 * SR)
+    flame = bandpass(noise(n), 250, 1800) * env_adsr(n, 0.02, 0.06, 0.5, 0.16)
+    crackle = highpass(noise(n), 3000) * (np.random.default_rng(196).random(n) > 0.994) * 2.5
+    return flame + lowpass(crackle, 7000) * env_exp(n, 0.18)
+
+
 def sfx_heal() -> np.ndarray:
     notes = [midi_hz(m) for m in (72, 76, 79, 84)]
     return chime(notes, 0.35, 0.05, sine, 0.3) * 0.5
@@ -2689,6 +2762,14 @@ SOUNDS = [
     ("player_hurt", sfx_player_hurt, "sfx", "SFX", -5.0, 0.04, 1, 0.1, False),
     ("player_death", sfx_player_death, "sfx", "SFX", -3.0, 0.0, 1, 1.0, False),
     ("shield_block", sfx_shield_block, "sfx", "SFX", -8.0, 0.05, 1, 0.1, False),
+    ("crit_hit", sfx_crit_hit, "sfx", "SFX", -11.0, 0.08, 3, 0.05, True),
+    ("shield_break", sfx_shield_break, "sfx", "SFX", -7.0, 0.04, 1, 0.1, False),
+    ("shield_recharge", sfx_shield_recharge, "sfx", "SFX", -12.0, 0.02, 1, 0.1, False),
+    ("bullet_portal", sfx_bullet_portal, "sfx", "SFX", -17.0, 0.1, 2, 0.08, True),
+    ("bullet_well", sfx_bullet_well, "sfx", "SFX", -11.0, 0.06, 2, 0.2, True),
+    ("bullet_split", sfx_bullet_split, "sfx", "SFX", -20.0, 0.12, 2, 0.07, True),
+    ("web_burn", sfx_web_burn, "sfx", "SFX", -18.0, 0.1, 2, 0.09, True),
+    ("fire_burn", sfx_fire_burn, "sfx", "SFX", -17.0, 0.12, 2, 0.12, True),
     ("heal", sfx_heal, "sfx", "SFX", -10.0, 0.0, 1, 0.2, False),
     # Cards, items, loot
     ("card_play", sfx_card_play, "sfx", "SFX", -7.0, 0.04, 2, 0.05, False),
