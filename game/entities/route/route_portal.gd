@@ -62,6 +62,15 @@ var _frame: Node2D
 var _mark: Node2D
 ## Per streak: angle, phase, speed, width.
 var _streaks: PackedVector4Array = PackedVector4Array()
+## The steel collar never changes: its triangles are built on the first draw.
+var _collar_points := PackedVector2Array()
+var _collar_colors := PackedColorArray()
+var _collar_indices := PackedInt32Array()
+
+## Geometry shared by every portal: points per circle size and triangle lists.
+static var _units: Dictionary = {}
+static var _disc_indices: Dictionary = {}
+static var _band_indices := PackedInt32Array()
 
 
 func _ready() -> void:
@@ -135,8 +144,18 @@ func _process(delta: float) -> void:
 		elif is_armed and is_clear:
 			_used = true
 			entered.emit(self)
-	_tunnel.queue_redraw()
-	_frame.queue_redraw()
+	if _is_on_screen():
+		_tunnel.queue_redraw()
+		_frame.queue_redraw()
+
+
+## The gates sit on the arena walls, far from the ship most of the time: a hidden one keeps
+## its last drawing (redrawing it every frame costs script time even off screen).
+func _is_on_screen() -> bool:
+	if not is_visible_in_tree():
+		return false
+	var at: Transform2D = get_global_transform_with_canvas()
+	return get_viewport_rect().grow(radius * 1.5 * at.get_scale().x).has_point(at.origin)
 
 
 func _add_layer(angle: float, painter: Callable) -> Node2D:
@@ -172,14 +191,48 @@ static func _oval(center: Vector2, rx: float, from: float = 0.0, to: float = TAU
 	return points
 
 
-## A ring between an outer oval and one `width` smaller, fading between colours.
+## Points of the unit circle (`count` + 1, the last closes it), built once per size.
+static func _unit(count: int) -> PackedVector2Array:
+	if not _units.has(count):
+		var points := PackedVector2Array()
+		for i: int in count + 1:
+			points.append(Vector2.from_angle(TAU * float(i) / count))
+		_units[count] = points
+	return _units[count]
+
+
+static func _flat(center: Vector2, rx: float) -> Transform2D:
+	return Transform2D(Vector2(rx, 0.0), Vector2(0.0, rx * FLATTEN), center)
+
+
+## A filled oval in one draw call, without the triangulation of draw_colored_polygon.
+static func _disc(canvas: CanvasItem, center: Vector2, rx: float, color: Color, count: int) -> void:
+	if not _disc_indices.has(count):
+		var fan := PackedInt32Array()
+		for i: int in range(1, count - 1):
+			fan.append_array([0, i, i + 1])
+		_disc_indices[count] = fan
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _disc_indices[count],
+			_flat(center, rx) * _unit(count), PackedColorArray([color]))
+
+
+## A ring between an outer oval and one `width` smaller, fading between colours (one draw call).
 static func _band(canvas: CanvasItem, center: Vector2, rx: float, width: float,
 		outer_color: Color, inner_color: Color) -> void:
-	var outer: PackedVector2Array = _oval(center, rx)
-	var inner: PackedVector2Array = _oval(center, maxf(0.0, rx - width))
-	var colors := PackedColorArray([outer_color, outer_color, inner_color, inner_color])
-	for i: int in SEGMENTS:
-		canvas.draw_polygon(PackedVector2Array([outer[i], outer[i + 1], inner[i + 1], inner[i]]), colors)
+	if _band_indices.is_empty():
+		var row: int = SEGMENTS + 1
+		for i: int in SEGMENTS:
+			_band_indices.append_array([i, i + 1, row + i + 1, i, row + i + 1, row + i])
+	var points: PackedVector2Array = _flat(center, rx) * _unit(SEGMENTS)
+	points.append_array(_flat(center, maxf(0.0, rx - width)) * _unit(SEGMENTS))
+	var colors := PackedColorArray()
+	colors.resize(SEGMENTS + 1)
+	colors.fill(outer_color)
+	var inner_colors := PackedColorArray()
+	inner_colors.resize(SEGMENTS + 1)
+	inner_colors.fill(inner_color)
+	colors.append_array(inner_colors)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _band_indices, points, colors)
 
 
 ## Depth f (0 = rim, 1 = core): rings shrink and recede into the wall.
@@ -219,7 +272,7 @@ func _draw_tunnel(canvas: Node2D) -> void:
 	for k: int in steps:
 		var f: float = float(k) / steps
 		var shade: Color = color.lerp(DEEP_COLOR, f).darkened(0.55 - 0.35 * f)
-		canvas.draw_colored_polygon(_oval(_depth_center(f), _depth_size(f), 0.0, TAU, 32), Color(shade, 0.18))
+		_disc(canvas, _depth_center(f), _depth_size(f), Color(shade, 0.18), 32)
 	# Rings of light flowing out of the tunnel toward the ship.
 	var flow: float = fmod(_time * 0.35, 1.0)
 	for k: int in RINGS:
@@ -228,6 +281,8 @@ func _draw_tunnel(canvas: Node2D) -> void:
 		var fade: float = minf(1.0, (1.0 - f) * 6.0) * (0.55 * (1.0 - f) + 0.12)
 		_band(canvas, _depth_center(f), _depth_size(f), 3.0 * (1.0 - f) + 1.0, Color(tint, fade), Color(tint, 0.0))
 	# Star streaks: born at the core, rushing out, thin tail behind.
+	var points := PackedVector2Array()
+	var colors := PackedColorArray()
 	for streak: Vector4 in _streaks:
 		var head: float = 1.0 - fmod(streak.y + _time * streak.z, 1.0)
 		var tail: float = minf(1.0, head + 0.22)
@@ -237,15 +292,16 @@ func _draw_tunnel(canvas: Node2D) -> void:
 		var side: Vector2 = (p1 - p0).orthogonal().normalized() * streak.w
 		var alpha: float = minf(1.0, (1.0 - head) * 5.0) * minf(1.0, head * 6.0)
 		var star := Color(0.9, 0.95, 1.0, 0.9 * alpha)
-		canvas.draw_polygon(PackedVector2Array([p0, p1 + side, p1 - side]),
-				PackedColorArray([Color(star, 0.0), star, star]))
+		points.append_array([p0, p1 + side, p1 - side])
+		colors.append_array([Color(star, 0.0), star, star])
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(),
+			PackedInt32Array(range(points.size())), points, colors)
 	# Bright core deep in the wall.
 	var core: Vector2 = _depth_center(1.0)
 	for k: int in 8:
 		var f: float = float(k) / 7.0
 		var size: float = radius * 0.14 * (1.0 - f) + 1.0
-		canvas.draw_colored_polygon(_oval(core, size, 0.0, TAU, 20),
-				Color(Color.WHITE.lerp(color, 1.0 - f), 0.12 + 0.1 * f))
+		_disc(canvas, core, size, Color(Color.WHITE.lerp(color, 1.0 - f), 0.12 + 0.1 * f), 20)
 	# Rim glow, stronger once it can be entered.
 	var glow: float = 1.0 if is_armed else 0.55
 	_band(canvas, Vector2.ZERO, radius + 8.0, 8.0, Color(color, 0.0), Color(color, 0.35 * glow))
@@ -258,10 +314,16 @@ func _draw_frame(canvas: Node2D) -> void:
 	var outer: PackedVector2Array = _oval(Vector2.ZERO, radius * 1.22)
 	var inner: PackedVector2Array = _oval(Vector2.ZERO, radius * 1.03)
 	# Steel collar, lit from the upper left.
-	for i: int in SEGMENTS:
-		var shade: float = 0.5 + 0.5 * sin(TAU * float(i) / SEGMENTS + 0.9)
-		canvas.draw_colored_polygon(PackedVector2Array([outer[i], outer[i + 1], inner[i + 1], inner[i]]),
-				STEEL.darkened(0.45).lerp(STEEL.lightened(0.25), shade))
+	if _collar_points.is_empty():
+		for i: int in SEGMENTS:
+			var shade: float = 0.5 + 0.5 * sin(TAU * float(i) / SEGMENTS + 0.9)
+			var steel: Color = STEEL.darkened(0.45).lerp(STEEL.lightened(0.25), shade)
+			var first: int = i * 4
+			_collar_points.append_array([outer[i], outer[i + 1], inner[i + 1], inner[i]])
+			_collar_colors.append_array([steel, steel, steel, steel])
+			_collar_indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _collar_indices,
+			_collar_points, _collar_colors)
 	canvas.draw_polyline(outer, STEEL.lightened(0.4), 1.5, true)
 	canvas.draw_polyline(inner, STEEL.darkened(0.6), 2.0, true)
 	# Plate seams and lamps; the lamps pulse in a wave around the collar.

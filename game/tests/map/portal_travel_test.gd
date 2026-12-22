@@ -18,6 +18,7 @@ func _run() -> void:
 	await _test_jump(1, Vector2.RIGHT)
 	await _test_jump_north()
 	await _test_quiet_dock()
+	await _test_no_leftover_gates()
 	_test_cruise()
 	quit(1 if _failures > 0 else 0)
 
@@ -121,6 +122,20 @@ func _test_quiet_dock() -> void:
 	arena.set_size(route.quiet_arena_size)
 	route.restore_arena()
 	_check(arena.size == full, "restore_arena: full size before a wave")
+	(parts.world as Node).free()
+
+
+## Every gate of a trip goes away: a leftover one redraws each frame, so the run slows down
+## floor after floor (Juan, 2026-12-22).
+func _test_no_leftover_gates() -> void:
+	var parts: Dictionary = _make_world()
+	var route: RouteDirector = parts.route
+	for row: int in 3:
+		var nodes: Array[MapNode] = [MapNode.new(MapNode.Type.COMBAT, row + 1, 0)]
+		await _jump(route, nodes, 0)
+	await create_timer(1.0).timeout
+	var left: int = route.get_children().filter(func(c: Node) -> bool: return c is RoutePortal).size()
+	_check(left == 0, "three jumps leave no gate behind (%d left)" % left)
 	(parts.world as Node).free()
 
 
