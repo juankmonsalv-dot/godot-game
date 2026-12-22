@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EventData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/events/event_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://systems/events/event_reward.gd" id="2_reward"]
+[ext_resource type="PackedScene" path="res://entities/events/nests/nests_event.tscn" id="3_scene"]
+
+[sub_resource type="Resource" id="reward"]
+script = ExtResource("2_reward")
+
+[resource]
+script = ExtResource("1_data")
+id = &"nests"
+display_name = "Nidos"
+description = "Destruye los nidos antes de que eclosionen."
+category = 2
+scene = ExtResource("3_scene")
+floor_end = 0
+wave_mode = 0
+reward = SubResource("reward")
+color = Color(1, 0.62, 0.36, 1)
+min_floor = 2
+weight = 1.0
