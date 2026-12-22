@@ -2889,6 +2889,141 @@ SOUNDS = [
 ]
 
 
+# ---------------------------------------------------------------- floor events of issue #209
+
+def _timeline(total: float, *hits) -> np.ndarray:
+    """Mixes (sound, offset in seconds) pairs into one clip of `total` seconds."""
+    n = int(total * SR)
+    return sum(at(x, offset, n) for x, offset in hits)
+
+
+def _roomy(x: np.ndarray, amount: float = 0.35, size: float = 1.2, tail: float = 0.6) -> np.ndarray:
+    x = np.pad(x, (0, int(tail * SR)))
+    return x + reverb(x, size) * amount
+
+
+def _horn(freqs: list[float], dur: float) -> np.ndarray:
+    n = int(dur * SR)
+    voices = sum(lowpass(saw(f * np.linspace(0.97, 1.0, n)), 1400) for f in freqs) / len(freqs)
+    return voices * env_adsr(n, 0.05, 0.1, 0.8, 0.25)
+
+
+def _clank(freq: float) -> np.ndarray:
+    n = int(0.25 * SR)
+    return (sine(freq, n) + 0.6 * sine(freq * 2.76, n) + 0.4 * sine(freq * 5.4, n)) * env_exp(n, 0.12)
+
+
+def _bell(freq: float, dur: float) -> np.ndarray:
+    n = int(dur * SR)
+    return sum(sine(freq * k, n) * a for k, a in ((1.0, 1.0), (2.01, 0.5), (3.02, 0.25))) * env_exp(n, dur * 0.5, 0.02)
+
+
+def _squelch(freq: float) -> np.ndarray:
+    n = int(0.12 * SR)
+    return lowpass(noise(n), 700) * env_exp(n, 0.06) * 1.2 + sine(exp_sweep(freq, 90, n)) * env_exp(n, 0.07)
+
+
+def sfx_event_cargo_train() -> np.ndarray:
+    """Two horn blasts, then the wheels."""
+    chord = [233.0, 277.0, 349.0]
+    wheels = [(_clank(320) * 0.3, 1.5 + i * 0.16) for i in range(6)]
+    return _roomy(_timeline(2.6, (_horn(chord, 0.45), 0.0), (_horn(chord, 0.9), 0.55), *wheels))
+
+
+def sfx_event_sealed_vault() -> np.ndarray:
+    """The dial clicks round and a heavy bolt falls."""
+    clicks = [(_clank(900) * 0.3, i * 0.09) for i in range(9)]
+    bolt = mix(_clank(140), explosion(0.4, 700, 120, 70, 0.0) * 0.7)
+    return _roomy(_timeline(2.2, *clicks, (bolt, 0.95), (chime([523, 659, 784], 0.4, 0.09) * 0.5, 1.25)))
+
+
+def sfx_event_abandoned_turrets() -> np.ndarray:
+    """A servo spins up, beeps and fires twice."""
+    n = int(0.6 * SR)
+    servo = lowpass(saw(exp_sweep(80, 520, n)), 1800) * env_adsr(n, 0.2, 0.1, 0.8, 0.1) * 0.6
+    shot = zap(1400, 400, 0.12) * 0.5
+    return _roomy(_timeline(1.7, (servo, 0.0), (chime([660, 990], 0.25, 0.1, square) * 0.35, 0.6),
+                            (_clank(260) * 0.6, 0.62), (shot, 1.0), (shot, 1.14)))
+
+
+def sfx_event_orbital_strike() -> np.ndarray:
+    """Three rising bells and a distant blast."""
+    bells = [(_bell(f, 1.4) * 0.4, i * 0.35) for i, f in enumerate((196.0, 294.0, 392.0))]
+    return _roomy(_timeline(2.7, *bells, (explosion(0.9, 1800, 80, 50, 0.1), 1.4)), 0.6, 1.6, 1.0)
+
+
+def sfx_event_nests() -> np.ndarray:
+    beats = [(_squelch(180.0 + i * 30.0), t) for i, t in enumerate((0.0, 0.17, 0.5, 0.66, 0.95, 1.05, 1.14))]
+    n = int(0.5 * SR)
+    return _roomy(_timeline(2.0, *beats, (lowpass(noise(n), 1600) * env_exp(n, 0.2), 1.3)))
+
+
+def sfx_event_ring_race() -> np.ndarray:
+    n = int(0.6 * SR)
+    whoosh = highpass(noise(n), 1200) * np.hanning(n) * 0.35
+    return _roomy(_timeline(1.6, (chime([784, 988, 1175, 1568], 0.4, 0.08) * 0.6, 0.0), (whoosh, 0.35),
+                            (chime([1175, 1568, 1976], 0.4, 0.07) * 0.5, 0.7)), 0.5)
+
+
+def sfx_event_frigate_assault() -> np.ndarray:
+    """Brass fanfare over a huge engine."""
+    n = int(2.0 * SR)
+    call = [147.0, 220.0, 294.0]
+    engine = lowpass(noise(n), 130) * 1.3 * np.hanning(n)
+    return _roomy(_timeline(2.2, (_horn(call, 0.3), 0.0), (_horn(call, 0.3), 0.35),
+                            (_horn([196.0, 294.0, 392.0], 1.3), 0.7), (engine, 0.0)), 0.55, 1.6, 0.9)
+
+
+def sfx_vault_lock() -> np.ndarray:
+    return _roomy(_timeline(0.7, (_clank(700) * 0.5, 0.0), (mix(_clank(140), explosion(0.3, 700, 120, 70, 0.0) * 0.6), 0.1),
+                            (chime([659, 988], 0.3, 0.08) * 0.4, 0.2)), 0.25, 1.0, 0.3)
+
+
+def sfx_turret_online() -> np.ndarray:
+    n = int(0.35 * SR)
+    servo = lowpass(saw(exp_sweep(90, 520, n)), 1800) * env_adsr(n, 0.1, 0.05, 0.8, 0.08) * 0.6
+    return _timeline(0.8, (servo, 0.0), (chime([660, 990], 0.25, 0.1, square) * 0.35, 0.33))
+
+
+def sfx_relay_on() -> np.ndarray:
+    return _roomy(_bell(294.0, 0.7), 0.4, 1.4, 0.4)
+
+
+def sfx_orbital_blast() -> np.ndarray:
+    n = int(0.35 * SR)
+    fall = lowpass(saw(exp_sweep(1400, 90, n)), 3000) * env_exp(n, 0.3) * 0.5
+    return _roomy(_timeline(1.5, (fall, 0.0), (explosion(1.1, 3000, 80, 55, 0.4), 0.25)), 0.4, 1.5, 0.6)
+
+
+def sfx_nest_hatch() -> np.ndarray:
+    n = int(0.4 * SR)
+    return _timeline(0.8, (lowpass(noise(n), 1800) * env_exp(n, 0.15), 0.0), (_squelch(320.0), 0.12), (_squelch(260.0), 0.24),
+                     (_squelch(380.0), 0.38))
+
+
+def sfx_race_ring() -> np.ndarray:
+    n = int(0.3 * SR)
+    whoosh = highpass(noise(n), 1500) * np.hanning(n) * 0.3
+    return _timeline(0.6, (chime([1175, 1568], 0.35, 0.06) * 0.6, 0.0), (whoosh, 0.0))
+
+
+EXTRA_SOUNDS += [
+    ("event_start_cargo_train", sfx_event_cargo_train, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_sealed_vault", sfx_event_sealed_vault, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_abandoned_turrets", sfx_event_abandoned_turrets, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_orbital_strike", sfx_event_orbital_strike, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_nests", sfx_event_nests, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_ring_race", sfx_event_ring_race, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("event_start_frigate_assault", sfx_event_frigate_assault, "sfx", "SFX", -7.0, 0.0, 1, 1.0, False),
+    ("vault_lock", sfx_vault_lock, "sfx", "SFX", -5.0, 0.0, 1, 0.1, False),
+    ("turret_online", sfx_turret_online, "sfx", "SFX", -7.0, 0.0, 2, 0.1, False),
+    ("relay_on", sfx_relay_on, "sfx", "SFX", -7.0, 0.0, 3, 0.05, False),
+    ("orbital_blast", sfx_orbital_blast, "sfx", "SFX", -3.0, 0.0, 1, 0.3, False),
+    ("nest_hatch", sfx_nest_hatch, "sfx", "SFX", -6.0, 0.05, 3, 0.05, True),
+    ("race_ring", sfx_race_ring, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+]
+
+
 SOUNDS += EXTRA_SOUNDS
 MUSIC.update(EXTRA_MUSIC)
 

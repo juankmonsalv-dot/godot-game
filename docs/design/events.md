@@ -72,3 +72,20 @@ La cámara ya no es hija de la nave (`RunCamera`): la sigue con suavizado y se a
 ## Probar cámara y exploración
 - Escena `game/tests/exploration_sandbox/exploration_sandbox.tscn` (F6): la partida real con 50 de casco y un evento en cada piso. 1 persecución, 2 asteroides, 3 tormenta de iones, 4 fugitivo (reinicia la partida).
 - Prueba automática: `godot --headless --path game -s res://tests/events/exploration_events_test.gd`.
+
+## Eventos de la tanda del 22-12-2026 (issue #209)
+Juan los eligió entre ocho propuestas con dos dibujos y dos sonidos cada una (descartó los géiseres de plasma). Los marcados con «espera» no dejan acabar el piso hasta que el evento se decide, aunque ya no queden enemigos.
+
+| Evento | Desde el piso | Extra si sale bien | Cómo se juega |
+| --- | --- | --- | --- |
+| Tren de carga (espera) | 3 | +1 objeto si caen los 3 vagones | La vía parpadea 1,6 s y el tren cruza la arena a 300 px/s, 3 veces, cerca de la nave. La locomotora es blindada. El contenedor (24 + 2 × piso de vida) da 12 de dinero; la cisterna (igual) da 3 minerales y explota (45 de daño a enemigos a 130 px, 1 a la nave a menos de 78 px); el blindado (42 + 2 × piso) da una carta. Ese botín se cobra al momento. Atropella: 40 de daño a los enemigos, 1 a la nave. |
+| Bóveda sellada | 2 | 1 objeto clave o mejor | Un círculo de 230 px (Juan pidió el área más grande que en la imagen). Cada cerrojo se abre con 5 enemigos destruidos dentro. En oleadas pequeñas pide menos (mínimo 2): entre los tres nunca hace falta más del 55 % de la oleada. |
+| Torretas abandonadas | 2 | +15 dinero con las 3 vivas | 3 torretas apagadas. A menos de 90 px durante 3 s se encienden y disparan al enemigo más cercano (430 px, el 60 % del daño de la nave cada 0,35 s). Encendidas, los enemigos pueden romperlas (14 + piso de vida). |
+| Bombardeo orbital | 3 | +4 minerales por bombardeo (máx. 3) | 3 relés a 300 px del centro del triángulo. Al tocar el primero hay 12 s para los otros dos; entonces cae el bombardeo: 30 + 4 × piso de daño a todo enemigo en pantalla y borra las balas enemigas. Recarga de 6 s. |
+| Nidos (espera) | 2 | +3 minerales por nido | 3 nidos (30 + 3 × piso de vida) eclosionan a los 25 s: 5 crías del Enjambre cada uno. Laten más rápido según se acerca la hora. |
+| Carrera de aros (espera) | 2 | +20 dinero con 5 de 8; además 1 carta con los 8 | Los aros se cruzan en orden. El primero espera 8 s y los demás 5 s; si se acaba, ese aro se pierde y se enciende el siguiente. Cada aro da +40 % de velocidad durante 1 s. |
+| Asalto a la fragata (espera) | 6 | +1 objeto y 14 de chatarra | Cruza la arena a 75 px/s y no choca con nada. 4 cañones (26 + 3 × piso de vida) que apuntan a la nave y disparan pares de balas cada 2,6 s. |
+
+Decisiones mías, por confirmar con Juan: todas las cifras.
+
+Probar: escena `game/tests/field_events_sandbox/field_events_sandbox.tscn` (F6), teclas 1-7 para cambiar de evento, F5 limpia la oleada, H repara. Prueba automática: `godot --headless --path game -s res://tests/events/field_events_test.gd` (`-- --only=nests` para uno solo). Dibujos: `tools/event_sprites/export_event_sprites.py`.

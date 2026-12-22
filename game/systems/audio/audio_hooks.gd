@@ -327,6 +327,8 @@ func _hook_event_director(director: EventDirector) -> void:
 
 
 func _on_event_started(event: FloorEvent) -> void:
+	if event is FieldEvent:
+		(event as FieldEvent).sound_requested.connect(_on_field_event_sound)
 	if event == null or event.data == null:
 		_play(&"event_alarm")
 		return
@@ -336,6 +338,10 @@ func _on_event_started(event: FloorEvent) -> void:
 	if id == &"event_start" and not _audio.call(&"has_sound", id):
 		id = &"event_alarm"
 	_play(id)
+
+
+func _on_field_event_sound(id: StringName, at: Vector2) -> void:
+	_audio.call(&"play_at", id, at)
 
 
 func _on_event_finished(_event_data: EventData, success: bool) -> void:
