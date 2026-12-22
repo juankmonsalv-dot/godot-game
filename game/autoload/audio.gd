@@ -388,8 +388,10 @@ func _create_buses() -> void:
 	for bus_name: StringName in [BUS_MUSIC, BUS_SFX, BUS_UI]:
 		if AudioServer.get_bus_index(bus_name) >= 0:
 			continue
-		AudioServer.add_bus()
-		var index: int = AudioServer.bus_count - 1
+		# Not add_bus(): on the web (Godot 4.3) it puts the new bus before
+		# Master in the browser's own bus list, and the whole game goes silent.
+		var index: int = AudioServer.bus_count
+		AudioServer.bus_count = index + 1
 		AudioServer.set_bus_name(index, bus_name)
 		AudioServer.set_bus_send(index, &"Master")
 	var music: int = AudioServer.get_bus_index(BUS_MUSIC)
