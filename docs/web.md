@@ -52,6 +52,10 @@ En celulares y tablets (Android, iPhone, iPad) la página activa un **modo liger
 - Medio segundo después de abrir el menú carga `run.tscn` y la selección de nave, y hornea el pixel art de todas las naves (una por cuadro). Medido en el navegador: ~0,45 s de carga + ~2,2 s de horneado que antes caían al empezar la partida.
 - Los primeros cuadros de la partida (compilación de shaders, subida de texturas) quedan detrás de la pantalla de carga de la partida (ver abajo).
 
+### La partida se volvía lenta piso a piso (issue #218)
+Cada salto por portal dejaba vivo un portal de salida que se redibujaba en cada cuadro. Ojo en GDScript: una lambda recibe una **copia** de las variables locales; asignar una dentro no cambia la de fuera (usar un array o una propiedad). Además, los portales solo se redibujan cuando están en pantalla y cada capa se pinta con pocas llamadas.
+Al medir con el piloto automático, no ocultar `RouteDirector`: tapa justo este tipo de costo.
+
 ### Medir antes y después
 Añadir parámetros a la URL del juego:
 - `?fps=1` muestra un contador (FPS medio, peor cuadro y modo) también en la partida normal.

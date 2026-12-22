@@ -343,7 +343,9 @@ func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> v
 		backdrop.travel(center, tunnel_time + arrive_time)
 	# The camera follows the (hidden) ship through the tunnel; the walls swap
 	# halfway, when both are off screen, and the far gate opens ahead of it.
-	var exit_gate: RoutePortal = null
+	# A one-element array: a lambda gets a copy of a plain local, and setting it there leaves
+	# this one null (that leaked one gate per jump, redrawn every frame for the rest of the run).
+	var exit_gates: Array[RoutePortal] = []
 	var tunnel: Tween = create_tween()
 	tunnel.tween_property(player, ^"global_position", exit, tunnel_time) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -354,11 +356,12 @@ func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> v
 		if is_instance_valid(entry):
 			entry.queue_free()).set_delay(tunnel_time * 0.5)
 	tunnel.parallel().tween_callback(func() -> void:
-		exit_gate = _add_gate(exit, out, node, revealed)).set_delay(tunnel_time * 0.6)
+		exit_gates.append(_add_gate(exit, out, node, revealed))).set_delay(tunnel_time * 0.6)
 	await tunnel.finished
 	# Out of the far gate and into the new arena.
-	if exit_gate == null:
-		exit_gate = _add_gate(exit, out, node, revealed)
+	if exit_gates.is_empty():
+		exit_gates.append(_add_gate(exit, out, node, revealed))
+	var exit_gate: RoutePortal = exit_gates[0]
 	player.visible = true
 	var arrive: Tween = create_tween()
 	arrive.tween_property(player, ^"global_position", exit + out * arrive_depth, arrive_time) \

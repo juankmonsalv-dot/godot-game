@@ -9,6 +9,9 @@ const KEY_TEXT: String = "ESPACIO"
 
 var _controller: ShipAbilityController
 var _flash: float = 0.0
+var _was_cooling: bool = false
+var _charges: int = -1
+var _ability: ShipAbility
 
 
 func _ready() -> void:
@@ -31,8 +34,15 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(_controller):
 		visible = false
 		return
+	# Only while something moves (flash, cooldown) or changed: an idle icon keeps its drawing.
+	var charges: int = _controller.get_charges()
+	var is_cooling: bool = _controller.get_cooldown_ratio() > 0.0
+	if _flash > 0.0 or is_cooling or _was_cooling or charges != _charges or _controller.ability != _ability:
+		queue_redraw()
+	_was_cooling = is_cooling
+	_charges = charges
+	_ability = _controller.ability
 	_flash = maxf(0.0, _flash - delta * 3.0)
-	queue_redraw()
 
 
 func _on_ready(_ability: ShipAbility) -> void:
