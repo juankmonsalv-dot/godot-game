@@ -42,6 +42,14 @@ const DUST: float = 0.85
 const CALM_DIM: float = 0.3
 const CALM_DESATURATE: float = 0.3
 
+## The nebula is the most expensive picture of the game (15 octaves of noise per pixel: about 80 %
+## of a frame on a phone). It only slides slowly, so in the browser and in light mode it is painted
+## once into its own texture, this much bigger on every side (backdrop pixels), and that texture
+## slides instead. It is painted again when the camera leaves the margin or the colours change.
+const NEBULA_MARGIN: int = 128
+## While the colours blend (portal jump) a cached nebula is painted once every this many frames.
+const NEBULA_BLEND_FRAMES: int = 3
+
 ## Off turns the calm zone off everywhere (before/after captures).
 static var calm_enabled: bool = true
 ## Extra distance (world px) the layers have flown by with the camera still: the chase
@@ -54,6 +62,15 @@ static var drift: Vector2 = Vector2.ZERO
 var _sub := SubViewport.new()
 var _view := TextureRect.new()
 var _nebula := ColorRect.new()
+## Where the nebula is painted, and the sprite that shows it in _sub.
+var _nebula_sub := SubViewport.new()
+var _nebula_sprite := Sprite2D.new()
+var _nebula_cached: bool = OS.has_feature("web") or PerformanceProfile.is_light()
+## Scroll of the painted nebula's top-left corner, and whether it must be painted again.
+var _nebula_origin: Vector2 = Vector2.ZERO
+var _nebula_dirty: bool = true
+var _nebula_wait: int = 0
+var _nebula_clock: float = 0.0
 var _nebula_material := ShaderMaterial.new()
 var _far_stars := Sprite2D.new()
 var _body := ColorRect.new()
@@ -98,7 +115,14 @@ func _ready() -> void:
 
 	_nebula_material.shader = NEBULA_SHADER
 	_nebula.material = _nebula_material
-	_sub.add_child(_nebula)
+	_nebula_sub.disable_3d = true
+	_nebula_sub.use_hdr_2d = false
+	_nebula_sub.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	_nebula_sub.add_child(_nebula)
+	_sub.add_child(_nebula_sub)
+	_nebula_sprite.centered = false
+	_nebula_sprite.texture = _nebula_sub.get_texture()
+	_sub.add_child(_nebula_sprite)
 	for stars: Sprite2D in [_far_stars, _near_stars, _dust]:
 		stars.centered = false
 		stars.region_enabled = true
@@ -296,6 +320,7 @@ func _blend_nebula(weight: float, look: Dictionary) -> void:
 		if weight < 1.0 and _nebula_from.has(key):
 			value = lerp(_nebula_from[key], look[key], weight)
 		_nebula_material.set_shader_parameter(key, value)
+	_nebula_dirty = true
 
 
 func _layout() -> void:
@@ -305,17 +330,44 @@ func _layout() -> void:
 	_stretch = maxf(get_tree().root.get_final_transform().get_scale().x, 0.001)
 	_view.position = Vector2.ZERO
 	_view.size = Vector2(_sub.size * _pixel) / _stretch
-	_nebula.size = Vector2(_sub.size)
+	_nebula_sub.size = _sub.size + Vector2i.ONE * 2 * _get_nebula_margin()
+	_nebula.size = Vector2(_nebula_sub.size)
+	_nebula_dirty = true
+	_nebula_wait = 0
 	_view_material.set_shader_parameter(&"aspect", float(window.x) / maxf(float(window.y), 1.0))
 
 
-func _process(_delta: float) -> void:
+func _get_nebula_margin() -> int:
+	return NEBULA_MARGIN if _nebula_cached else 0
+
+
+## Slides the painted nebula to `scroll` (its top-left corner on screen, in backdrop pixels) and
+## paints it again when needed. Without the cache (PC) it is painted every frame, as always.
+func _update_nebula(scroll: Vector2, delta: float) -> void:
+	scroll = scroll.floor()
+	_nebula_wait -= 1
+	var margin := Vector2.ONE * float(_get_nebula_margin())
+	var slid: Vector2 = scroll - margin - _nebula_origin
+	var is_outside: bool = absf(slid.x) > margin.x or absf(slid.y) > margin.y
+	if not _nebula_cached:
+		_nebula_clock += delta
+	if not _nebula_cached or is_outside or (_nebula_dirty and _nebula_wait <= 0):
+		_nebula_dirty = false
+		_nebula_wait = NEBULA_BLEND_FRAMES
+		_nebula_origin = scroll - margin
+		_nebula_material.set_shader_parameter(&"scroll", _nebula_origin)
+		_nebula_material.set_shader_parameter(&"clock", _nebula_clock)
+		_nebula_sub.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_nebula_sprite.position = _nebula_origin - scroll
+
+
+func _process(delta: float) -> void:
 	# Camera's top-left corner in backdrop pixels (world units × zoom × window stretch / pixel).
 	var base: Vector2 = -get_viewport().canvas_transform.origin * _stretch / float(_pixel)
 	if drift != Vector2.ZERO:
 		base += drift * get_viewport().canvas_transform.get_scale().x * _stretch / float(_pixel)
 	var size := Vector2(_sub.size)
-	_nebula_material.set_shader_parameter(&"scroll", base * NEBULA)
+	_update_nebula(base * NEBULA, delta)
 	_far_stars.region_rect = Rect2((base * FAR_STARS).floor(), size)
 	_near_stars.region_rect = Rect2((base * NEAR_STARS).floor(), size)
 	_dust.region_rect = Rect2((base * DUST).floor(), size)

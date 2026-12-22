@@ -4,6 +4,7 @@ extends RefCounted
 ## in code (no image files) and cached, so all emitters share them.
 
 static var _dot: Texture2D
+static var _disc: Texture2D
 static var _streak: Texture2D
 static var _explosion: ParticleProcessMaterial
 static var _spark: ParticleProcessMaterial
@@ -15,6 +16,25 @@ static func dot() -> Texture2D:
 	if _dot == null:
 		_dot = _radial(16)
 	return _dot
+
+
+## Plain white circle with a smooth edge. Many of these in a row are one draw call; draw_circle is
+## one call each, and calls are what a phone browser pays for.
+static func disc() -> Texture2D:
+	if _disc == null:
+		const SIZE: int = 32
+		var image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+		for y: int in SIZE:
+			for x: int in SIZE:
+				var edge: float = SIZE * 0.5 - Vector2(x + 0.5 - SIZE * 0.5, y + 0.5 - SIZE * 0.5).length()
+				image.set_pixel(x, y, Color(1.0, 1.0, 1.0, clampf(edge + 0.5, 0.0, 1.0)))
+		_disc = ImageTexture.create_from_image(image)
+	return _disc
+
+
+## Draws disc() on `canvas` (inside its _draw) like draw_circle.
+static func draw_disc(canvas: CanvasItem, center: Vector2, radius: float, color: Color) -> void:
+	canvas.draw_texture_rect(disc(), Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false, color)
 
 
 ## Thin bright line (4x20) for sparks that stretch along their velocity.

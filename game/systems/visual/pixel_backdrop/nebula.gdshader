@@ -1,9 +1,11 @@
 shader_type canvas_item;
 // Pixel art nebula behind everything (PixelBackdrop). Drawn at the backdrop's resolution, so each
 // fragment is one backdrop pixel. Colours are cut into a few levels with a 4x4 Bayer dither.
+// In the browser it is painted once and then slid (PixelBackdrop.NEBULA_MARGIN).
 // Colours are sRGB; they are turned to linear like the sprite textures (view.gdshader undoes it).
 
 uniform vec2 scroll = vec2(0.0);  // camera position × parallax factor, in backdrop pixels
+uniform float clock = 0.0;  // seconds the clouds have drifted
 uniform vec3 space_color : source_color = vec3(0.027, 0.02, 0.075);
 uniform vec3 cold_dark : source_color = vec3(0.04, 0.045, 0.14);
 uniform vec3 cold_light : source_color = vec3(0.08, 0.12, 0.3);
@@ -43,12 +45,18 @@ float fbm(vec2 p) {
 	return v;
 }
 
+varying vec2 local;
+
+void vertex() {
+	local = VERTEX;
+}
+
 void fragment() {
-	vec2 px = floor(FRAGCOORD.xy) + floor(scroll);
+	vec2 px = floor(local) + floor(scroll);
 	vec2 p = px / cloud_scale;
-	float cloud = fbm(p + vec2(0.0, TIME * 0.004));
+	float cloud = fbm(p + vec2(0.0, clock * 0.004));
 	float warmth = fbm(p * 0.6 + vec2(8.0, 3.0));
-	float detail = fbm(p * 3.0 - vec2(TIME * 0.01, 0.0));
+	float detail = fbm(p * 3.0 - vec2(clock * 0.01, 0.0));
 	float density = smoothstep(0.42 - density_bias, 0.9 - density_bias * 0.5, cloud * 0.8 + detail * 0.25);
 	ivec2 cell = ivec2(mod(px, 4.0));
 	float threshold = BAYER[cell.y * 4 + cell.x] / 16.0 - 0.5;

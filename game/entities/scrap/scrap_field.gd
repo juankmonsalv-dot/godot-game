@@ -181,14 +181,16 @@ func _collect(pieces: int) -> void:
 
 
 func _draw() -> void:
-	var s: float = COIN_SIZE
+	# Every soft halo first, then every pixel art chunk tinted above 1 (it blooms a little):
+	# two draw calls however many pieces there are.
 	for i: int in _positions.size():
-		var color: Color = COLOR
-		var left: float = lifetime - _ages[i]
-		if left < BLINK_TIME and not magnet and fmod(left, 0.25) < 0.1:
-			color.a = 0.25
-		var p: Vector2 = to_local(_positions[i])
-		# Soft halo, then the pixel art chunk tinted above 1 (it blooms a little).
-		draw_circle(p, s * 2.2, Color(color.r, color.g, color.b, color.a * 0.18))
-		var glow: float = 1.0 + (GLOW_ENERGY - 1.0) * 0.4
-		_chunk.draw_at(self, p, float(i % 4) * PI * 0.5, Color(glow, glow, glow, color.a))
+		NeonFxTextures.draw_disc(self, to_local(_positions[i]), COIN_SIZE * 2.2, Color(COLOR, _get_alpha(i) * 0.18))
+	var glow: float = 1.0 + (GLOW_ENERGY - 1.0) * 0.4
+	for i: int in _positions.size():
+		_chunk.draw_at(self, to_local(_positions[i]), float(i % 4) * PI * 0.5, Color(glow, glow, glow, _get_alpha(i)))
+
+
+## Pieces about to vanish blink.
+func _get_alpha(i: int) -> float:
+	var left: float = lifetime - _ages[i]
+	return 0.25 if left < BLINK_TIME and not magnet and fmod(left, 0.25) < 0.1 else 1.0

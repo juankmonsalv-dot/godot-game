@@ -56,7 +56,7 @@ func _draw() -> void:
 	for enemy: Enemy in _spawner.get_active_enemies():
 		var p: Vector2 = _to_map(enemy.global_position, bounds)
 		if enemy.affix == null:
-			draw_circle(p, 2.0, ENEMY_COLOR)
+			NeonFxTextures.draw_disc(self, p, 2.0, ENEMY_COLOR)
 		elif elite_floor:
 			_draw_skull(p, enemy.affix.aura_color)
 		else:

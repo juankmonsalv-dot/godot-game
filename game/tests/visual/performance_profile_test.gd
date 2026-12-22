@@ -25,8 +25,61 @@ func _initialize() -> void:
 			"web: never below the lowest level")
 	_check(WebPerformance.step_helped(40.0, 30.0), "web: a step from 30 to 40 FPS helped")
 	_check(not WebPerformance.step_helped(30.5, 30.0), "web: a capped 30 FPS step did not help")
+	_test_governor()
+	await _test_nebula_cache()
 	print("Performance profile: OK" if _failures == 0 else "Performance profile: %d FAILED" % _failures)
 	quit(1 if _failures > 0 else 0)
+
+
+## Feeds FPS samples (one every SAMPLE_SECONDS) to the adaptive resolution.
+func _test_governor() -> void:
+	var smooth: int = ceili(WebPerformance.RAISE_SECONDS / WebPerformance.SAMPLE_SECONDS)
+	var web := WebPerformance.new()
+	web.judge(30.0)
+	web.judge(60.0)
+	web.judge(30.0)
+	_check(web.get_level() == 0, "governor: single slow samples keep the resolution")
+	web.judge(30.0)
+	_check(web.get_level() == 1, "governor: two slow samples in a row step down")
+	for i: int in smooth:
+		web.judge(60.0)
+	_check(web.get_level() == 0, "governor: climbs back after running smoothly")
+	web.judge(35.0)
+	web.judge(35.0)
+	_check(web.get_level() == 1, "governor: too sharp, goes down again")
+	for i: int in smooth:
+		web.judge(60.0)
+	_check(web.get_level() == 1, "governor: waits longer after a failed climb")
+	for i: int in smooth:
+		web.judge(60.0)
+	_check(web.get_level() == 0, "governor: tries again after twice the wait")
+	web.free()
+	web = WebPerformance.new()
+	for fps: float in [30.0, 30.0, 30.5]:
+		web.judge(fps)
+	_check(web.get_level() == 0, "governor: undoes a step that did not help")
+	web.free()
+
+
+## With the cache the nebula is painted once and slides; it repaints only past its margin.
+func _test_nebula_cache() -> void:
+	var backdrop := PixelBackdrop.new()
+	backdrop._nebula_cached = true
+	root.add_child(backdrop)
+	for i: int in PixelBackdrop.NEBULA_BLEND_FRAMES + 2:
+		await process_frame
+	backdrop.set_process(false)
+	backdrop._update_nebula(Vector2.ZERO, 0.0)
+	var origin: Vector2 = backdrop._nebula_origin
+	var near := Vector2(PixelBackdrop.NEBULA_MARGIN - 1.0, 5.0)
+	backdrop._update_nebula(near, 0.0)
+	_check(backdrop._nebula_origin == origin, "nebula: slides inside its margin without painting")
+	_check(backdrop._nebula_sprite.position == origin - near, "nebula: follows the camera")
+	var far := Vector2(PixelBackdrop.NEBULA_MARGIN + 50.0, 0.0)
+	backdrop._update_nebula(far, 0.0)
+	_check(backdrop._nebula_origin == far - Vector2.ONE * PixelBackdrop.NEBULA_MARGIN,
+			"nebula: painted again around the camera past the margin")
+	backdrop.free()
 
 
 func _check(condition: bool, label: String) -> void:
