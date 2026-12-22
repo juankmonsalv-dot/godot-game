@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+
+[sub_resource type="Resource" id="StatModifier_1"]
+script = ExtResource("2_stat")
+stat = &"still_damage_bonus"
+flat = 0.3
+
+[resource]
+script = ExtResource("1_item")
+id = &"gravity_anchor"
+display_name = "Ancla gravitatoria"
+description = "Mientras no te mueves, haces un 30 % más de daño."
+rarity = 1
+color = Color(0.627, 0.482, 1.0, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([SubResource("StatModifier_1")])

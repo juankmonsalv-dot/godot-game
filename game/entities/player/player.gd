@@ -52,6 +52,9 @@ const ACTION_SHOOT: StringName = &"shoot"
 ## Extra attack speed while the ship moves: 0.15 = +15 % (Inercia).
 @export var moving_attack_speed_bonus: float = 0.0
 
+## Extra damage of the ship's shots while it stands still (Ancla gravitatoria).
+@export var still_damage_bonus: float = 0.0
+
 @export_group("Substats")
 ## Niche stats (docs/design/substats.md). Items and cards change them with
 ## StatModifier / StatBuffEffect like any other stat; the pause menu lists the
@@ -223,6 +226,8 @@ func get_projectile_stats() -> ProjectileStats:
 	if stats.kinetic_ratio > 0.0 and _base_projectile_speed > 0.0:
 		var extra_speed: float = maxf(0.0, stats.speed / _base_projectile_speed - 1.0)
 		stats.damage *= 1.0 + stats.kinetic_ratio * extra_speed
+	if still_damage_bonus > 0.0 and is_still():
+		stats.damage *= 1.0 + still_damage_bonus
 	stats.damage = maxf(0.1 * Balance.DAMAGE_UNIT, stats.damage)
 	stats.count = maxi(1, stats.count)
 	stats.pierce = maxi(0, stats.pierce)
@@ -256,6 +261,12 @@ func get_volley(stats: ProjectileStats, barrel_spacing: float = BARREL_SPACING) 
 			var front: Transform2D = volley[i]
 			volley.append(Transform2D(front.get_rotation() + PI, center * 2.0 - front.origin))
 	return volley
+
+
+## True while the ship is (almost) not moving: the opposite of what Inercia
+## counts as moving.
+func is_still() -> bool:
+	return velocity.length_squared() <= MOVING_SPEED_SQUARED
 
 
 ## True while the ship flies fast between waves (Shift held, cruise allowed).

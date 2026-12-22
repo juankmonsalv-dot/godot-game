@@ -15,3 +15,11 @@
 - `WaveSpawner`, factores que cambian los objetos: `enemy_speed_factor` (también a los enemigos ya activos), `first_shot_delay_factor`, `extra_squad_chance` (se suma a `WaveData.squad_chance`; lo que pase de 1 es la probabilidad de un segundo escuadrón; la reserva de enemigos la tiene en cuenta), `enemy_projectile_speed_factor` (→ `EnemyProjectilePool.speed_factor`, jefes incluidos). `get_active_enemies()`, `damage_all_enemies(amount, include_boss, lethal)`. `signal enemy_spawned(enemy)` para cada enemigo normal que entra en juego; los de un escuadrón se emiten antes que su `squad_spawned`.
 - `Enemy`: `scale_health(factor)`, `set_speed_factor(factor)`, `delay_first_shot(factor)`, `is_marked` (anillo dorado; se limpia en `activate`).
 - Los scripts con `class_name` buscan `GameState` por ruta (`/root/GameState`) y no por su nombre: en las pruebas `-s` se compilan antes de que existan los autoloads.
+
+## Ganchos del lote 2
+- `ScrapField`: `gather_all()` (toda la chatarra vuela a la nave), `get_nearest_piece(desde)` (`Vector2.INF` si no hay), `collect_near(posición, radio) -> int`.
+- `CardHand`: `free_plays` (cartas que aún se pueden jugar sin energía), `play_free(ranura)` (juega sin gastar energía ni usos; emite `card_used` y `card_played`).
+- `ShipAbilityController`: `cooldown_multiplier`, `max_charges`, `get_charges()`, `get_cooldown()`. Las cargas vuelven de una en una.
+- `Player`: `still_damage_bonus`, `is_still()` (40 px/s o menos). `WaveSpawner.get_target()`.
+- `ItemInventory.forged_items`: objetos de relleno o mejora pendientes; `run_floor_end.gd` los entrega antes de la oferta.
+- `ItemEffectNode`: `get_ability()`, `play_item_sound(id)`, `add_money(cantidad)`.

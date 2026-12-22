@@ -121,9 +121,11 @@ func _layout() -> void:
 	_flow_curse.call_deferred()
 
 
-## The substat line and the curse go right under the description, however
-## many lines it takes.
+## Every text goes right under the one above, however many lines it takes: a
+## long name pushes the description down, and that one the substats and curse.
 func _flow_curse() -> void:
+	_description_label.position.y = maxf(size.y * 0.65, _name_label.position.y
+			+ float(maxi(1, _name_label.get_line_count()) * _name_label.get_line_height()))
 	var lines: int = maxi(1, _description_label.get_line_count())
 	var y: float = _description_label.position.y + size.y * 0.015 \
 			+ float(lines * _description_label.get_line_height())

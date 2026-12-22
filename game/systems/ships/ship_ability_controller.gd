@@ -16,6 +16,16 @@ var player: Player
 var card_hand: CardHand
 var spawner: WaveSpawner
 
+## The cooldown is multiplied by this (Refrigerante).
+var cooldown_multiplier: float = 1.0
+## Uses that can be stored (Reactor gemelo = 2). They recharge one at a time.
+var max_charges: int = 1:
+	set(value):
+		value = maxi(1, value)
+		_charges = clampi(_charges + value - max_charges, 0, value)
+		max_charges = value
+
+var _charges: int = 1
 var _cooldown_left: float = 0.0
 ## Fallback when there is no CardHand (sandboxes, tests).
 var _own_buffs: StatBuffs
@@ -32,7 +42,8 @@ func _process(delta: float) -> void:
 		return
 	_cooldown_left -= delta
 	if _cooldown_left <= 0.0:
-		_cooldown_left = 0.0
+		_charges = mini(_charges + 1, max_charges)
+		_cooldown_left = get_cooldown() if _charges < max_charges else 0.0
 		ability_ready.emit(ability)
 
 
@@ -48,25 +59,37 @@ func try_activate() -> bool:
 		return false
 	if not ability.activate(self):
 		return false
-	_cooldown_left = ability.cooldown
+	_charges -= 1
+	if _cooldown_left <= 0.0:
+		_cooldown_left = get_cooldown()
 	Sfx.play_at(ability.get_sound_id(), player.global_position)
 	ability_used.emit(ability)
 	return true
 
 
 func is_ready() -> bool:
-	return ability != null and _cooldown_left <= 0.0
+	return ability != null and _charges > 0
 
 
+func get_charges() -> int:
+	return _charges
+
+
+## Seconds one use takes to recharge.
+func get_cooldown() -> float:
+	return ability.cooldown * cooldown_multiplier if ability != null else 0.0
+
+
+## Seconds until the next use is back (also while others are stored).
 func get_cooldown_left() -> float:
 	return _cooldown_left
 
 
-## 0 = ready, 1 = just used.
+## 0 = ready (some use stored), 1 = just used.
 func get_cooldown_ratio() -> float:
-	if ability == null or ability.cooldown <= 0.0:
+	if is_ready() or get_cooldown() <= 0.0:
 		return 0.0
-	return clampf(_cooldown_left / ability.cooldown, 0.0, 1.0)
+	return clampf(_cooldown_left / get_cooldown(), 0.0, 1.0)
 
 
 func get_buffs() -> StatBuffs:

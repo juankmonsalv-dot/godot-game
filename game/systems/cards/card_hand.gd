@@ -66,6 +66,13 @@ var energy: float = 0.0
 ## Extra energy for the next floor only (Célula sobrecargada adds it on clear).
 var bonus_energy_next_floor: float = 0.0
 var deck: Deck
+## Cards that can still be played without paying energy (Perforadora). Cards
+## that already cost nothing do not use them up.
+var free_plays: int = 0:
+	set(value):
+		free_plays = maxi(0, value)
+		hand_changed.emit(hand)
+		_refresh_states()
 
 var _rng := RandomNumberGenerator.new()
 var _buffs: StatBuffs
@@ -209,6 +216,8 @@ func play_slot(slot: int) -> bool:
 	if target == null:
 		card_rejected.emit(slot, &"no_target")
 		return false
+	if free_plays > 0 and card.cost > cost_discount:
+		free_plays -= 1
 	_set_energy(energy - float(cost))
 	_buffs.duration_multiplier = maxf(0.1, float(target.get(&"card_duration_multiplier"))) \
 			if &"card_duration_multiplier" in target else 1.0
@@ -237,6 +246,22 @@ func play_slot(slot: int) -> bool:
 	return true
 
 
+## Plays the card in `slot` for free and without spending one of its uses (IA
+## de combate). It counts as a card played. False when the slot cannot play.
+func play_free(slot: int) -> bool:
+	if slot < 0 or slot >= hand.size() or hand[slot] == null or is_slot_jammed(slot):
+		return false
+	var target: Node = _get_target()
+	if target == null:
+		return false
+	var card: CardData = hand[slot]
+	card.play(target, _buffs)
+	_start_effect(card)
+	card_used.emit(card, slot, get_uses_left(slot))
+	card_played.emit(card, slot)
+	return true
+
+
 ## Gives (or with a negative amount, takes) energy, capped at max_energy.
 ## Also re-sends energy_changed, so call add_energy(0.0) after changing max_energy.
 func add_energy(amount: float) -> void:
@@ -245,7 +270,9 @@ func add_energy(amount: float) -> void:
 
 ## What the card costs right now (base cost minus item discounts).
 func get_card_cost(card: CardData) -> int:
-	return maxi(0, card.cost - cost_discount) if card != null else 0
+	if card == null or free_plays > 0:
+		return 0
+	return maxi(0, card.cost - cost_discount)
 
 
 func get_buffs() -> StatBuffs:

@@ -40,6 +40,9 @@ var texels: int = MAX_TEXELS
 var _paint: PackedByteArray = PackedByteArray()
 var _body: PackedInt32Array = PackedInt32Array()
 var _light: PackedFloat32Array = PackedFloat32Array()
+## Per texel: index in `_tints` of its material colour (-1 = the item's).
+var _tint: PackedInt32Array = PackedInt32Array()
+var _tints: PackedColorArray = PackedColorArray()
 var _textures: Dictionary = {}
 var _mask: CanvasTexture
 
@@ -109,8 +112,9 @@ func _rect(center: Vector2) -> Rect2:
 func _build(design_id: StringName, icon_size: float) -> void:
 	design = design_id
 	size = icon_size
-	texels = clampi(roundi(icon_size * 2.0), MIN_TEXELS, MAX_TEXELS)
 	var shape: ItemIconShape = ItemIconDesigns.get_shape(design_id)
+	texels = clampi(roundi(icon_size * 2.0), MIN_TEXELS, maxi(MAX_TEXELS, shape.max_texels))
+	_tints = shape.tints
 	for poly: PackedVector2Array in shape.solids:
 		solids.append(_scaled(poly))
 		fillable.append(poly.size() >= 3 and not Geometry2D.triangulate_polygon(poly).is_empty())
@@ -146,6 +150,8 @@ func _rasterise(shape: ItemIconShape) -> void:
 	_body.fill(-1)
 	_light.resize(n * n)
 	_light.fill(0.5)
+	_tint.resize(n * n)
+	_tint.fill(-1)
 	var unit: float = 2.0 / float(n)
 	for b: int in shape.solids.size():
 		var poly: PackedVector2Array = shape.solids[b]
@@ -157,20 +163,23 @@ func _rasterise(shape: ItemIconShape) -> void:
 		_fill(poly, func(k: int, p: Vector2) -> void:
 			_paint[k] = Paint.BODY
 			_body[k] = b
+			_tint[k] = shape.solid_tints[b]
 			var lit: float = (p - middle).dot(Vector2(-0.7071, -0.7071)) / reach
 			_light[k] = clampf(0.5 + 0.55 * lit, 0.0, 1.0))
-	for poly: PackedVector2Array in shape.brights:
-		if poly.size() >= 3:
-			_fill(poly, func(k: int, _p: Vector2) -> void: _paint[k] = Paint.BRIGHT)
-	for poly: PackedVector2Array in shape.lines:
-		_stroke(poly, unit * 0.75, Paint.LINE)
-	for poly: PackedVector2Array in shape.details:
-		_stroke(poly, unit * 0.5, Paint.DETAIL)
+	for i: int in shape.brights.size():
+		if shape.brights[i].size() >= 3:
+			_fill(shape.brights[i], func(k: int, _p: Vector2) -> void:
+				_paint[k] = Paint.BRIGHT
+				_tint[k] = shape.bright_tints[i])
+	for i: int in shape.lines.size():
+		_stroke(shape.lines[i], unit * 0.75, Paint.LINE, shape.line_tints[i])
+	for i: int in shape.details.size():
+		_stroke(shape.details[i], unit * 0.5, Paint.DETAIL, shape.detail_tints[i])
 	for i: int in shape.dots.size():
 		var r: float = maxf(shape.dot_sizes[i], unit * 0.75)
-		_disc(shape.dots[i], r, Paint.DOT)
+		_disc(shape.dots[i], r, Paint.DOT, shape.dot_tints[i])
 		if r * 0.5 >= unit * 0.5:
-			_disc(shape.dots[i], r * 0.5, Paint.CORE)
+			_disc(shape.dots[i], r * 0.5, Paint.CORE, shape.dot_tints[i])
 
 
 ## Calls `paint(index, point)` for every texel whose centre is inside `poly`.
@@ -189,7 +198,7 @@ func _fill(poly: PackedVector2Array, paint: Callable) -> void:
 				paint.call(y * n + x, p)
 
 
-func _stroke(poly: PackedVector2Array, half_width: float, paint: int) -> void:
+func _stroke(poly: PackedVector2Array, half_width: float, paint: int, tint: int) -> void:
 	var n: int = texels
 	var unit: float = 2.0 / float(n)
 	for s: int in poly.size() - 1:
@@ -204,9 +213,10 @@ func _stroke(poly: PackedVector2Array, half_width: float, paint: int) -> void:
 				var p := Vector2(-1.0 + (x + 0.5) * unit, -1.0 + (y + 0.5) * unit)
 				if p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)) <= half_width:
 					_paint[y * n + x] = paint
+					_tint[y * n + x] = tint
 
 
-func _disc(center: Vector2, radius: float, paint: int) -> void:
+func _disc(center: Vector2, radius: float, paint: int, tint: int) -> void:
 	var n: int = texels
 	var unit: float = 2.0 / float(n)
 	for y: int in range(clampi(floori((center.y - radius + 1.0) / unit), 0, n - 1),
@@ -216,6 +226,7 @@ func _disc(center: Vector2, radius: float, paint: int) -> void:
 			var p := Vector2(-1.0 + (x + 0.5) * unit, -1.0 + (y + 0.5) * unit)
 			if p.distance_to(center) <= radius:
 				_paint[y * n + x] = paint
+				_tint[y * n + x] = tint
 
 
 ## The texel grid in `color`: bodies shaded with the ramp (lit edge top-left,
@@ -223,13 +234,17 @@ func _disc(center: Vector2, radius: float, paint: int) -> void:
 ## outline around everything. `mask` = plain white silhouette.
 func _bake(color: Color, mask: bool = false) -> CanvasTexture:
 	var n: int = texels
-	var ramp: PackedColorArray = PixelDesigns.ramp_for(color)
-	var outline: Color = ramp[0].darkened(0.6)
+	var item_ramp: PackedColorArray = PixelDesigns.ramp_for(color)
+	var tint_ramps: Array[PackedColorArray] = []
+	for tint: Color in _tints:
+		tint_ramps.append(PixelDesigns.ramp_for(tint))
+	var outline: Color = item_ramp[0].darkened(0.6)
 	var image := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	for y: int in n:
 		for x: int in n:
 			var k: int = y * n + x
 			var paint: int = _paint[k]
+			var ramp: PackedColorArray = item_ramp if _tint[k] < 0 else tint_ramps[_tint[k]]
 			var pixel := Color(0.0, 0.0, 0.0, 0.0)
 			if paint == Paint.EMPTY:
 				if _filled(x - 1, y) or _filled(x + 1, y) or _filled(x, y - 1) or _filled(x, y + 1):
