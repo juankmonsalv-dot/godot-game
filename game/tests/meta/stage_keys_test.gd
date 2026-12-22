@@ -99,7 +99,13 @@ func _test_run(profile: Node) -> void:
 	_check(_has_key_screen(run) and paused, "key screen shown over the paused arena")
 	_check(run.get(&"_is_game_over") == false, "the key does not end the run")
 	var screen: KeyFoundScreen = run.get(&"_key_screen")
-	screen.closed.emit()
+	var button: Button = screen.find_child("ContinueButton", true, false) as Button
+	button.pressed.emit()
+	_check(screen.is_open(), "a tap from the fight does not close the key screen")
+	var until: int = Time.get_ticks_msec() + KeyFoundScreen.TAP_GUARD_MS + 50
+	while Time.get_ticks_msec() < until:
+		await process_frame
+	button.pressed.emit()
 	await process_frame
 	_check(run.get(&"_key_screen") == null and run.get(&"_is_game_over") == false, "closing the key screen resumes the run")
 	_check(run.get(&"_summary_screen") == null, "no end-of-run summary after a key")
