@@ -1,6 +1,6 @@
 extends SceneTree
-## Screenshots of the talent tree in every look (a Casco build plus a bit of Arsenal).
-## Run: xvfb-run -a godot --rendering-driver opengl3 --display-driver x11 --path game -s res://tests/meta/talent_tree_capture.gd -- out=/tmp/tree ship=tank
+## Screenshot of the talent tree (a Casco build plus a bit of Arsenal).
+## Run: xvfb-run -a godot --rendering-driver opengl3 --display-driver x11 --path game -s res://tests/meta/talent_tree_capture.gd -- out=/tmp/tree.png ship=tank
 
 const PROFILE_SCRIPT: String = "res://autoload/profile.gd"
 const SHIPS_PATH: String = "res://data/ships/ship_catalog.tres"
@@ -12,7 +12,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var out: String = "user://talent_tree"
+	var out: String = "user://talent_tree.png"
 	var ship_id: StringName = &"tank"
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("out="):
@@ -43,18 +43,14 @@ func _run() -> void:
 						and ShipTalents.buy(profile, ship, node):
 					bought = true
 					break
-	for look: int in TalentTreeLayout.Look.size():
-		var screen := TalentTreeScreen.new()
-		screen.look = look as TalentTreeLayout.Look
-		root.add_child(screen)
-		screen.open(ship, profile)
-		screen.show_node(ShipTalents.get_row(ship, TalentNode.Branch.HULL, 5)[1])
-		for i: int in 20:
-			await process_frame
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("%s_%d.png" % [out, look])
-		screen.queue_free()
+	var screen := TalentTreeScreen.new()
+	root.add_child(screen)
+	screen.open(ship, profile)
+	screen.show_node(ShipTalents.get_row(ship, TalentNode.Branch.HULL, 5)[1])
+	for i: int in 20:
 		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(out)
 	for path: String in [TEST_PATH, TEST_PATH + ".bak"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(path)

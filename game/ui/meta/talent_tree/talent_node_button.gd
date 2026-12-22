@@ -1,18 +1,13 @@
 class_name TalentNodeButton
 extends Button
-## One talent on the tree: its pixel art icon in a frame (square, circle or
-## hexagon), the rank badge, and how it stands (locked, open, owned, full).
+## One talent on the tree: its pixel art icon in a chip
+## frame, the rank badge, and how it stands (locked, open, owned, full).
 ## `burst()` and `deny()` are the answers to a click.
 
-enum Frame { SQUARE, CIRCLE, HEXAGON }
-
 const ICON_PATH: String = "res://assets/textures/talents/%s.png"
-const GOLD: Color = Color(1.0, 0.82, 0.32)
-const OFF: Color = Color(0.36, 0.38, 0.46)
 
 var node: TalentNode
 var color: Color = Color.WHITE
-var frame: Frame = Frame.SQUARE
 var rank: int = 0
 ## Its row is open.
 var reachable: bool = false
@@ -31,10 +26,9 @@ static func icon_of(talent: TalentNode) -> Texture2D:
 	return load(path) as Texture2D if talent.icon != &"" and ResourceLoader.exists(path) else null
 
 
-func setup(talent: TalentNode, branch_color: Color, shape: Frame, side: float) -> void:
+func setup(talent: TalentNode, branch_color: Color, side: float) -> void:
 	node = talent
 	color = branch_color
-	frame = shape
 	name = String(talent.id)
 	flat = true
 	custom_minimum_size = Vector2(side, side)
@@ -75,23 +69,14 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## The octagon of a chip, `grow` pixels bigger than the button.
 func _outline(grow: float) -> PackedVector2Array:
-	var center: Vector2 = size * 0.5
 	var r: float = size.x * 0.5 + grow
-	var points := PackedVector2Array()
-	match frame:
-		Frame.CIRCLE:
-			for i: int in 40:
-				points.append(center + Vector2.from_angle(TAU * i / 40.0) * r)
-		Frame.HEXAGON:
-			var cut: float = r * 0.42
-			points = PackedVector2Array([Vector2(-r + cut, -r), Vector2(r - cut, -r), Vector2(r, -r + cut), Vector2(r, r - cut),
-					Vector2(r - cut, r), Vector2(-r + cut, r), Vector2(-r, r - cut), Vector2(-r, -r + cut)])
-			for i: int in points.size():
-				points[i] += center
-		_:
-			points = PackedVector2Array([center + Vector2(-r, -r), center + Vector2(r, -r),
-					center + Vector2(r, r), center + Vector2(-r, r)])
+	var cut: float = r * 0.42
+	var points := PackedVector2Array([Vector2(-r + cut, -r), Vector2(r - cut, -r), Vector2(r, -r + cut), Vector2(r, r - cut),
+			Vector2(r - cut, r), Vector2(-r + cut, r), Vector2(-r, r - cut), Vector2(-r, -r + cut)])
+	for i: int in points.size():
+		points[i] += size * 0.5
 	return points
 
 
@@ -102,7 +87,8 @@ func _draw() -> void:
 		draw_set_transform(Vector2(sin(_shake * 40.0) * 5.0 * _shake, 0.0))
 	var full: bool = rank >= node.max_rank
 	var hot: bool = is_hovered() or has_focus()
-	var edge: Color = GOLD if full else (color if rank > 0 or reachable else OFF)
+	var live: Color = TalentTreeLayout.live_color(color)
+	var edge: Color = live if full else (color if rank > 0 or reachable else color.darkened(0.6))
 	var pulse: float = 0.5 + 0.5 * sin(_time * 3.2)
 	# Halo: steady when owned, breathing when it can be bought.
 	var halo: float = 0.0
@@ -149,7 +135,7 @@ func _draw_badge(full: bool, edge: Color) -> void:
 	draw_rect(box.grow(1.5), edge.darkened(0.1 if rank > 0 else 0.4))
 	draw_rect(box, Color(0.02, 0.02, 0.05))
 	draw_string(font, box.position + Vector2(5.0, 15.5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
-			GOLD if full else (Color.WHITE if rank > 0 or reachable else Color(0.6, 0.62, 0.7)))
+			edge if full else (Color.WHITE if rank > 0 or reachable else Color(0.6, 0.62, 0.7)))
 
 
 func _draw_padlock(center: Vector2) -> void:

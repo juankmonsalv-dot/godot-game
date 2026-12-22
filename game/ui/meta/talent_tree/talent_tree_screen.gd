@@ -12,7 +12,6 @@ extends Control
 signal closed()
 
 const BRANCH_NAMES: PackedStringArray = ["CASCO", "ARSENAL", "LOGÍSTICA"]
-const BRANCH_COLORS: Array[Color] = [Color(0.45, 1.0, 0.6), Color(1.0, 0.55, 0.4), Color(0.45, 0.8, 1.0)]
 const BACKGROUND: Color = Color(0.012, 0.012, 0.03, 1.0)
 const GOLD: Color = Color(1.0, 0.85, 0.35)
 const LOCKED_COLOR: Color = Color(0.7, 0.72, 0.8)
@@ -20,8 +19,6 @@ const BAD_COLOR: Color = Color(1.0, 0.5, 0.45)
 const GOOD_COLOR: Color = Color(0.5, 1.0, 0.6)
 const STAT_NAMES: PackedStringArray = ["Casco", "Velocidad", "Daño", "Cadencia", "Invulnerable", "Habilidad", "Energía", "Dinero"]
 
-## How the tree looks. Set it before open().
-var look: TalentTreeLayout.Look = TalentTreeLayout.Look.PANELS
 var ship: ShipData
 var profile: Node
 
@@ -115,6 +112,11 @@ func show_node(node: TalentNode) -> void:
 	_show_info(node)
 
 
+## Tone of the ship's colour of a branch.
+func lane_color(branch: int) -> Color:
+	return TalentTreeLayout.lane_color(ship.color, branch)
+
+
 func _deny(node: TalentNode) -> void:
 	Sfx.play(&"talent_denied")
 	get_node_button(node).deny()
@@ -147,28 +149,17 @@ func _build() -> void:
 		if node != null:
 			_add_node(node)
 	_build_header()
-	match look:
-		TalentTreeLayout.Look.STAR_MAP:
-			_add_ship(TalentTreeLayout.CENTER, 34.0)
-			_build_info(Rect2(1276.0, 530.0, 304.0, 290.0), true)
-			_build_stats(Rect2(20.0, 560.0, 262.0, 270.0), 1)
-			_build_footer(Vector2(1276.0, 838.0))
-		TalentTreeLayout.Look.CIRCUIT:
-			_add_ship(Vector2(155.0, 300.0), 58.0)
-			_build_info(Rect2(1216.0, 104.0, 360.0, 420.0), true)
-			_build_stats(Rect2(20.0, 470.0, 262.0, 270.0), 1)
-			_build_footer(Vector2(1216.0, 560.0))
-		_:
-			_build_info(Rect2(40.0, 703.0, 860.0, 136.0), false)
-			_build_stats(Rect2(916.0, 703.0, 644.0, 136.0), 2)
-			_build_footer(Vector2(652.0, 852.0))
+	_add_ship()
+	_build_info(Rect2(1216.0, 104.0, 360.0, 420.0))
+	_build_stats(Rect2(20.0, 470.0, 262.0, 270.0))
+	_build_footer(Vector2(1216.0, 560.0))
 
 
 func _add_node(node: TalentNode) -> void:
 	var button := TalentNodeButton.new()
-	var side: float = TalentTreeLayout.node_side(look, node.tier)
-	button.setup(node, BRANCH_COLORS[node.branch], TalentTreeLayout.node_frame(look, node.tier), side)
-	button.position = TalentTreeLayout.node_center(look, node.branch, node.tier, node.column) - button.size * 0.5
+	var side: float = TalentTreeLayout.node_side(node.tier)
+	button.setup(node, lane_color(node.branch), side)
+	button.position = TalentTreeLayout.node_center(node.branch, node.tier, node.column) - button.size * 0.5
 	button.pressed.connect(func() -> void: buy(node))
 	button.gui_input.connect(_on_node_input.bind(node))
 	button.mouse_entered.connect(_on_node_hovered.bind(node))
@@ -192,13 +183,13 @@ func _on_node_input(event: InputEvent, node: TalentNode) -> void:
 		_deny(node)
 
 
-func _add_ship(center: Vector2, radius: float) -> void:
+func _add_ship() -> void:
 	var body := ShipBody.new()
 	body.design = ship.design
 	body.color = ship.color
-	body.radius = radius
+	body.radius = 50.0
 	body.rotation = -PI * 0.5
-	body.position = center
+	body.position = TalentTreeLayout.SHIP_CENTER
 	_board.add_child(body)
 
 
@@ -222,15 +213,15 @@ func _build_header() -> void:
 	_cap_bar.show_percentage = false
 	_cap_bar.position = Vector2(960.0, 54.0)
 	_cap_bar.size = Vector2(340.0, 16.0)
-	_cap_bar.add_theme_stylebox_override(&"background", NeonUi.panel_style(GOLD, 0.5, 0))
-	_cap_bar.add_theme_stylebox_override(&"fill", NeonUi.bar_fill(GOLD))
+	_cap_bar.add_theme_stylebox_override(&"background", NeonUi.panel_style(ship.color, 0.5, 0))
+	_cap_bar.add_theme_stylebox_override(&"fill", NeonUi.bar_fill(ship.color))
 	_board.add_child(_cap_bar)
 
 
 func _panel(rect: Rect2, color: Color) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style: StyleBoxFlat = NeonUi.panel_style(color, 0.7, 0)
-	style.bg_color = Color(0.02, 0.022, 0.05, 0.94)
+	style.bg_color = Color(color.darkened(0.92), 0.95)
 	style.set_content_margin_all(12)
 	panel.add_theme_stylebox_override(&"panel", style)
 	panel.position = rect.position
@@ -240,42 +231,36 @@ func _panel(rect: Rect2, color: Color) -> PanelContainer:
 	return panel
 
 
-## Detail of a talent: `tall` = icon above the text, else beside it.
-func _build_info(rect: Rect2, tall: bool) -> void:
+## Detail of a talent, icon above the text.
+func _build_info(rect: Rect2) -> void:
 	var panel: PanelContainer = _panel(rect, ship.color)
 	panel.name = "Info"
-	var line: BoxContainer = VBoxContainer.new() if tall else HBoxContainer.new()
+	var line := VBoxContainer.new()
 	line.add_theme_constant_override(&"separation", 14)
 	panel.add_child(line)
 	_info_icon = TextureRect.new()
 	_info_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_info_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_info_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var side: float = 128.0 if rect.size.y > 300.0 else (72.0 if tall else 96.0)
-	_info_icon.custom_minimum_size = Vector2(side, side)
+	_info_icon.custom_minimum_size = Vector2(128.0, 128.0)
 	line.add_child(_info_icon)
 	var text := VBoxContainer.new()
 	text.add_theme_constant_override(&"separation", 2)
 	line.add_child(text)
-	var width: float = rect.size.x - 24.0 - (0.0 if tall else side + 14.0)
+	var width: float = rect.size.x - 24.0
 	_info_name = _label(text, "", 28, ship.color, width)
 	_info_text = _label(text, "", 22, Color(1, 1, 1, 0.92), width)
 	_info_state = _label(text, "", 20, GOLD, width)
 
 
-## What the build changes, stat by stat, in `columns` columns.
-func _build_stats(rect: Rect2, columns: int) -> void:
+## What the build changes, stat by stat.
+func _build_stats(rect: Rect2) -> void:
 	var panel: PanelContainer = _panel(rect, ship.color)
 	panel.name = "Stats"
-	var grid := GridContainer.new()
-	grid.columns = columns
-	grid.add_theme_constant_override(&"v_separation", -1)
-	grid.add_theme_constant_override(&"h_separation", 24)
-	panel.add_child(grid)
+	var list := VBoxContainer.new()
+	panel.add_child(list)
 	for stat: String in STAT_NAMES:
-		var label: Label = _label(grid, "", 20, Color.WHITE)
-		label.custom_minimum_size.x = (rect.size.x - 24.0 * columns) / columns
-		_stat_labels.append(label)
+		_stat_labels.append(_label(list, "", 20, Color.WHITE))
 
 
 func _build_footer(at: Vector2) -> void:
@@ -336,7 +321,7 @@ func _show_info(node: TalentNode) -> void:
 	var rank: int = ShipTalents.get_rank(profile, ship, node)
 	_info_icon.texture = TalentNodeButton.icon_of(node)
 	_info_name.text = "%s  %d/%d" % [node.display_name, rank, node.max_rank]
-	_info_name.add_theme_color_override(&"font_color", BRANCH_COLORS[node.branch])
+	_info_name.add_theme_color_override(&"font_color", lane_color(node.branch))
 	_info_text.text = node.description
 	var color: Color = GOLD
 	var rival: TalentNode = ShipTalents.get_owned_rival(profile, ship, node)

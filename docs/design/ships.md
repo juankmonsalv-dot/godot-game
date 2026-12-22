@@ -24,6 +24,8 @@ Inspirado en WoW Lich King (issues 172 y 195). Cada nave tiene 3 ramas (Casco, A
 | Láser | Disipadores / Llamarada | Haz en cadena / Haz concentrado | Celdas estables / Sobrecarga larga |
 | Cristal | Facetas / Cristal templado | Prisma / Punta de diamante | Refracción larga / Eco de cristal |
 
+La pantalla es un **circuito** (elegido por Juan entre tres estilos): la energía sale de la nave y recorre un carril por rama, con las filas de izquierda a derecha. Placa, cables, marcos y fichas usan tonos del color de la nave (`TalentTreeLayout.lane_color`); solo los iconos y los Núcleos tienen color propio.
+
 Iconos (64×64): `tools/talents/generate_icons.py`, uno por talento. Poder bajo a propósito: una build de 80 no debe subir más de ~1 piso la media alcanzada (`tests/meta/talent_balance_sim.gd`).
 
 ## Pendiente
