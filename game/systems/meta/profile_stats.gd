@@ -60,3 +60,8 @@ static func enemy_kills(enemy_id: StringName) -> StringName:
 ## Times one item (ItemData.id) was taken.
 static func item_taken(item_id: StringName) -> StringName:
 	return StringName("item_%s" % item_id)
+
+
+## Runs ended by one enemy, boss or hazard (HitSource id).
+static func killed_by(source_id: StringName) -> StringName:
+	return StringName("killed_by_%s" % source_id)

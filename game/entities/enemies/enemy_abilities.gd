@@ -146,6 +146,7 @@ func update_runes(delta: float) -> void:
 		if is_instance_valid(e._target) and e._target.has_method(&"take_damage"):
 			var reach: float = e.data.rune_radius + Enemy.TARGET_RADIUS
 			if e._target.global_position.distance_squared_to(center) <= reach * reach:
+				HitSource.mark(e.data.id)
 				e._target.call(&"take_damage", e.get_scaled_damage(e.data.projectile_damage))
 	e.queue_redraw()
 

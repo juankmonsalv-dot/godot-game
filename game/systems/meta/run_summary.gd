@@ -10,6 +10,13 @@ enum Reason { DEATH, KEY, VICTORY }
 const FLOOR: StringName = &"floor"
 const KILLS: StringName = &"kills"
 const DAMAGE: StringName = &"damage"
+const BEST_HIT: StringName = &"best_hit"
+## Longest time without losing hull, in whole seconds.
+const STREAK: StringName = &"streak"
+const SCORE: StringName = &"score"
+
+## Score needed for each rank, best first.
+const RANKS: Array = [["S", 60000], ["A", 35000], ["B", 18000], ["C", 7000], ["D", 0]]
 
 var reason: Reason = Reason.DEATH
 var ship: ShipData
@@ -29,7 +36,7 @@ var minerals_earned: int = 0
 ## Núcleos (permanent currency) earned in this run.
 var cores: int = 0
 var items: Array[ItemData] = []
-## Stats (FLOOR, KILLS, DAMAGE) that beat this ship's best this run.
+## Stats (FLOOR, KILLS, DAMAGE, BEST_HIT, STREAK, SCORE) that beat this ship's best this run.
 var records: Array[StringName] = []
 var milestones: Array[MilestoneData] = []
 ## Per-floor telemetry, one entry per floor played, in order (floor_numbers[i]
@@ -38,7 +45,23 @@ var floor_numbers: PackedInt32Array = []
 var floor_kills: PackedInt32Array = []
 var floor_damage_dealt: PackedInt32Array = []
 var floor_damage_taken: PackedInt32Array = []
-## This ship's best FLOOR / KILLS / DAMAGE before this run (stat -> int).
+## Theme id of each floor, or "boss:<id>" on boss floors (empty = unknown).
+var floor_themes: Array[StringName] = []
+## Items taken on each floor (one Array of ItemData per floor).
+var floor_items: Array[Array] = []
+## Enemy id -> how many the player destroyed.
+var kills_by_enemy: Dictionary = {}
+## What dealt the last blow (HitSource id; empty = unknown or not a death).
+var killer: StringName = &""
+## Biggest single hit dealt.
+var best_hit: int = 0
+## Longest time without losing hull (seconds).
+var longest_streak: float = 0.0
+## Card id -> times played.
+var cards_by_id: Dictionary = {}
+## Codex entries seen for the first time: [kind, id].
+var new_entries: Array[Array] = []
+## This ship's best of each stat before this run (stat -> int).
 var previous_best: Dictionary = {}
 
 
@@ -67,6 +90,8 @@ func begin_floor(number: int) -> void:
 	floor_kills.append(0)
 	floor_damage_dealt.append(0)
 	floor_damage_taken.append(0)
+	floor_themes.append(&"")
+	floor_items.append([])
 
 
 ## Adds to the current floor's telemetry (`field`: floor_kills,
@@ -77,3 +102,53 @@ func log_floor(field: StringName, amount: int) -> void:
 	var values: PackedInt32Array = get(field)
 	values[values.size() - 1] += amount
 	set(field, values)
+
+
+## Notes the theme (or "boss:<id>") of the current floor.
+func log_theme(theme_id: StringName) -> void:
+	if theme_id == &"":
+		return
+	if floor_numbers.is_empty():
+		begin_floor(maxi(1, floor_number))
+	floor_themes[floor_themes.size() - 1] = theme_id
+
+
+## Notes an item taken on the current floor.
+func log_item(item: ItemData) -> void:
+	if floor_numbers.is_empty():
+		begin_floor(maxi(1, floor_number))
+	floor_items[floor_items.size() - 1].append(item)
+
+
+## The `count` most destroyed enemies, as [id, kills], most first.
+func top_kills(count: int) -> Array[Array]:
+	var list: Array[Array] = []
+	for id: StringName in kills_by_enemy:
+		list.append([id, int(kills_by_enemy[id])])
+	list.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[1] > b[1] if a[1] != b[1] else String(a[0]) < String(b[0]))
+	return list.slice(0, count)
+
+
+## Points of the run: how far, how many, how clean. Winning gives a big bonus.
+func score() -> int:
+	var perfect: int = 0
+	for i: int in floor_numbers.size():
+		if floor_damage_taken[i] == 0 and floor_kills[i] > 0:
+			perfect += 1
+	var points: int = floor_number * 1000 + kills * 50 + damage_dealt / 4 + bosses.size() * 3000 + perfect * 500
+	if reason == Reason.VICTORY:
+		points += 15000
+	return points
+
+
+## Letter for score(): S, A, B, C or D.
+func rank() -> String:
+	return rank_for(score())
+
+
+static func rank_for(points: int) -> String:
+	for entry: Array in RANKS:
+		if points >= int(entry[1]):
+			return entry[0]
+	return "D"

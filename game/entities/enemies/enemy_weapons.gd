@@ -135,7 +135,7 @@ func shoot(direction: Vector2, speed: float, offset: Vector2 = Vector2.ZERO) -> 
 	speed *= e._projectile_speed_scale
 	e._projectiles.fire(e.global_position + offset + direction * e._radius, direction, speed,
 			e.get_scaled_damage(e.data.projectile_damage), e.data.projectile_lifetime, e.shot_color,
-			e.data.projectile_pierces_rocks)
+			e.data.projectile_pierces_rocks, e.data.id)
 
 
 ## Sweepers: stand still while the laser turns, then go back to strafing.
@@ -167,6 +167,7 @@ func hurt_if_near_segment(a: Vector2, b: Vector2, half_width: float, amount: int
 	if point.distance_squared_to(closest) > reach * reach:
 		return false
 	if e._target.has_method(&"take_damage"):
+		HitSource.mark(e.data.id)
 		e._target.call(&"take_damage", e.get_scaled_damage(amount))
 	e._hazard_cooldown = Enemy.HAZARD_HIT_COOLDOWN
 	return true

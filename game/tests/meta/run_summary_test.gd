@@ -36,6 +36,12 @@ func _run() -> void:
 	_check(first.reason == RunSummary.Reason.DEATH, "death reason")
 	_check(first.floor_numbers.size() >= 1 and _sum(first.floor_kills) == 3, "kills logged per floor")
 	_check(_sum(first.floor_damage_dealt) == 40 and _sum(first.floor_damage_taken) == first.damage_taken, "damage logged per floor")
+	_check(first.kills_by_enemy == {&"chaser": 3} and first.top_kills(1)[0][0] == &"chaser", "kills counted per enemy")
+	_check(first.killer == &"wraith", "the last blow is attributed (%s)" % first.killer)
+	_check(profile.get_stat(ProfileStats.killed_by(&"wraith")) == 1, "killed_by saved")
+	_check(first.best_hit == 40, "biggest hit")
+	_check(first.floor_themes.size() == first.floor_numbers.size() and first.floor_items.size() == first.floor_numbers.size(), "one theme and item list per floor")
+	_check(first.score() > 0 and RunSummary.rank_for(0) == "D" and RunSummary.rank_for(999999) == "S", "score and rank")
 	_check(first.is_record(RunSummary.KILLS) and first.is_record(RunSummary.DAMAGE), "first run sets records")
 	var ship: ShipData = root.get_node(^"Game").get(&"selected_ship") as ShipData
 	if ship != null:
@@ -62,7 +68,7 @@ func _play_run(kills: int, damage: int) -> RunSummary:
 	var spawner: WaveSpawner = run.get_node(^"WaveSpawner")
 	var tracker: RunTracker = run.get_node(^"RunTracker")
 	for i: int in kills:
-		spawner.enemy_died.emit(null, Vector2.ZERO, true)
+		spawner.enemy_died.emit(load("res://data/enemies/chaser.tres"), Vector2.ZERO, true)
 	spawner.enemy_died.emit(null, Vector2.ZERO, false)
 	tracker.call(&"_add_damage", damage)
 	root.get_node(^"GameState").call(&"add_loot", 50, 4)
@@ -71,7 +77,13 @@ func _play_run(kills: int, damage: int) -> RunSummary:
 	player.set(&"_invulnerable_left", 0.0)
 	player.take_damage(1)
 	player.set(&"_invulnerable_left", 0.0)
-	player.take_damage(999)
+	# A real bullet deals the last blow, so its shooter must reach the summary.
+	var pool: EnemyProjectilePool = get_first_node_in_group(EnemyProjectilePool.GROUP) as EnemyProjectilePool
+	pool.fire(player.global_position + Vector2(60.0, 0.0), Vector2.LEFT, 600.0, 999, 2.0, Color.RED, true, &"wraith")
+	for i: int in 60:
+		if player.is_dead:
+			break
+		await physics_frame
 	await process_frame
 	var screen: RunSummaryScreen = null
 	for child: Node in run.get_children():

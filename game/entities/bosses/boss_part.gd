@@ -79,7 +79,19 @@ func _physics_process(delta: float) -> void:
 			queue_redraw()
 	# Keeps hurting while the ship stays inside (its invulnerability sets the pace).
 	if is_instance_valid(_touching) and contact_damage > 0:
+		HitSource.mark(_boss_id())
 		_touching.call(&"take_damage", contact_damage)
+
+
+## Id of the boss this part belongs to (the nearest ancestor with BossData).
+func _boss_id() -> StringName:
+	var node: Node = get_parent()
+	while node != null:
+		var boss_data: BossData = node.get(&"data") as BossData
+		if boss_data != null:
+			return boss_data.id
+		node = node.get_parent()
+	return &""
 
 
 func _on_body_entered(body: Node2D) -> void:

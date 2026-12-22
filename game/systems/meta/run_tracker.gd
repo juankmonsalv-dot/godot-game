@@ -42,6 +42,8 @@ var _last_hp: int = -1
 var _last_max_hp: int = -1
 var _last_money: int = 0
 var _last_minerals: int = 0
+## summary.time when the hull was last hit.
+var _last_hit_time: float = 0.0
 
 
 func _ready() -> void:
@@ -96,6 +98,9 @@ func finish_run(reason: RunSummary.Reason = RunSummary.Reason.DEATH) -> RunSumma
 	_finished = true
 	set_process(false)
 	summary.reason = reason
+	summary.longest_streak = maxf(summary.longest_streak, summary.time - _last_hit_time)
+	if reason != RunSummary.Reason.DEATH:
+		summary.killer = &""
 	if _state != null:
 		summary.floor_number = int(_state.get(&"floor_number"))
 	summary.stage = start_stage + bosses_this_run - (0 if reason == RunSummary.Reason.DEATH else 1)
@@ -104,6 +109,8 @@ func finish_run(reason: RunSummary.Reason = RunSummary.Reason.DEATH) -> RunSumma
 	if _profile == null:
 		return summary
 	_check_records()
+	if summary.killer != &"":
+		_profile.add_stat(ProfileStats.killed_by(summary.killer))
 	_profile.add_stat(ProfileStats.RUNS_FINISHED)
 	_profile.check_milestones(snapshot())
 	MissionBoard.check(_profile, missions)
@@ -138,7 +145,15 @@ func _track_summary() -> void:
 		_profile.milestone_reached.connect(_on_milestone_reached)
 
 
-## Beats this ship's best floor / kills / damage: marks them in the summary.
+## Marks a codex entry as seen and notes it in the summary the first time.
+func _see(kind: StringName, id: StringName) -> void:
+	if _profile == null or id == &"" or CodexCatalog.is_seen(_profile, kind, id):
+		return
+	CodexCatalog.mark_seen(_profile, kind, id)
+	summary.new_entries.append([kind, id])
+
+
+## Beats this ship's best of a stat: marks them in the summary.
 func _check_records() -> void:
 	if summary.ship == null or summary.ship.id == &"":
 		return
@@ -146,6 +161,9 @@ func _check_records() -> void:
 		RunSummary.FLOOR: summary.floor_number,
 		RunSummary.KILLS: summary.kills,
 		RunSummary.DAMAGE: summary.damage_dealt,
+		RunSummary.BEST_HIT: summary.best_hit,
+		RunSummary.STREAK: int(summary.longest_streak),
+		RunSummary.SCORE: summary.score(),
 	}
 	for stat: StringName in values:
 		var id: StringName = ProfileStats.ship_best(summary.ship.id, stat)
@@ -156,10 +174,12 @@ func _check_records() -> void:
 			_profile.set_stat_max(id, value)
 
 
-func _count_kill(_data: EnemyData, _position: Vector2, killed_by_player: bool) -> void:
+func _count_kill(data: EnemyData, _position: Vector2, killed_by_player: bool) -> void:
 	if killed_by_player and not _finished:
 		summary.kills += 1
 		summary.log_floor(&"floor_kills", 1)
+		if data != null:
+			summary.kills_by_enemy[data.id] = int(summary.kills_by_enemy.get(data.id, 0)) + 1
 
 
 func _count_boss(boss: BossData, _position: Vector2) -> void:
@@ -169,14 +189,18 @@ func _count_boss(boss: BossData, _position: Vector2) -> void:
 
 func _on_enemy_spawned(enemy: Enemy) -> void:
 	if enemy.data != null:
-		CodexCatalog.mark_seen(_profile, CodexCatalog.ENEMY, enemy.data.id)
+		_see(CodexCatalog.ENEMY, enemy.data.id)
+	if spawner.current_theme != null and not _finished:
+		summary.log_theme(spawner.current_theme.id)
 	if not enemy.damaged.is_connected(_add_damage):
 		enemy.damaged.connect(_add_damage)
 
 
 func _on_boss_spawned(boss: Boss) -> void:
 	if boss.data != null:
-		CodexCatalog.mark_seen(_profile, CodexCatalog.BOSS, boss.data.id)
+		_see(CodexCatalog.BOSS, boss.data.id)
+		if not _finished:
+			summary.log_theme(StringName("boss:%s" % boss.data.id))
 	var last: Array[int] = [boss.health]
 	boss.health_changed.connect(func(health: int, _max_health: int) -> void:
 		if health < last[0]:
@@ -187,6 +211,7 @@ func _on_boss_spawned(boss: Boss) -> void:
 func _add_damage(amount: int) -> void:
 	if not _finished:
 		summary.damage_dealt += amount
+		summary.best_hit = maxi(summary.best_hit, amount)
 		summary.log_floor(&"floor_damage_dealt", amount)
 
 
@@ -199,6 +224,9 @@ func _on_hp_changed(hp: int, max_hp: int) -> void:
 	if hp < _last_hp and max_hp == _last_max_hp and not _finished:  # not a ship or item changing max hp
 		summary.damage_taken += _last_hp - hp
 		summary.log_floor(&"floor_damage_taken", _last_hp - hp)
+		summary.longest_streak = maxf(summary.longest_streak, summary.time - _last_hit_time)
+		_last_hit_time = summary.time
+		summary.killer = HitSource.current()
 		if _boss_fight:
 			_hit_in_boss = true
 	_last_hp = hp
@@ -213,9 +241,11 @@ func _on_loot_changed(money: int, minerals: int) -> void:
 	_last_minerals = minerals
 
 
-func _on_card_played(_card: CardData, _slot: int) -> void:
+func _on_card_played(card: CardData, _slot: int) -> void:
 	if not _finished:
 		summary.cards_played += 1
+		if card != null:
+			summary.cards_by_id[card.id] = int(summary.cards_by_id.get(card.id, 0)) + 1
 
 
 func _on_milestone_reached(milestone: MilestoneData) -> void:
@@ -300,14 +330,16 @@ func _on_floor_changed(floor_number: int) -> void:
 func _on_item_added(item: ItemData) -> void:
 	_profile.add_stat(ProfileStats.ITEMS_TAKEN)
 	if item != null:
+		if not _finished:
+			summary.log_item(item)
 		_profile.add_stat(ProfileStats.item_taken(item.id))
-		CodexCatalog.mark_seen(_profile, CodexCatalog.ITEM, item.id)
+		_see(CodexCatalog.ITEM, item.id)
 
 
 func _on_items_offered(items: Array[ItemData]) -> void:
 	for item: ItemData in items:
 		if item != null:
-			CodexCatalog.mark_seen(_profile, CodexCatalog.ITEM, item.id)
+			_see(CodexCatalog.ITEM, item.id)
 
 
 func _on_player_died() -> void:
