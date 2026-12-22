@@ -10,6 +10,8 @@ const MERGE_TIME: float = 0.18
 const MAX_NUMBERS: int = 40
 const FONT_SIZE: int = 20
 const RISE_SPEED: float = 60.0
+## Critical numbers are bigger, end in "!" and carry a four-point spark.
+const CRIT_SCALE: float = 1.55
 
 var _canvas := _NumberCanvas.new()
 var _vignette := TextureRect.new()
@@ -23,6 +25,7 @@ var _amount := PackedFloat32Array()
 var _age := PackedFloat32Array()
 var _color := PackedColorArray()
 var _source := PackedInt64Array()
+var _critical := PackedByteArray()
 
 
 func _ready() -> void:
@@ -38,11 +41,14 @@ func _ready() -> void:
 	add_child(_vignette)
 
 
-func add_number(source: Node2D, amount: float, color: Color) -> void:
+func add_number(source: Node2D, amount: float, color: Color, critical: bool = false) -> void:
 	var id: int = source.get_instance_id()
 	for i: int in _pos.size():
 		if _source[i] == id and _age[i] < MERGE_TIME:
 			_amount[i] += amount
+			if critical:
+				_critical[i] = 1
+				_color[i] = color
 			_age[i] = 0.0
 			_pos[i] = source.global_position + Vector2(0.0, -18.0)
 			return
@@ -53,6 +59,7 @@ func add_number(source: Node2D, amount: float, color: Color) -> void:
 	_age.append(0.0)
 	_color.append(color)
 	_source.append(id)
+	_critical.append(1 if critical else 0)
 
 
 func flash_damage(strength: float) -> void:
@@ -86,6 +93,7 @@ func _remove(i: int) -> void:
 	_age.remove_at(i)
 	_color.remove_at(i)
 	_source.remove_at(i)
+	_critical.remove_at(i)
 
 
 func _draw_numbers(canvas: Node2D) -> void:
@@ -99,14 +107,28 @@ func _draw_numbers(canvas: Node2D) -> void:
 		var pop: float = 1.0 + 0.5 * maxf(0.0, 1.0 - _age[i] / 0.08)
 		var size: int = int(FONT_SIZE * pop * (1.0 + minf(_amount[i], 20.0) * 0.02))
 		var text: String = _format(_amount[i])
+		if _critical[i] == 1:
+			size = int(size * CRIT_SCALE)
+			text += "!"
 		var at: Vector2 = to_screen * _pos[i]
 		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		at.x -= width * 0.5
 		var color: Color = _color[i]
 		color.a = 1.0 - t * t
 		outline.a = color.a * 0.8
+		if _critical[i] == 1:
+			_draw_spark(canvas, at + Vector2(width * 0.5, -size * 0.35), size * (1.1 + 0.5 * pop), Color(color, color.a * 0.35))
 		canvas.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 4, outline)
 		canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## Long thin four-point star behind a critical number.
+static func _draw_spark(canvas: Node2D, center: Vector2, reach: float, color: Color) -> void:
+	var points := PackedVector2Array()
+	for i: int in 8:
+		var radius: float = reach if i % 2 == 0 else reach * 0.16
+		points.append(center + Vector2.from_angle(TAU * i / 8.0) * radius)
+	canvas.draw_colored_polygon(points, color)
 
 
 static func _format(amount: float) -> String:

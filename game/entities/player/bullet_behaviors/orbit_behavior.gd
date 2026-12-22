@@ -37,7 +37,11 @@ func get_motion(bullet: PlayerProjectile, delta: float) -> Vector2:
 		bullet.memo[&"orbit_rehit_at"] = bullet.age + rules.orbit_rehit_time
 		bullet.clear_hits()
 	bullet.velocity = Vector2.from_angle(angle + spin * PI * 0.5) * bullet.velocity.length()
-	var target: Vector2 = ship.global_position + Vector2.from_angle(angle) * rules.orbit_radius
+	var radius: float = rules.orbit_radius
+	if bullet.has_synergy(&"helix_orbit"):
+		radius += sin(bullet.age * TAU * rules.helix_turns_per_second) * rules.helix_orbit_width \
+				* float(bullet.memo.get(&"helix_side", 1.0))
+	var target: Vector2 = ship.global_position + Vector2.from_angle(angle) * radius
 	return target - bullet.global_position
 
 

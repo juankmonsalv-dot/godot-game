@@ -182,8 +182,10 @@ func _burn(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vector2, stats: 
 		if target == null or not target.has_method(&"take_damage"):
 			continue
 		# Main beam: variant bonus and crits like a bullet (arcs do plain damage).
-		var dealt: float = damage * stats.damage_against(target) / maxf(stats.damage, 0.001) if chain else damage
-		target.call(&"take_damage", dealt)
+		if chain:
+			stats.deal_hit(target, target.global_position, damage / maxf(stats.damage, 0.001))
+		else:
+			target.call(&"take_damage", damage)
 		Sfx.play_at(&"laser_hit", target.global_position)
 		var distance: float = from.distance_squared_to(target.global_position)
 		if distance < closest_distance:

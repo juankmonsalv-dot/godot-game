@@ -10,6 +10,12 @@ signal died()
 signal shot_fired()
 ## A hit was fully absorbed by a damage filter (shield, items...).
 signal damage_blocked(amount: int)
+## One of your shots landed (bullets, laser, mines). Items listen to it.
+signal hit_dealt(target: Node2D, at: Vector2, amount: float, critical: bool)
+## Shield points changed, or max_shield did.
+signal shield_changed(shield: int, max_shield: int)
+## A hit took the last shield point.
+signal shield_broken()
 
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_projectile.tscn")
 const MIN_ATTACK_SPEED: float = 0.1
@@ -64,6 +70,19 @@ const ACTION_SHOOT: StringName = &"shoot"
 @export var knockback: float = 0.0
 ## Length of the timed effects of your cards: 1 = normal, 1.3 = +30 %.
 @export var card_duration_multiplier: float = 1.0
+## Chance (0-1) that a hit of yours is critical, and how much it multiplies damage.
+@export var crit_chance: float = 0.0
+@export var crit_multiplier: float = 2.0
+
+@export_group("Shield")
+## Points in front of the hull that come back by themselves. 0 = no shield:
+## only items give it. The first point creates the PlayerShield.
+@export var max_shield: int = 0:
+	set(value):
+		max_shield = maxi(0, value)
+		_update_shield()
+## Seconds without being hit before the shield starts to come back.
+@export var shield_recharge_delay: float = 6.0
 
 @export_group("Nodes")
 ## Where projectiles are spawned. Empty = the current scene root.
@@ -101,6 +120,7 @@ var _solid_collision_layer: int = 0
 ## Speed multiplier from slowing zones (anemones) and seconds it still lasts.
 var _slow_factor: float = 1.0
 var _slow_left: float = 0.0
+var _shield: PlayerShield
 
 @onready var _muzzle: Marker2D = $Muzzle
 @onready var _body: Node2D = $Body
@@ -111,6 +131,7 @@ func _ready() -> void:
 	_base_projectile_speed = projectile_speed
 	hp = max_hp
 	hp_changed.emit(hp, max_hp)
+	_update_shield()
 
 
 func _physics_process(delta: float) -> void:
@@ -135,6 +156,8 @@ func take_damage(amount: int) -> void:
 	if is_dead or amount <= 0 or _invulnerable_left > 0.0 or _intangible_left > 0.0:
 		return
 	var incoming: int = amount
+	if _shield != null:
+		amount = _shield.absorb(amount)
 	for filter: Callable in damage_filters:
 		if amount <= 0:
 			break
@@ -176,6 +199,24 @@ func make_intangible(seconds: float) -> void:
 	_intangible_left = maxf(_intangible_left, seconds)
 
 
+## The regenerating shield, or null while no item gives one.
+func get_shield() -> PlayerShield:
+	return _shield
+
+
+func _update_shield() -> void:
+	if not is_node_ready():
+		return
+	if _shield == null:
+		if max_shield <= 0:
+			return
+		_shield = PlayerShield.new()
+		_shield.name = "PlayerShield"
+		_shield.player = self
+		add_child(_shield)
+	_shield.set_capacity(max_shield)
+
+
 func is_intangible() -> bool:
 	return _intangible_left > 0.0
 
@@ -215,6 +256,9 @@ func get_projectile_stats() -> ProjectileStats:
 	stats.lifetime = projectile_lifetime
 	stats.size = projectile_size
 	stats.knockback = knockback
+	stats.crit_chance = crit_chance
+	stats.crit_multiplier = crit_multiplier
+	stats.source = self
 	stats.blast_radius_multiplier = blast_radius_multiplier
 	for modifier: ProjectileModifier in projectile_modifiers:
 		modifier.apply_flat(stats)

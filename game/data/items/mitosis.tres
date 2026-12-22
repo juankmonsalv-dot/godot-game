@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2_stat"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="3_proj"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="4_effect"]
+[ext_resource type="Script" path="res://entities/player/bullet_behaviors/bullet_behavior.gd" id="5_behavior"]
+[ext_resource type="Script" path="res://entities/player/bullet_behaviors/mitosis_behavior.gd" id="6_mitosis"]
+
+[sub_resource type="Resource" id="Behavior_1"]
+script = ExtResource("6_mitosis")
+
+[sub_resource type="Resource" id="Proj_1"]
+script = ExtResource("3_proj")
+behaviors = Array[ExtResource("5_behavior")]([SubResource("Behavior_1")])
+
+[resource]
+script = ExtResource("1_item")
+id = &"mitosis"
+display_name = "Mitosis"
+description = "En pleno vuelo cada bala se divide en 3, con el 60 % del daño cada una."
+rarity = 2
+color = Color(0.7, 1.0, 0.35, 1)
+stat_modifiers = Array[ExtResource("2_stat")]([])
+projectile_modifiers = Array[ExtResource("3_proj")]([SubResource("Proj_1")])
+effects = Array[ExtResource("4_effect")]([])

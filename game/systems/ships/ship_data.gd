@@ -32,6 +32,10 @@ extends Resource
 ## Seconds without taking damage after a hit.
 @export var invulnerability_time: float = 0.5
 
+## Critical hits: chance (0-1) and damage multiplier.
+@export var crit_chance: float = 0.05
+@export var crit_multiplier: float = 2.0
+
 @export_group("Weapon")
 ## Permanent bullet changes of the hull (Tanque: double barrel). Not items.
 @export var projectile_modifiers: Array[ProjectileModifier] = []
