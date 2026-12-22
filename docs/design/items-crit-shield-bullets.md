@@ -1,6 +1,6 @@
 # Crítico, escudos y balas nuevas (issue #196)
 
-Pedido de Juan (2026-12-22). Los 17 objetos son **candidatos**: Juan decide cuáles se quedan. Para quitar uno, borra su línea en `item_pool.tres` y en `milestone_catalog.tres`.
+Pedido de Juan (2026-12-22). Juan aprobó los 17 objetos (2026-12-21). Para quitar uno, borra su línea en `item_pool.tres` y en `milestone_catalog.tres`.
 
 ## Golpe crítico
 
