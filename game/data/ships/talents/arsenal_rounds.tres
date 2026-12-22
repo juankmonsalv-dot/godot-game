@@ -12,6 +12,7 @@ script = ExtResource("1_node")
 id = &"arsenal_rounds"
 display_name = "Balas pesadas"
 description = "+6 % de tamaño de bala por rango."
+icon = &"arsenal_rounds"
 branch = 1
 tier = 2
 column = 2

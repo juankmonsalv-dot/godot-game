@@ -7,6 +7,7 @@ script = ExtResource("1_node")
 id = &"hull_1"
 display_name = "Blindaje reactivo"
 description = "+0,1 s de invulnerabilidad tras un golpe por rango."
+icon = &"hull_1"
 branch = 0
 tier = 1
 column = 0

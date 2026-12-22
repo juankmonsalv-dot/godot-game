@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="3_base"]
+[ext_resource type="Script" path="res://systems/items/effects/shockwave_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="effect"]
+script = ExtResource("4_effect")
+trigger = 0
+radius = 170.0
+damage = 3
+color = Color(0.7, 0.6, 1.0, 1)
+
+[resource]
+script = ExtResource("1_node")
+id = &"logistics_4"
+display_name = "Eco de cristal"
+description = "Cada carta jugada suelta una onda que daña a los enemigos cercanos."
+icon = &"crystal_logistics_4"
+branch = 2
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_logistics"
+effects = Array[ExtResource("3_base")]([SubResource("effect")])

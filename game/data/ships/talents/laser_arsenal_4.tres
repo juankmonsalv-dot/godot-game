@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+
+[sub_resource type="Resource" id="mod"]
+script = ExtResource("2_mod")
+lifetime_multiplier = 0.65
+
+[resource]
+script = ExtResource("1_node")
+id = &"arsenal_4"
+display_name = "Haz concentrado"
+description = "Variante del arma: +20 % de daño, −35 % de alcance."
+icon = &"laser_arsenal_4"
+branch = 1
+tier = 5
+column = 2
+max_rank = 1
+cost = 10
+choice = &"capstone_arsenal"
+damage_multiplier = 1.2
+projectile_modifier = SubResource("mod")

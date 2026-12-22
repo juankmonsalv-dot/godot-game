@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShipData" load_steps=38 format=3]
+[gd_resource type="Resource" script_class="ShipData" load_steps=53 format=3]
 
 [ext_resource type="Script" path="res://systems/ships/ship_data.gd" id="1_ship"]
 [ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
@@ -34,6 +34,21 @@
 [ext_resource type="Resource" path="res://data/ships/talents/logistics_overdrive.tres" id="t_24"]
 [ext_resource type="Resource" path="res://data/ships/talents/logistics_kit.tres" id="t_25"]
 [ext_resource type="Resource" path="res://data/ships/talents/tank_logistics_3.tres" id="t_26"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_rebound.tres" id="t_27"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_adrenaline.tres" id="t_28"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_weld.tres" id="t_29"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_momentum.tres" id="t_30"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_hunter.tres" id="t_31"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_volatile.tres" id="t_32"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_ram.tres" id="t_33"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_vanguard.tres" id="t_34"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_scrap.tres" id="t_35"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_recycle.tres" id="t_36"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_trade.tres" id="t_37"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_hotstart.tres" id="t_38"]
+[ext_resource type="Resource" path="res://data/ships/talents/tank_hull_4.tres" id="t_39"]
+[ext_resource type="Resource" path="res://data/ships/talents/tank_arsenal_4.tres" id="t_40"]
+[ext_resource type="Resource" path="res://data/ships/talents/tank_logistics_4.tres" id="t_41"]
 
 [ext_resource type="Script" path="res://systems/cards/card_data.gd" id="sig_card_script"]
 [ext_resource type="Resource" path="res://data/cards/reactive_plating.tres" id="sig_card"]
@@ -79,4 +94,4 @@ energy_regen_multiplier = 1.0
 ability = SubResource("ability")
 unlocked_by_default = true
 unlock_hint = "Vence a un jefe con el Caza."
-talents = Array[ExtResource("t_node")]([ExtResource("t_0"), ExtResource("t_1"), ExtResource("t_2"), ExtResource("t_3"), ExtResource("t_4"), ExtResource("t_5"), ExtResource("t_6"), ExtResource("t_7"), ExtResource("t_8"), ExtResource("t_9"), ExtResource("t_10"), ExtResource("t_11"), ExtResource("t_12"), ExtResource("t_13"), ExtResource("t_14"), ExtResource("t_15"), ExtResource("t_16"), ExtResource("t_17"), ExtResource("t_18"), ExtResource("t_19"), ExtResource("t_20"), ExtResource("t_21"), ExtResource("t_22"), ExtResource("t_23"), ExtResource("t_24"), ExtResource("t_25"), ExtResource("t_26")])
+talents = Array[ExtResource("t_node")]([ExtResource("t_0"), ExtResource("t_1"), ExtResource("t_2"), ExtResource("t_3"), ExtResource("t_4"), ExtResource("t_5"), ExtResource("t_6"), ExtResource("t_7"), ExtResource("t_8"), ExtResource("t_9"), ExtResource("t_10"), ExtResource("t_11"), ExtResource("t_12"), ExtResource("t_13"), ExtResource("t_14"), ExtResource("t_15"), ExtResource("t_16"), ExtResource("t_17"), ExtResource("t_18"), ExtResource("t_19"), ExtResource("t_20"), ExtResource("t_21"), ExtResource("t_22"), ExtResource("t_23"), ExtResource("t_24"), ExtResource("t_25"), ExtResource("t_26"), ExtResource("t_27"), ExtResource("t_28"), ExtResource("t_29"), ExtResource("t_30"), ExtResource("t_31"), ExtResource("t_32"), ExtResource("t_33"), ExtResource("t_34"), ExtResource("t_35"), ExtResource("t_36"), ExtResource("t_37"), ExtResource("t_38"), ExtResource("t_39"), ExtResource("t_40"), ExtResource("t_41")])

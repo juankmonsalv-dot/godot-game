@@ -12,22 +12,21 @@ Cada nave tiene ventaja, desventaja, arma inicial, habilidad propia (Espacio o c
 El Láser recarga la energía de cartas un 25 % más lento (`energy_regen_multiplier = 0.75`).
 
 ## Árbol de talentos (meta progresión)
-Inspirado en WoW Lich King (issue 172). Cada nave tiene 3 ramas (Casco, Arsenal, Logística) de 5 filas; los nodos tienen rangos (p. ej. 2/3) y cada rango cuesta Núcleos (fila 1: 2, fila 2: 3, fila 3: 4, fila 4: 5, fila 5: 10). Una fila se abre con los Núcleos invertidos **en esa rama**: 0 / 10 / 20 / 30 / 40. La fila 5 es el nodo propio de la nave (el de Arsenal es una variante del arma). Una rama completa cuesta 72 y el árbol 216, pero **cada nave admite como máximo 80 Núcleos** (`ShipTalents.CAP`, elegido por Juan): se va a fondo en una rama y se pone un poco en las otras. Reiniciar el árbol es gratis y devuelve todo; lo comprado con el árbol viejo (3×3) se devolvió en Núcleos. La pantalla es opaca y centrada (no deja ver la selección de nave). Poder bajo a propósito: una build de 80 no debe subir más de ~1 piso la media alcanzada (`tests/meta/talent_balance_sim.gd`).
+Inspirado en WoW Lich King (issues 172 y 195). Cada nave tiene 3 ramas (Casco, Arsenal, Logística) de 5 filas; los talentos tienen rangos y cada rango cuesta Núcleos. Una fila se abre con los Núcleos invertidos **en esa rama**: 0 / 10 / 20 / 30 / 40. Una rama completa cuesta 112 y el árbol 336 (los dos remates incluidos), pero **cada nave admite como máximo 80 Núcleos** (`ShipTalents.CAP`, elegido por Juan). Reiniciar es gratis y el clic derecho devuelve un solo rango, si ninguna fila comprada se queda sin su requisito.
 
-Resultado del bot (2026-12-19, media de pisos sin árbol → con árbol completo, 8-15 runs por nave): Caza 3,0 → 2,9; Tanque 5,0 → 5,5; Láser 4,7 → 5,1; Cristal 3,6 → 4,5. El casco extra era lo que más subía la media, por eso el nodo 1 de Casco da invulnerabilidad y no casco.
+- **Filas 1-4 (comunes):** porcentajes pequeños en los lados y, desde la v3, talentos con efecto propio: Contragolpe, Adrenalina, Soldadura, Inercia (Casco); Cazador, Carga volátil, Impacto, Emboscada (Arsenal); Chatarrero, Reciclaje, Regateo, Encendido rápido (Logística). Usan los mismos efectos que los objetos, más flojos.
+- **Fila 5 (propia de la nave):** dos remates por rama y se elige uno; cambiar de uno a otro no cuesta. El de Arsenal es una variante del arma.
 
-| Rama | Nodo 1 | Nodo 2 |
-|---|---|---|
-| Casco | +0,3 s de invulnerabilidad tras un golpe | +6 % de velocidad |
-| Arsenal | +6 % de daño | +8 % de cadencia |
-| Logística | +10 % de recarga de energía | +40 $ al empezar |
-
-| Nave | Casco 3 | Arsenal 3 (variante del arma) | Logística 3 |
+| Nave | Casco | Arsenal | Logística |
 |---|---|---|---|
-| Caza | Impulso +0,15 s intangible | Agujas: atraviesan 1 enemigo, −15 % de daño | Impulso recarga −25 % |
-| Tanque | +2 de casco, −5 % de velocidad | Metralla: 2 fragmentos por impacto, −20 % de cadencia | Onda de choque +25 % de radio |
-| Láser | Sobrecarga recarga −20 % | Haz en cadena: salta a 1 enemigo, −15 % de daño | Energía +15 % (media penalización) |
-| Cristal | Refracción recarga −20 % | Prisma: 3 balas en abanico, −45 % de daño cada una | Refracción +0,3 s |
+| Caza | Estela fantasma / Cola de cometa | Agujas / Doble cañón | Postquemador / Ritmo de combate |
+| Tanque | Coraza pesada / Escudo de proa | Metralla / Obús | Amplificador / Onda demoledora |
+| Láser | Disipadores / Llamarada | Haz en cadena / Haz concentrado | Celdas estables / Sobrecarga larga |
+| Cristal | Facetas / Cristal templado | Prisma / Punta de diamante | Refracción larga / Eco de cristal |
+
+La pantalla es un **circuito** (elegido por Juan entre tres estilos): la energía sale de la nave y recorre un carril por rama, con las filas de izquierda a derecha. Placa, cables, marcos y fichas usan tonos del color de la nave (`TalentTreeLayout.lane_color`); solo los iconos y los Núcleos tienen color propio.
+
+Iconos (64×64): `tools/talents/generate_icons.py`, uno por talento. Poder bajo a propósito: una build de 80 no debe subir más de ~1 piso la media alcanzada (`tests/meta/talent_balance_sim.gd`).
 
 ## Pendiente
 - Naves futuras: Enjambre, Mercader, Fantasma, Minero, Reactor, Cultista.

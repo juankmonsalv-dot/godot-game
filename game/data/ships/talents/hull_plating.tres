@@ -7,6 +7,7 @@ script = ExtResource("1_node")
 id = &"hull_plating"
 display_name = "Placas de casco"
 description = "+1 de casco máximo."
+icon = &"hull_plating"
 branch = 0
 tier = 3
 column = 2
