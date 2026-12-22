@@ -134,7 +134,13 @@ func _pilot(run: Node, player: Player) -> void:
 	if target != null:
 		var to_target: Vector2 = target.global_position - player.global_position
 		player.aim_direction = to_target.normalized()
-		var away: Vector2 = -to_target.normalized() if to_target.length() < KITE_DISTANCE else Vector2.ZERO
+		# Short range ships (Taladro) have to come close.
+		var reach: float = player.projectile_speed * player.projectile_lifetime * 0.75
+		var away: Vector2 = Vector2.ZERO
+		if to_target.length() < minf(KITE_DISTANCE, reach * 0.8):
+			away = -to_target.normalized()
+		elif to_target.length() > reach:
+			away = to_target.normalized()
 		if _frames % 240 == 0:
 			_strafe = -_strafe
 		move = away + to_target.normalized().orthogonal() * _strafe * 0.8
