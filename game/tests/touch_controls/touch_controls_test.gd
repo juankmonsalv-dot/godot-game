@@ -55,6 +55,14 @@ func _run() -> void:
 	await process_frame
 	_check(not Input.emulate_mouse_from_touch, "live run turns mouse-from-touch off")
 
+	# Run over with the tree still running (end-of-run report): same as paused.
+	controls.set(&"enabled", false)
+	await process_frame
+	_check(Input.emulate_mouse_from_touch, "taps reach the report when the run turns the controls off")
+	controls.set(&"enabled", true)
+	await process_frame
+	_check(not Input.emulate_mouse_from_touch, "turning the controls on takes the taps again")
+
 	controls.queue_free()
 	await process_frame
 	_check(Input.emulate_mouse_from_touch, "leaving the run restores mouse-from-touch")

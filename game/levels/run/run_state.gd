@@ -83,6 +83,7 @@ var _workshop_screen: WorkshopScreen
 @onready var _item_offer: ItemOffer = $ItemOffer
 @onready var _scrap: ScrapField = $ScrapField
 @onready var _pause_menu: PauseMenu = $PauseMenu
+@onready var _touch_controls: TouchControls = $TouchControls
 @onready var _events: EventDirector = $EventDirector
 @onready var _camera: RunCamera = $Camera
 @onready var _decisions: DecisionDirector = $DecisionDirector
