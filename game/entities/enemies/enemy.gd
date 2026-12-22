@@ -534,6 +534,7 @@ func _on_contact(other: Node2D) -> void:
 	if not is_active or _is_ghost:
 		return
 	if other.has_method(&"take_damage"):
+		HitSource.mark(data.id)
 		other.call(&"take_damage", get_scaled_damage(_contact_damage))
 	if affix != null and affix.kamikaze:
 		_weapons.release_burst(affix.kamikaze_burst_count)  # Explodes on impact.

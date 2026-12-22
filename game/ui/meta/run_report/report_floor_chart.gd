@@ -2,16 +2,20 @@ class_name ReportFloorChart
 extends Control
 ## Bar chart of the run floor by floor: enemies destroyed (main bars) and hull
 ## lost (thin red bars beside them). The last floor of a lost run is marked.
-## `progress` (0..1) grows the bars; tweened by the report.
+## Bars take the colour of the floor's theme, bosses show their sprite and the
+## items taken hang under each floor. `progress` (0..1) grows the bars; tweened by the report.
 
 const LEFT: float = 40.0
-const BOTTOM: float = 30.0
+const BOTTOM: float = 66.0
 const TOP: float = 40.0
 const GRID_LINES: int = 4
 
 var numbers: PackedInt32Array = []
 var kills: PackedInt32Array = []
 var hits: PackedInt32Array = []
+## Theme id (or "boss:<id>") and items taken, one per floor. Optional.
+var themes: Array[StringName] = []
+var items: Array[Array] = []
 var lost: bool = false
 var progress: float = 0.0:
 	set(value):
@@ -22,6 +26,7 @@ var _font: Font
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_font = get_theme_default_font()
 	resized.connect(queue_redraw)
 
@@ -50,7 +55,20 @@ func _draw() -> void:
 		var kill_h: float = plot.size.y * float(kills[i]) / float(top_value) * grow
 		var hit_h: float = plot.size.y * float(hits[i]) / float(top_value) * grow
 		var kill_rect := Rect2(x - bar * 0.5 - thin * 0.5, plot.end.y - kill_h, bar, kill_h)
-		_draw_segmented(kill_rect, palette.primary)
+		var theme_id: StringName = themes[i] if i < themes.size() else &""
+		_draw_segmented(kill_rect, MetaInk.floor_color(theme_id))
+		if String(theme_id).begins_with("boss:"):
+			var boss_id := StringName(String(theme_id).trim_prefix("boss:"))
+			var side: float = clampf(slot * 1.1, 30.0, 70.0)
+			MetaInk.sprite(self, MetaInk.threat_art(boss_id), Vector2(x, maxf(plot.position.y + side * 0.5, kill_rect.position.y - side * 0.5 - 16.0)), side, Color(1.0, 1.0, 1.0, grow))
+		if i < items.size() and not items[i].is_empty():
+			var item: ItemData = items[i][0]
+			var mount: float = clampf(slot * 0.3, 8.0, 15.0)
+			var spot := Vector2(x, plot.end.y + 46.0)
+			ItemFrame.draw_slot(self, spot, mount, item.rarity, 0.4, grow, 1.0, false)
+			ItemIcon.draw_item(self, item, spot, mount / 1.25)
+			if items[i].size() > 1 and slot > 40.0:
+				_text("+%d" % (items[i].size() - 1), spot + Vector2(mount + 3.0, 6.0), 14, palette.text_dim, HORIZONTAL_ALIGNMENT_LEFT)
 		draw_rect(Rect2(x + bar * 0.5 - thin * 0.5 + 2.0, plot.end.y - hit_h, thin, hit_h), Color(palette.danger, 0.85))
 		var last: bool = i == count - 1
 		if last and lost:
@@ -78,7 +96,7 @@ func _draw_segmented(rect: Rect2, color: Color) -> void:
 
 func _draw_legend(palette: NeonPalette) -> void:
 	var x: float = size.x - 8.0
-	for entry: Array in [["Casco perdido", palette.danger], ["Enemigos", palette.primary]]:
+	for entry: Array in [["Casco perdido", palette.danger], ["Bajas (color de la temática)", palette.primary]]:
 		var width: float = _font.get_string_size(entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x if _font != null else 60.0
 		x -= width
 		_text(entry[0], Vector2(x, 15.0), 15, palette.text_dim, HORIZONTAL_ALIGNMENT_LEFT)

@@ -115,6 +115,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if not is_active:
 		return
 	if body.has_method(&"take_damage"):
+		HitSource.mark(HitSource.METEOR)
 		body.call(&"take_damage", contact_damage)
 	if size_class == 0:
 		_set_active(false)
