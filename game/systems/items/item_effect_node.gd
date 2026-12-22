@@ -32,6 +32,28 @@ func _setup() -> void:
 	pass
 
 
+## The ship's own ability, or null (test scenes, runs without a chosen ship).
+func get_ability() -> ShipAbilityController:
+	if player != null:
+		for child: Node in player.get_children():
+			if child is ShipAbilityController:
+				return child as ShipAbilityController
+	return null
+
+
+## The item's own sound, at the ship ("item_<name>" in the sound bank).
+func play_item_sound(sound: StringName) -> void:
+	if player != null and player.is_inside_tree():
+		Sfx.play_at(sound, player.global_position)
+
+
+func add_money(amount: int) -> void:
+	# By path: class_name scripts compile before the autoloads in -s tests.
+	var game_state: Node = get_node_or_null(^"/root/GameState")
+	if game_state != null:
+		game_state.call(&"add_loot", amount, 0)
+
+
 ## Short floating text over the ship (feedback when an item triggers).
 func show_popup(text: String, color: Color) -> void:
 	if player == null or not player.is_inside_tree() or player.get_parent() == null:

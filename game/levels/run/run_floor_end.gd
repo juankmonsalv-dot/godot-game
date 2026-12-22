@@ -5,6 +5,10 @@ extends "res://levels/run/run_floor_start.gd"
 ## starts the next floor.
 
 
+## Rarity weights of the items the Forja estelar makes: filler and upgrade.
+static var forge_weights: PackedFloat32Array = PackedFloat32Array([65.0, 35.0, 0.0, 0.0])
+
+
 func _on_wave_started(_wave: WaveData) -> void:
 	_hud.hide_banner()
 	var theme: EnemyTheme = _spawner.current_theme
@@ -97,6 +101,9 @@ func _offer_items() -> bool:
 	var choices: Array[ItemData] = []
 	# The floor already advanced: use the stage of the floor that comes next.
 	var stage: int = _get_floor_wave().stage
+	if _inventory.forged_items > 0:
+		_grant_forged_items(owned)
+		owned = _inventory.get_owned_ids()
 	if _beat_boss and _inventory.boss_bonus_items > 0:
 		_grant_bonus_items(_inventory.boss_bonus_items, owned)
 		owned = _inventory.get_owned_ids()
@@ -139,6 +146,15 @@ func _grant_bonus_items(count: int, owned: Array[StringName]) -> void:
 	for item: ItemData in item_pool.pick_boss(count, _rng, owned, count):
 		_inventory.add_item(item)
 		_hud.show_item_toast(item)
+
+
+## Forja estelar: free filler/upgrade items. They wait for the end of the floor
+## because stat items must not be applied on top of card buffs.
+func _grant_forged_items(owned: Array[StringName]) -> void:
+	for item: ItemData in item_pool.pick_weighted(_inventory.forged_items, _rng, forge_weights, owned, 0, 0):
+		_inventory.add_item(item)
+		_hud.show_item_toast(item)
+	_inventory.forged_items = 0
 
 
 func _on_event_finished(_event_data: EventData, success: bool) -> void:

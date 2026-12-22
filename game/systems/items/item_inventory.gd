@@ -36,6 +36,9 @@ var treasure_bonus_items: int = 0
 var elite_bonus_items: int = 0
 ## Extra items in every item choice after a wave (ADN titánico; run.gd reads it).
 var offer_bonus_items: int = 0
+## Free filler/upgrade items waiting for the end of the floor (Forja estelar;
+## run_floor_end.gd gives them out).
+var forged_items: int = 0
 
 var items: Array[ItemData] = []
 ## Ids of items whose effect counts twice (Duplicador).

@@ -62,6 +62,9 @@ func _draw() -> void:
 	var text_x: float = center.x + ICON_RADIUS + 10.0
 	draw_string(font, Vector2(text_x, 26.0), ability.display_name, HORIZONTAL_ALIGNMENT_LEFT,
 			-1.0, 18, Color(1, 1, 1, 0.95))
+	if _controller.max_charges > 1:
+		draw_string(font, center + Vector2(-ICON_RADIUS, 8.0), "×%d" % _controller.get_charges(),
+				HORIZONTAL_ALIGNMENT_CENTER, ICON_RADIUS * 2.0, 22, Color.WHITE if ratio <= 0.0 else Color.TRANSPARENT)
 	var sub: String = KEY_TEXT if ratio <= 0.0 else "%.1f s" % _controller.get_cooldown_left()
 	draw_string(font, Vector2(text_x, 48.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14,
 			Color(color, 0.9))

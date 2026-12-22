@@ -198,6 +198,11 @@ func set_target(target: Node2D) -> void:
 		current_boss.set_target(target)
 
 
+## What the enemies go for now: the ship, or what an event or item set.
+func get_target() -> Node2D:
+	return _target if is_instance_valid(_target) else null
+
+
 ## True once every squad of the timeline (and the boss) has appeared.
 ## With hold_clear, an event checks this plus alive_count to see the field empty.
 func is_timeline_done() -> bool:
