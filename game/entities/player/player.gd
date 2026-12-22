@@ -143,6 +143,10 @@ func _ready() -> void:
 	_update_shield()
 
 
+func _exit_tree() -> void:
+	PlayerProjectile.clear_free()
+
+
 func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
@@ -410,7 +414,7 @@ func _shoot() -> void:
 		var direction: Vector2 = shot.x
 		if wobble > 0.0:
 			direction = direction.rotated(randf_range(-wobble, wobble))
-		var projectile: PlayerProjectile = PROJECTILE_SCENE.instantiate() as PlayerProjectile
+		var projectile: PlayerProjectile = PlayerProjectile.create()
 		projectile.setup_with_stats(shot.origin, direction, stats)
 		projectile.shooter = self
 		parent.add_child(projectile)

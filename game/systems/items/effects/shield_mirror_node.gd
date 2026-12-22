@@ -31,7 +31,7 @@ func _reflect() -> void:
 	var parent: Node = player.projectile_parent if player.projectile_parent else player.get_parent()
 	for i: int in data.bullets:
 		var direction: Vector2 = Vector2.from_angle(TAU * i / data.bullets)
-		var bullet: PlayerProjectile = Player.PROJECTILE_SCENE.instantiate()
+		var bullet: PlayerProjectile = PlayerProjectile.create()
 		bullet.setup_with_stats(player.global_position + direction * PlayerShield.RADIUS, direction, stats)
 		bullet.shooter = player
 		bullet.modulate = data.color

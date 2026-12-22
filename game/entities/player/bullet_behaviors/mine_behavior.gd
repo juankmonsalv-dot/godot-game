@@ -82,7 +82,7 @@ static func drop_mine(source: PlayerProjectile) -> void:
 	var only_mine: Array[BulletBehavior] = [mine]
 	stats.behaviors = only_mine
 	stats.motion = null
-	var bullet: PlayerProjectile = Player.PROJECTILE_SCENE.instantiate()
+	var bullet: PlayerProjectile = PlayerProjectile.create()
 	bullet.setup_with_stats(source.global_position, source.velocity, stats)
 	bullet.shooter = source.shooter
 	bullet.memo[&"mine_drop"] = true
@@ -108,12 +108,12 @@ func _arm(bullet: PlayerProjectile) -> void:
 	_mines.append(bullet)
 	while _mines.size() > rules.mine_max:
 		var oldest: PlayerProjectile = _mines.pop_front()
-		if is_instance_valid(oldest) and not oldest.is_queued_for_deletion():
+		if is_instance_valid(oldest) and not oldest.is_retired():
 			_explode(oldest)
 
 
 func _explode(bullet: PlayerProjectile) -> void:
-	if bullet.is_queued_for_deletion():
+	if bullet.is_retired():
 		return
 	_mines.erase(bullet)
 	var rules: BulletSynergies = BulletSynergies.get_rules()
@@ -143,7 +143,7 @@ func _explode(bullet: PlayerProjectile) -> void:
 			FireTrail.add_ember(center + Vector2.from_angle(angle) * blast_radius * 0.6, stats.damage * rules.fire_damage_ratio)
 	if bullet.has_synergy(&"mine_chain"):
 		ChainLightning.strike(bullet.get_parent(), center, RID(), stats)
-	bullet.queue_free()
+	bullet.retire()
 
 
 ## Enemies (not neutral ships) within `radius` of the bullet.

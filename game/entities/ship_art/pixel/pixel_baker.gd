@@ -134,18 +134,30 @@ static func bake(design: Dictionary, size: int, facing: float, outline: Color = 
 ## Returns `image` grown by 1 pixel on each side, with a ring of `colour` around everything solid
 ## (alpha above `solid_alpha`: fainter pixels, like soft halos, may be covered by the ring).
 static func add_ring(image: Image, colour: Color, solid_alpha: float = 0.0) -> Image:
-	var canvas: int = image.get_width() + 2
-	var grown := Image.create(canvas, canvas, false, Image.FORMAT_RGBA8)
-	grown.blit_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ONE)
-	var filled := _alpha_mask(grown, solid_alpha)
-	for y: int in canvas:
-		for x: int in canvas:
-			if filled[y * canvas + x]:
-				continue
-			if _solid(filled, canvas, x + 1, y) or _solid(filled, canvas, x - 1, y) \
-					or _solid(filled, canvas, x, y + 1) or _solid(filled, canvas, x, y - 1):
-				grown.set_pixel(x, y, colour)
+	var size: Vector2i = image.get_size()
+	var area := Rect2i(Vector2i.ZERO, size)
+	var mask: Image = image
+	if solid_alpha > 0.0 and image.detect_alpha() == Image.ALPHA_BLEND:
+		mask = _solid_mask(image, solid_alpha)
+	var ring := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+	ring.fill(colour)
+	var grown := Image.create(size.x + 2, size.x + 2, false, Image.FORMAT_RGBA8)
+	grown.blit_rect(image, area, Vector2i.ONE)
+	# The shape in the ring's colour, moved 1 pixel to each side; then the shape itself on top.
+	for shift: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+		grown.blit_rect_mask(ring, mask, area, Vector2i.ONE + shift)
+	grown.blit_rect_mask(image, mask, area, Vector2i.ONE)
 	return grown
+
+
+## `image` with only its pixels of alpha above `solid_alpha`.
+static func _solid_mask(image: Image, solid_alpha: float) -> Image:
+	var data: PackedByteArray = image.get_data()
+	var limit: float = solid_alpha * 255.0
+	for i: int in range(3, data.size(), 4):
+		if data[i] <= limit:
+			data[i] = 0
+	return Image.create_from_data(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8, data)
 
 
 ## How far inside the shape `point` is (in unit lengths), or 0 when outside.
@@ -185,13 +197,13 @@ static func _put(image: Image, at: Vector2i, colour: Color) -> void:
 		image.set_pixelv(at, colour)
 
 
-static func _alpha_mask(image: Image, solid_alpha: float = 0.0) -> Array[bool]:
+static func _alpha_mask(image: Image) -> Array[bool]:
 	var mask: Array[bool] = []
 	var size: int = image.get_width()
 	mask.resize(size * size)
 	for y: int in size:
 		for x: int in size:
-			mask[y * size + x] = image.get_pixel(x, y).a > solid_alpha
+			mask[y * size + x] = image.get_pixel(x, y).a > 0.0
 	return mask
 
 

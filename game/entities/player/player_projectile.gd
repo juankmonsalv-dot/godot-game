@@ -9,6 +9,10 @@ extends Node2D
 ## nearby enemies (ChainLightning).
 ## BulletBehaviors (ProjectileStats.behaviors) hook into it to orbit, come
 ## back, turn into a mine... Without behaviours none of that code runs.
+##
+## Bullets are reused: get one with PlayerProjectile.create() and add it to the tree; it leaves
+## with retire() (never queue_free) and waits outside the tree for the next create(). Code that
+## keeps a bullet for later checks is_retired().
 
 const ENEMY_MASK: int = 1 << 1
 const WORLD_MASK: int = 1 << 4
@@ -34,9 +38,14 @@ const GRAVITY_BEND: float = 2.0
 ## Base colour of the pixel art bolt (warm yellow, like the old neon one).
 ## Cool and thin, so it never looks like the warm round enemy bullets (issue #121).
 const BOLT_COLOR := Color(0.45, 0.85, 1.0)
+## Bullets kept waiting; more than this are freed.
+const MAX_FREE: int = 160
 
-## Loaded on the first fragment (a script cannot preload its own scene).
+## Loaded on the first create() (a script cannot preload its own scene).
 static var _scene: PackedScene
+static var _bolt_design: Dictionary = {}
+## Retired bullets, outside the tree. Player empties it when it leaves (clear_free).
+static var _free: Array[PlayerProjectile] = []
 
 var velocity: Vector2 = Vector2.ZERO
 ## The ship that fired it (orbit and boomerang need it). May be null.
@@ -48,6 +57,9 @@ var phase: int = 0
 var memo: Dictionary = {}
 ## A parked bullet does not move or sweep (a mine); its behaviours still run.
 var parked: bool = false
+## Made by create(): retire() keeps it. A bullet instantiated by hand is just freed.
+var _reusable: bool = false
+var _retired: bool = false
 var _teleported: bool = false
 var _lifetime: float = 1.0
 var _stats := ProjectileStats.new()
@@ -62,6 +74,69 @@ var _sweep := PhysicsShapeQueryParameters2D.new()
 var _seek: PhysicsShapeQueryParameters2D
 var _behaviors: Array[BulletBehavior] = []
 var _motion: BulletBehavior
+
+@onready var _body: Sprite2D = $Body
+
+
+## A bullet ready for setup, new or reused.
+static func create() -> PlayerProjectile:
+	if not _free.is_empty():
+		return _free.pop_back()
+	if _scene == null:
+		_scene = load(SCENE_PATH)
+	var bullet: PlayerProjectile = _scene.instantiate()
+	bullet._reusable = true
+	return bullet
+
+
+## Frees the bullets that wait to be reused (the run is over).
+static func clear_free() -> void:
+	for bullet: PlayerProjectile in _free:
+		bullet.free()
+	_free.clear()
+
+
+static func get_free_count() -> int:
+	return _free.size()
+
+
+## Takes the bullet out of play at the end of the frame. Use it instead of queue_free().
+func retire() -> void:
+	if is_retired():
+		return
+	if not _reusable:
+		queue_free()
+		return
+	_retired = true
+	_recycle.call_deferred()
+
+
+## True once the bullet is out of play: it must not hit, move or be linked any more.
+func is_retired() -> bool:
+	return _retired or is_queued_for_deletion()
+
+
+func _recycle() -> void:
+	var parent: Node = get_parent()
+	if parent != null:
+		parent.remove_child(self)
+	if _free.size() >= MAX_FREE:
+		queue_free()
+		return
+	shooter = null
+	age = 0.0
+	phase = 0
+	memo = {}
+	parked = false
+	modulate = Color.WHITE
+	_body.visible = true
+	_teleported = false
+	_homing_target = null
+	_retarget_left = 0.0
+	_hit_rids.clear()
+	_retired = false
+	request_ready()  # _ready runs again when it is fired
+	_free.append(self)
 
 
 ## Plain bullet: straight, no pierce, size 1.
@@ -96,13 +171,13 @@ func ignore(rid: RID) -> void:
 
 func _ready() -> void:
 	# Pixel art bolt, shared by every bullet; tinted above 1 in the scene so it blooms.
-	var art: PixelShipArt = PixelShipArt.get_custom("player_bolt", PixelDesigns.player_bolt(BOLT_COLOR), 30.0)
-	var body: Sprite2D = $Body
-	body.texture = art.texture
-	body.scale = Vector2.ONE * PixelArt.TEXEL
-	var circle := CircleShape2D.new()
-	circle.radius = _stats.get_radius()
-	_sweep.shape = circle
+	if _bolt_design.is_empty():
+		_bolt_design = PixelDesigns.player_bolt(BOLT_COLOR)
+	_body.texture = PixelShipArt.get_custom("player_bolt", _bolt_design, 30.0).texture
+	_body.scale = Vector2.ONE * PixelArt.TEXEL
+	if _sweep.shape == null:
+		_sweep.shape = CircleShape2D.new()
+	(_sweep.shape as CircleShape2D).radius = _stats.get_radius()
 	_sweep.collision_mask = HIT_MASK
 	_sweep.collide_with_areas = true
 	_sweep.collide_with_bodies = true
@@ -131,7 +206,7 @@ func _physics_process(delta: float) -> void:
 		velocity += GravityField.pull_at(global_position, true) * (GRAVITY_BEND * delta)
 		rotation = velocity.angle()
 		if GravityField.is_swallowed(global_position):
-			queue_free()
+			retire()
 			return
 	if not Enemy.deflectors.is_empty():
 		_deflect(delta)
@@ -140,7 +215,7 @@ func _physics_process(delta: float) -> void:
 	var motion: Vector2 = velocity * delta
 	if _motion != null:
 		motion = _motion.get_motion(self, delta)
-		if is_queued_for_deletion():
+		if is_retired():
 			return
 		rotation = velocity.angle()
 	if not _travel(motion):
@@ -169,12 +244,12 @@ func _deflect(delta: float) -> void:
 func _run_behaviors(delta: float) -> void:
 	for behavior: BulletBehavior in _behaviors:
 		behavior.on_frame(self, delta)
-		if is_queued_for_deletion():
+		if is_retired():
 			return
 
 
 func _count_down(delta: float) -> void:
-	if is_queued_for_deletion():
+	if is_retired():
 		return
 	_lifetime -= delta
 	if _lifetime > 0.0:
@@ -182,7 +257,7 @@ func _count_down(delta: float) -> void:
 	for behavior: BulletBehavior in _behaviors:
 		if behavior.on_expire(self):
 			return
-	queue_free()
+	retire()
 
 
 # --- For BulletBehaviors ------------------------------------------------------
@@ -271,7 +346,7 @@ func _travel(motion: Vector2) -> bool:
 							return true
 						global_position = from + motion * fractions[0]
 						return true
-				queue_free()
+				retire()
 				return false
 			_bounces_left -= 1
 			Sfx.play_at(&"ricochet", contact)
@@ -286,10 +361,10 @@ func _travel(motion: Vector2) -> bool:
 			_sweep.exclude = _hit_rids
 			continue
 		_hit_enemy(collider, hit["rid"], contact)
-		if is_queued_for_deletion():
+		if is_retired():
 			return false
 		if _pierce_left <= 0:
-			queue_free()
+			retire()
 			return false
 		_pierce_left -= 1
 		motion *= 1.0 - fractions[1]
@@ -346,8 +421,6 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 
 func _spawn_fragments(origin: Vector2, source: RID, count: int, fan_degrees: float) -> void:
 	Sfx.play_at(&"fragment", origin)
-	if _scene == null:
-		_scene = load(SCENE_PATH)
 	var shard := ProjectileStats.new()
 	shard.damage = maxf(Balance.MIN_SPLIT_DAMAGE, _stats.damage * _stats.fragment_damage_ratio)
 	shard.speed = _stats.speed * FRAGMENT_SPEED_RATIO
@@ -360,7 +433,7 @@ func _spawn_fragments(origin: Vector2, source: RID, count: int, fan_degrees: flo
 	if count > 1 and fan_degrees < 360.0:
 		angle -= fan * 0.5
 	for i: int in count:
-		var fragment: PlayerProjectile = _scene.instantiate()
+		var fragment: PlayerProjectile = create()
 		fragment.setup_with_stats(origin, Vector2.from_angle(angle), shard)
 		if source.is_valid():
 			fragment.ignore(source)

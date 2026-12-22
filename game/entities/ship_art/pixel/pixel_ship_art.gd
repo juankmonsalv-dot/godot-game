@@ -41,6 +41,12 @@ static func get_art(design_id: StringName, radius: float, mark: Color = Color.TR
 	return art
 
 
+## False for enemies with their own PNG (EnemySprites): the run never shows their vector design,
+## so loading screens skip it.
+static func needs_bake(design_id: StringName) -> bool:
+	return not EnemySprites.has_sprite(design_id)
+
+
 static func has_ship_sprite(design_id: StringName) -> bool:
 	return ResourceLoader.exists("%s/%s.png" % [SHIP_DIR, design_id])
 
@@ -69,6 +75,8 @@ static func warm_up(tree: SceneTree) -> void:
 	var ids: Array[StringName] = [&"player"]
 	ids.append_array(ShipDesigns.ENEMY_IDS)
 	for id: StringName in ids:
+		if not needs_bake(id):
+			continue
 		get_art(id, ShipDesigns.get_shape(id)["radius"])
 		await tree.process_frame
 	await EnemySprites.warm_up(tree)
@@ -82,7 +90,7 @@ static func get_custom(key: String, design: Dictionary, world_size: float, side:
 	var art: PixelShipArt = _cache.get(full_key)
 	if art == null:
 		art = PixelShipArt.new()
-		art._bake(design, PixelArt.texels(world_size), PixelArt.edges(side))
+		art._bake(key, design, PixelArt.texels(world_size), PixelArt.edges(side))
 		_cache[full_key] = art
 	return art
 
@@ -100,15 +108,22 @@ static func from_image(image: Image, scale: float = 1.0) -> PixelShipArt:
 ## Drops every baked texture (tests, or after editing designs).
 static func clear_cache() -> void:
 	_cache.clear()
+	BakedSprites.clear_cache()
 
 
 func _build(design_id: StringName, radius: float, edges: Array[Color]) -> void:
-	_bake(PixelDesigns.get_design(design_id), PixelArt.texels(PixelDesigns.world_size(design_id, radius)), edges)
+	_bake(design_id, PixelDesigns.get_design(design_id), PixelArt.texels(PixelDesigns.world_size(design_id, radius)), edges)
 	vector = ShipArt.get_art(design_id, radius)
 
 
-func _bake(design: Dictionary, texels: int, edges: Array[Color]) -> void:
-	var image: Image = PixelBaker.bake(design, texels, 0.0, edges[0], edges[1])
+func _bake(key: String, design: Dictionary, texels: int, edges: Array[Color]) -> void:
+	var image: Image
+	if edges[0].a > 0.0:  # coloured outline: only in the edge style comparison
+		image = PixelBaker.bake(design, texels, 0.0, edges[0], edges[1])
+	else:
+		image = BakedSprites.get_image(key, texels, PixelBaker.bake.bind(design, texels, 0.0))
+		if edges[1].a > 0.0:
+			image = PixelBaker.add_ring(image, edges[1])
 	texture = ImageTexture.create_from_image(image)
 	var size: float = image.get_width() * PixelArt.TEXEL
 	rect = Rect2(Vector2(-size, -size) * 0.5, Vector2(size, size))

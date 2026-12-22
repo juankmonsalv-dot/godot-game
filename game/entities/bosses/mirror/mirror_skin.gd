@@ -17,13 +17,18 @@ static func get_art(ship_design: StringName, radius: float, edge: Color) -> Pixe
 	var key: String = "%s|%d|%s" % [ship_design, roundi(radius * 10.0), edge.to_html()]
 	var art: PixelShipArt = _cache.get(key)
 	if art == null:
-		var image: Image = PixelBaker.bake(PixelDesigns.get_design(ship_design),
-				PixelArt.texels(PixelDesigns.world_size(ship_design, radius)), 0.0)
-		_shatter(image)
+		var texels: int = PixelArt.texels(PixelDesigns.world_size(ship_design, radius))
+		var image: Image = BakedSprites.get_image("mirror|" + ship_design, texels, _bake.bind(ship_design, texels))
 		image = PixelBaker.add_ring(PixelBaker.add_ring(image, CRACK), edge)
 		art = PixelShipArt.from_image(image)
 		_cache[key] = art
 	return art
+
+
+static func _bake(ship_design: StringName, texels: int) -> Image:
+	var image: Image = PixelBaker.bake(PixelDesigns.get_design(ship_design), texels, 0.0)
+	_shatter(image)
+	return image
 
 
 static func _shatter(image: Image) -> void:
