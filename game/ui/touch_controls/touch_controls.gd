@@ -6,8 +6,9 @@ extends CanvasLayer
 ## three cards and pause. Only shows on touch screens (or with force_visible);
 ## keyboard and mouse keep working as before.
 ## While the run is live, mouse-from-touch is off so the thumbs don't aim the
-## ship; when the tree pauses (menus, rewards, shop) it comes back so taps
-## press buttons.
+## ship; when the tree pauses (menus, rewards, shop) or the run turns the
+## controls off (`enabled`, end-of-run report) it comes back so taps press
+## buttons.
 
 const STICK_RADIUS: float = 120.0
 const KNOB_RADIUS: float = 46.0
@@ -31,6 +32,10 @@ const COLOR_BUTTON_EDGE: Color = Color(0.45, 0.85, 1.0, 0.7)
 
 ## Show even without a touch screen (tests, trying it on a PC).
 @export var force_visible: bool = false
+
+## Off = the run is over: controls hide and taps go to the screen on top, even
+## though the tree is not paused.
+var enabled: bool = true
 
 var _enabled: bool = false
 var _live: bool = false
@@ -66,7 +71,7 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
-	var live: bool = not get_tree().paused
+	var live: bool = enabled and not get_tree().paused
 	if live != _live:
 		_live = live
 		_canvas.visible = live

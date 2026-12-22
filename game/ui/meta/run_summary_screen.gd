@@ -18,7 +18,7 @@ const TITLES: Dictionary = {
 	RunSummary.Reason.KEY: "CLAVE HALLADA",
 	RunSummary.Reason.VICTORY: "VICTORIA",
 }
-## Keys pressed in the heat of the fight do not close the report this soon.
+## Keys and taps from the heat of the fight do not close the report this soon.
 const KEY_GUARD_MS: int = 600
 const CHART_TIME: float = 1.3
 const RECORD_DELAY: float = 1.2
@@ -124,6 +124,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_:
 				return
 		get_viewport().set_input_as_handled()
+
+
+## The exit buttons sit under the aiming thumb: a tap still meant for the
+## fight must not skip the report.
+func _on_exit_pressed(exit: Signal) -> void:
+	if Time.get_ticks_msec() - _opened_at >= KEY_GUARD_MS:
+		_leave(exit)
 
 
 func _leave(exit: Signal) -> void:
@@ -236,9 +243,9 @@ func _build_buttons() -> void:
 	_sheet.add_child(row)
 	var codex: Button = _button(row, "Ver en el codex (C)" if _summary.killer != &"" else "Codex (C)", _palette.secondary)
 	codex.pressed.connect(open_codex)
-	_button(row, "Otra partida (R)", _palette.accent).pressed.connect(func() -> void: _leave(restart_requested))
+	_button(row, "Otra partida (R)", _palette.accent).pressed.connect(_on_exit_pressed.bind(restart_requested))
 	_menu_button = _button(row, "Volver al menú (Enter)", _palette.primary)
-	_menu_button.pressed.connect(func() -> void: _leave(closed))
+	_menu_button.pressed.connect(_on_exit_pressed.bind(closed))
 	create_tween().tween_callback(_menu_button.grab_focus).set_delay(KEY_GUARD_MS / 1000.0)
 
 

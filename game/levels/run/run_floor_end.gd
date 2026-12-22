@@ -260,6 +260,7 @@ func _stop_run() -> void:
 	_is_game_over = true
 	_pause_menu.close()
 	_pause_menu.enabled = false
+	_touch_controls.enabled = false
 	if _map != null:
 		_map.cancel()
 	_events.stop()

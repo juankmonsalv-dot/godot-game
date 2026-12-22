@@ -72,6 +72,8 @@ func _process(_delta: float) -> bool:
 			var pause: PauseMenu = scene.get_node("PauseMenu")
 			if pause.enabled:
 				return _fail("pause still enabled after death")
+			if (scene.get_node("TouchControls") as TouchControls).enabled:
+				return _fail("touch controls still take the taps after death")
 			# The report ignores the keys for a moment, so it is not skipped by accident.
 			if _report_since < 0:
 				_report_since = Time.get_ticks_msec()
