@@ -16,4 +16,4 @@
 - HUD: `AbilityIndicator` (`game/ui/hud/`), `bind(controller)`.
 
 ## Selección
-- `game/ui/menus/ship_select/ship_select.tscn` (pantalla `"ship_select"`): una tarjeta por nave del catálogo; elegir guarda `Game.selected_ship` y abre `"run"`; Esc/Volver vuelve al menú.
+- `game/ui/menus/ship_select/ship_select.tscn` (pantalla `"ship_select"`): puente de mando con mesa holográfica. Cada nave del catálogo es un botón en el borde de la mesa (`get_ship_buttons()`, bloqueadas = `disabled`); pulsarla la proyecta (`get_projected_ship()`) y las consolas muestran sus datos; pulsarla otra vez o DESPEGAR guarda `Game.selected_ship` y abre `"run"`; Esc/Volver vuelve al menú.

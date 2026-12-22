@@ -683,6 +683,62 @@ def sfx_ui_back() -> np.ndarray:
     return sine(exp_sweep(1400, 600, n)) * env_exp(n, 0.1) * 0.5
 
 
+def sfx_menu_open() -> np.ndarray:
+    """The menu powers up: a low hum opening its filter and a rising glass arpeggio."""
+    n = int(2.2 * SR)
+    hum = sum(saw(np.full(n, midi_hz(m) * d)) for m in (33, 45, 52) for d in (0.996, 1.004)) / 6
+    hum = lowpass_sweep(hum, exp_sweep(120, 2200, n)) * env_adsr(n, 0.7, 0.4, 0.5, 0.9)
+    bells = at(chime([midi_hz(m) for m in (69, 76, 81, 88)], 0.9, 0.11, sine, 0.7), 0.55, n) * 0.22
+    out = hum * 0.7 + bells
+    return out + reverb(out, 1.6) * 0.4
+
+
+def sfx_menu_travel() -> np.ndarray:
+    """The ship changes course on the menu: a short puff of thrusters and a soft radar ping."""
+    n = int(0.42 * SR)
+    puff = lowpass_sweep(noise(n), exp_sweep(2600, 260, n)) * env_adsr(n, 0.03, 0.1, 0.35, 0.22)
+    ping = sine(np.full(n, midi_hz(81))) * env_exp(n, 0.14) + sine(np.full(n, midi_hz(88))) * env_exp(n, 0.09) * 0.4
+    return puff * 0.5 + ping * 0.28
+
+
+def sfx_menu_gate() -> np.ndarray:
+    """The ship dives into the big gate: the field charges, swallows it and leaves a tail."""
+    n = int(1.7 * SR)
+    t = np.arange(n) / SR
+    rise = int(0.55 * SR)
+    charge = np.zeros(n)
+    f = exp_sweep(70, 900, rise)
+    charge[:rise] = (saw(f) * 0.4 + sine(f * 2.0) * 0.3) * np.linspace(0.05, 1.0, rise) ** 1.6
+    charge = lowpass(charge, 3500) * (0.75 + 0.25 * np.sin(2 * np.pi * 17 * t))
+    boom_n = n - rise
+    boom = drive(sine(exp_sweep(150, 32, boom_n)) * env_exp(boom_n, 0.45), 1.6)
+    wash = lowpass_sweep(noise(boom_n), exp_sweep(7000, 250, boom_n)) * env_exp(boom_n, 0.5) * 0.5
+    out = charge + at(boom + wash, rise / SR, n) + at(chime([midi_hz(76), midi_hz(83)], 0.8, 0.05, sine, 0.6), rise / SR, n) * 0.2
+    return out + reverb(out, 1.4) * 0.35
+
+
+def sfx_holo_project() -> np.ndarray:
+    """The holo table draws another ship: a flutter of light that settles on a glassy fifth."""
+    n = int(0.75 * SR)
+    t = np.arange(n) / SR
+    flutter = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * sweep(34, 9, n) * t))
+    beam = bandpass(noise(n), 1800, 7000) * flutter * env_exp(n, 0.16) * 0.5
+    rise = sine(exp_sweep(320, 1320, n)) * env_adsr(n, 0.04, 0.12, 0.25, 0.4) * 0.35
+    glass = at(chime([midi_hz(83), midi_hz(90)], 0.5, 0.03, sine, 0.4), 0.14, n) * 0.35
+    out = beam + rise + glass
+    return out + echo(out, 0.09, 0.3) * 0.25
+
+
+def sfx_ship_launch() -> np.ndarray:
+    """The chosen ship takes off: engines light up, two confirming notes and a long roar away."""
+    n = int(1.5 * SR)
+    ignite = drive(sine(exp_sweep(48, 130, n)) + saw(exp_sweep(50, 210, n)) * 0.35, 1.8) * env_adsr(n, 0.12, 0.3, 0.6, 0.8)
+    roar = lowpass_sweep(noise(n), exp_sweep(400, 5200, n)) * env_adsr(n, 0.25, 0.3, 0.55, 0.8)
+    notes = chime([midi_hz(76), midi_hz(83)], 0.6, 0.1, triangle, 0.5)
+    out = lowpass(ignite, 2600) * 0.5 + roar * 0.45 + at(notes, 0.0, n) * 0.35
+    return out + reverb(out, 1.2) * 0.25
+
+
 def sfx_pause() -> np.ndarray:
     n = int(0.25 * SR)
     tone = saw(np.full(n, 220.0)) + saw(np.full(n, 330.0))
@@ -2237,6 +2293,11 @@ SOUNDS = [
     ("ui_hover", sfx_ui_hover, "sfx", "UI", -18.0, 0.04, 2, 0.03, False),
     ("ui_click", sfx_ui_click, "sfx", "UI", -10.0, 0.0, 2, 0.03, False),
     ("ui_back", sfx_ui_back, "sfx", "UI", -10.0, 0.0, 2, 0.03, False),
+    ("menu_open", sfx_menu_open, "sfx", "UI", -14.0, 0.0, 1, 1.0, False),
+    ("menu_travel", sfx_menu_travel, "sfx", "UI", -17.0, 0.05, 2, 0.08, False),
+    ("menu_gate", sfx_menu_gate, "sfx", "UI", -8.0, 0.0, 1, 0.5, False),
+    ("holo_project", sfx_holo_project, "sfx", "UI", -14.0, 0.03, 2, 0.08, False),
+    ("ship_launch", sfx_ship_launch, "sfx", "UI", -9.0, 0.0, 1, 0.5, False),
     ("pause", sfx_pause, "sfx", "UI", -10.0, 0.0, 1, 0.05, False),
 ]
 

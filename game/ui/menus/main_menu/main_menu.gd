@@ -1,11 +1,12 @@
 extends Control
 ## Main menu, the project's main scene, drawn as a route map (Juan picked it,
-## 2026-12-17): Play is the jump portal in the middle, Options, Test and Quit
-## are beacons near the edges, and so is the Codex (CodexScreen). Each place is a plain Button (keyboard, mouse
+## 2026-12-17): Play is the jump portal in the middle, Options, Test, Quit
+## and the Codex (CodexScreen) are stations around it. Each place is a plain Button (keyboard, mouse
 ## and touch); MenuMap draws the map around them.
 ## Test opens the scene in res://tests/test_launch/test_launch.tres with the
 ## debug panel (Game.start_test()). With no scene set it shows a warning.
 
+const MenuFrame := preload("res://ui/menus/main_menu/menu_frame.gd")
 const TOAST_TIME: float = 2.5
 
 ## Boss keys found so far, shown top left (normal items never show here).
@@ -27,6 +28,9 @@ var _leaving: bool = false
 
 
 func _ready() -> void:
+	theme = theme.duplicate()
+	theme.default_font = NeonUi.PIXEL_FONT
+	($Backdrop as PixelBackdrop).show_scene(&"ocean_world")
 	_play_button.pressed.connect(_on_play_pressed)
 	_options_button.pressed.connect(_on_options_pressed)
 	_quit_button.pressed.connect(Game.quit)
@@ -40,17 +44,23 @@ func _ready() -> void:
 	_toast.modulate.a = 0.0
 	_refresh_test_button()
 	_add_key_shelf()
-	add_child(MissionPanel.new())
+	var missions := MissionPanel.new()
+	add_child(missions)
+	for panel: Control in [get_node_or_null(^"KeyShelf"), missions]:
+		if panel != null:
+			var frame := MenuFrame.new(panel, Color(1.0, 0.76, 0.3) if panel != missions else MissionPanel.CYAN)
+			add_child(frame)
+			move_child(frame, panel.get_index())
 	_play_button.grab_focus()
 	var labels: Array[Control] = []
 	labels.assign(buttons)
 	NeonUi.stagger_in.call_deferred(labels)
 
 
-## Places are text only: the map draws the portal and beacons above the text.
+## Places are text only: the map draws the gate and stations above the text.
 func _style_place(button: Button, color: Color) -> void:
 	# Every state keeps the scene's text-only box (its margins put the text
-	# under the portal or beacon); focus shows on the map, not as a frame.
+	# under the gate or station); focus shows on the map, not as a frame.
 	var box: StyleBox = button.get_theme_stylebox(&"normal")
 	for state: StringName in [&"hover", &"pressed", &"disabled", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state, box)
@@ -60,7 +70,7 @@ func _style_place(button: Button, color: Color) -> void:
 	for state: StringName in [&"font_hover_color", &"font_focus_color", &"font_pressed_color", &"font_hover_pressed_color"]:
 		button.add_theme_color_override(state, bright)
 	button.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
-	button.add_theme_constant_override(&"outline_size", 6)
+	button.add_theme_constant_override(&"outline_size", 8)
 
 
 ## Top-left shelf with every boss key: found ones lit with their name, the
@@ -71,12 +81,12 @@ func _add_key_shelf() -> void:
 	var profile: Node = get_node_or_null(^"/root/Profile")
 	var shelf := VBoxContainer.new()
 	shelf.name = "KeyShelf"
-	shelf.position = Vector2(28.0, 24.0)
+	shelf.position = Vector2(36.0, 30.0)
 	shelf.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shelf)
 	var title := Label.new()
 	title.text = "CLAVES"
-	title.add_theme_font_size_override(&"font_size", 14)
+	title.add_theme_font_size_override(&"font_size", 18)
 	title.add_theme_color_override(&"font_color", Color(1, 1, 1, 0.55))
 	shelf.add_child(title)
 	for key: StageKeyData in stage_keys.keys:
@@ -92,7 +102,7 @@ func _add_key_shelf() -> void:
 		var label := Label.new()
 		label.text = key.display_name if found else "??? · etapa %d" % key.opens_stage
 		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		label.add_theme_font_size_override(&"font_size", 15)
+		label.add_theme_font_size_override(&"font_size", 18)
 		label.add_theme_color_override(&"font_color", key.color if found else Color(1, 1, 1, 0.35))
 		label.add_theme_color_override(&"font_outline_color", Color(0, 0, 0, 0.9))
 		label.add_theme_constant_override(&"outline_size", 4)

@@ -92,6 +92,12 @@ func _test_select_screen() -> void:
 	await process_frame
 	var buttons: Array = screen.call(&"get_ship_buttons")
 	_check(buttons.size() == 4, "selection screen shows 4 ships")
+	var first: Variant = screen.call(&"get_projected_ship")
+	_check(first != null, "selection screen projects a ship at once")
+	var before: Variant = root.get_node(^"Game").get(&"selected_ship")
+	(buttons[3] as Button).pressed.emit()
+	_check(screen.call(&"get_projected_ship").id == &"crystal", "picking a ship projects it")
+	_check(root.get_node(^"Game").get(&"selected_ship") == before, "the first press does not start the run")
 	screen.free()
 
 
