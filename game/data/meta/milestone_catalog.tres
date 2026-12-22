@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=79 format=3]
+[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=91 format=3]
 
 [ext_resource type="Script" path="res://systems/meta/milestone_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://systems/meta/milestone_data.gd" id="2_milestone"]
@@ -426,9 +426,9 @@ target = 1
 script = ExtResource("2_milestone")
 id = &"ghost_ace"
 title = "Nadie en casa"
-description = "Vence a un jefe con el Fantasma. Abre su carta Emboscada."
+description = "Vence a un jefe con el Fantasma. Abre el Reactor y la carta Emboscada del Fantasma."
 condition = SubResource("c_ghost_ace")
-unlocks = PackedStringArray("card:ambush")
+unlocks = PackedStringArray("ship:reactor", "card:ambush")
 color = Color(0.36, 0.5, 1, 1)
 
 [sub_resource type="Resource" id="c_flawless_swarm"]
@@ -515,6 +515,90 @@ condition = SubResource("c_master_ghost")
 cores = 15
 color = Color(1, 0.55, 0.9, 1)
 
+[sub_resource type="Resource" id="c_ship_cultist"]
+script = ExtResource("3_stat")
+stat = &"ship_bosses_reactor"
+target = 1
+
+[sub_resource type="Resource" id="m_ship_cultist"]
+script = ExtResource("2_milestone")
+id = &"ship_cultist"
+title = "Punto de fusión"
+description = "Vence a un jefe con el Reactor. Abre el Cultista y la carta Núcleo abierto del Reactor."
+condition = SubResource("c_ship_cultist")
+unlocks = PackedStringArray("ship:cultist", "card:open_core")
+color = Color(1, 0.42, 0.12, 1)
+
+[sub_resource type="Resource" id="c_cultist_ace"]
+script = ExtResource("3_stat")
+stat = &"ship_bosses_cultist"
+target = 1
+
+[sub_resource type="Resource" id="m_cultist_ace"]
+script = ExtResource("2_milestone")
+id = &"cultist_ace"
+title = "Ofrenda aceptada"
+description = "Vence a un jefe con el Cultista. Abre su carta Ofrenda oscura."
+condition = SubResource("c_cultist_ace")
+unlocks = PackedStringArray("card:dark_offering")
+color = Color(0.8, 0.2, 0.95, 1)
+
+[sub_resource type="Resource" id="c_flawless_reactor"]
+script = ExtResource("3_stat")
+stat = &"flawless_boss_reactor"
+target = 1
+
+[sub_resource type="Resource" id="m_flawless_reactor"]
+script = ExtResource("2_milestone")
+id = &"flawless_reactor"
+title = "Intocable: Reactor"
+description = "Vence a un jefe sin recibir daño con el Reactor."
+condition = SubResource("c_flawless_reactor")
+cores = 10
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_master_reactor"]
+script = ExtResource("3_stat")
+stat = &"ship_wins_reactor"
+target = 1
+
+[sub_resource type="Resource" id="m_master_reactor"]
+script = ExtResource("2_milestone")
+id = &"master_reactor"
+title = "Maestría: Reactor"
+description = "Gana una partida con el Reactor."
+condition = SubResource("c_master_reactor")
+cores = 15
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_flawless_cultist"]
+script = ExtResource("3_stat")
+stat = &"flawless_boss_cultist"
+target = 1
+
+[sub_resource type="Resource" id="m_flawless_cultist"]
+script = ExtResource("2_milestone")
+id = &"flawless_cultist"
+title = "Intocable: Cultista"
+description = "Vence a un jefe sin recibir daño con el Cultista."
+condition = SubResource("c_flawless_cultist")
+cores = 10
+color = Color(1, 0.55, 0.9, 1)
+
+[sub_resource type="Resource" id="c_master_cultist"]
+script = ExtResource("3_stat")
+stat = &"ship_wins_cultist"
+target = 1
+
+[sub_resource type="Resource" id="m_master_cultist"]
+script = ExtResource("2_milestone")
+id = &"master_cultist"
+title = "Maestría: Cultista"
+description = "Gana una partida con el Cultista."
+condition = SubResource("c_master_cultist")
+cores = 15
+color = Color(1, 0.55, 0.9, 1)
+
 [resource]
 script = ExtResource("1_catalog")
-milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_ship_tank"), SubResource("m_ship_laser"), SubResource("m_ship_crystal"), SubResource("m_laser_ace"), SubResource("m_crystal_ace"), SubResource("m_explorer"), SubResource("m_long_haul"), SubResource("m_build_lightning"), SubResource("m_build_lead"), SubResource("m_build_smart"), SubResource("m_build_cursed"), SubResource("m_build_tycoon"), SubResource("m_flawless_fighter"), SubResource("m_master_fighter"), SubResource("m_flawless_tank"), SubResource("m_master_tank"), SubResource("m_flawless_laser"), SubResource("m_master_laser"), SubResource("m_flawless_crystal"), SubResource("m_master_crystal"), SubResource("m_ship_drill"), SubResource("m_ship_ghost"), SubResource("m_ghost_ace"), SubResource("m_flawless_swarm"), SubResource("m_master_swarm"), SubResource("m_flawless_drill"), SubResource("m_master_drill"), SubResource("m_flawless_ghost"), SubResource("m_master_ghost")])
+milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_ship_tank"), SubResource("m_ship_laser"), SubResource("m_ship_crystal"), SubResource("m_laser_ace"), SubResource("m_crystal_ace"), SubResource("m_explorer"), SubResource("m_long_haul"), SubResource("m_build_lightning"), SubResource("m_build_lead"), SubResource("m_build_smart"), SubResource("m_build_cursed"), SubResource("m_build_tycoon"), SubResource("m_flawless_fighter"), SubResource("m_master_fighter"), SubResource("m_flawless_tank"), SubResource("m_master_tank"), SubResource("m_flawless_laser"), SubResource("m_master_laser"), SubResource("m_flawless_crystal"), SubResource("m_master_crystal"), SubResource("m_ship_drill"), SubResource("m_ship_ghost"), SubResource("m_ghost_ace"), SubResource("m_flawless_swarm"), SubResource("m_master_swarm"), SubResource("m_flawless_drill"), SubResource("m_master_drill"), SubResource("m_flawless_ghost"), SubResource("m_master_ghost"), SubResource("m_ship_cultist"), SubResource("m_cultist_ace"), SubResource("m_flawless_reactor"), SubResource("m_master_reactor"), SubResource("m_flawless_cultist"), SubResource("m_master_cultist")])

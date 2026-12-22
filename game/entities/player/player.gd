@@ -10,6 +10,8 @@ signal died()
 signal shot_fired()
 ## A hit was fully absorbed by a damage filter (shield, items...).
 signal damage_blocked(amount: int)
+## The ship gave up hull on purpose (pay_hull). Comes before its hp_changed.
+signal hull_paid(amount: int)
 
 const PROJECTILE_SCENE: PackedScene = preload("res://entities/player/player_projectile.tscn")
 const MIN_ATTACK_SPEED: float = 0.1
@@ -75,6 +77,10 @@ var is_dead: bool = false
 var projectile_modifiers: Array[ProjectileModifier] = []
 ## False while something else is the weapon (the laser): clicking fires no bullets.
 var bullet_weapon_enabled: bool = true
+## True while no weapon can fire, bullets or laser (Reactor overheated).
+var weapon_locked: bool = false
+## Multiplies the fire rate on top of attack_speed (Reactor heat). 1 = normal.
+var fire_rate_factor: float = 1.0
 ## Touch aim (TouchControls): when not zero the ship faces this way instead of the mouse.
 var aim_direction: Vector2 = Vector2.ZERO
 ## Called in order before a hit lands: func(amount: int) -> int returns the
@@ -195,6 +201,17 @@ func heal(amount: int) -> void:
 	hp_changed.emit(hp, max_hp)
 
 
+## Gives up hull as a price: no damage filters, no invulnerability, and never
+## the last point. Returns false when the ship cannot pay.
+func pay_hull(amount: int) -> bool:
+	if is_dead or amount <= 0 or hp <= amount:
+		return false
+	hull_paid.emit(amount)
+	hp -= amount
+	hp_changed.emit(hp, max_hp)
+	return true
+
+
 func add_projectile_modifier(modifier: ProjectileModifier) -> void:
 	if modifier != null:
 		projectile_modifiers.append(modifier)
@@ -307,13 +324,13 @@ func _move(delta: float) -> void:
 func _update_shooting(delta: float) -> void:
 	_fire_cooldown -= delta
 	_idle_time += delta
-	if not bullet_weapon_enabled or not Input.is_action_pressed(ACTION_SHOOT):
+	if not bullet_weapon_enabled or weapon_locked or not Input.is_action_pressed(ACTION_SHOOT):
 		# Idle: be ready to fire at once, but never bank extra shots.
 		_fire_cooldown = maxf(_fire_cooldown, 0.0)
 		return
 	# Leftover time carries over, so the real fire rate matches attack_speed
 	# exactly even when it does not divide the frame rate.
-	var rate: float = attack_speed
+	var rate: float = attack_speed * fire_rate_factor
 	if moving_attack_speed_bonus != 0.0 and velocity.length_squared() > MOVING_SPEED_SQUARED:
 		rate *= 1.0 + moving_attack_speed_bonus
 	var interval: float = 1.0 / maxf(rate, MIN_ATTACK_SPEED)

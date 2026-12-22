@@ -11,6 +11,8 @@ Cada nave tiene ventaja, desventaja, arma inicial, habilidad propia (Espacio o c
 | Enjambre | 4 | 240 | 2 × 2,5 + 3 drones (1,5 × 1,5 cada uno) | Cañón ligero y 3 drones que disparan solos (su cadencia sigue a la de la nave) | Al ataque: los drones embisten 3 s lo que apuntas, el daño de la nave cada 0,25 s (8 s) | 2 Fuego rápido, Cinta de munición, Enjambre, Propulsores, Maniobra, Repulsor, Pulso EMP |
 | Taladro | 6 | 230 | 1,5 × 5 esquirlas × 1,8 (alcance 260 px) | Perdigonada de esquirlas | Embestida: 0,45 s en línea recta, 15 de daño, rompe asteroides, nada la hiere; cada baja recorta 1,5 s (6 s) | Munición pesada, 2 Propulsores, Lastre, Parche de casco, 2 Repulsor, Pulso EMP |
 | Fantasma | 3 | 280 | 4 × 3 | Hojas espectrales | Salto y señuelo: teletransporte de 320 px; la copia atrae a los enemigos 2 s y explota: 9 de daño en 130 px (5 s) | Munición pesada, Fuego rápido, 2 Propulsores, Maniobra, Fase, Repulsor, Pulso EMP |
+| Reactor | 4 | 250 | 2,5 × 3 en frío, × 8 al máximo de calor | Cañón térmico: disparar calienta (5 s hasta el tope), más calor = más cadencia; al tope se bloquea 1,5 s | Purga: explosión de 3 a 24 de daño y 110 a 230 px según el calor; también desbloquea el arma (3 s) | 2 Fuego rápido, Cinta de munición, Munición pesada, Propulsores, Maniobra, Repulsor, Pulso EMP |
+| Cultista | 6 | 250 | 3 × 3,2; +15 % por cada punto de casco que falta (máx. 6) | Lanza ritual | Pacto de sangre: paga 1 de casco (nunca el último), 5 s de doble daño y cada 8 bajas cura 1 (12 s) | 2 Munición pesada, Bala gruesa, Parche de casco, Propulsores, Maniobra, Repulsor, Pulso EMP |
 
 El Láser recarga la energía de cartas un 25 % más lento (`energy_regen_multiplier = 0.75`).
 
@@ -33,7 +35,7 @@ Resultado del bot (2026-12-19, media de pisos sin árbol → con árbol completo
 | Cristal | Refracción recarga −20 % | Prisma: 3 balas en abanico, −45 % de daño cada una | Refracción +0,3 s |
 
 ## Pendiente
-- Reactor (calor y Purga) y Cultista (Pacto de sangre): aprobadas como idea, a la espera de sprite. Futura: Mercader.
+- Nave futura: Mercader.
 - Desbloqueo por vencer jefes o retos: el campo `unlocked_by_default`/`unlock_hint` ya existe; falta la meta progresión que lo guarde.
 - Botón táctil para la habilidad en la versión web.
 
@@ -47,6 +49,8 @@ Resultado del bot (2026-12-19, media de pisos sin árbol → con árbol completo
 | Enjambre | Vence a un jefe con el Láser | Colmena furiosa: 6 s, +80 % de cadencia (nave y drones; 2 usos, recarga 16 s). Se abre al vencer un jefe con el Enjambre. |
 | Taladro | Vence a un jefe con el Enjambre | Núcleo profundo: bloquea 1 golpe y 6 s de +60 % de daño (2 usos, recarga 18 s). Se abre al vencer un jefe con el Taladro. |
 | Fantasma | Vence a un jefe con el Taladro | Emboscada: 1 s intangible y 4 s de doble daño (2 usos, recarga 18 s). Se abre al vencer un jefe con el Fantasma. |
+| Reactor | Vence a un jefe con el Fantasma | Núcleo abierto: 6 s, +50 % de daño y balas un 40 % más grandes (2 usos, recarga 16 s). Se abre al vencer un jefe con el Reactor. |
+| Cultista | Vence a un jefe con el Reactor | Ofrenda oscura: repara 2 y 5 s de +40 % de cadencia (1 uso). Se abre al vencer un jefe con el Cultista. |
 
-El orden de desbloqueo de Enjambre, Taladro y Fantasma y sus cartas están sin confirmar por Juan (issue 202).
+El orden de desbloqueo de las cinco naves nuevas y sus cartas están sin confirmar por Juan (issue 202).
 Cifras de las cartas sin confirmar. Eventos que se abren con milestones: Contrabandista de cartas y Bahía de clonación (Explorador: 3 partidas), Baliza de contrabandistas → misión "Ruta del contrabando" (escolta, contacto en tienda, aduana élite; premio Prisma divisor) con Ruta larga (25 pisos).

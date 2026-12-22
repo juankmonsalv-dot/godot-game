@@ -2135,6 +2135,59 @@ EXTRA_SOUNDS += [
 ]
 
 
+def sfx_ship_ability_purge() -> np.ndarray:
+    # Reactor "Purga": steam valve blowing open.
+    n = int(1.2 * SR)
+    return mix(at(explosion(0.6, 5000, 180, 48, 0.3), 0.0, n), highpass(noise(n), 2500) * env_exp(n, 0.45) * 0.5)
+
+
+def sfx_reactor_warning() -> np.ndarray:
+    n = int(0.35 * SR)
+    return mix(at(zap(700, 700, 0.09, square) * 0.4, 0.0, n), at(zap(880, 880, 0.12, square) * 0.4, 0.13, n))
+
+
+def sfx_reactor_overheat() -> np.ndarray:
+    # The weapons lock: power dying down and a hiss.
+    n = int(1.1 * SR)
+    return mix(at(zap(520, 55, 0.7, saw, curve=0.6) * 0.45, 0.0, n), bandpass(noise(n), 2500, 8000) * env_exp(n, 0.35) * 0.4)
+
+
+def sfx_ship_ability_blood_pact() -> np.ndarray:
+    # Cultista "Pacto de sangre": two heartbeats and a low choir.
+    n = int(1.3 * SR)
+    beat = zap(110, 38, 0.2, sine)
+    choir = sum(lowpass(saw(np.full(n, hz), n), 900) for hz in (110.0, 130.8, 164.8)) * env_adsr(n, 0.3, 0.2, 0.7, 0.5)
+    return mix(at(beat, 0.0, n), at(beat * 0.8, 0.22, n), choir * 0.22)
+
+
+def sfx_blood_heal() -> np.ndarray:
+    n = int(0.5 * SR)
+    return mix(at(zap(95, 40, 0.18, sine) * 0.7, 0.0, n), at(chime([330, 392, 494], 0.25, 0.05, sine) * 0.4, 0.05, n))
+
+
+def sfx_card_open_core() -> np.ndarray:
+    n = int(0.9 * SR)
+    roar = lowpass(noise(n), 900) * env_adsr(n, 0.1, 0.1, 0.6, 0.4) * 0.6
+    return mix(card_whoosh(), roar, at(zap(120, 480, 0.4, saw, curve=0.6) * 0.25, 0.05, n))
+
+
+def sfx_card_dark_offering() -> np.ndarray:
+    n = int(1.2 * SR)
+    bell = (sine(196.0, n) * env_exp(n, 0.5) + sine(541.0, n) * env_exp(n, 0.3) * 0.5 + sine(1058.0, n) * env_exp(n, 0.15) * 0.3)
+    return mix(card_whoosh(), bell * 0.4)
+
+
+EXTRA_SOUNDS += [
+    ("ship_ability_purge", sfx_ship_ability_purge, "sfx", "SFX", -6.0, 0.03, 2, 0.1, False),
+    ("ship_ability_blood_pact", sfx_ship_ability_blood_pact, "sfx", "SFX", -7.0, 0.0, 1, 0.1, False),
+    ("reactor_warning", sfx_reactor_warning, "sfx", "SFX", -14.0, 0.0, 1, 0.3, False),
+    ("reactor_overheat", sfx_reactor_overheat, "sfx", "SFX", -8.0, 0.0, 1, 0.3, False),
+    ("blood_heal", sfx_blood_heal, "sfx", "SFX", -10.0, 0.03, 2, 0.1, False),
+    ("card_play_open_core", sfx_card_open_core, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+    ("card_play_dark_offering", sfx_card_dark_offering, "sfx", "SFX", -7.0, 0.0, 2, 0.05, False),
+]
+
+
 EXTRA_MUSIC = {
     # Second versions of the stage tracks (other chords and grooves).
     "music_stage1__b": dict(seed=22, bpm=100, bars=16, intensity=1,

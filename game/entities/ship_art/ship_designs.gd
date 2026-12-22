@@ -11,7 +11,7 @@ extends RefCounted
 
 ## Player designs: today's ship plus ideas for the future ship classes.
 const PLAYER_IDS: Array[StringName] = [&"player", &"interceptor", &"gunship", &"phantom", &"lancer",
-	&"hive", &"excavator", &"revenant"]
+	&"hive", &"excavator", &"revenant", &"twin_core", &"cathedral"]
 ## Every enemy in game/data/enemies, in alphabetical order.
 const ENEMY_IDS: Array[StringName] = [
 	&"acolyte", &"anemone", &"ark", &"arrow_satellite", &"battering_ram", &"blinker", &"bomber", &"bulwark",
@@ -240,6 +240,18 @@ static func _build() -> void:
 		Vector2(-0.65, -0.3), Vector2(-0.8, 0.0)]), {
 		"legacy": PackedVector2Array([Vector2(1.43, 0.0), Vector2(-1.0, -0.93), Vector2(-0.57, 0.0), Vector2(-1.0, 0.93)]),
 		"engines": [Vector2(-0.95, -0.12), Vector2(-0.95, 0.12)],
+	})
+	_add(&"twin_core", "Bimotor (calor)", Color(1.0, 0.42, 0.12), 14.0, Look.DART, mirror([
+		Vector2(0.65, 0.0), Vector2(0.3, -0.2), Vector2(0.3, -0.35), Vector2(0.85, -0.6), Vector2(0.5, -0.9),
+		Vector2(-0.75, -0.9), Vector2(-1.0, -0.6), Vector2(-0.7, -0.3), Vector2(-0.7, 0.0)]), {
+		"legacy": PackedVector2Array([Vector2(1.43, 0.0), Vector2(-1.0, -0.93), Vector2(-0.57, 0.0), Vector2(-1.0, 0.93)]),
+		"engines": [Vector2(-1.05, -0.62), Vector2(-1.05, 0.62)],
+	})
+	_add(&"cathedral", "Catedral (sangre)", Color(0.8, 0.2, 0.95), 14.0, Look.DART, mirror([
+		Vector2(1.1, 0.0), Vector2(0.4, -0.3), Vector2(0.75, -0.6), Vector2(0.2, -0.75), Vector2(-0.1, -1.05),
+		Vector2(-0.6, -1.0), Vector2(-0.8, -0.6), Vector2(-0.8, -0.35), Vector2(-1.0, 0.0)]), {
+		"legacy": PackedVector2Array([Vector2(1.43, 0.0), Vector2(-1.0, -0.93), Vector2(-0.57, 0.0), Vector2(-1.0, 0.93)]),
+		"engines": [Vector2(-1.05, 0.0), Vector2(-0.88, -0.59), Vector2(-0.88, 0.59)],
 	})
 
 	# --- Enemies (colours and radii from game/data/enemies) ---

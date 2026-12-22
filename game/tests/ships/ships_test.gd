@@ -17,7 +17,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var catalog: Variant = load(CATALOG_PATH)
-	_check(catalog != null and catalog.ships.size() == 7, "catalog has the 7 ships")
+	_check(catalog != null and catalog.ships.size() == 9, "catalog has the 9 ships")
 	var bank_ids: Array[StringName] = []
 	for sound: Variant in load(BANK_PATH).sounds:
 		bank_ids.append(sound.id)
@@ -97,6 +97,33 @@ func _test_ship(ship: Variant) -> void:
 			player.aim_direction = Vector2.RIGHT
 			_check(controller.try_activate(), "ghost: jump fires")
 			_check(is_equal_approx(player.global_position.x, 820.0), "ghost: jumps 320 px (%s)" % player.global_position)
+		"reactor":
+			var core: Variant = player.get_node_or_null(^"HeatCore")
+			_check(core != null and not controller.try_activate(), "reactor: nothing to purge when cold")
+			Input.action_press(Player.ACTION_SHOOT)
+			for i: int in 60:
+				await physics_frame
+			_check(core.heat > 0.15 and player.fire_rate_factor > 1.2, "reactor: firing heats it and speeds it up")
+			core.heat = 0.99
+			for i: int in 6:
+				await physics_frame
+			_check(core.is_overheated() and player.weapon_locked, "reactor: locks when it overheats")
+			_check(controller.try_activate(), "reactor: purge fires")
+			_check(not player.weapon_locked and core.heat < 0.05, "reactor: purge cools and unlocks it")
+			Input.action_release(Player.ACTION_SHOOT)
+		"cultist":
+			var rite: Variant = player.get_node_or_null(^"BloodRite")
+			var paid: Array[int] = [0]
+			player.hull_paid.connect(func(amount: int) -> void: paid[0] += amount)
+			var healthy: float = player.get_projectile_stats().damage
+			_check(controller.try_activate(), "cultist: pact fires")
+			_check(player.hp == player.max_hp - 1 and paid[0] == 1, "cultist: the pact costs 1 hull")
+			_check(is_equal_approx(player.get_projectile_stats().damage, healthy * 2.0 * 1.15), "cultist: double damage, +15 % per missing point")
+			for i: int in 8:
+				rite._on_enemy_died(null, Vector2.ZERO, true)
+			_check(player.hp == player.max_hp, "cultist: 8 kills give the hull back")
+			player.hp = 1
+			_check(not player.pay_hull(1), "cultist: never pays the last point")
 	_check(not controller.try_activate(), tag + ": no second use during the cooldown")
 	_check(controller.get_cooldown_ratio() > 0.9, tag + ": cooldown started")
 	world.free()
@@ -156,7 +183,7 @@ func _test_select_screen() -> void:
 	root.add_child(screen)
 	await process_frame
 	var buttons: Array = screen.call(&"get_ship_buttons")
-	_check(buttons.size() == 7, "selection screen shows 7 ships")
+	_check(buttons.size() == 9, "selection screen shows 9 ships")
 	screen.free()
 
 
