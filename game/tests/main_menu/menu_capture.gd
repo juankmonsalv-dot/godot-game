@@ -14,9 +14,6 @@ func _initialize() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out = arg.trim_prefix("--out=")
-		if arg.begins_with("--look="):
-			# By name: MenuMap cannot be typed here (it would load before the autoloads).
-			load("res://ui/menus/main_menu/menu_map.gd").set(&"look", int(arg.trim_prefix("--look=")))
 	_srgb.resize(256)
 	for i: int in 256:
 		var c: float = i / 255.0

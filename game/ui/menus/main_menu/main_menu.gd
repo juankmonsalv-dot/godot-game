@@ -1,7 +1,7 @@
 extends Control
 ## Main menu, the project's main scene, drawn as a route map (Juan picked it,
-## 2026-12-17): Play is the jump portal in the middle, Options, Test and Quit
-## are beacons near the edges, and so is the Codex (CodexScreen). Each place is a plain Button (keyboard, mouse
+## 2026-12-17): Play is the jump portal in the middle, Options, Test, Quit
+## and the Codex (CodexScreen) are stations around it. Each place is a plain Button (keyboard, mouse
 ## and touch); MenuMap draws the map around them.
 ## Test opens the scene in res://tests/test_launch/test_launch.tres with the
 ## debug panel (Game.start_test()). With no scene set it shows a warning.
@@ -30,7 +30,7 @@ var _leaving: bool = false
 func _ready() -> void:
 	theme = theme.duplicate()
 	theme.default_font = NeonUi.PIXEL_FONT
-	$Backdrop.show_scene(MenuMap.SCENES[MenuMap.look])
+	($Backdrop as PixelBackdrop).show_scene(&"ocean_world")
 	_play_button.pressed.connect(_on_play_pressed)
 	_options_button.pressed.connect(_on_options_pressed)
 	_quit_button.pressed.connect(Game.quit)
@@ -41,7 +41,6 @@ func _ready() -> void:
 	var buttons: Array[Button] = [_play_button, _options_button, _test_button, _quit_button, _codex_button]
 	for i: int in buttons.size():
 		_style_place(buttons[i], colors[i])
-	_layout_look(buttons)
 	_toast.modulate.a = 0.0
 	_refresh_test_button()
 	_add_key_shelf()
@@ -58,65 +57,10 @@ func _ready() -> void:
 	NeonUi.stagger_in.call_deferred(labels)
 
 
-## Moves the logo and the places to where the look wants them.
-func _layout_look(buttons: Array[Button]) -> void:
-	var logo: TextureRect = $Logo
-	var list: bool = MenuMap.look == MenuMap.Look.GATE
-	if list:
-		logo.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-		logo.position = Vector2(48.0, 24.0)
-		logo.size = Vector2(720.0, 260.0)
-	elif MenuMap.look == MenuMap.Look.TABLE:
-		logo.scale = Vector2.ONE * 0.8
-		logo.position += Vector2(72.0, 66.0)
-	move_child(logo, _map.get_index())
-	for i: int in buttons.size():
-		var button: Button = buttons[i]
-		var center: Vector2 = MenuMap.CENTERS[MenuMap.look][i]
-		button.anchor_left = center.x
-		button.anchor_right = center.x
-		button.anchor_top = center.y
-		button.anchor_bottom = center.y
-		var hint: Label = button.get_child(0) as Label if button.get_child_count() > 0 else null
-		if not list:
-			var down: float = (34.0 if i == 0 else 14.0) if MenuMap.look == MenuMap.Look.TABLE else (62.0 if i == 0 else 58.0)
-			button.offset_top += down
-			button.offset_bottom += down
-			continue
-		button.offset_left = -70.0
-		button.offset_right = 480.0
-		button.offset_top = -46.0
-		button.offset_bottom = 46.0
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_font_size_override(&"font_size", 46 if i == 0 else 38)
-		var box := StyleBoxEmpty.new()
-		box.content_margin_left = 142.0
-		box.content_margin_bottom = 20.0 if hint != null else 0.0
-		for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed"]:
-			button.add_theme_stylebox_override(state, box)
-		button.add_theme_stylebox_override(&"focus", _row_style(_map.beacon_colors[i]))
-		if hint != null:
-			hint.position = Vector2(142.0, 56.0)
-			hint.size = Vector2(330.0, 24.0)
-			hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-			hint.autowrap_mode = TextServer.AUTOWRAP_OFF
-
-
-func _row_style(color: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(color.darkened(0.75), 0.55)
-	style.border_color = color
-	style.border_width_left = 8
-	style.border_width_top = 2
-	style.border_width_bottom = 2
-	style.draw_center = true
-	return style
-
-
-## Places are text only: the map draws the portal and beacons above the text.
+## Places are text only: the map draws the gate and stations above the text.
 func _style_place(button: Button, color: Color) -> void:
 	# Every state keeps the scene's text-only box (its margins put the text
-	# under the portal or beacon); focus shows on the map, not as a frame.
+	# under the gate or station); focus shows on the map, not as a frame.
 	var box: StyleBox = button.get_theme_stylebox(&"normal")
 	for state: StringName in [&"hover", &"pressed", &"disabled", &"hover_pressed"]:
 		button.add_theme_stylebox_override(state, box)
@@ -138,12 +82,6 @@ func _add_key_shelf() -> void:
 	var shelf := VBoxContainer.new()
 	shelf.name = "KeyShelf"
 	shelf.position = Vector2(36.0, 30.0)
-	if MenuMap.look == MenuMap.Look.GATE:
-		shelf.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		shelf.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		shelf.grow_vertical = Control.GROW_DIRECTION_BEGIN
-		shelf.offset_right = -36.0
-		shelf.offset_bottom = -30.0
 	shelf.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shelf)
 	var title := Label.new()
@@ -227,11 +165,3 @@ func show_toast(message: String) -> void:
 
 func is_toast_visible() -> bool:
 	return _toast.modulate.a > 0.0
-
-
-## Temporary, until Juan picks a look (issue #194): 1, 2 and 3 switch between them.
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if key != null and key.pressed and key.keycode >= KEY_1 and key.keycode <= KEY_3:
-		MenuMap.look = (key.keycode - KEY_1) as MenuMap.Look
-		get_tree().reload_current_scene.call_deferred()
