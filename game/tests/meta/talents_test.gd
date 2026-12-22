@@ -8,6 +8,7 @@ extends SceneTree
 
 const PROFILE_SCRIPT: String = "res://autoload/profile.gd"
 const SHIPS_PATH: String = "res://data/ships/ship_catalog.tres"
+const SINGLE_CAPSTONE_SHIPS: Array[StringName] = [&"swarm", &"drill", &"ghost", &"reactor", &"cultist"]
 const TEST_PATH: String = "user://talents_test.json"
 
 var _failures: int = 0
@@ -37,7 +38,10 @@ func _ships() -> Array:
 
 func _test_catalog() -> void:
 	for ship: Variant in _ships():
-		_check(ship.talents.size() == 42, "%s has 42 talents (%d)" % [ship.id, ship.talents.size()])
+		# The five ships of #202 still have a single capstone per branch.
+		var capstones: int = 1 if ship.id in SINGLE_CAPSTONE_SHIPS else 2
+		var total: int = 36 + 3 * capstones
+		_check(ship.talents.size() == total, "%s has %d talents (%d)" % [ship.id, total, ship.talents.size()])
 		var ids: Dictionary = {}
 		for node: Variant in ship.talents:
 			_check(not ids.has(node.id), "%s talent ids are unique" % ship.id)
@@ -46,10 +50,12 @@ func _test_catalog() -> void:
 			_check(TalentNodeButton.icon_of(node) != null, "%s %s has an icon" % [ship.id, node.id])
 		for branch: int in 3:
 			var full: int = ShipTalents.get_full_cost(ship, branch)
-			_check(full == 112, "%s branch %d costs 112 (%d)" % [ship.id, branch, full])
+			var cost: int = 92 + 10 * capstones
+			_check(full == cost, "%s branch %d costs %d (%d)" % [ship.id, branch, cost, full])
 			var capstone: Array = ShipTalents.get_row(ship, branch, 5)
-			_check(capstone.size() == 2 and capstone[0].choice != &"" \
-					and capstone[0].choice == capstone[1].choice, "%s branch %d has two capstones to choose from" % [ship.id, branch])
+			_check(capstone.size() == capstones, "%s branch %d has %d capstones" % [ship.id, branch, capstones])
+			_check(capstones == 1 or (capstone[0].choice != &"" and capstone[0].choice == capstone[1].choice),
+					"%s branch %d has two capstones to choose from" % [ship.id, branch])
 			# Rows 1-4 are enough to open the capstone.
 			var below: int = 0
 			for tier: int in range(1, 5):

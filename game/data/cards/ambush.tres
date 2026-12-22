@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="buff"]
+[ext_resource type="Script" path="res://systems/cards/effects/intangible_effect.gd" id="phase"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("phase")
+seconds = 1.0
+
+[sub_resource type="Resource" id="e1"]
+script = ExtResource("buff")
+stat = &"damage"
+flat = 0.0
+percent = 1.0
+duration = 4.0
+
+[resource]
+script = ExtResource("card")
+id = &"ambush"
+display_name = "Emboscada"
+description = "Carta del Fantasma. Eres intangible 1 s y durante 4 s haces el doble de daño."
+cost = 3
+card_type = 3
+rarity = 2
+effects = Array[ExtResource("eff")]([SubResource("e0"), SubResource("e1")])
+uses = 2
+cooldown = 18.0

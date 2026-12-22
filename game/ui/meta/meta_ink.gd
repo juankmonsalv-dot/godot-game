@@ -9,6 +9,15 @@ const BackdropArt = preload("res://systems/visual/pixel_backdrop/pixel_backdrop_
 const LED_STEP: float = 9.0
 const STAR_COUNT: int = 380
 
+## Threats that are not in the codex (HitSource): their name and sprite.
+const HAZARD_NAMES: Dictionary = {
+	HitSource.METEOR: "Meteorito", HitSource.CARGO_TRAIN: "Tren de carga", HitSource.FRIGATE: "Fragata",
+}
+const HAZARD_SPRITES: Dictionary = {
+	HitSource.CARGO_TRAIN: preload("res://assets/textures/events/locomotive.png"),
+	HitSource.FRIGATE: preload("res://assets/textures/events/frigate_hull.png"),
+}
+
 static var _textures: Dictionary = {}
 
 
@@ -119,8 +128,8 @@ static func clock(seconds: int) -> String:
 
 ## Name, art and colour of an enemy, boss or hazard id (see HitSource).
 static func threat_name(id: StringName) -> String:
-	if id == HitSource.METEOR:
-		return "Meteorito"
+	if HAZARD_NAMES.has(id):
+		return HAZARD_NAMES[id]
 	var entry: Dictionary = CodexCatalog.find(id)
 	return entry["name"] if not entry.is_empty() else "Causa desconocida"
 
@@ -129,6 +138,10 @@ static func threat_art(id: StringName) -> PixelShipArt:
 	if id == HitSource.METEOR:
 		if not _textures.has(id):
 			_textures[id] = PixelShipArt.from_image(BackdropArt.rock(BackdropArt.ROCK_EMBER, 64, 5))
+		return _textures[id]
+	if HAZARD_SPRITES.has(id):
+		if not _textures.has(id):
+			_textures[id] = PixelShipArt.from_image((HAZARD_SPRITES[id] as Texture2D).get_image())
 		return _textures[id]
 	var entry: Dictionary = CodexCatalog.find(id)
 	return CodexIcon.get_ship_art(entry) if not entry.is_empty() else null

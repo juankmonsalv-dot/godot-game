@@ -40,11 +40,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _cooldown_left <= 0.0:
 		return
-	_cooldown_left -= delta
-	if _cooldown_left <= 0.0:
-		_charges = mini(_charges + 1, max_charges)
-		_cooldown_left = get_cooldown() if _charges < max_charges else 0.0
-		ability_ready.emit(ability)
+	reduce_cooldown(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,6 +79,18 @@ func get_cooldown() -> float:
 ## Seconds until the next use is back (also while others are stored).
 func get_cooldown_left() -> float:
 	return _cooldown_left
+
+
+## Takes seconds off the running recharge; a finished one stores a use (also Taladro:
+## each kill of the charge).
+func reduce_cooldown(seconds: float) -> void:
+	if _cooldown_left <= 0.0 or seconds <= 0.0:
+		return
+	_cooldown_left -= seconds
+	if _cooldown_left <= 0.0:
+		_charges = mini(_charges + 1, max_charges)
+		_cooldown_left = get_cooldown() if _charges < max_charges else 0.0
+		ability_ready.emit(ability)
 
 
 ## 0 = ready (some use stored), 1 = just used.

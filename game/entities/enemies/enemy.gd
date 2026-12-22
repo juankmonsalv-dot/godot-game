@@ -404,6 +404,11 @@ func get_partner() -> Enemy:
 	return _partner
 
 
+## What it chases or shoots now (the ship, a core, a decoy). May be freed: check it.
+func get_target() -> Node2D:
+	return _target if is_instance_valid(_target) else null
+
+
 ## New target to chase, orbit or shoot (events: the core, back to the ship).
 func set_target(target: Node2D) -> void:
 	_target = target

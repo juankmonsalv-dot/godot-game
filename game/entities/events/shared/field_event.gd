@@ -7,7 +7,6 @@ extends FloorEvent
 ## The audio hooks play it (scripts here never touch the Audio autoload).
 signal sound_requested(id: StringName, at: Vector2)
 
-const HIT_SOURCE_PATH: String = "res://systems/meta/hit_source.gd"
 
 var _indicators: Dictionary = {}
 var _holding: bool = false
@@ -74,13 +73,11 @@ func give_card() -> String:
 	return cards[0].display_name
 
 
-## One hit to the ship. `source` tells the final report what did it, once
-## HitSource (PR #199) is in the game; without it the hit works the same.
+## One hit to the ship. `source` tells the final report what did it (HitSource).
 func hurt_ship(source: StringName, amount: int = 1) -> void:
 	if context.player == null:
 		return
-	if ResourceLoader.exists(HIT_SOURCE_PATH):
-		(load(HIT_SOURCE_PATH) as GDScript).call(&"mark", source)
+	HitSource.mark(source)
 	context.player.take_damage(amount)
 
 

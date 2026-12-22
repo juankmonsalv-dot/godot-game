@@ -130,7 +130,7 @@ func _ram(delta: float) -> void:
 		if _ram_cooldowns[enemy] <= 0.0:
 			_ram_cooldowns.erase(enemy)
 	if context.player != null and _touches(context.player.global_position, 10.0):
-		hurt_ship(&"cargo_train")
+		hurt_ship(HitSource.CARGO_TRAIN)
 	if context.spawner == null:
 		return
 	for enemy: Enemy in context.spawner.get_active_enemies():
@@ -164,7 +164,7 @@ func _on_wagon_destroyed(wagon: EventTarget, kind: String) -> void:
 			# Deferred: the wagon breaks inside a bullet's physics step.
 			damage_enemies.call_deferred(at, tank_blast_radius, tank_blast_damage)
 			if context.player != null and context.player.global_position.distance_to(at) < tank_blast_radius * 0.6:
-				hurt_ship(&"cargo_train")
+				hurt_ship(HitSource.CARGO_TRAIN)
 		"armored":
 			give_card()
 	if broken == wagons.size():

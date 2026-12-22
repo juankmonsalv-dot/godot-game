@@ -107,7 +107,7 @@ func _fire(delta: float) -> void:
 		var aim: Vector2 = Vector2.from_angle(cannon.global_rotation)
 		for side: float in [-4.0, 4.0]:
 			context.spawner.get_projectile_pool().fire(cannon.global_position + aim * 20.0 + aim.orthogonal() * side,
-					aim, shot_speed, 1, 5.0, SHOT_COLOR)
+					aim, shot_speed, 1, 5.0, SHOT_COLOR, false, HitSource.FRIGATE)
 		play_sound(&"enemy_shot_turret", cannon.global_position)
 
 

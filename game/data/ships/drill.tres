@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="ShipData" load_steps=50 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/ship_data.gd" id="1_ship"]
+[ext_resource type="Script" path="res://entities/player/projectile_modifier.gd" id="2_mod"]
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="3_item"]
+[ext_resource type="Resource" path="res://data/ships/drill_deck.tres" id="4_deck"]
+[ext_resource type="Script" path="res://systems/ships/abilities/drill_charge_ability.gd" id="5_ab"]
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="t_node"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_1.tres" id="t_0"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_2.tres" id="t_1"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_stabilizers.tres" id="t_2"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_evasive.tres" id="t_3"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_jets.tres" id="t_4"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_frame.tres" id="t_5"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_plating.tres" id="t_6"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_chassis.tres" id="t_7"]
+[ext_resource type="Resource" path="res://data/ships/talents/drill_hull_3.tres" id="t_8"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_1.tres" id="t_9"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_2.tres" id="t_10"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_barrel.tres" id="t_11"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_sights.tres" id="t_12"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_rounds.tres" id="t_13"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_overcharge.tres" id="t_14"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_piercing.tres" id="t_15"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_feed.tres" id="t_16"]
+[ext_resource type="Resource" path="res://data/ships/talents/drill_arsenal_3.tres" id="t_17"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_1.tres" id="t_18"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_2.tres" id="t_19"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_cycle.tres" id="t_20"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_cells.tres" id="t_21"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_contracts.tres" id="t_22"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_core.tres" id="t_23"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_overdrive.tres" id="t_24"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_kit.tres" id="t_25"]
+[ext_resource type="Resource" path="res://data/ships/talents/drill_logistics_3.tres" id="t_26"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_rebound.tres" id="t_27"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_adrenaline.tres" id="t_28"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_weld.tres" id="t_29"]
+[ext_resource type="Resource" path="res://data/ships/talents/hull_momentum.tres" id="t_30"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_hunter.tres" id="t_31"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_volatile.tres" id="t_32"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_ram.tres" id="t_33"]
+[ext_resource type="Resource" path="res://data/ships/talents/arsenal_vanguard.tres" id="t_34"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_scrap.tres" id="t_35"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_recycle.tres" id="t_36"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_trade.tres" id="t_37"]
+[ext_resource type="Resource" path="res://data/ships/talents/logistics_hotstart.tres" id="t_38"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="sig_card_script"]
+[ext_resource type="Resource" path="res://data/cards/deep_core.tres" id="sig_card"]
+
+[sub_resource type="Resource" id="weapon"]
+script = ExtResource("2_mod")
+extra_projectiles = 4
+spread_degrees = 9.0
+
+[sub_resource type="Resource" id="ability"]
+script = ExtResource("5_ab")
+id = &"charge"
+display_name = "Embestida"
+description = "Atraviesas en línea recta hacia donde apuntas: 15 de daño, rompe asteroides y nada te hiere. Cada baja recorta 1,5 s de recarga."
+cooldown = 6.0
+color = Color(1, 0.88, 0.3, 1)
+charge_speed = 900.0
+charge_seconds = 0.45
+damage = 15
+refund_seconds = 1.5
+
+[resource]
+script = ExtResource("1_ship")
+id = &"drill"
+display_name = "Taladro"
+description = "Una nave minera que pelea de cerca: su perdigonada destroza lo que tiene pegado y no llega más lejos."
+advantage = "Mucho casco y destroza grupos cercanos"
+disadvantage = "No alcanza a los que disparan de lejos"
+weapon_name = "Perdigonada de esquirlas"
+design = &"excavator"
+color = Color(1, 0.88, 0.3, 1)
+max_hp = 6
+move_speed = 230.0
+acceleration = 1600.0
+damage = 1.5
+attack_speed = 1.8
+projectile_speed = 700.0
+projectile_lifetime = 0.37
+projectile_size = 0.9
+projectile_modifiers = Array[ExtResource("2_mod")]([SubResource("weapon")])
+starting_items = Array[ExtResource("3_item")]([])
+starter_deck = ExtResource("4_deck")
+signature_cards = Array[ExtResource("sig_card_script")]([ExtResource("sig_card")])
+energy_regen_multiplier = 1.0
+ability = SubResource("ability")
+unlocked_by_default = true
+unlock_hint = "Vence a un jefe con el Enjambre."
+talents = Array[ExtResource("t_node")]([ExtResource("t_0"), ExtResource("t_1"), ExtResource("t_2"), ExtResource("t_3"), ExtResource("t_4"), ExtResource("t_5"), ExtResource("t_6"), ExtResource("t_7"), ExtResource("t_8"), ExtResource("t_9"), ExtResource("t_10"), ExtResource("t_11"), ExtResource("t_12"), ExtResource("t_13"), ExtResource("t_14"), ExtResource("t_15"), ExtResource("t_16"), ExtResource("t_17"), ExtResource("t_18"), ExtResource("t_19"), ExtResource("t_20"), ExtResource("t_21"), ExtResource("t_22"), ExtResource("t_23"), ExtResource("t_24"), ExtResource("t_25"), ExtResource("t_26"), ExtResource("t_27"), ExtResource("t_28"), ExtResource("t_29"), ExtResource("t_30"), ExtResource("t_31"), ExtResource("t_32"), ExtResource("t_33"), ExtResource("t_34"), ExtResource("t_35"), ExtResource("t_36"), ExtResource("t_37"), ExtResource("t_38")])

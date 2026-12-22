@@ -240,7 +240,7 @@ func _on_mirror_hit(mirror: BossPart, amount: int) -> void:
 		_mirror_wait[index] = stats.reflect_interval
 		var direction: Vector2 = mirror.global_position.direction_to(get_target().global_position)
 		_projectiles.fire(mirror.global_position + direction * mirror.radius, direction, data.projectile_speed * stats.reflect_speed,
-				data.projectile_damage, data.projectile_lifetime, REFLECT_COLOR)
+				data.projectile_damage, data.projectile_lifetime, REFLECT_COLOR, false, data.id)
 		Sfx.play_at(&"oracle_reflect", mirror.global_position)
 	mirror.health -= amount
 	if mirror.health <= 0:

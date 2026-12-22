@@ -71,6 +71,8 @@ const ENEMIES: Dictionary = {
 }
 const HAZARDS: Dictionary = {
 	&"meteor": ["Roca de una lluvia de meteoritos.", "Se parte al dispararle. Rompe las grandes de lejos."],
+	&"cargo_train": ["Un tren de carga que cruza la arena sin frenar.", "Sal de la vía cuando parpadee y dispara a los vagones, no a la locomotora."],
+	&"frigate_assault": ["La fragata del evento, con cañones que giran hacia ti.", "Destruye sus cañones uno a uno y no te quedes quieto delante."],
 }
 const THREAT_NAMES: Array[String] = ["Ninguna", "Baja", "Media", "Alta", "Extrema"]
 

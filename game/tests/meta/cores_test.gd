@@ -112,7 +112,8 @@ func _test_real_catalogs() -> void:
 			for id: String in (milestone.condition as BuildCondition).items:
 				_check(ResourceLoader.exists("res://data/items/%s.tres" % id), "build item %s exists" % id)
 	_check(builds == 5, "5 build challenges")
-	for ship: String in ["fighter", "tank", "laser", "crystal"]:
+	for ship: String in ["fighter", "tank", "laser", "crystal", "swarm", "drill", "ghost",
+			"reactor", "cultist"]:
 		_check(milestones.get_milestone(StringName("flawless_" + ship)) != null, "flawless %s" % ship)
 		_check(milestones.get_milestone(StringName("master_" + ship)) != null, "mastery %s" % ship)
 	var rewards: CoreRewards = load("res://data/meta/core_rewards.tres") as CoreRewards

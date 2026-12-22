@@ -41,6 +41,11 @@ extends Resource
 @export var projectile_modifiers: Array[ProjectileModifier] = []
 ## Items owned from the start (Láser: Láser continuo). They count as owned.
 @export var starting_items: Array[ItemData] = []
+## Scenes added as children of the Player for the whole run (Enjambre: its drones). Not items.
+@export var attachments: Array[PackedScene] = []
+## Damage per second of the attachments next to the ship's own (1.35 = +135 %),
+## only for the bar of the selection screen.
+@export var support_damage_ratio: float = 0.0
 
 @export_group("Cards")
 @export var starter_deck: CardPool

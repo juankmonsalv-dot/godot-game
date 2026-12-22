@@ -8,6 +8,8 @@ extends RefCounted
 ## gets blamed for a later one.
 
 const METEOR: StringName = &"meteor"
+const CARGO_TRAIN: StringName = &"cargo_train"
+const FRIGATE: StringName = &"frigate_assault"
 
 static var _id: StringName = &""
 static var _frame: int = -1

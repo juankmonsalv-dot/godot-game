@@ -273,6 +273,7 @@ func _fill_consoles() -> void:
 	var dps: float = shown.damage * shown.attack_speed
 	for modifier: ProjectileModifier in shown.projectile_modifiers:
 		dps *= (1.0 + modifier.extra_barrels) * (1.0 + modifier.extra_projectiles) * modifier.damage_multiplier
+	dps *= 1.0 + ship.support_damage_ratio
 	_add_bar(_stats, "Casco", shown.max_hp / BAR_MAX_HP, str(shown.max_hp), tint)
 	_add_bar(_stats, "Velocidad", shown.move_speed / BAR_MAX_SPEED, str(roundi(shown.move_speed)), tint)
 	_add_bar(_stats, "Daño/s", dps / BAR_MAX_DPS, str(roundi(dps)), tint)

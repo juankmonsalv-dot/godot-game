@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TalentNode" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/ships/talent_node.gd" id="1_node"]
+
+[resource]
+script = ExtResource("1_node")
+id = &"logistics_3"
+display_name = "Picada larga"
+description = "Al ataque dura +0,75 s."
+icon = &"laser_logistics_4"
+branch = 2
+tier = 5
+column = 1
+max_rank = 1
+cost = 10
+ability_property = &"dive_seconds"
+ability_property_add = 0.75

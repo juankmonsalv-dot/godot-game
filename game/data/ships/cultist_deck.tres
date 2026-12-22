@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="CardPool" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="1_card"]
+[ext_resource type="Script" path="res://systems/cards/card_pool.gd" id="2_pool"]
+[ext_resource type="Resource" path="res://data/cards/heavy_rounds.tres" id="c_heavy_rounds"]
+[ext_resource type="Resource" path="res://data/cards/heavy_slug.tres" id="c_heavy_slug"]
+[ext_resource type="Resource" path="res://data/cards/patch_hull.tres" id="c_patch_hull"]
+[ext_resource type="Resource" path="res://data/cards/thrusters.tres" id="c_thrusters"]
+[ext_resource type="Resource" path="res://data/cards/maneuver.tres" id="c_maneuver"]
+[ext_resource type="Resource" path="res://data/cards/repulsor.tres" id="c_repulsor"]
+[ext_resource type="Resource" path="res://data/cards/emp_burst.tres" id="c_emp_burst"]
+
+[resource]
+script = ExtResource("2_pool")
+cards = Array[ExtResource("1_card")]([ExtResource("c_heavy_rounds"), ExtResource("c_heavy_rounds"), ExtResource("c_heavy_slug"), ExtResource("c_patch_hull"), ExtResource("c_thrusters"), ExtResource("c_maneuver"), ExtResource("c_repulsor"), ExtResource("c_emp_burst")])

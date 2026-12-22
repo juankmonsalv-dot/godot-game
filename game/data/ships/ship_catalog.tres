@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ShipCatalog" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="ShipCatalog" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://systems/ships/ship_catalog.gd" id="1_cat"]
 [ext_resource type="Script" path="res://systems/ships/ship_data.gd" id="2_ship"]
@@ -6,7 +6,12 @@
 [ext_resource type="Resource" path="res://data/ships/tank.tres" id="4_t"]
 [ext_resource type="Resource" path="res://data/ships/laser.tres" id="5_l"]
 [ext_resource type="Resource" path="res://data/ships/crystal.tres" id="6_c"]
+[ext_resource type="Resource" path="res://data/ships/swarm.tres" id="7_s"]
+[ext_resource type="Resource" path="res://data/ships/drill.tres" id="8_d"]
+[ext_resource type="Resource" path="res://data/ships/ghost.tres" id="9_g"]
+[ext_resource type="Resource" path="res://data/ships/reactor.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/ships/cultist.tres" id="11_c"]
 
 [resource]
 script = ExtResource("1_cat")
-ships = Array[ExtResource("2_ship")]([ExtResource("3_f"), ExtResource("4_t"), ExtResource("5_l"), ExtResource("6_c")])
+ships = Array[ExtResource("2_ship")]([ExtResource("3_f"), ExtResource("4_t"), ExtResource("5_l"), ExtResource("6_c"), ExtResource("7_s"), ExtResource("8_d"), ExtResource("9_g"), ExtResource("10_r"), ExtResource("11_c")])

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/cards/effects/card_effect.gd" id="eff"]
+[ext_resource type="Script" path="res://systems/cards/card_data.gd" id="card"]
+[ext_resource type="Script" path="res://systems/cards/effects/stat_buff_effect.gd" id="buff"]
+
+[sub_resource type="Resource" id="e0"]
+script = ExtResource("buff")
+stat = &"attack_speed"
+flat = 0.0
+percent = 0.8
+duration = 6.0
+
+[resource]
+script = ExtResource("card")
+id = &"hive_frenzy"
+display_name = "Colmena furiosa"
+description = "Carta del Enjambre. Durante 6 s tú y tus drones disparáis un 80 % más rápido."
+cost = 3
+card_type = 3
+rarity = 2
+effects = Array[ExtResource("eff")]([SubResource("e0")])
+uses = 2
+cooldown = 16.0
