@@ -46,6 +46,9 @@ var quest_tag: StringName = &""
 var quest_text: String = ""
 ## Ecos del abismo: a decision added by the item; its event always offers a curse.
 var echo: bool = false
+## The stage's mandatory merchant: its whole row is shops, so no path avoids
+## it. Always revealed; quests and items never change it.
+var mandatory: bool = false
 
 
 func _init(node_type: Type = Type.COMBAT, node_row: int = 0, node_column: int = 0) -> void:

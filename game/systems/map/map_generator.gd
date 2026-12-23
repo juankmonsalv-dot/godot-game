@@ -7,7 +7,8 @@ extends Resource
 ## column left, straight or right per row, never crossing each other. The nodes
 ## they touch make the map; every node of the last walked row links to the boss,
 ## so every path ends there. Row 0 is always a plain wave. The other rows get a
-## type by weight, with rules: elites and shops only from `special_min_row`, no
+## type by weight, with rules: one row of the second half is the stage's mandatory
+## merchant (every node a shop, so no path avoids it); elites and shops only from `special_min_row`, no
 ## elite right before the boss, no shop/elite/decision twice in a row on a path,
 ## and nodes reachable from the same node try not to repeat a type (so every
 ## fork is a real choice). Finally the map gets at least `min_shops` shops and
@@ -27,6 +28,11 @@ extends Resource
 @export var treasure_weight: float = 0.04
 ## First row (0-based) that may have elites and shops.
 @export_range(0, 10) var special_min_row: int = 2
+## Every stage has one row where all nodes are the merchant: the middle floor
+## (floor 4 of 7) or up to `merchant_extra_rows` floors later, picked at random,
+## with at least one floor between it and the boss.
+@export var mandatory_merchant: bool = true
+@export_range(0, 5) var merchant_extra_rows: int = 1
 @export_range(0, 5) var min_shops: int = 1
 @export_range(0, 5) var min_elites: int = 1
 ## Workshops placed first on the row right before the boss.
@@ -126,12 +132,30 @@ func _touch(nodes: Dictionary, map: RunMapData, row: int, column: int) -> MapNod
 
 func _assign_types(map: RunMapData, rng: RandomNumberGenerator) -> void:
 	var last_walked: int = map.get_row_count() - 2
+	# Before the other types, so the rows next to it follow the no-repeat rule.
+	var merchant_row: int = _pick_merchant_row(map.get_row_count(), rng)
+	for node: MapNode in map.get_row(merchant_row):
+		node.type = MapNode.Type.SHOP
+		node.mandatory = true
+		node.revealed = true
 	for r: int in range(1, last_walked + 1):
+		if r == merchant_row:
+			continue
 		for node: MapNode in map.get_row(r):
 			node.type = _pick_type(node, last_walked, rng)
+	# Elites first: they have the fewest rows (never next to the boss).
+	_guarantee(map, MapNode.Type.ELITE, min_elites, last_walked, rng)
 	_guarantee(map, MapNode.Type.WORKSHOP, min_workshops, last_walked, rng, last_walked)
 	_guarantee(map, MapNode.Type.SHOP, min_shops, last_walked, rng)
-	_guarantee(map, MapNode.Type.ELITE, min_elites, last_walked, rng)
+
+
+## Row (0-based) of the mandatory merchant, or -1 if the stage is too short.
+func _pick_merchant_row(row_count: int, rng: RandomNumberGenerator) -> int:
+	var middle: int = row_count / 2
+	if not mandatory_merchant or middle < special_min_row or middle > row_count - 2:
+		return -1
+	var latest: int = maxi(middle, mini(middle + merchant_extra_rows, row_count - 3))
+	return rng.randi_range(middle, latest)
 
 
 ## Turns up to `count` more plain waves (then events) into `type`, from row
@@ -204,9 +228,12 @@ func _guarantee(map: RunMapData, type: MapNode.Type, minimum: int, last_walked: 
 	var missing: int = minimum - map.count_type(type)
 	if missing <= 0:
 		return
-	# Plain waves first, then events, then decisions; the preferred row first.
+	# Plain waves first, then events, decisions, treasures and workshops; the preferred row first.
 	var passes: Array[Vector2i] = []
-	for replaced: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.EVENT, MapNode.Type.DECISION]:
+	for replaced: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.EVENT, MapNode.Type.DECISION,
+			MapNode.Type.TREASURE, MapNode.Type.WORKSHOP]:
+		if replaced == type:
+			continue
 		if preferred_row >= 0:
 			passes.append(Vector2i(replaced, preferred_row))
 		passes.append(Vector2i(replaced, -1))

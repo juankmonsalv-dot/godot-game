@@ -190,7 +190,7 @@ func visit(node: MapNode) -> void:
 
 ## Brújula de mercader: if no place after the current one is a shop or a
 ## workshop, one place (a plain wave first, an elite last) becomes one (a workshop if the current place is
-## a shop). The compass reveals it either way.
+## a shop or the mandatory merchant comes right after). The compass reveals it either way.
 func ensure_service() -> void:
 	if not guarantee_service or map == null or map.get_current() == null:
 		return
@@ -213,7 +213,9 @@ func ensure_service() -> void:
 			break
 	if best == null:
 		return
-	best.type = MapNode.Type.WORKSHOP if current.type == MapNode.Type.SHOP else MapNode.Type.SHOP
+	var beside_shop: bool = current.type == MapNode.Type.SHOP \
+			or best.next.any(func(node: MapNode) -> bool: return node.mandatory)
+	best.type = MapNode.Type.WORKSHOP if beside_shop else MapNode.Type.SHOP
 	best.revealed = true
 
 
@@ -243,7 +245,7 @@ func add_decisions(count: int) -> int:
 func apply_void_eye(nodes: Array[MapNode]) -> int:
 	var changed: int = 0
 	for node: MapNode in nodes:
-		if node.revealed or node.type == MapNode.Type.BOSS or node.quest_tag != &"" \
+		if node.revealed or node.mandatory or node.type == MapNode.Type.BOSS or node.quest_tag != &"" \
 				or node.type == MapNode.Type.ELITE:
 			continue
 		node.type = MapNode.Type.ELITE

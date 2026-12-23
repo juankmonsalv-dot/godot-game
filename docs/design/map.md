@@ -9,7 +9,7 @@ Cada etapa tiene un mapa de ruta **oculto** (nodos por piso que convergen en el 
   - *De pulso*: al descifrarla borra balas enemigas y empuja a los enemigos a menos de 420 px. No hace daño.
   - *De auxilio*: tarda el doble y repara el 10 % del casco (mínimo 1).
   - *Corsaria*: al 50 % llama a una banda de chatarreros. Da 18 trozos de chatarra.
-- **Portales**: al terminar el piso (después de la recompensa y el objeto, o al cerrar una decisión, la tienda o el taller) se abre un portal por cada lugar siguiente en el **borde de la arena**: oeste (camino a la izquierda), norte (recto) y este (a la derecha). Una flecha en el borde de la pantalla indica dónde está cada uno. Los revelados muestran su icono y nombre; los demás dicen "Desconocido". Se vuela dentro de uno para ir. El portal del jefe siempre se conoce.
+- **Portales**: al terminar el piso (después de la recompensa y el objeto, o al cerrar una decisión, la tienda o el taller) se abre un portal por cada lugar siguiente en el **borde de la arena**: oeste (camino a la izquierda), norte (recto) y este (a la derecha). Una flecha en el borde de la pantalla indica dónde está cada uno. Los revelados muestran su icono y nombre; los demás dicen "Desconocido". Se vuela dentro de uno para ir. El portal del jefe y el del mercader obligatorio siempre se conocen (en el piso anterior no salen balizas).
 - El primer piso de cada etapa se elige solo (todos son oleadas).
 - **Mapa estelar** (objeto de rareza 4, también premio de la cadena de misiones): revela todos los lugares y con **M** se ve el mapa completo de la etapa (pausa; M o Esc cierra).
 - Las misiones pueden marcar un portal (anillo blanco y texto de la misión).
@@ -44,10 +44,11 @@ Están en `game/data/map/map_generator.tres` (se cambian sin tocar código):
 
 - Cuadrícula de 5 columnas; 4 recorridos de abajo arriba que avanzan una columna a la izquierda, recta o a la derecha sin cruzarse. Los nodos que tocan forman el mapa.
 - Pesos por tipo (filas 2 en adelante): oleada 40 %, evento 20 %, decisión 13 %, élite 10 %, mercader 7 %, taller 6 %, tesoro 4 %.
+- **Mercader obligatorio** (pedido por Juan, 2026-12-22): cada etapa tiene un piso en el que todos los caminos llevan al mercader. Es el piso del medio o el siguiente, al azar, y siempre queda al menos un piso entre él y el jefe: piso 4 o 5 en la etapa 1, 11 o 12 en la etapa 2, y 18 en la etapa 3 (es más corta). Si hay varios portales, todos llevan al mercader, pero cada uno sigue por un camino distinto. Ni las misiones ni los objetos lo cambian: un paso de misión espera al piso siguiente. Se ajusta con `mandatory_merchant` y `merchant_extra_rows`.
 - Élites y mercaderes desde la fila 3. Nunca una élite justo antes del jefe.
 - Élite, mercader, decisión, taller y tesoro no se repiten seguidos en un camino. Taller y tesoro, desde la fila 3.
 - Los nodos a los que se llega desde el mismo nodo intentan ser de tipos distintos, para que cada bifurcación sea una elección real.
-- Cada mapa tiene al menos 1 mercader, 1 élite y 1 taller (el taller, preferiblemente en la fila antes del jefe).
+- Puede haber otros mercaderes al azar, nunca pegados al obligatorio. Cada mapa tiene al menos 1 élite y 1 taller (el taller, preferiblemente en la fila antes del jefe).
 
 ## Pantalla del mapa (solo con la Mapa estelar)
 

@@ -22,6 +22,7 @@ Premio: el objeto **Mapa estelar** (legendario, rareza 4). Si ya lo tienes, otro
 
 ## Reglas
 
+- **Mercader obligatorio delante:** el paso espera y marca un portal al salir del mercader; no se pierde el rastro.
 - **Otro portal = pierdes el rastro.** Si entras por un portal que no es el marcado, la misión falla (aviso en pantalla) y la marca se borra. Seguir la señal es el precio del premio: a veces te obliga a dejar pasar una tienda o un tesoro. Se puede volver a empezar si aparece otra nave abandonada (hoy el evento no se repite en la misma partida).
 - **Morir** termina la partida y la misión.
 - El paso elige entre los portales siguientes: primero uno que ya sea del tipo del paso, si no cualquier combate, si no cualquier lugar menos el jefe. Ese lugar pasa a ser del tipo del paso (oleada, élite, evento).

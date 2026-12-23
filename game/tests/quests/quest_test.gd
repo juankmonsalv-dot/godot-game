@@ -151,10 +151,19 @@ func _test_chain() -> void:
 	map.star_map_unlocked = false
 	var failed: Array = []
 	quests.connect(&"quest_failed", func(q: QuestData) -> void: failed.append(q))
+	# Seed 42: the mandatory merchant comes right after step 3.
+	_check(target.next.all(func(node: MapNode) -> bool: return node.mandatory), "the mandatory merchant is next")
 	quests.call(&"start", quest)
+	_check(quests.get(&"quest") == quest and quests.get(&"target") == null
+			and target.next.all(func(node: MapNode) -> bool: return node.type == MapNode.Type.SHOP and node.quest_tag == &""),
+			"a step never replaces the mandatory merchant: it waits")
+	_pass_merchant(map, quests)
+	var merchant: MapNode = map.map.get_current()
 	var marked: MapNode = quests.get(&"target")
+	_check(quests.get(&"quest") == quest and marked != null and merchant.next.has(marked),
+			"passing the merchant keeps the trail and marks a portal after it")
 	var detour: MapNode = null
-	for node: MapNode in target.next:
+	for node: MapNode in merchant.next:
 		if node != marked:
 			detour = node
 	if detour == null:
@@ -183,6 +192,7 @@ func _test_chain() -> void:
 
 	# Duplicate reward: owned star map -> another legendary or money.
 	for i: int in 3:
+		_pass_merchant(map, quests)
 		var step_target: MapNode = quests.get(&"target")
 		map.visit(step_target)
 		map.floor_finished.emit(step_target, true)
@@ -194,6 +204,14 @@ func _test_chain() -> void:
 	paused = false
 	await process_frame
 	await process_frame
+
+
+## Plays the mandatory merchant if the current step waits behind it.
+func _pass_merchant(map: RunMap, quests: Node) -> void:
+	var current: MapNode = map.map.get_current()
+	if quests.get(&"target") == null and not current.next.is_empty() and current.next[0].mandatory:
+		map.visit(current.next[0])
+		map.floor_finished.emit(current.next[0], true)
 
 
 ## The real flow: the quest starts on the first floor, the floor is cleared,
