@@ -18,7 +18,7 @@ func _setup() -> void:
 
 func _on_card_played(card: CardData, _slot: int) -> void:
 	var data: ShockwaveEffect = effect as ShockwaveEffect
-	# The base cost counts, so Pacto de sangre does not weaken the wave.
+	# The base cost counts, so discounts do not weaken the wave.
 	_blast(data.damage + data.damage_per_card_cost * card.cost)
 
 

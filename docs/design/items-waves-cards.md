@@ -7,7 +7,7 @@
 | Célula rápida | `quick_cell` | Común | La energía se recarga un 25 % más rápido (3 s → 2,4 s por punto) |
 | Descarga | `discharge` | Poco común | Cada carta jugada suelta una onda (radio 210) que hace 1 + coste de la carta de daño |
 | Arranque en caliente | `hot_start` | Común | Cada piso empieza con la energía llena |
-| Pacto de sangre | `blood_pact` | Raro | Las cartas cuestan 1 menos (mínimo 0); −1 de vida máxima |
+| Pacto de sangre | `blood_pact` | Raro | Si no te alcanza la energía, pagas la carta con 1 de casco (sin gastar energía) y su efecto se activa dos veces. Nunca paga el último punto, ni cartas que reparan, ni entre pisos |
 | Fundición | `foundry` | Poco común | Cada 5 piezas de chatarra recogidas: +1 de energía |
 | Blindaje de chatarra | `scrap_plating` | Común | Cada 20 piezas de chatarra recogidas: reparas 1 |
 | Matagigantes | `giant_slayer` | Poco común | Los jefes reciben ×1,5 de daño (las fracciones se acumulan entre golpes) |
@@ -17,6 +17,7 @@
 | Onda de rechazo | `repulse_wave` | Poco común | Al recibir daño: borras las balas enemigas en radio 240 y haces 1 de daño a los enemigos cercanos |
 | Postquemador | `afterburner` | Común | +20 % de velocidad de movimiento |
 
+- Pacto de sangre (`HullPaymentEffect`): el coste en rojo con la carta encendida avisa de que se pagará con casco. Duplicado: mismo precio y un efecto más. Antes bajaba el coste 1 a cambio de −1 de vida máxima; Juan pidió otra idea.
 - Ganchos: `CardHand.cost_discount`, `start_with_full_energy` y `get_card_cost()` (el HUD muestra el coste rebajado); `ScrapField.pieces_collected(count)`; `Boss.damage_taken_multiplier`; `EnemyProjectilePool.clear_in_radius()`; `ItemInventory.event_chance_bonus`, `event_money_multiplier`, `failed_event_money` (los lee `run.gd`); `Shockwave.blast()` para ondas de daño.
 - Prueba automática: `tests/items/more_items_test.gd`.
 

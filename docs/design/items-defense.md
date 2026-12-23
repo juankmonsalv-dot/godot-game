@@ -25,5 +25,5 @@ Estos objetos tienen lógica propia (no solo cambian stats o balas): usan `ItemD
 
 ## Sinergias entre objetos
 - Cada objeto se tiene una sola vez por run (no se repite en las ofertas). Lo que se «apila» son sus efectos: los objetos se combinan entre sí.
-- Descarga + Pacto de sangre: la onda usa el coste original de la carta, así que no pierde fuerza.
+- Descarga + Pacto de sangre: sin energía, cambias casco por cartas dobles y cada una suelta además su onda (según el coste original de la carta).
 - Fundición + Imán de chatarra / Cazarrecompensas / Apuesta: más chatarra = más energía para las cartas.
