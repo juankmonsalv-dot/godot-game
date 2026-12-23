@@ -25,6 +25,18 @@ adb logcat -c
 adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 45
 adb exec-out screencap -p > screenshot.png
+# Small copy inside the log, for agents that can read logs but not download artifacts:
+#   sed -n '/SCREENSHOT-BEGIN/,/SCREENSHOT-END/p' | base64 -d
+python3 -c "import PIL" 2> /dev/null || pip install --quiet --break-system-packages pillow
+python3 - <<'PY'
+import base64, io
+from PIL import Image
+image = Image.open("screenshot.png").convert("RGB")
+image.thumbnail((960, 960))
+data = io.BytesIO()
+image.save(data, "JPEG", quality=70)
+print("SCREENSHOT-BEGIN", base64.encodebytes(data.getvalue()).decode() + "SCREENSHOT-END", sep="\n")
+PY
 adb logcat -d > logcat.txt
 grep -E "godot|AndroidRuntime" logcat.txt | tail -40 || true
 adb shell pidof "$package" > /dev/null || { echo "::error::The app is not running"; exit 1; }
