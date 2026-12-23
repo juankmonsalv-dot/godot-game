@@ -18,6 +18,13 @@ El juego se exporta a Web con Godot 4.3 y se puede jugar en el navegador del PC,
 
 El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabeceras COOP/COEP y sirve en cualquier hosting).
 
+## Instalable y sin conexión (issue #230)
+`tools/web/make_pwa.py build/web` (lo ejecuta `web.yml` tras exportar) convierte la build en una PWA: manifiesto, iconos, `pwa.js` y `sw.js`.
+- La primera visita guarda todos los archivos (~52 MB); desde entonces abre sin conexión, instalada o en el navegador.
+- Se sirve siempre la copia guardada. La versión nueva se descarga detrás (solo los archivos que cambiaron): si está lista en el primer minuto sale el botón «Nueva versión lista»; si no, se aplica sola en la siguiente apertura.
+- Para descartar la caché al depurar: DevTools → Application → Service workers → *Update on reload*.
+- Para tocar textos o reglas: `tools/web/pwa/`. No usar la opción PWA de Godot (`progressive_web_app/enabled`): chocarían los dos service workers.
+
 ## Controles táctiles
 `game/ui/touch_controls/` aparece solo en pantallas táctiles, dentro de la partida:
 - Mitad izquierda: stick flotante para moverse.

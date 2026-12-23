@@ -1,0 +1,115 @@
+# Builds the Android app (.apk) and the Windows version (.exe) on every push to main and
+# publishes them in the "app" release, always at the same links (docs/app.md).
+# On pull requests that touch the app it only checks that the app builds and opens on an emulator.
+name: App build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/app.yml
+      - game/export_presets.cfg
+      - game/project.godot
+      - tools/app/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.3"
+  GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/../oleada.keystore
+  GODOT_ANDROID_KEYSTORE_RELEASE_USER: oleada
+  GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: oleada-app
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot and app templates
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_VERSION }}-app
+
+      - name: Download Godot and app templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          mkdir -p ~/godot
+          curl -fsSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -fsSL -o templates.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest"
+          unzip -qoj templates.tpz templates/android_release.apk templates/windows_release_x86_64.exe templates/version.txt -d "$dest"
+          rm godot.zip templates.tpz
+
+      - name: Signing key
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ github.event_name != 'pull_request' }}
+        run: tools/app/signing_key.sh
+
+      - name: Export Android and Windows
+        run: |
+          mkdir -p ~/.config/godot build/app
+          cat > ~/.config/godot/editor_settings-${GODOT_VERSION}.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+          # Android only installs over an older version when the code grows.
+          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"1.0.${GITHUB_RUN_NUMBER}\"/" game/export_presets.cfg
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            sed -i 's/^architectures\/x86_64=false/architectures\/x86_64=true/' game/export_presets.cfg  # for the emulator
+          fi
+          ~/godot/godot --headless --path game --import > /dev/null 2>&1 || true
+          for preset in Android Windows; do
+            ~/godot/godot --headless --path game --export-release "$preset" > "$preset.log" 2>&1 || true
+            grep -E "ERROR|rror:" "$preset.log" || true
+          done
+          ls -la build/app
+          test -s build/app/ProyectoOleada.apk && test -s build/app/ProyectoOleada.exe
+
+      - name: Open the app on an emulator
+        if: github.event_name == 'pull_request'
+        run: tools/app/smoke_android.sh build/app/ProyectoOleada.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: android-smoke
+          path: |
+            screenshot.png
+            logcat.txt
+          retention-days: 7
+
+      - name: Publish in the "app" release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Última versión del juego, construida desde main (${GITHUB_SHA::7}).
+
+          - **Android**: descarga \`ProyectoOleada.apk\` y ábrelo.
+          - **Windows**: descarga \`ProyectoOleada.exe\` y ábrelo."
+          gh release view app > /dev/null 2>&1 || gh release create app --target "$GITHUB_SHA" --title "Proyecto Oleada" --notes "$notes"
+          gh release upload app build/app/ProyectoOleada.apk build/app/ProyectoOleada.exe --clobber
+          gh release edit app --title "Proyecto Oleada (1.0.${GITHUB_RUN_NUMBER})" --notes "$notes"

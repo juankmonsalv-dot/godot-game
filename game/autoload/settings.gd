@@ -94,8 +94,8 @@ static func _set_bus_volume(bus: int, volume: float) -> void:
 
 
 func _apply_fullscreen() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
+	if DisplayServer.get_name() == "headless" or OS.has_feature("android"):
+		return  # the Android app is always fullscreen (export preset)
 	var mode: DisplayServer.WindowMode = DisplayServer.WINDOW_MODE_WINDOWED
 	if fullscreen:
 		mode = DisplayServer.WINDOW_MODE_FULLSCREEN

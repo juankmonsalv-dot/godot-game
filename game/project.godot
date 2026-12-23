@@ -8,6 +8,8 @@ config_version=5
 config/name="godot-game"
 run/main_scene="res://ui/menus/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.3")
+config/quit_on_go_back=false
+config/icon="res://assets/icon/icon.png"
 
 [autoload]
 
@@ -26,6 +28,7 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/dpi/allow_hidpi.web=false
+window/handheld/orientation=4
 
 [debug]
 
@@ -80,4 +83,6 @@ ship_ability={
 
 [rendering]
 
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.03, 0.03, 0.08, 1)

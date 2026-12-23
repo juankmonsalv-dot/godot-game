@@ -48,6 +48,17 @@ func _ready() -> void:
 	_detect_start_screen.call_deferred()
 
 
+## Android's back button does what Esc does (pause, close a screen) instead of closing the app.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = &"ui_cancel"
+		event.pressed = pressed
+		Input.parse_input_event(event)
+
+
 ## Goes to one of SCREENS ("main_menu", "run"). Leaves test mode.
 ## "run" opens behind a loading screen (LoadingScreen): the change happens a few
 ## frames later, once the run is loaded; current_screen updates then.
