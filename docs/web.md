@@ -25,6 +25,7 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 - Botones a la derecha: `Q`, `E`, `R` (cartas) y `II` (pausa).
 - En los menús (juego en pausa) se toca normal, como con el ratón.
 - Al primer toque pide pantalla completa y bloquea en horizontal (Android; en iPhone Safari no existe pantalla completa).
+- El menú de pausa tiene un botón para entrar y salir de pantalla completa (`WebFullscreenButton`). Solo aparece en la web y si el navegador lo permite.
 
 ## Limitaciones conocidas
 - **Renderizador**: en web Godot usa *Compatibility* (WebGL 2), no Forward+. El brillo (glow) HDR se ve más suave o no aparece; el resto se ve igual.
