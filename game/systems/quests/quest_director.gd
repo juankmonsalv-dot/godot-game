@@ -8,7 +8,8 @@ extends Node
 ## through any other portal: following the signal is the price of the reward.
 ## A step that starts with no portal ahead (right after a boss) waits for the
 ## first floor of the next stage, which the run picks at random, and marks one
-## of the portals after it. Steps never turn the boss into something else.
+## of the portals after it. The mandatory merchant is never marked either: the
+## step waits and marks a portal after it. Steps never turn the boss into something else.
 
 signal quest_started(quest: QuestData)
 signal step_started(quest: QuestData, index: int, node: MapNode)
@@ -133,9 +134,11 @@ func _next_candidates() -> Array[MapNode]:
 
 
 ## Marks one of `candidates` for the current step. False when there is none
-## yet (end of a stage: the next stage's first floor does it).
+## yet (end of a stage: the next stage's first floor does it; mandatory
+## merchant ahead: the merchant's own floor does it).
 func _mark_step(candidates: Array[MapNode], show_banner: bool = true) -> bool:
 	var step: QuestStep = get_step()
+	candidates = candidates.filter(func(node: MapNode) -> bool: return not node.mandatory)
 	if step == null or candidates.is_empty():
 		return false
 	target = pick_target(candidates, step.node_type, rng)

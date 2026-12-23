@@ -65,6 +65,11 @@ func _test_generator_rules() -> void:
 	var stage: Array[WaveData] = []
 	for i: int in 7:
 		stage.append(_floors[i])
+	var short_stage: Array[WaveData] = []
+	for i: int in range(14, 20):
+		short_stage.append(_floors[i])
+	var merchant_floors: Dictionary = {}
+	var short_floors: Dictionary = {}
 	var errors: Dictionary = {}
 	var totals: Dictionary = {}
 	var forks: int = 0
@@ -74,16 +79,37 @@ func _test_generator_rules() -> void:
 		var map: RunMapData = generator.generate(stage, 1, rng)
 		for error: String in _validate(map, generator):
 			errors[error] = errors.get(error, 0) + 1
+		merchant_floors[_merchant_floor(map)] = true
+		var short_map: RunMapData = generator.generate(short_stage, 15, rng)
+		for error: String in _validate(short_map, generator):
+			errors["short stage: " + error] = errors.get("short stage: " + error, 0) + 1
+		short_floors[_merchant_floor(short_map)] = true
 		for node: MapNode in map.get_all_nodes():
 			totals[node.type] = totals.get(node.type, 0) + 1
 			if node.next.size() > 1:
 				forks += 1
 	_check(errors.is_empty(), "%d maps follow every rule %s" % [SEEDS, errors])
+	_check(merchant_floors.size() == 2 and merchant_floors.has(4) and merchant_floors.has(5),
+			"7-floor stages: mandatory merchant on floor 4 or 5 %s" % [merchant_floors.keys()])
+	_check(short_floors.size() == 1 and short_floors.has(18),
+			"stage 3 (floors 15-20): mandatory merchant on floor 18 %s" % [short_floors.keys()])
 	for type: MapNode.Type in [MapNode.Type.COMBAT, MapNode.Type.ELITE, MapNode.Type.EVENT,
 			MapNode.Type.DECISION, MapNode.Type.SHOP, MapNode.Type.WORKSHOP, MapNode.Type.TREASURE]:
 		_check(totals.get(type, 0) > 0, "type %s appears (%d nodes)" % [MapNode.type_name(type), totals.get(type, 0)])
 	_check(forks > SEEDS * 2, "maps have forks (%d in %d maps)" % [forks, SEEDS])
 	print("       node counts in %d maps: %s" % [SEEDS, _named(totals)])
+
+
+## Floor whose nodes are all the mandatory, revealed merchant (0 = none or more than one).
+func _merchant_floor(map: RunMapData) -> int:
+	var found: int = 0
+	for row: int in map.get_row_count():
+		if map.get_row(row).all(func(node: MapNode) -> bool:
+				return node.type == MapNode.Type.SHOP and node.mandatory and node.revealed):
+			if found != 0:
+				return 0
+			found = map.first_floor + row
+	return found
 
 
 func _validate(map: RunMapData, generator: MapGenerator) -> Array[String]:
