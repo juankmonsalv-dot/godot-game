@@ -173,7 +173,7 @@ static func _special(e: EnemyData) -> Array:
 	if e.ring_guard_degrees > 0.0:
 		return ["Anillo", "Gira y bloquea balas. Tiene dos huecos.", spot]
 	if e.guard_degrees > 0.0:
-		return ["Escudo frontal", "Bloquea todo lo que llega de frente.", &"front"]
+		return ["Escudo frontal", "Bloquea de frente. Se rompe con mucho daño y vuelve en %s s." % _num(e.guard_recharge_time), &"front"]
 	if e.shield_max > 0:
 		return ["Escudo", "%d puntos. Se recarga tras %s s sin golpes." % [e.shield_max, _num(e.shield_regen_delay)], spot]
 	if e.phase_ghost_time > 0.0:

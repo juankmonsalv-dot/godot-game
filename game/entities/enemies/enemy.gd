@@ -52,6 +52,9 @@ const TRAIL_WIDTH: float = 6.0
 ## Ghosts flicker this long before turning solid again.
 const PHASE_WARN_TIME: float = 0.4
 const GUARD_FLASH_TIME: float = 0.15
+## Guard ring colours: when it breaks and when it comes back.
+const GUARD_BROKEN_COLOR := Color(1.0, 0.45, 0.2)
+const GUARD_COLOR := Color(0.5, 0.9, 1.0)
 ## White flash when hit: how long and how bright (above 1 = it glows).
 const HIT_FLASH_TIME: float = 0.07
 const HIT_FLASH_COLOR := Color(2.6, 2.6, 2.6)
@@ -152,6 +155,10 @@ var _phase_timer: float = 0.0
 var _is_ghost: bool = false
 var _guard_cos: float = 1.0
 var _guard_flash: float = 0.0
+## Damage the front guard has taken, and seconds until it is whole again.
+var _guard_damage: float = 0.0
+var _guard_wait: float = 0.0
+var _is_guard_broken: bool = false
 var _trace_timer: float = 0.0
 ## Trail pieces in global coordinates, oldest first, with the age they were laid.
 var _trail_points: PackedVector2Array = PackedVector2Array()
@@ -307,6 +314,9 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	_is_ghost = false
 	_guard_cos = cos(deg_to_rad(data.guard_degrees))
 	_guard_flash = 0.0
+	_guard_damage = 0.0
+	_guard_wait = 0.0
+	_is_guard_broken = false
 	_trace_timer = data.trace_turn_interval
 	_trail_points.clear()
 	_trail_times.clear()
@@ -360,7 +370,7 @@ func take_damage(raw_amount: float) -> void:
 	if data.has_guard() and _abilities.is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
 		queue_redraw()
-		Sfx.play_at(&"hit_guard", global_position)
+		_abilities.hit_guard(raw_amount)
 		return
 	if data.swallows():
 		_swallowed += 1
@@ -403,6 +413,11 @@ func scale_health(factor: float) -> void:
 func set_speed_factor(factor: float) -> void:
 	_speed_factor = factor
 	_speed_scale = _base_speed_scale * _speed_factor * _ghost_speed
+
+
+## True while its front guard is down (it comes back on its own).
+func is_guard_broken() -> bool:
+	return _is_guard_broken
 
 
 ## True while it ignores bullets and contact (phasers between solid spells).

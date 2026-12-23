@@ -151,6 +151,12 @@ enum Look {
 ## Damage is blocked while the ship is within this angle of its front
 ## (half angle in degrees; bulwarks). 0 = no guard.
 @export_range(0.0, 180.0) var guard_degrees: float = 0.0
+## Damage the front guard takes before it breaks, as a share of max health.
+## 0 = never breaks.
+@export_range(0.0, 10.0) var guard_strength: float = 1.0
+## Seconds a broken guard needs to come back. A damaged one that is not hit for
+## this long also goes back to full.
+@export_range(0.1, 60.0) var guard_recharge_time: float = 6.0
 
 @export_group("Trail")
 ## Seconds each piece of its neon trail stays and hurts the ship. 0 = no trail.

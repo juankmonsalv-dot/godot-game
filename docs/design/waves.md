@@ -31,7 +31,7 @@ Cada piso es una oleada. Todo son datos (`.tres`): crear enemigos, escuadrones o
 - **Láser** (`beam_duration`, `beam_length`, `beam_width`, `beam_sweep_degrees`, con `RANGED` + `aim_line`): en vez de balas, tras marcar la línea enciende un haz que gira hacia donde fuiste. Se queda quieto mientras dispara.
 - **Valla** (`link_range`, `link_spacing`, `link_damage`): se une con otro del mismo tipo cercano con un láser que daña al cruzarlo; se separan hasta `link_spacing`. Matar a uno rompe la valla.
 - **Fase** (`phase_solid_time`, `phase_ghost_time`, `phase_ghost_speed`): alterna entre sólido y fantasma. De fantasma las balas lo atraviesan y no choca; parpadea antes de volver a ser sólido.
-- **Escudo frontal** (`guard_degrees`): bloquea todo daño mientras la nave está dentro de ese ángulo de su frente. Se combina con `turn_rate` bajo.
+- **Escudo frontal** (`guard_degrees`): bloquea todo daño mientras la nave está dentro de ese ángulo de su frente. Aguanta `guard_strength` veces su vida máxima (1 = tanto como su vida): al gastarse se agrieta, se rompe y deja pasar el daño, y vuelve entero tras `guard_recharge_time` (6 s). Si no llega a romperse y pasa ese tiempo sin golpes, también se repara. Se combina con `turn_rate` bajo.
 - **Estela** (`trail_duration`, `trail_damage`): deja una línea de neón que daña durante esos segundos. Al matarlo, su estela desaparece.
 - **Atracción** (`pull_strength`, `pull_max`): un pozo de gravedad pequeño que atrae nave, balas y enemigos. Nunca traga nada.
 - **Garfio** (`hook_*`): tras un aviso lanza un gancho en línea recta; si engancha, arrastra la nave hacia él.
@@ -79,7 +79,7 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `sweeper` | Barredor | `RANGED` a 380 px, láser | 5 | Marca la línea 1 s y barre con un láser 2,2 s girando 45°/s hacia ti: sal del haz o rodéalo |
 | `linker` | Enlazador | `ORBIT` lento, valla | 3 | En pareja, unidos por un láser que daña: no cruces, rompe uno |
 | `phaser` | Fantasma de fase | `CHASE` serpenteando | 3 | 1,8 s sólido, 1,6 s fantasma (más rápido e intocable): dispara a tiempo |
-| `bulwark` | Bastión | `CHASE` lento, giro 1 rad/s | 9 | Escudo frontal de 130°: rodéalo y pégale por detrás |
+| `bulwark` | Bastión | `CHASE` lento, giro 1 rad/s | 9 | Escudo frontal de 130°: rodéalo y pégale por detrás, o rómpelo de frente |
 | `missile_pod` | Lanzamisiles | `RANGED` sin disparar a 480 px | 5 | Cada 3,6 s lanza 2 misiles (los tubos brillan antes) |
 | `missile` | Misil | `CHASE` a 215 px/s, giro 2,2 rad/s | 1 | Teledirigido pero torpe: quiebra en el último momento. Se apaga a los 4,5 s |
 | `tracer` | Trazador | `TRACE` a 240 px/s | 2 | Deja una estela de neón de 2,6 s que daña: te va cerrando el espacio |

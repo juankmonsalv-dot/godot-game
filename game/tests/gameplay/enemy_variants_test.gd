@@ -284,8 +284,34 @@ func _test_bulwark_guard() -> void:
 	await _seconds(0.5)
 	var turned: float = absf(angle_difference(before, bulwark.rotation))
 	_check(turned <= BULWARK.turn_rate * 0.55, "and turns slowly, so the ship can stay behind it (%.2f rad in 0.5 s)" % turned)
+	_test_guard_break(bulwark, target)
 	spawner.stop_wave()
 	world.free()
+
+
+## Enough damage breaks the front guard; it comes back if the enemy survives.
+func _test_guard_break(enemy: Enemy, target: Node2D) -> void:
+	enemy.set_physics_process(false)  # Time moves only through the abilities.
+	target.global_position = enemy.global_position + Vector2.from_angle(enemy.rotation) * 300.0
+	enemy._abilities.update(enemy.data.guard_recharge_time)
+	var health: int = enemy.health
+	var limit: float = float(enemy.max_health) * enemy.data.guard_strength
+	enemy.take_damage(limit * 0.6)
+	_check(not enemy.is_guard_broken() and enemy.health == health, "the front guard holds a moderate hit")
+	enemy._abilities.update(enemy.data.guard_recharge_time + 0.1)
+	enemy.take_damage(limit * 0.6)
+	_check(not enemy.is_guard_broken(), "a worn guard repairs after a while without hits")
+	enemy.take_damage(limit * 0.6)
+	_check(enemy.is_guard_broken() and enemy.health == health, "heavy damage breaks it (that hit is blocked)")
+	enemy.take_damage(2)
+	_check(enemy.health == health - 2, "with the guard broken, frontal hits hurt")
+	enemy._abilities.update(enemy.data.guard_recharge_time * 0.5)
+	enemy.take_damage(2)
+	_check(enemy.health == health - 4, "hits do not bring it back early")
+	enemy._abilities.update(enemy.data.guard_recharge_time * 0.5 + 0.1)
+	_check(not enemy.is_guard_broken(), "the guard comes back after guard_recharge_time")
+	enemy.take_damage(2)
+	_check(enemy.health == health - 4, "and blocks again")
 
 
 func _test_missile_pod() -> void:
