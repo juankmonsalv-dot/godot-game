@@ -4,7 +4,7 @@ Issues #3, #55 y #71. Las cartas se juegan en tiempo real durante el piso con **
 
 ## Reglas
 - Mano de 3 cartas. Al gastar su último uso, la carta va al descarte y el hueco roba otra tras una pausa corta (0,35 s, para que se vea el robo).
-- **Costo:** energía que paga cada uso (0 a 3). Los objetos pueden bajarlo (Pacto de sangre).
+- **Costo:** energía que paga cada uso (0 a 3). Con Pacto de sangre, si falta energía se paga con casco.
 - **Usos:** cuántas veces se juega antes de volver al descarte. 1 = como siempre; una carta de 3 usos se queda en la mano hasta el tercero.
 - **Recarga (cooldown):** segundos que espera su hueco entre un uso y el siguiente. Solo aplica mientras le quedan usos.
 - Al empezar un piso, la mano es nueva y cada carta trae todos sus usos. Las recargas y los efectos se cortan al terminar el piso.

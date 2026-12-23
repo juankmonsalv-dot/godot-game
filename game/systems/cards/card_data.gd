@@ -43,6 +43,14 @@ func get_reuse_text() -> String:
 	return text
 
 
+## True when a play gives hull back (such a card can never be paid with hull).
+func repairs_hull() -> bool:
+	for effect: CardEffect in effects:
+		if effect is HealEffect:
+			return true
+	return false
+
+
 ## Applies every effect of the card to the target (the player node).
 func play(target: Node, buffs: StatBuffs) -> void:
 	for effect: CardEffect in effects:

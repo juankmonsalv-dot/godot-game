@@ -19,6 +19,7 @@
 ## Ganchos del lote 2
 - `ScrapField`: `gather_all()` (toda la chatarra vuela a la nave), `get_nearest_piece(desde)` (`Vector2.INF` si no hay), `collect_near(posición, radio) -> int`.
 - `CardHand`: `free_plays` (cartas que aún se pueden jugar sin energía), `play_free(ranura)` (juega sin gastar energía ni usos; emite `card_used` y `card_played`).
+- `CardHand`: `hull_payment` (casco que se paga si falta energía; 0 = apagado), `hull_payment_extra_plays`, `can_pay_with_hull(carta)`, `can_afford(carta)` y `signal card_paid_with_hull(card, slot)`.
 - `ShipAbilityController`: `cooldown_multiplier`, `max_charges`, `get_charges()`, `get_cooldown()`. Las cargas vuelven de una en una.
 - `Player`: `still_damage_bonus`, `is_still()` (40 px/s o menos). `WaveSpawner.get_target()`.
 - `ItemInventory.forged_items`: objetos de relleno o mejora pendientes; `run_floor_end.gd` los entrega antes de la oferta.

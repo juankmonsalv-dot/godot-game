@@ -186,9 +186,11 @@ func _process(_delta: float) -> void:
 func _on_energy_changed(energy: float, _max_energy: float) -> void:
 	for slot: int in _views.size():
 		var view: CardView = _views[slot]
-		var affordable: bool = view.card != null and energy >= float(_card_hand.get_card_cost(view.card))
+		var short: bool = view.card != null and energy < float(_card_hand.get_card_cost(view.card))
+		var affordable: bool = _card_hand.can_afford(view.card)
 		var ready_to_use: bool = _cooldown_total[slot] <= 0.0 and not _card_hand.is_slot_jammed(slot)
-		view.set_playable(affordable and ready_to_use, view.card != null and not affordable)
+		# Playable with a red cost = it will be paid with hull (Pacto de sangre).
+		view.set_playable(affordable and ready_to_use, short)
 
 
 func _refresh_uses(slot: int) -> void:

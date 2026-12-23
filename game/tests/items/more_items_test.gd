@@ -32,6 +32,7 @@ func _run() -> void:
 	_test_catalog()
 	_test_unique_items()
 	_test_card_items()
+	_test_blood_pact()
 	await _test_scrap_items()
 	_test_boss_items()
 	await _test_discharge()
@@ -155,14 +156,46 @@ func _test_card_items() -> void:
 	s.inventory.add_item(_item("hot_start"))
 	s.hand.start_floor()
 	_check(is_equal_approx(s.hand.energy, s.hand.max_energy), "Arranque en caliente: floors start full")
-	var hp: int = s.player.max_hp
-	s.inventory.add_item(_item("blood_pact"))
-	_check(s.player.max_hp == hp - 1, "Pacto de sangre: -1 max hull")
-	_check(s.hand.get_card_cost(_card(2)) == 1 and s.hand.get_card_cost(_card(0)) == 0,
-			"Pacto de sangre: cards cost 1 less, never below 0")
+	_teardown(s)
+
+
+func _test_blood_pact() -> void:
+	var s: Setup = _setup()
+	var hp: int = s.player.hp
+	var max_hp: int = s.player.max_hp
+	var damage: float = s.player.damage
+	var buff := StatBuffEffect.new()
+	buff.stat = &"damage"
+	buff.flat = 1.0
+	var card: CardData = _card(2)
+	card.effects = [buff]
+	var repair: CardData = _card(2)
+	repair.effects = [HealEffect.new()]
+	s.hand.start_floor()
 	s.hand.add_energy(-10.0)
+	s.hand.set_slot_card(0, card)
+	_check(not s.hand.play_slot(0) and s.player.hp == hp, "without the item: no energy, no card")
+	s.inventory.add_item(_item("blood_pact"))
+	_check(s.player.max_hp == max_hp and s.hand.get_card_cost(card) == 2,
+			"Pacto de sangre: max hull and costs do not change")
 	s.hand.add_energy(1.0)
-	_check(s.hand.play_slot(0) and is_zero_approx(s.hand.energy), "a 2-cost card plays with 1 energy")
+	_check(s.hand.get_slot_state(0) == CardHand.SlotState.READY and s.hand.play_slot(0)
+			and s.player.hp == hp - 1 and is_equal_approx(s.hand.energy, 1.0),
+			"Pacto de sangre: short of energy, the card costs 1 hull and no energy")
+	_check(is_equal_approx(s.player.damage, damage + 2.0), "a card paid with hull works twice")
+	s.hand.add_energy(1.0)
+	s.hand.set_slot_card(0, card)
+	_check(s.hand.play_slot(0) and s.player.hp == hp - 1 and is_zero_approx(s.hand.energy)
+			and is_equal_approx(s.player.damage, damage + 3.0),
+			"with enough energy it pays energy and works once")
+	s.hand.set_slot_card(0, repair)
+	_check(not s.hand.play_slot(0) and s.player.hp == hp - 1, "repair cards cannot be paid with hull")
+	s.hand.set_slot_card(0, card)
+	s.player.hp = 1
+	_check(not s.hand.play_slot(0) and s.player.hp == 1, "never pays the last hull point")
+	s.player.hp = hp
+	s.hand.end_floor()
+	_check(not s.hand.play_slot(0) and s.player.hp == hp, "no hull payments between floors")
 	_teardown(s)
 
 
