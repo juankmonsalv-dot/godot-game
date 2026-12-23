@@ -33,6 +33,8 @@ func _ready() -> void:
 	_music_slider.value_changed.connect(_on_music_changed)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	_fullscreen_check.toggled.connect(_on_fullscreen_toggled)
+	# The web page draws its own fullscreen button, always on screen (docs/web.md).
+	_fullscreen_check.visible = not OS.has_feature("web")
 	_back_button.pressed.connect(close)
 	reset_button = Button.new()
 	reset_button.name = "ResetProgressButton"
