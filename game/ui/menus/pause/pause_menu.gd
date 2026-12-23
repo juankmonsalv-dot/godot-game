@@ -1,8 +1,7 @@
 class_name PauseMenu
 extends CanvasLayer
 ## Esc during a run: pauses and offers Continue, Stats, Items, Options and
-## Main menu (plus fullscreen on the web). Items lists the run's items;
-## hovering one says what it does.
+## Main menu. Items lists the run's items; hovering one says what it does.
 ## Keeps the pause state it found (the reward screen pauses too), so closing
 ## it over the reward does not unpause the game. The run turns it off with
 ## `enabled = false` once the ship is destroyed.
@@ -22,7 +21,6 @@ var _was_paused: bool = false
 @onready var _items_button: Button = %ItemsButton
 @onready var _items_panel: PauseItemsPanel = %ItemsPanel
 @onready var _options_button: Button = %OptionsButton
-@onready var _fullscreen_button: WebFullscreenButton = %FullscreenButton
 @onready var _menu_button: Button = %MenuButton
 @onready var _options_menu: OptionsMenu = %OptionsMenu
 
@@ -58,8 +56,7 @@ func open() -> void:
 	_continue_button.grab_focus()
 	_stats_label.hide()
 	_items_panel.hide()
-	var buttons: Array[Control] = [_continue_button, _stats_button, _items_button, _options_button,
-			_fullscreen_button, _menu_button]
+	var buttons: Array[Control] = [_continue_button, _stats_button, _items_button, _options_button, _menu_button]
 	NeonUi.stagger_in(buttons)
 	opened.emit()
 

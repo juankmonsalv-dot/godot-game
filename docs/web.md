@@ -25,7 +25,13 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 - Botones a la derecha: `Q`, `E`, `R` (cartas) y `II` (pausa).
 - En los menús (juego en pausa) se toca normal, como con el ratón.
 - Al primer toque pide pantalla completa y bloquea en horizontal (Android; en iPhone Safari no existe pantalla completa).
-- El menú de pausa tiene un botón para entrar y salir de pantalla completa (`WebFullscreenButton`). Solo aparece en la web y si el navegador lo permite.
+
+## Botón de pantalla completa
+Un botón pequeño arriba, a la derecha (entre el logo y las misiones en el menú; entre los avisos y el minimapa en la partida), está siempre visible: carga, menús, partida, pausa y resumen.
+- Lo dibuja la página (`#fs-btn` en `html/head_include` de `game/export_presets.cfg`), no Godot: así recibe el toque sin pasar por los sticks ni disparar.
+- Si el navegador no permite pantalla completa (Safari en iPhone), no aparece.
+- En web se oculta el interruptor *Pantalla completa* de Opciones: Godot solo ve su propio canvas y no la página entera.
+- Una pantalla nueva debe dejar libre esa zona (74 % del ancho, primeros 30 px).
 
 ## Limitaciones conocidas
 - **Renderizador**: en web Godot usa *Compatibility* (WebGL 2), no Forward+. El brillo (glow) HDR se ve más suave o no aparece; el resto se ve igual.
