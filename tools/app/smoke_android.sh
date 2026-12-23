@@ -7,12 +7,18 @@ apk="$1"
 package=io.github.juankmonsalvdot.oleada
 image="system-images;android-34;google_apis;x86_64"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+# The runner's XDG_CONFIG_HOME makes avdmanager and the emulator look in different folders.
+export ANDROID_AVD_HOME="$HOME/.android/avd"
+mkdir -p "$ANDROID_AVD_HOME"
 
 sudo chmod 666 /dev/kvm
 (yes || true) | sdkmanager --install emulator "$image" > /dev/null
 echo no | avdmanager create avd -n smoke -k "$image" -d pixel_6 --force > /dev/null
 emulator -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
-timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+sleep 5
+kill -0 $! 2> /dev/null || { cat emulator.log; echo "::error::The emulator did not start"; exit 1; }
+timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' \
+	|| { tail -30 emulator.log; echo "::error::The emulator did not finish booting"; exit 1; }
 
 adb install "$apk"
 adb logcat -c
