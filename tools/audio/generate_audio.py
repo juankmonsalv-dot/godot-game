@@ -1660,6 +1660,47 @@ def sfx_shot_mirror() -> np.ndarray:
     return bitcrush(np.interp(np.arange(0, x.size, 0.62), np.arange(x.size), x), 5, 3)
 
 
+# --- El Eco: your own ship, heard again. Everything repeats, later and duller each time.
+
+def repeats(x: np.ndarray, gap: float, times: int, total: int) -> np.ndarray:
+    out = np.zeros(total)
+    for i in range(times):
+        out += at(lowpass(x, 7000 / (1 + i)) * 0.6 ** i, gap * i, total)
+    return out
+
+
+def sfx_roar_echo() -> np.ndarray:
+    """A victory fanfare played backwards, then forwards, chased by its echoes."""
+    total = int(2.8 * SR)
+    fanfare = chime([midi_hz(m) for m in (57, 64, 69, 73)], 0.7, 0.11, saw, 0.4)
+    fanfare = lowpass(fanfare, 2600)
+    out = at(fanfare[::-1] * 0.7, 0, total)
+    out += at(repeats(fanfare, 0.32, 4, int(1.9 * SR)), 0.9, total)
+    n = int(1.2 * SR)
+    out += at(saw(exp_sweep(160, 50, n)) * env_exp(n, 0.6) * 0.5, 0.9, total)
+    return out + reverb(out, 1.4, 4500) * 0.35
+
+
+def sfx_phase_echo() -> np.ndarray:
+    total = int(1.4 * SR)
+    call = chime([midi_hz(m) for m in (69, 73, 81)], 0.3, 0.07, square, 0.2) * 0.6
+    return repeats(call, 0.22, 4, total) + at(zap(1400, 260, 0.4, square) * 0.4, 0, total)
+
+
+def sfx_death_echo() -> np.ndarray:
+    """The blast repeats, fading, and the fanfare finally ends on its low note."""
+    total = int(3.4 * SR)
+    out = repeats(explosion(1.0, 5000, 90, 50, 0.4), 0.42, 5, total)
+    out += at(chime([midi_hz(m) for m in (81, 73, 69, 57)], 1.0, 0.16, sine, 0.6), 0.5, total) * 0.8
+    return out + reverb(out, 1.8, 5000) * 0.4
+
+
+def sfx_shot_echo() -> np.ndarray:
+    x = sfx_shot()
+    x = np.interp(np.arange(0, x.size, 0.8), np.arange(x.size), x)
+    return repeats(x, 0.055, 3, x.size + int(0.13 * SR))
+
+
 # ---------------------------------------------------------------- cards
 
 def card_whoosh(dur: float = 0.25) -> np.ndarray:
@@ -2268,6 +2309,10 @@ EXTRA_SOUNDS = [
     ("boss_phase_mirror", sfx_phase_mirror, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
     ("boss_death_mirror", sfx_death_mirror, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
     ("boss_shot_mirror", sfx_shot_mirror, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("boss_roar_echo", sfx_roar_echo, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_echo", sfx_phase_echo, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_echo", sfx_death_echo, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_echo", sfx_shot_echo, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
     ("corsair_anchor", sfx_corsair_anchor, "sfx", "SFX", -6.0, 0.03, 1, 0.2, True),
     ("oracle_reflect", sfx_oracle_reflect, "sfx", "SFX", -12.0, 0.08, 3, 0.06, True),
     ("forge_hammer", sfx_forge_hammer, "sfx", "SFX", -4.0, 0.04, 2, 0.1, True),

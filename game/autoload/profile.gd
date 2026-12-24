@@ -31,6 +31,8 @@ var _unlocks: Dictionary = {}
 var _cores: int = 0
 ## Daily missions state (MissionBoard owns the format).
 var _missions: Dictionary = {}
+## Winning builds waiting to come back as bosses (EchoBuild.to_dict(); EchoVault owns them).
+var _echoes: Array = []
 var _dirty: bool = false
 var _notice: MilestoneNotice
 
@@ -206,6 +208,16 @@ func set_missions(data: Dictionary) -> void:
 	_dirty = true
 
 
+## Winning builds of El Eco (EchoVault reads and writes them).
+func get_echoes() -> Array:
+	return _echoes.duplicate(true)
+
+
+func set_echoes(data: Array) -> void:
+	_echoes = data.duplicate(true)
+	_dirty = true
+
+
 # --- Saving --------------------------------------------------------------
 
 func save_if_dirty() -> void:
@@ -275,6 +287,7 @@ func _to_dict() -> Dictionary:
 		"unlocks": get_unlocks(),
 		"cores": _cores,
 		"missions": _missions,
+		"echoes": _echoes,
 	}
 
 
@@ -297,6 +310,14 @@ func _from_dict(data: Dictionary) -> void:
 	_cores = maxi(0, int(data.get("cores", 0)))
 	var missions: Variant = data.get("missions", {})
 	_missions = (missions as Dictionary).duplicate(true) if missions is Dictionary else {}
+	var echoes: Variant = data.get("echoes", [])
+	_echoes = (echoes as Array).duplicate(true) if echoes is Array else []
+
+
+## Shows a milestone-style notice without granting anything.
+func announce(notice: MilestoneData) -> void:
+	if show_notices:
+		_show_notice(notice)
 
 
 func _show_notice(milestone: MilestoneData) -> void:
