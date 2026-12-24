@@ -319,8 +319,6 @@ def black_crown(new):
     it += [(arc(B1, -E, E), GOLD[5], 2), (arc(B0, -E, E), GOLD[4], 1), (arc(B0 + 3, -E, E), GOLD[1], 1), (arc(B1 - 4, -E, E), GOLD[1], 1)]
     for a, h, w in SP: x = lambda u, v: f(a, 16 + u, v); it += [([x(-8, 0), x(0, -6), x(8, 0), x(0, 6)], GOLD[5]), ([x(-6, 0), x(0, -4), x(6, 0), x(0, 4)], "#0a0a0e"), ([x(1, -3), x(5, 0)], "#ffffff", 1)]
     polys(im, it); lights(im, [f(a, 16, 0) for a in np.linspace(-1.1, 1.1, 8) for _ in (0,)], "#fffaf0", 2)
-    s = new("court", .26)
-    for x, y, q in ((470, 170, 14), (500, 336, 9), (430, 452, 17), (528, 238, 5)): g = dist(x, y); add(s, np.exp(-np.maximum(g - q, 0) / (q * .5)) * .5 * (g >= q), "#f0dcae", 6); put(s, g < q, hx("#030304")); add(s, np.clip(1 - np.abs(g - q) / 1.6, 0, 1), "#fffaf0", 3); put(s, (g < q - 1) & (np.hypot(XX - x, YY - y - q * .12) > q * .95), hx("#201d22"))
 
 
 def obsidian_palace(new):

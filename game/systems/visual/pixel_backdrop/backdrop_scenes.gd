@@ -238,7 +238,6 @@ const SCENES := {
 		"layers": [
 			{"texture": "black_crown_star", "factor": 0.12, "at": Vector2(-248, -59)},
 			{"texture": "black_crown_main", "factor": 0.2, "at": Vector2(-230, -58)},
-			{"texture": "black_crown_court", "factor": 0.26, "at": Vector2(-10, 44)},
 		],
 	},
 	&"obsidian_palace": {
