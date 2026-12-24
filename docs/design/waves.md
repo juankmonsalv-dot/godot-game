@@ -98,7 +98,7 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `custodian` | Custodio (Orden) | `RANGED` a 430 px | 24 | Levanta un muro de luz de 5 s que te corta el paso |
 | `rock_hauler` | Carretilla (Mineros) | `TRACE`, roca cada 2,2 s | 12 | Cruza la arena y va soltando rocas. Las rocas paran balas de los dos bandos: úsalas para cubrirte. |
 | `blaster` | Dinamitero (Mineros) | `RANGED`, carga de 1,5 s cada 4 s | 13 | Pega cargas a la roca más cercana a ti. Estallan en ocho esquirlas. Aléjate del círculo rojo. La explosión también daña a los suyos. |
-| `excavator` | Excavadora (Mineros) | `CHASE` lento, escudo frontal de rocas | 34 | Avanza empujando un muro de rocas que para tus balas. Gira lento: rodéala, o rompe el muro con mucho fuego. |
+| `quarry_digger` | Excavadora (Mineros) | `CHASE` lento, escudo frontal de rocas | 34 | Avanza empujando un muro de rocas que para tus balas. Gira lento: rodéala, o rompe el muro con mucho fuego. |
 | `mine_cart` | Vagoneta (Mineros) | `DASH` de 900 px con vía | 16 | Dibuja una vía y la recorre a toda velocidad, rompiendo rocas. Sal de la vía: el aviso dura un segundo. |
 | `balloon` | Globo (Circo) | `CHASE` flotando, sorpresa | 4 | Puede esconder chatarra o una bomba. Dorado, premio: reviéntalo. Rojo que parpadea, bomba: hazlo de lejos. |
 | `juggler` | Malabarista (Circo) | `RANGED` a 340 px, 3 pelotas con 2 rebotes | 13 | Lanza tres pelotas, una a una. Cada una rebota dos veces. Atácalo cuando se quede sin pelotas. |
@@ -179,7 +179,7 @@ Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al te
 | `rock_hauler_pair` | Carretillas | 2 rock_hauler |
 | `blast_crew` | Cuadrilla de voladura | 1 rock_hauler + 1 blaster |
 | `mine_cart_run` | Vagonetas | 2 mine_cart |
-| `quarry_front` | Frente de cantera | 1 excavator + 1 blaster + 1 rock_hauler |
+| `quarry_front` | Frente de cantera | 1 quarry_digger + 1 blaster + 1 rock_hauler |
 | `balloon_bunch` | Racimo de globos | 4 balloon |
 | `juggler_act` | Número de malabares | 1 juggler + 2 balloon |
 | `stunt_show` | Hombre bala | 1 stunt_cannon + 2 balloon |

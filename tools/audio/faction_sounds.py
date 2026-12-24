@@ -162,7 +162,7 @@ def skill_blaster():  # the rock blows into splinters
     return lay((0, 1, blast(1.0)), (0, .4, air(1500, 8000, .12, .06)), (.05, .3, steel(700, .4, .15)))
 
 
-def death_excavator():
+def death_quarry_digger():
     return lay((0, 1, g.explosion(.8, 2600, 90, 60, .7)), (.04, .7, steel(150, 1.0, .8)), (.25, .5, steel(196, .8, .6)), (.2, .5, rubble(1.0, 18)))
 
 
@@ -305,7 +305,7 @@ def death_mirror_feed():
 
 # id: volume of each sound it has.
 ENEMIES = {
-    "rock_hauler": {"death": -12, "skill": -14}, "blaster": {"death": -9, "skill": -9}, "excavator": {"death": -8}, "mine_cart": {"death": -11},
+    "rock_hauler": {"death": -12, "skill": -14}, "blaster": {"death": -9, "skill": -9}, "quarry_digger": {"death": -8}, "mine_cart": {"death": -11},
     "balloon": {"death": -13, "skill": -13}, "juggler": {"death": -12}, "big_top": {"death": -8}, "stunt_cannon": {"death": -10, "skill": -11},
     "acrobat": {"death": -14},
     "second_hand": {"death": -13, "skill": -8}, "pendulum": {"death": -11}, "great_dial": {"death": -8, "skill": -5}, "hourglass": {"death": -12, "skill": -11},

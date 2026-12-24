@@ -128,7 +128,7 @@ PALETTES = {
         ["#36042e", "#660a58", "#9c1488", "#d022b8", "#ff58ec", "#ffb8f8"], "#ff2cf0"),
 }
 IDS = {
-    "miners": ["rock_hauler", "blaster", "excavator", "mine_cart"],
+    "miners": ["rock_hauler", "blaster", "quarry_digger", "mine_cart"],
     "carnival": ["balloon", "juggler", "big_top", "stunt_cannon"],
     "clockmakers": ["second_hand", "pendulum", "great_dial", "hourglass"],
     "eclipse": ["page_disc", "herald", "umbra", "duelist"],

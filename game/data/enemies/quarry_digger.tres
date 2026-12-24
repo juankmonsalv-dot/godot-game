@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
-id = &"excavator"
+id = &"quarry_digger"
 color = Color(1, 0.8627, 0.102, 1)
 theme = &"miners"
 behavior = 0

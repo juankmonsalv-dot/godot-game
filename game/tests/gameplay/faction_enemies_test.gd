@@ -4,7 +4,7 @@ extends SceneTree
 ## Run: godot --headless --path game -s res://tests/gameplay/faction_enemies_test.gd
 
 const NEW_ENEMIES: Dictionary = {
-	&"rock_hauler": &"miners", &"blaster": &"miners", &"excavator": &"miners", &"mine_cart": &"miners",
+	&"rock_hauler": &"miners", &"blaster": &"miners", &"quarry_digger": &"miners", &"mine_cart": &"miners",
 	&"balloon": &"carnival", &"juggler": &"carnival", &"big_top": &"carnival", &"stunt_cannon": &"carnival",
 	&"second_hand": &"clockmakers", &"pendulum": &"clockmakers", &"great_dial": &"clockmakers", &"hourglass": &"clockmakers",
 	&"page_disc": &"eclipse", &"herald": &"eclipse", &"umbra": &"eclipse", &"duelist": &"eclipse",
@@ -132,8 +132,8 @@ func _charge() -> void:
 
 
 func _guard() -> void:
-	var digger: Enemy = _spawn(&"excavator", Vector2(300, 0))
-	_check(digger.data.guard_degrees > 0.0 and digger.data.rock_guard, "excavator: no rock guard")
+	var digger: Enemy = _spawn(&"quarry_digger", Vector2(300, 0))
+	_check(digger.data.guard_degrees > 0.0 and digger.data.rock_guard, "quarry_digger: no rock guard")
 	await _frames(5)
 
 

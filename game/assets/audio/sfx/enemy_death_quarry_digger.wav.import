@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bwc0rikn2sxjt"
-path="res://.godot/imported/enemy_death_excavator.wav-1c70a5f888edafc8e79ebff5257c3052.sample"
+path="res://.godot/imported/enemy_death_quarry_digger.wav-5da5c47b85c8ab890712c54fd30cdab5.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/enemy_death_excavator.wav"
-dest_files=["res://.godot/imported/enemy_death_excavator.wav-1c70a5f888edafc8e79ebff5257c3052.sample"]
+source_file="res://assets/audio/sfx/enemy_death_quarry_digger.wav"
+dest_files=["res://.godot/imported/enemy_death_quarry_digger.wav-5da5c47b85c8ab890712c54fd30cdab5.sample"]
 
 [params]
 

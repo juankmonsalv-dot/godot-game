@@ -91,7 +91,7 @@ OLD_EXTENT = {
     "boarder": 72, "broadsider": 98, "powder_keg": 62, "spore_larva": 72, "urchin": 80, "salvager": 72,
     "assembler": 72, "cargo_pod": 110, "alarm_buoy": 68, "patroller": 56, "inquisitor": 84, "custodian": 88,
     # Facciones nuevas (issue 242): ~4,4 texeles por unidad de radio.
-    "rock_hauler": 70, "blaster": 79, "excavator": 119, "mine_cart": 88, "balloon": 62, "juggler": 79,
+    "rock_hauler": 70, "blaster": 79, "quarry_digger": 119, "mine_cart": 88, "balloon": 62, "juggler": 79,
     "big_top": 119, "stunt_cannon": 97, "acrobat": 48, "second_hand": 66, "pendulum": 88, "great_dial": 123,
     "hourglass": 88, "page_disc": 62, "herald": 92, "umbra": 119, "duelist": 75, "echo": 66, "glitcher": 79,
     "repeater": 110, "mirror_feed": 79,

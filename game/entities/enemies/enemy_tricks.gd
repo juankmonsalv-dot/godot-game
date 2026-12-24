@@ -559,7 +559,7 @@ func _draw_flash(at: Vector2, r: float) -> void:
 		var spread: float = asin(clampf(rock.z / maxf(at.distance_to(center), rock.z), 0.0, 0.95))
 		var side: Vector2 = out.orthogonal() * rock.z
 		var shadow := PackedVector2Array([center - side, center + side,
-				center + side + out.rotated(spread) * SHADOW_LENGTH, center - side + out.rotated(-spread) * SHADOW_LENGTH])
+				center + side + out.rotated(-spread) * SHADOW_LENGTH, center - side + out.rotated(spread) * SHADOW_LENGTH])
 		e.draw_colored_polygon(shadow, Color(0.02, 0.02, 0.06, 0.55))
 		e.draw_line(shadow[0], shadow[3], Color(e.accent_color, 0.35), 1.5)
 		e.draw_line(shadow[1], shadow[2], Color(e.accent_color, 0.35), 1.5)

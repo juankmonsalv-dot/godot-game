@@ -19,7 +19,7 @@ from faction_songs import SONGS
 
 SFX_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "..", "game", "assets", "audio", "sfx")
 ENEMIES = {
-    "miners": ("rock_hauler", "blaster", "excavator", "mine_cart"),
+    "miners": ("rock_hauler", "blaster", "quarry_digger", "mine_cart"),
     "carnival": ("balloon", "juggler", "big_top", "stunt_cannon", "acrobat"),
     "clockmakers": ("second_hand", "pendulum", "great_dial", "hourglass"),
     "eclipse": ("page_disc", "herald", "umbra", "duelist"),

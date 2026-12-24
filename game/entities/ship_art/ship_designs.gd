@@ -17,12 +17,12 @@ const ENEMY_IDS: Array[StringName] = [
 	&"acolyte", &"acrobat", &"alarm_buoy", &"anemone", &"ark", &"arrow_satellite", &"assembler", &"balloon",
 	&"battering_ram", &"big_top", &"blaster", &"blinker", &"boarder", &"bomber", &"broadsider", &"bulwark",
 	&"cargo_pod", &"carrier", &"centurion", &"charger", &"chaser", &"comet", &"custodian", &"dead_turret",
-	&"dish_antenna", &"dreadnought", &"dreadnought_turret", &"driller", &"duelist", &"echo", &"excavator",
-	&"geode", &"glitcher", &"great_dial", &"herald", &"hourglass", &"inquisitor", &"ironclad", &"jammer",
-	&"javelin", &"juggler", &"laser_spar", &"leech", &"leechling", &"linker", &"living_hole", &"magnet",
-	&"manta", &"medic", &"mine", &"mine_cart", &"mine_layer", &"mirror_feed", &"missile", &"missile_pod",
-	&"monolith", &"node_station", &"orbiter", &"page_disc", &"patroller", &"pendulum", &"phaser",
-	&"plasma_sail", &"powder_keg", &"repeater", &"ringed_star", &"rock_hauler", &"rotor_drone", &"salvager",
+	&"dish_antenna", &"dreadnought", &"dreadnought_turret", &"driller", &"duelist", &"echo", &"geode",
+	&"glitcher", &"great_dial", &"herald", &"hourglass", &"inquisitor", &"ironclad", &"jammer", &"javelin",
+	&"juggler", &"laser_spar", &"leech", &"leechling", &"linker", &"living_hole", &"magnet", &"manta",
+	&"medic", &"mine", &"mine_cart", &"mine_layer", &"mirror_feed", &"missile", &"missile_pod", &"monolith",
+	&"node_station", &"orbiter", &"page_disc", &"patroller", &"pendulum", &"phaser", &"plasma_sail",
+	&"powder_keg", &"quarry_digger", &"repeater", &"ringed_star", &"rock_hauler", &"rotor_drone", &"salvager",
 	&"scatter_turret", &"scrapper", &"second_hand", &"shieldbearer", &"siphon", &"sniper", &"spiral_turret",
 	&"spore_larva", &"stunt_cannon", &"swarmling", &"sweeper", &"tracer", &"turret", &"umbra", &"urchin",
 	&"veiled", &"wallbreaker", &"warden", &"wraith",
@@ -575,7 +575,7 @@ static func _build() -> void:
 		{"cores": [[Vector2.ZERO, 0.25]]})
 	_add(&"blaster", "Dinamitero", mining, 18.0, Look.MEDIC, regular(8, 0.95),
 		{"cores": [[Vector2.ZERO, 0.25]]})
-	_add(&"excavator", "Excavadora", mining, 27.0, Look.BULWARK, regular(6, 1.0),
+	_add(&"quarry_digger", "Excavadora", mining, 27.0, Look.BULWARK, regular(6, 1.0),
 		{"cores": [[Vector2.ZERO, 0.25]]})
 	_add(&"mine_cart", "Vagoneta", mining, 20.0, Look.RAM, regular(4, 1.05, PI / 4.0),
 		{"cores": [[Vector2.ZERO, 0.25]]})
