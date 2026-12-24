@@ -8,6 +8,7 @@
 script = ExtResource("1_data")
 id = &"mother_leech"
 display_name = "Sanguijuela madre"
+theme = &"creatures"
 scene = ExtResource("2_scene")
 max_health = 1150
 phase_thresholds = PackedFloat32Array(0.66, 0.33)

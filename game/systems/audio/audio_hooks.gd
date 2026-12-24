@@ -170,17 +170,21 @@ func _on_player_died(player: Player) -> void:
 # ---------------------------------------------------------------- waves, enemies, bosses
 
 func _hook_spawner(spawner: WaveSpawner) -> void:
-	spawner.wave_started.connect(_on_wave_started)
+	spawner.wave_started.connect(_on_wave_started.bind(spawner))
 	spawner.wave_cleared.connect(_on_wave_cleared)
 	spawner.enemy_died.connect(_on_enemy_died)
 	spawner.squad_spawned.connect(_on_squad_spawned)
 	spawner.boss_spawned.connect(_on_boss_spawned)
 
 
-func _on_wave_started(wave: WaveData) -> void:
+func _on_wave_started(wave: WaveData, spawner: WaveSpawner) -> void:
 	_play(&"floor_start")
 	_music_override = &""
-	_play_music(_stage_music(wave))
+	var theme_id: StringName = spawner.current_theme.id if spawner.current_theme != null else &""
+	_play_music(_floor_music(wave, theme_id))
+	var arrival := StringName("theme_arrive_%s" % theme_id)
+	if _audio.call(&"has_sound", arrival):
+		_play(arrival)
 
 
 func _on_wave_cleared(_wave: WaveData) -> void:
@@ -437,6 +441,12 @@ func _play_music(id: StringName, fade: float = MUSIC_FADE) -> void:
 	if id == &"" or not _audio.call(&"has_sound", id):
 		return
 	_audio.call(&"play_music", id, fade)
+
+
+## Song of the floor's theme if it has one (music_theme_<id>), else the stage's.
+func _floor_music(wave: WaveData, theme_id: StringName) -> StringName:
+	var song := StringName("music_theme_%s" % theme_id)
+	return song if _audio.call(&"has_sound", song) else _stage_music(wave)
 
 
 func _stage_music(wave: WaveData) -> StringName:

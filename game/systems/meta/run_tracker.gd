@@ -194,7 +194,8 @@ func _count_boss(boss: BossData, _position: Vector2) -> void:
 func _on_enemy_spawned(enemy: Enemy) -> void:
 	if enemy.data != null:
 		_see(CodexCatalog.ENEMY, enemy.data.id)
-	if spawner.current_theme != null and not _finished:
+	# Boss floors keep "boss:<id>" (_on_boss_spawned), whatever its escort is.
+	if spawner.current_theme != null and not _finished and not spawner.current_wave.has_boss():
 		summary.log_theme(spawner.current_theme.id)
 	if not enemy.damaged.is_connected(_add_damage):
 		enemy.damaged.connect(_add_damage)
