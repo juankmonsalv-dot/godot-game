@@ -2,6 +2,7 @@ class_name OrbitBehavior
 extends BulletBehavior
 ## "Anillo orbital": the bullet flies out to orbit_radius and then circles the
 ## ship for orbit_lifetime, hitting the same enemy again every orbit_rehit_time.
+## Synergy: planet_meteor (it is a planet, and falls on an enemy at the end).
 ## With the cap full, new bullets just fly straight.
 ## Numbers in BulletSynergies (Orbit group).
 
@@ -45,6 +46,19 @@ func get_motion(bullet: PlayerProjectile, delta: float) -> Vector2:
 	return target - bullet.global_position
 
 
+func on_expire(bullet: PlayerProjectile) -> bool:
+	# With orbit_mine the bullet stays as a mine instead of falling.
+	if is_orbiting(bullet) and not bullet.parked and bullet.has_synergy(&"planet_meteor") \
+			and not bullet.has_synergy(&"orbit_mine"):
+		PlanetMeteor.open(bullet)
+	return false
+
+
+func draw(bullet: PlayerProjectile) -> void:
+	if is_planet(bullet):
+		PlanetMeteor.draw_planet(bullet, SnowballBehavior.DRAW_RADIUS)
+
+
 func on_removed(bullet: PlayerProjectile) -> void:
 	if bullet.memo.has(&"orbit_angle"):
 		orbiting_count -= 1
@@ -55,6 +69,11 @@ static func is_orbiting(bullet: PlayerProjectile) -> bool:
 	return bullet.memo.has(&"orbit_angle")
 
 
+## True while it circles as a planet (planet_meteor).
+static func is_planet(bullet: PlayerProjectile) -> bool:
+	return is_orbiting(bullet) and not bullet.parked and bullet.has_synergy(&"planet_meteor")
+
+
 func _join(bullet: PlayerProjectile, offset: Vector2, rules: BulletSynergies) -> void:
 	orbiting_count += 1
 	bullet.memo[&"orbit_angle"] = offset.angle()
@@ -62,3 +81,4 @@ func _join(bullet: PlayerProjectile, offset: Vector2, rules: BulletSynergies) ->
 	bullet.memo[&"orbit_spin"] = -1.0 if offset.cross(bullet.velocity) < 0.0 else 1.0
 	bullet.memo[&"orbit_rehit_at"] = bullet.age + rules.orbit_rehit_time
 	bullet.set_lifetime(rules.orbit_lifetime)
+	bullet.queue_redraw()

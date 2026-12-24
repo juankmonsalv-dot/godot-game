@@ -2,7 +2,8 @@ class_name FireTrailBehavior
 extends BulletBehavior
 ## "Estela de fuego": the bullet leaves embers behind that keep burning the
 ## enemies that cross them (FireTrail holds and draws them).
-## Synergy: mine_fire (the blast of a mine leaves a ring of fire).
+## Synergies: mine_fire (the blast of a mine leaves a ring of fire) and
+## fire_tornado (hits of a burning helix raise a tornado).
 ## Numbers in BulletSynergies (Fire trail group).
 
 const MAX_GAP: float = 150.0
@@ -15,6 +16,11 @@ func get_kind() -> StringName:
 func on_fired(bullet: PlayerProjectile) -> void:
 	bullet.memo[&"fire_from"] = bullet.global_position
 	FireTrail.ensure(bullet.get_parent())
+
+
+func on_hit(bullet: PlayerProjectile, _collider: Object, contact: Vector2) -> void:
+	if bullet.has_synergy(&"fire_tornado"):
+		FireTornado.open(bullet.get_parent(), contact, bullet.get_stats())
 
 
 func on_frame(bullet: PlayerProjectile, _delta: float) -> void:

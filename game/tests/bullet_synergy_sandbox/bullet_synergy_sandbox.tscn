@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://tests/bullet_synergy_sandbox/bullet_synergy_sandbox.gd" id="1_sandbox"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="2_player"]
@@ -15,10 +15,16 @@
 [ext_resource type="Resource" path="res://data/items/arc_coil.tres" id="i7"]
 [ext_resource type="Resource" path="res://data/items/twin_barrel.tres" id="i8"]
 [ext_resource type="Resource" path="res://data/items/ricochet.tres" id="i9"]
+[ext_resource type="Resource" path="res://data/items/snowball.tres" id="i10"]
+[ext_resource type="Resource" path="res://data/items/singularity_core.tres" id="i11"]
+[ext_resource type="Resource" path="res://data/items/laser_web.tres" id="i12"]
+[ext_resource type="Resource" path="res://data/items/helix_barrel.tres" id="i13"]
+[ext_resource type="Resource" path="res://data/items/fire_trail.tres" id="i14"]
+[ext_resource type="Resource" path="res://data/items/mitosis.tres" id="i15"]
 
 [node name="BulletSynergySandbox" type="Node2D"]
 script = ExtResource("1_sandbox")
-items = Array[ExtResource("6_item")]([ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4"), ExtResource("i5"), ExtResource("i6"), ExtResource("i7"), ExtResource("i8"), ExtResource("i9")])
+items = Array[ExtResource("6_item")]([ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4"), ExtResource("i5"), ExtResource("i6"), ExtResource("i7"), ExtResource("i8"), ExtResource("i9"), ExtResource("i10"), ExtResource("i11"), ExtResource("i12"), ExtResource("i13"), ExtResource("i14"), ExtResource("i15")])
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("3_arena")

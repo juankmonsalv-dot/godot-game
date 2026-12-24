@@ -141,7 +141,7 @@ func _test_singularity() -> void:
 			"the well drags an enemy in (%.0f px left)" % enemy.global_position.distance_to(Vector2(400.0, 200.0)))
 	await _frames(30)
 	_check(BulletWell.get_count() == 0, "and closes")
-	OS.delay_msec(750)
+	await _frames(45)
 	_fire()
 	for i: int in 200:
 		await physics_frame
