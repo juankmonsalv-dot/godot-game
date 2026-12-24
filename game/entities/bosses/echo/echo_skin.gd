@@ -1,10 +1,10 @@
 class_name EchoSkin
 extends RefCounted
 ## The player ship's own sprite, recoloured as an echo of itself.
-##     var art: PixelShipArt = EchoSkin.get_art(&"gunship", 34.0, data.edge_color, EchoSkin.Look.GOLD)
+##     var art: PixelShipArt = EchoSkin.get_art(&"gunship", 34.0, data.edge_color, EchoSkin.Look.HOLOGRAM)
 
 ## GOLD: the ship cast in gold. SHADOW: a dark hull with only its lights on.
-## HOLOGRAM: a red recording with missing lines.
+## HOLOGRAM: a red recording with missing lines (Juan chose it, 2026-12-23).
 enum Look { GOLD, SHADOW, HOLOGRAM }
 
 const GOLD_RAMP: Array[Color] = [Color("#2a1408"), Color("#5e2f0e"), Color("#a35f16"), Color("#dc9a2a"), Color("#ffd35e"), Color("#fff6cf")]
@@ -15,7 +15,7 @@ const RAMPS: Array[Array] = [GOLD_RAMP, SHADOW_RAMP, HOLOGRAM_RAMP]
 static var _cache: Dictionary = {}
 
 
-static func get_art(ship_design: StringName, radius: float, edge: Color, look: Look = Look.GOLD) -> PixelShipArt:
+static func get_art(ship_design: StringName, radius: float, edge: Color, look: Look = Look.HOLOGRAM) -> PixelShipArt:
 	var key: String = "%s|%d|%s|%d" % [ship_design, roundi(radius * 10.0), edge.to_html(), look]
 	var art: PixelShipArt = _cache.get(key)
 	if art == null:
