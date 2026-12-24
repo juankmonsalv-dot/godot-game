@@ -337,6 +337,8 @@ func _travel(motion: Vector2) -> bool:
 		var collider: Object = hit["collider"]
 		if _is_wall(collider):
 			NeonFx.hit(contact, NeonPalette.current().primary, velocity)
+			if collider.has_method(&"take_bullet"):
+				collider.call(&"take_bullet", contact, _stats.damage)
 			if _bounces_left <= 0:
 				Sfx.play_at(&"hit_wall", contact)
 				for behavior: BulletBehavior in _behaviors:
