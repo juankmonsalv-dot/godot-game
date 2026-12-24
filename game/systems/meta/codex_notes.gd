@@ -81,6 +81,7 @@ const ENEMIES: Dictionary = {
 	&"forge": ["Fabrica torretas y lanza un martillo donde estás.", "Sal del círculo rojo y dispara al horno abierto: recibe el doble."],
 	&"singular": ["No se mueve: te arrastra hacia él. Sus anillos paran tus balas y suelta espirales.", "Dispara por los huecos cuando los anillos se alinean contigo y aléjate cuando el círculo se cierre."],
 	&"mirror": ["Copia tu nave y en la fase 3 se parte en dos.", "Aléjate del cono que marca. Las dos mitades comparten la vida: dispara a la que tengas más cerca."],
+	&"echo": ["La nave con la que ganaste otra partida, con sus objetos y su habilidad.", "Recuerda cómo disparaba esa nave. Ataca cuando recargue y, si gana escudo, rómpelo primero."],
 }
 const HAZARDS: Dictionary = {
 	&"meteor": ["Roca de una lluvia de meteoritos.", "Se parte al dispararle. Rompe las grandes de lejos."],

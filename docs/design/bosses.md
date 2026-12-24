@@ -92,7 +92,7 @@ Un núcleo quieto en el centro que arrastra la nave (hasta 45 px/s; 140 en el co
 - **Jefe nuevo:** necesita código (Gameplay): un script que extienda `Boss`, sus piezas (`BossPart`) y sus datos (extienden `BossData`). Ver `docs/architecture/contracts/waves.md`.
 
 ## Cómo probarlos
-- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Forja Titán, 4 = Corsario Ancla, 5 = Oráculo del Vacío, 6 = Doble Espejo, 7 = Núcleo Singular, K = quitar 10 % al jefe, H = reparar la nave.
+- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Forja Titán, 4 = Corsario Ancla, 5 = Oráculo del Vacío, 6 = Doble Espejo, 7 = El Eco, 8 = Núcleo Singular, K = quitar 10 % al jefe, H = reparar la nave.
 - En la partida (F5) son los pisos 7, 14 y 20.
 
 ## Ataque extra en Amenaza 5

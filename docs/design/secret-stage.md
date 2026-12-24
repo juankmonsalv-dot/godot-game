@@ -29,5 +29,5 @@ Todo en `game/data/secret_stage/secret_stage.tres` (pisos, mapa, textos, dureza 
 
 ## Probar
 - Modo Test → panel → General → «Abrir la grieta (etapa 4)»: salta al jefe del piso 20 con los tres fragmentos.
-- Solo el jefe: `game/tests/boss_sandbox/boss_sandbox.tscn`, tecla 7.
+- Solo el jefe: `game/tests/boss_sandbox/boss_sandbox.tscn`, tecla 8.
 - `godot --headless --path game -s res://tests/secret_stage/secret_stage_test.gd`. Capturas: `secret_stage_capture.gd`.

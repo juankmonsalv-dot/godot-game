@@ -3,7 +3,7 @@ extends SceneTree
 ## Run: godot --path game --resolution 1920x1080 --fixed-fps 60 -s res://tests/pixel_gallery/new_boss_capture.gd -- --out=/abs/dir [--boss=corsair]
 
 ## Index in the sandbox of each boss.
-const BOSSES: Dictionary = {&"forge": 2, &"corsair": 3, &"oracle": 4, &"mirror": 5, &"singular": 6}
+const BOSSES: Dictionary = {&"forge": 2, &"corsair": 3, &"oracle": 4, &"mirror": 5, &"singular": 7}
 ## Phase each shot is taken in and the frames to wait after getting there.
 const SHOTS: Array[Vector2i] = [Vector2i(0, 170), Vector2i(1, 330), Vector2i(2, 420)]
 

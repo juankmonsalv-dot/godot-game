@@ -14,6 +14,15 @@ const RADIUS: float = 5.0
 const GRAVITY_BEND: float = 2.0
 
 var is_active: bool = false
+## Special flight (the Echo's bullets). Null = straight line; cleared on every launch.
+var behavior: EnemyShotBehavior
+## Pixels per second; turning it turns the bullet.
+var velocity: Vector2:
+	get:
+		return _velocity
+	set(value):
+		_velocity = value
+		rotation = value.angle()
 
 var _velocity: Vector2 = Vector2.ZERO
 var _damage: int = 1
@@ -37,6 +46,7 @@ func _ready() -> void:
 func launch(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
 		pierces_rocks: bool = false, source: StringName = &"") -> void:
 	_source = source
+	behavior = null
 	_query.collision_mask = PLAYER_MASK if pierces_rocks else HIT_MASK
 	global_position = start_position
 	rotation = direction.angle()
@@ -70,6 +80,7 @@ func expire() -> void:
 	if not is_active:
 		return
 	_set_active(false)
+	behavior = null
 	expired.emit(self)
 
 
@@ -78,6 +89,10 @@ func _physics_process(delta: float) -> void:
 		_velocity += GravityField.pull_at(global_position) * (GRAVITY_BEND * delta)
 		if GravityField.is_swallowed(global_position):
 			expire()
+			return
+	if behavior != null:
+		behavior.on_frame(self, delta)
+		if not is_active:
 			return
 	var from: Vector2 = global_position
 	var to: Vector2 = from + _velocity * delta
@@ -98,6 +113,8 @@ func _physics_process(delta: float) -> void:
 	global_position = to
 	_lifetime -= delta
 	if _lifetime <= 0.0:
+		if behavior != null:
+			behavior.on_end(self)
 		expire()
 
 

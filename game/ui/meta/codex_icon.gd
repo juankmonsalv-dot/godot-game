@@ -77,6 +77,8 @@ static func get_ship_art(from: Dictionary) -> PixelShipArt:
 	var boss: BossData = from["resource"] as BossData
 	if boss != null and ship_design == &"mirror":
 		return MirrorSkin.get_art(&"player", 34.0, boss.edge_color)
+	if boss is EchoBossData:
+		return EchoSkin.get_art(&"interceptor", 34.0, boss.edge_color, (boss as EchoBossData).look)
 	if boss != null and BossSprites.has_sprite(ship_design):
 		var boss_art: PixelShipArt = BossSprites.get_art(ship_design, boss.edge_color)
 		# Only the ships lie on their side; the others already face the viewer.

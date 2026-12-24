@@ -30,6 +30,7 @@ extends "res://levels/run/run_floor_end.gd"
 
 func _ready() -> void:
 	_rng.randomize()
+	_add_echo()
 	_start_stage = _pick_start_stage()
 	if not Game.is_test_mode:  # there the debug panel sets it
 		DifficultyModifiers.threat_level = ThreatLevels.playable(get_node_or_null(^"/root/Profile"),
@@ -74,6 +75,15 @@ func _exit_tree() -> void:
 		item_pool.locked_ids = {}
 	if _decisions != null and _decisions.pool != null:
 		_decisions.pool.locked_ids = {}
+
+
+## El Eco: a build that won an earlier run can be the boss of a floor.
+func _add_echo() -> void:
+	var director := EchoDirector.new()
+	director.name = "EchoDirector"
+	add_child(director)
+	director.setup(get_node_or_null(^"RunTracker") as RunTracker, _player, _inventory, _spawner, _item_offer, _rng)
+	floors = director.add_to_floors(floors)
 
 
 ## Items the profile has not unlocked stay out of every offer (wave, boss,

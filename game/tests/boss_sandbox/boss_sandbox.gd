@@ -1,7 +1,7 @@
 extends Node2D
 ## Boss sandbox (F6): fight one boss at a time with the real ship.
 ## 1 = Sanguijuela madre · 2 = Fortaleza torreta · 3 = Forja Titán · 4 = Corsario Ancla
-## · 5 = Oráculo del Vacío · 6 = Doble Espejo · K = 10 % damage to the boss
+## · 5 = Oráculo del Vacío · 6 = Doble Espejo · 7 = El Eco (of this ship) · K = 10 % damage to the boss
 ## · H = repair the ship. Test-only keys, not part of the game controls.
 
 const SPAWN_MARGIN: float = 48.0
