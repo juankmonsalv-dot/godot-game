@@ -53,6 +53,25 @@ const PLACES := {
 		&"ring_world": [&"manta_wall", &"dreadnought_fleet"],
 		&"star_side": [&"titan_battery", &"magnet_anchor", &"warden_wall"],
 	},
+	&"miners": {
+		&"cut_asteroid": [&"rock_hauler_pair", &"quarry_front"],
+	},
+	&"carnival": {
+		&"ferris_wheel": [&"balloon_bunch", &"stunt_show"],
+		&"tent_moon": [&"juggler_act", &"big_top_show"],
+	},
+	&"clockmakers": {
+		&"armillary": [&"pendulum_sweep", &"hourglass_pair"],
+		&"dial_world": [&"second_hand_trio", &"great_dial_hour"],
+	},
+	&"eclipse": {
+		&"black_crown": [&"herald_dawn", &"umbra_night"],
+		&"obsidian_palace": [&"page_disc_court", &"duelist_challenge"],
+	},
+	&"signal": {
+		&"antenna_moon": [&"repeater_network", &"repeater_mix"],
+		&"broken_image": [&"echo_trio", &"glitcher_burst", &"mirror_feed_duo"],
+	},
 }
 ## The last scenes shown do not come back (themes with few scenes forget sooner).
 const MEMORY: int = 2

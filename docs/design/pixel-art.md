@@ -30,7 +30,7 @@ Capas con paralaje, de lejos a cerca: nebulosa (shader), estrellas lejanas, cuer
 - Etapa 3 «Junto a la estrella»: estrella naranja con corona que ondula, rocas ardientes.
 Las rocas y la estación van atenuadas para que nunca parezcan enemigos. La arena ya no dibuja la rejilla, solo su borde.
 
-### Fondos por temática (issues #190 y #240)
+### Fondos por temática (issues #190, #240 y #244)
 En la partida cada arena muestra un fondo de la temática de los enemigos del piso. El cambio ocurre durante el salto por el portal (`WaveSpawner.peek_theme` adelanta la temática) y no vuelven los dos últimos (con menos de 3 fondos, el último). Cada fondo es de **una sola** temática y favorece los escuadrones que le pegan (salen con el triple de peso):
 
 | Temática | Fondo → escuadrones que favorece |
@@ -43,10 +43,15 @@ En la partida cada arena muestra un fondo de la temática de los enemigos del pi
 | Culto | `eclipse` → acólitos y velados · `menhirs` → monolito y acólitos · `void_rift` → parpadeadores y velados · `crumbling_world` → kamikazes y monolito |
 | Máquinas | `circuit_world` → trazadores, vallas, nodo · `assembly_cube` → drones, nodo, barredor · `solar_swarm` → satélites, antena, viga láser |
 | Titanes | `volcanic_world` → acorazado y arca · `ring_world` → mantas y dreadnought · `star_side` → torreta de dispersión, imán, guardianes |
+| Consorcio Minero | `cut_asteroid` → acarreadoras y frente de cantera |
+| Circo Errante | `ferris_wheel` → globos y acróbatas · `tent_moon` → malabaristas y carpa |
+| Relojeros | `armillary` → péndulos y relojes de arena · `dial_world` → segunderos y Gran Esfera |
+| Corte del Eclipse | `black_crown` → heraldo y umbra · `obsidian_palace` → pajes y duelistas |
+| La Señal | `antenna_moon` → repetidoras · `broken_image` → ecos, desfases y espejos |
 
 - `ice_belt`, `magenta_nebula` y `star_side` son los escenarios por código de las etapas 1, 2 y 3 (arriba).
 - Los pisos de jefe usan la temática del jefe (`BossData.theme`); el Doble Espejo, la que toque.
-- Reparto: `PLACES` en `backdrop_picker.gd`. Capas y paralaje: `backdrop_scenes.gd`, generado con `tools/backdrops/export_backdrops.py` a partir de `scenes.py`.
+- Reparto: `PLACES` en `backdrop_picker.gd`. Capas y paralaje: `backdrop_scenes.gd`, generado con `tools/backdrops/export_backdrops.py` a partir de `scenes.py` y `faction_scenes.py` (facciones nuevas).
 
 ## Fases
 1. **Base, naves y fondos** (issue #80, primer PR): escala, horneado, jugador, 24 enemigos y variantes, fondos de las 3 etapas, glow solo en HDR.
