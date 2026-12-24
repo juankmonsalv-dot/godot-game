@@ -14,6 +14,11 @@ extends Resource
 ## Route map of each leg.
 @export var map_generator: MapGenerator
 
+## Chance that a boss floor brings a guest (EndlessRun.guest_boss: a saved Echo) as
+## one of its bosses, and its health compared with an Echo of a normal run.
+@export_range(0.0, 1.0) var guest_boss_chance: float = 0.25
+@export_range(0.1, 10.0) var guest_boss_health: float = 1.5
+
 @export_group("Legs")
 ## Floors per leg; the last one has the boss. A new leg brings a curse and two factions.
 @export_range(2, 20) var leg_floors: int = 5

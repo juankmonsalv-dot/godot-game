@@ -38,6 +38,13 @@ Escucha `WaveSpawner` (`enemy_died` del jugador, `boss_defeated`, `wave_cleared`
 - UI: `KeyIcon` (baliza dibujada, `locked` con candado); el menú principal muestra las claves arriba a la izquierda (`KeyShelf`); la selección de nave, la fila de etapas (`get_stage_buttons()`, `pick_stage(n)`).
 - Prueba: `tests/meta/stage_keys_test.gd`. Pruebas que juegan un jefe en `run.tscn` y quieren seguir: `run.stage_keys = null`.
 
+## El Eco (`game/systems/echo/`)
+- `EchoBuild` (recurso, valores planos): nave, objetos y forma de disparar. `EchoBuild.capture(ship, player, ids)`, `to_dict()` / `from_dict()` (null si la nave ya no existe), `get_power()` (1 = nave inicial), `get_strength()` (0-1), `get_level()` (1-5), `get_items()` (los más raros primero).
+- `EchoVault` (estático; `profile` = autoload `Profile`): `has_echo(profile) -> bool`, `roll_boss(profile, rng, health_multiplier = 1.0) -> EchoBossData` (null si no hay), `make_boss(build, health_multiplier)`, `get_echoes`, `save_echo` (uno por nave: el más fuerte), `remove_echo`.
+- `EchoDirector` (lo crea `run.gd`): al emitirse `RunTracker.run_won` guarda la build; mete un Eco guardado en el sorteo de jefe del piso 14 (`FLOORS`, peso `roll_weight`); al vencer a cualquier Eco (también en pisos de otros sistemas) lo borra del perfil y la siguiente oferta de objetos son los suyos.
+- `Profile.get_echoes()` / `set_echoes()` guardan la lista (`echoes` en `profile.json`); `Profile.announce(notice)` muestra un aviso sin dar nada. `ItemOffer.replace_next(pick, title)` cambia los objetos de la próxima oferta.
+- Prueba: `tests/echo/echo_test.gd`; capturas: `tests/echo/echo_capture.gd`.
+
 ## Codex (`CodexCatalog`, `CodexScreen`)
 - `CodexCatalog` (`game/systems/meta/codex_catalog.gd`, estático): tipos `ENEMY`, `BOSS`, `ITEM`, `CARD`, `SHIP`. `get_entries(tipo)` → diccionarios `{kind, id, name, resource, design}`; `find(id)` (enemigo o jefe), `color_of(entry)`, `uses(profile, entry)`, `mastery(tipo, n)` (0-3, metas en `MASTERY`). Enemigos y jefes salen de `ShipDesigns.ENEMY_IDS / BOSS_IDS`; objetos y cartas, de `res://data/items` y `res://data/cards`; naves, de `ship_catalog.tres`. `mark_seen` desbloquea `codex:<tipo>:<id>`; `is_new` / `mark_viewed` usan `viewed:<tipo>:<id>` (ficha aún sin abrir).
 - Visto: `RunTracker` marca enemigos al aparecer, jefes, objetos ofrecidos o tomados y cartas robadas (`CardHand.card_drawn`). Stats: `kills_<id>`, `item_<id>`, `card_<id>` (veces jugada), `killed_by_<id>`.

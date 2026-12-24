@@ -7,6 +7,7 @@ El piso de jefe sortea uno al llegar (`WaveData.boss` + `boss_options`, peso `Bo
 | 7 | Sanguijuela madre, Corsario Ancla | |
 | 14 | Fortaleza torreta, Oráculo del Vacío | Doble Espejo |
 | 20 | Forja Titán | Doble Espejo (vida ×2,4) |
+| 24 (etapa secreta) | Núcleo Singular | |
 
 La Fortaleza reforzada era el jefe final provisional: ya no sale en la partida, pero sigue en el panel Test.
 
@@ -75,9 +76,15 @@ Una copia de cristal de la nave que llevas, sea cual sea (`MirrorSkin`).
 - **Tu carta (fase 2):** enseña una carta de tu mano 1 s y la usa a su manera: defensa = se cura un 4 %, movimiento = salta al otro lado, el resto = anillo de 18 balas.
 - **Dos copias (fase 3):** comparten la vida.
 
+## Núcleo Singular (`singular.tres`, piso 24, jefe verdadero)
+Un núcleo quieto en el centro que arrastra la nave (hasta 45 px/s; 140 en el colapso, la nave más lenta escapa). No arrastra sus balas.
+- Vida 3400. **Anillo exterior:** para tus balas; se dispara por sus 3 huecos. **Anillo interior (fase 2):** 4 huecos y gira al revés. **Fase 3:** se rompen los dos.
+- **Alineación:** los huecos se giran hacia la nave 0,9 s y salen espirales de 4 brazos durante 4,5 s. Es el momento de disparar.
+- **Colapso:** 2 s de arrastre fuerte con un círculo que se cierra; quien siga a menos de 210 px recibe 2. Después salen de 2 a 4 anillos de 26 balas, uno más por fase.
+
 ## Sprites y sonidos
 - PNG en `game/assets/textures/bosses/`, hechos con `tools/boss_sprites/` (`designs.py` tiene 3 versiones por jefe; `LOOK` en `export_boss_sprites.py` elige). El juego les pone el anillo (`BossSprites`).
-- Cada jefe tiene `boss_roar_`, `boss_phase_`, `boss_death_` y `boss_shot_` + id, y su efecto propio: `corsair_anchor`, `oracle_reflect`, `forge_hammer`, `mirror_shatter`.
+- Cada jefe tiene `boss_roar_`, `boss_phase_`, `boss_death_` y `boss_shot_` + id, y su efecto propio: `corsair_anchor`, `oracle_reflect`, `forge_hammer`, `mirror_shatter`, `singular_collapse`, `singular_eject`.
 
 ## Crear o ajustar un jefe
 - **Ajustar:** abre el `.tres` de `game/data/bosses/` en el inspector y cambia valores.
@@ -85,7 +92,7 @@ Una copia de cristal de la nave que llevas, sea cual sea (`MirrorSkin`).
 - **Jefe nuevo:** necesita código (Gameplay): un script que extienda `Boss`, sus piezas (`BossPart`) y sus datos (extienden `BossData`). Ver `docs/architecture/contracts/waves.md`.
 
 ## Cómo probarlos
-- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Forja Titán, 4 = Corsario Ancla, 5 = Oráculo del Vacío, 6 = Doble Espejo, K = quitar 10 % al jefe, H = reparar la nave.
+- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Forja Titán, 4 = Corsario Ancla, 5 = Oráculo del Vacío, 6 = Doble Espejo, 7 = El Eco, 8 = Núcleo Singular, K = quitar 10 % al jefe, H = reparar la nave.
 - En la partida (F5) son los pisos 7, 14 y 20.
 
 ## Ataque extra en Amenaza 5
@@ -98,4 +105,5 @@ Solo en la última fase, encima de sus ataques normales, siempre con aviso y 1 d
 | Fortaleza torreta | Cruz de láseres: cuatro rayos y luego cuatro más entre ellos | Cambiar de hueco entre las dos tandas |
 | Oráculo del Vacío | Eclipse: un círculo de orbes se cierra sobre ti | Salir por la abertura |
 | Doble Espejo | Corte de cristal: tres rayos por copia | Quedarse entre dos rayos |
+| Núcleo Singular | Fracturas: cuatro rayos en cruz desde el núcleo, uno hacia ti | Quedarse entre dos rayos |
 | Forja Titán | Martilleo: cuatro golpes seguidos te persiguen | No dejar de moverse |

@@ -72,6 +72,7 @@ var _key_screen: KeyFoundScreen
 var _summary_screen: RunSummaryScreen
 ## The floors after a win (null until the ship keeps jumping).
 var _endless: EndlessRun
+var _origin_ending: OriginEnding
 ## Created the first time a workshop node is played.
 var _workshop_screen: WorkshopScreen
 
@@ -91,6 +92,7 @@ var _workshop_screen: WorkshopScreen
 @onready var _decisions: DecisionDirector = $DecisionDirector
 @onready var _condition_list: ConditionList = $ConditionList
 @onready var _map: RunMap = get_node_or_null(^"RunMap") as RunMap
+@onready var _secret: SecretSignal = get_node_or_null(^"SecretSignal") as SecretSignal
 @onready var _route: RouteDirector = get_node_or_null(^"RouteDirector") as RouteDirector
 
 

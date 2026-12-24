@@ -30,7 +30,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _test_catalog() -> void:
-	_check(Scenes.SCENES.size() == 25, "25 scenes")
+	_check(Scenes.SCENES.size() == 26, "26 scenes")
 	for scene: StringName in Scenes.SCENES:
 		var missing: int = 0
 		for layer: Dictionary in Scenes.SCENES[scene].layers:
@@ -56,7 +56,7 @@ func _test_picker() -> void:
 			last = scene
 			used[scene] = true
 		_check(strays == 0 and repeats == 0, "%s: only its scenes, never twice in a row" % id)
-	_check(used.size() == Scenes.SCENES.size() + 1, "every scene comes up (%d)" % used.size())
+	_check(used.size() == Scenes.SCENES.size(), "every scene comes up (%d)" % used.size())
 
 
 func _test_jump() -> void:

@@ -155,10 +155,11 @@ func _build_header(lost: bool) -> ReportRank:
 	var color: Color = _palette.danger if lost else _palette.heal
 	var row := Control.new()
 	_place(row, Rect2(60, 20, 1480, 130), "BITÁCORA DE VUELO · REPORTE POST-MISIÓN", color)
-	_label(row, Vector2(8.0, -12.0), TITLES.get(_summary.reason, "FIN"), 60, color)
+	_label(row, Vector2(8.0, -12.0), "FINAL VERDADERO" if _summary.true_ending else TITLES.get(_summary.reason, "FIN"), 60, color)
 	if _summary.depth > 0:
-		_label(row, Vector2(330.0, 8.0), "PROFUNDIDAD %d" % _summary.depth, 32, _palette.secondary)
-	var place: String = "Piso %d · Etapa %d de 3" % [_summary.floor_number, _summary.stage]
+		_label(row, Vector2(600.0 if _summary.true_ending else 330.0, 8.0), "PROFUNDIDAD %d" % _summary.depth, 32, _palette.secondary)
+	var place: String = "Piso %d · %s" % [_summary.floor_number,
+			"Etapa %d de 3" % _summary.stage if _summary.stage <= 3 else "Más allá de la grieta"]
 	if _summary.depth > 0:
 		place = "Piso %d · Sin fin" % _summary.floor_number
 	if _summary.threat_level > 0:

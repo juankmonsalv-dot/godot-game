@@ -10,9 +10,9 @@ const CONFIG_PATH: String = "res://data/endless/endless_config.tres"
 var config: EndlessConfig
 ## Floor whose boss won the run: depth counts from the next one.
 var win_floor: int = 0
-## Bosses to draw besides the config's, once each and with their own health
-## (made at run time, like El Eco).
-var extra_bosses: Array[BossData] = []
+## Returns a boss made at run time (El Eco) or null. It keeps its own health,
+## which grows with the depth like the rest.
+var guest_boss: Callable
 
 var _rng: RandomNumberGenerator
 ## One pair of factions per leg.
@@ -158,18 +158,20 @@ func _put_bosses(wave: WaveData, floor_number: int) -> void:
 	if count > 1:
 		health *= config.pair_health
 	var pool: Array[BossData] = config.bosses.duplicate()
-	pool.append_array(extra_bosses)
 	var fresh: Array[BossData] = pool.filter(func(boss: BossData) -> bool: return not _last_bosses.has(boss.id))
 	if fresh.size() >= count:
 		pool = fresh
 	_last_bosses.clear()
 	var picked: Array[BossData] = []
+	if guest_boss.is_valid() and _rng.randf() < config.guest_boss_chance:
+		var guest: BossData = guest_boss.call()
+		if guest != null:
+			guest.max_health = roundi(float(guest.max_health) * _growth(get_depth(floor_number)) \
+					* (config.pair_health if count > 1 else 1.0))
+			picked.append(guest)
 	while picked.size() < count and not pool.is_empty():
 		var boss: BossData = pool.pop_at(_rng.randi() % pool.size())
-		if extra_bosses.has(boss):
-			extra_bosses.erase(boss)
-		else:
-			boss = boss.with_health(roundi(health))
+		boss = boss.with_health(roundi(health))
 		_last_bosses.append(boss.id)
 		picked.append(boss)
 	wave.boss_options = []

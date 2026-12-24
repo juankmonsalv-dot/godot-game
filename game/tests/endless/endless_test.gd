@@ -21,10 +21,13 @@ func _run() -> void:
 	_test_floors()
 	_test_themes()
 	_test_curses()
+	_test_echo_guest(profile)
+	_test_after_the_rift()
 	await _test_boss_pair()
 	await _test_scaled_bosses()
 	await _test_way_home(profile)
 	await _test_run(profile)
+	await _test_after_the_true_ending()
 	profile.reset()
 	_clean()
 	if _failures == 0:
@@ -86,6 +89,56 @@ func _test_curses() -> void:
 		for choice: DecisionChoice in endless.make_curse_event(41, 2).choices:
 			_check(not [&"endless_cracked_hull", &"endless_rust"].has(choice.outcomes[0].conditions[0].id),
 					"no hull curse for a ship with 2")
+
+
+## A saved Echo can be one of the bosses: its own health, alone or in a pair,
+## and only its defeat pays its items.
+func _test_echo_guest(profile: Node) -> void:
+	var build := EchoBuild.new()
+	build.ship_id = &"fighter"
+	build.ship_name = "Caza"
+	var ship: ShipData = load("res://data/ships/fighter.tres")
+	build.design = ship.design
+	build.ability = ship.ability.id
+	EchoVault.save_echo(profile, build)
+	var endless: EndlessRun = _new_endless()
+	endless.config = endless.config.duplicate() as EndlessConfig
+	endless.config.guest_boss_chance = 1.0
+	endless.guest_boss = func() -> BossData: return EchoVault.roll_boss(profile, RandomNumberGenerator.new())
+	var floors: Array[WaveData] = []
+	floors.resize(20)
+	endless.extend(floors, 35)
+	for number: int in [25, 30, 35]:
+		_check(floors[number - 1].boss is EchoBossData and (floors[number - 1].boss as EchoBossData).build != null,
+				"an Echo at %d" % number)
+	_check(not floors[29].partner_boss is EchoBossData, "with another boss")
+	_check(floors[24].boss.max_health > EchoVault.make_boss(build).max_health, "tougher with the depth")
+	var director := EchoDirector.new()
+	var offer := ItemOffer.new()
+	director._profile = profile
+	director._item_offer = offer
+	director._build = build
+	director._on_boss_defeated(floors[29].partner_boss, Vector2.ZERO)
+	_check(EchoVault.has_echo(profile), "beating its partner does not count as beating it")
+	director._on_boss_defeated(floors[29].boss, Vector2.ZERO)
+	_check(not EchoVault.has_echo(profile), "beating it does")
+	director.free()
+	offer.free()
+
+
+## Won in the secret stage (floor 24): the endless floors are not those again.
+func _test_after_the_rift() -> void:
+	var endless := EndlessRun.new(24, RandomNumberGenerator.new())
+	var secret: SecretStageData = load(SecretSignal.DATA_PATH)
+	var floors: Array[WaveData] = []
+	floors.resize(20)
+	floors.append_array(secret.floors)
+	endless.extend(floors, 60)
+	for number: int in range(25, floors.size() + 1):
+		var wave: WaveData = floors[number - 1]
+		_check(wave.stage <= 3 and wave.has_boss() == ((number - 24) % 5 == 0), "floor %d after the rift" % number)
+		if wave.has_boss():
+			_check(wave.boss.id != secret.floors[-1].boss.id, "the true boss is not repeated (%d)" % number)
 
 
 func _test_boss_pair() -> void:
@@ -198,6 +251,7 @@ func _test_run(profile: Node) -> void:
 	var player: Node = run.get_node("Player")
 	var spawner: WaveSpawner = run.get_node("WaveSpawner")
 	await _until(func() -> bool: return route.portals.size() == 2, 5.0)
+	(run.get_node("SecretSignal")).fragments = 2
 	route.choose(route.portals[1].node)
 	await _until(func() -> bool: return (run.get_node("RewardScreen")).visible, 5.0)
 	_check((run.get_node("RewardScreen")).visible, "the boss still pays its loot")
@@ -215,6 +269,11 @@ func _test_run(profile: Node) -> void:
 	await process_frame
 	decisions.screen.close()
 	_check(decisions.conditions.size() == before + 1, "the curse stays")
+	_check((run.get_node("SecretSignal")).fragments == 0, "the hunt for the secret stage is over")
+	(run.get_node("SecretSignal")).fragments = 3
+	_check(not run._try_finish_with_victory(3) and not (run.get_node("SecretSignal")).is_rift_open,
+			"an endless boss opens no rift")
+	(run.get_node("SecretSignal")).fragments = 0
 	await _until(func() -> bool: return spawner.is_running, 10.0)
 	_check(spawner.is_running and spawner.current_theme != null and " + " in spawner.current_theme.display_name, "mixed fleet")
 	_check(run.get_node("RunMap").map.get_last_floor() == 6, "the leg's map ends at its boss")
@@ -229,6 +288,32 @@ func _test_run(profile: Node) -> void:
 	_check(summary.killer == &"chaser", "and it says who did it (%s)" % summary.killer)
 	_check(summary.is_record(RunSummary.DEPTH), "depth record")
 	_check(profile.get_stat(ProfileStats.RUNS_WON) == 2, "one win per run")
+	run.free()
+	paused = false
+
+
+## The true boss falls: its ending first, then the same two portals, and the
+## endless floors leave the scenery of the secret stage.
+func _test_after_the_true_ending() -> void:
+	var run: Node = _open_run()
+	var secret: SecretSignal = run.get_node("SecretSignal")
+	secret.fragments = SecretSignal.TOTAL
+	secret.is_rift_open = true
+	var last: Array[WaveData] = [secret.data.floors[-1]]
+	run.floors = last
+	await _beat_floor(run)
+	await _until(func() -> bool: return run._origin_ending != null, 5.0)
+	var route: Node = run.get_node("RouteDirector")
+	_check(run._origin_ending != null and route.portals.is_empty(), "the true ending comes first")
+	if run._origin_ending != null:
+		run._origin_ending.closed.emit()
+	await _until(func() -> bool: return route.portals.size() == 2, 5.0)
+	_check(route.portals.size() == 2 and not paused, "then the two portals")
+	if route.portals.size() == 2:
+		route.choose(route.portals[1].node)
+		await _until(func() -> bool: return run._endless != null, 5.0)
+	_check(run._endless != null, "it keeps jumping")
+	_check((run.get_node("Background") as PixelBackdrop)._stage == 3, "back in the scenery of stage 3")
 	run.free()
 	paused = false
 

@@ -443,7 +443,7 @@ func _play_music(id: StringName, fade: float = MUSIC_FADE) -> void:
 
 
 func _stage_music(wave: WaveData) -> StringName:
-	var stage: int = clampi(wave.stage if wave != null else 1, 1, 3)
+	var stage: int = clampi(wave.stage if wave != null else 1, 1, 4)
 	return StringName("music_stage%d" % stage)
 
 

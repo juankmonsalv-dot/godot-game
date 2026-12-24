@@ -29,6 +29,8 @@ var floor_number: int = 0
 ## how many floors past it the run got.
 var win_floor: int = 0
 var depth: int = 0
+## The boss of the secret stage fell.
+var true_ending: bool = false
 ## Threat level played (0 = normal) and the one this run opened (0 = none).
 var threat_level: int = 0
 var threat_opened: int = 0

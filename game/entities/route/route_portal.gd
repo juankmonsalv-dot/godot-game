@@ -27,6 +27,8 @@ const ARM_DELAY: float = 0.8
 ## How flat the gate is across the wall (1 = round).
 const FLATTEN: float = 0.45
 ## Where the tunnel bends to as it goes deeper.
+## The way into the secret stage.
+const RIFT_COLOR := Color(1.0, 0.35, 0.8)
 const DEEP_COLOR := Color(0.55, 0.25, 1.0)
 const STEEL := Color(0.36, 0.4, 0.52)
 const RINGS: int = 8
@@ -119,7 +121,7 @@ func refresh() -> void:
 		return
 	var text: String = node.get_display_name() if revealed and node != null else "Desconocido"
 	if node != null and node.quest_tag != &"" and node.quest_text != "":
-		text = "%s\n%s" % [text, node.quest_text]
+		text = node.quest_text if node.quest_tag == RunMap.ENTRY_TAG else "%s\n%s" % [text, node.quest_text]
 	_label.text = text
 	_label.modulate = QUEST_COLOR if _is_quest() else _color()
 	_base.queue_redraw()
@@ -176,6 +178,8 @@ func _is_quest() -> bool:
 
 
 func _color() -> Color:
+	if node != null and node.quest_tag == RunMap.ENTRY_TAG:
+		return RIFT_COLOR
 	if revealed and node != null:
 		return MapView.TYPE_COLORS.get(node.type, UNKNOWN_COLOR)
 	return UNKNOWN_COLOR

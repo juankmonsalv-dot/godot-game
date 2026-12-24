@@ -1,4 +1,4 @@
-[gd_scene load_steps=62 format=3]
+[gd_scene load_steps=63 format=3]
 
 [ext_resource type="Script" path="res://levels/run/run.gd" id="1_run"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -62,6 +62,7 @@
 [ext_resource type="Script" path="res://systems/quests/quest_director.gd" id="41_quests"]
 [ext_resource type="PackedScene" path="res://ui/touch_controls/touch_controls.tscn" id="42_touch"]
 [ext_resource type="Script" path="res://systems/meta/run_tracker.gd" id="43_tracker"]
+[ext_resource type="Script" path="res://systems/secret_stage/secret_signal.gd" id="44_secret"]
 
 [sub_resource type="Resource" id="elite_reward"]
 script = ExtResource("37_reward")
@@ -200,3 +201,10 @@ player = NodePath("../Player")
 inventory = NodePath("../ItemInventory")
 card_hand = NodePath("../CardHand")
 item_offer = NodePath("../ItemOffer")
+
+[node name="SecretSignal" type="Node" parent="." node_paths=PackedStringArray("run_map", "player", "spawner", "hud")]
+script = ExtResource("44_secret")
+run_map = NodePath("../RunMap")
+player = NodePath("../Player")
+spawner = NodePath("../WaveSpawner")
+hud = NodePath("../RunHud")
