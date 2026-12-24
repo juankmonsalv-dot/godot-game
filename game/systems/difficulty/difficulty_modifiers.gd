@@ -38,7 +38,7 @@ static func reset() -> void:
 
 
 static func get_predictive_chance(wave: WaveData) -> float:
-	if use_floor_curve:
+	if use_floor_curve or wave.own_curve:
 		return wave.enemy_predictive_chance
 	if ThreatLevels.is_active(ThreatLevels.PREDICTIVE_AIM):
 		return maxf(predictive_chance, wave.enemy_predictive_chance)
@@ -46,13 +46,13 @@ static func get_predictive_chance(wave: WaveData) -> float:
 
 
 static func get_projectile_speed(wave: WaveData) -> float:
-	if use_floor_curve:
+	if use_floor_curve or wave.own_curve:
 		return wave.enemy_projectile_speed_multiplier
 	return projectile_speed * _threat_curve(wave.enemy_projectile_speed_multiplier)
 
 
 static func get_fire_rate(wave: WaveData) -> float:
-	if use_floor_curve:
+	if use_floor_curve or wave.own_curve:
 		return wave.enemy_fire_rate_multiplier
 	return fire_rate * _threat_curve(wave.enemy_fire_rate_multiplier)
 

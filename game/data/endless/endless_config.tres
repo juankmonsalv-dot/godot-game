@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="EndlessConfig" load_steps=28 format=3]
+
+[ext_resource type="Script" path="res://systems/endless/endless_config.gd" id="1"]
+[ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2"]
+[ext_resource type="Script" path="res://entities/bosses/boss_data.gd" id="3"]
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="4"]
+[ext_resource type="Resource" path="res://data/map/endless_map_generator.tres" id="map"]
+[ext_resource type="Resource" path="res://data/waves/floor_15.tres" id="w15"]
+[ext_resource type="Resource" path="res://data/waves/floor_16.tres" id="w16"]
+[ext_resource type="Resource" path="res://data/waves/floor_17.tres" id="w17"]
+[ext_resource type="Resource" path="res://data/waves/floor_18.tres" id="w18"]
+[ext_resource type="Resource" path="res://data/waves/floor_20.tres" id="w20"]
+[ext_resource type="Resource" path="res://data/bosses/mother_leech.tres" id="b_mother_leech"]
+[ext_resource type="Resource" path="res://data/bosses/corsair.tres" id="b_corsair"]
+[ext_resource type="Resource" path="res://data/bosses/fortress.tres" id="b_fortress"]
+[ext_resource type="Resource" path="res://data/bosses/oracle.tres" id="b_oracle"]
+[ext_resource type="Resource" path="res://data/bosses/forge.tres" id="b_forge"]
+[ext_resource type="Resource" path="res://data/bosses/mirror.tres" id="b_mirror"]
+[ext_resource type="Resource" path="res://data/endless/curses/thick_plating.tres" id="c_thick_plating"]
+[ext_resource type="Resource" path="res://data/endless/curses/hot_engines.tres" id="c_hot_engines"]
+[ext_resource type="Resource" path="res://data/endless/curses/heavy_ammo.tres" id="c_heavy_ammo"]
+[ext_resource type="Resource" path="res://data/endless/curses/mutation.tres" id="c_mutation"]
+[ext_resource type="Resource" path="res://data/endless/curses/contagion.tres" id="c_contagion"]
+[ext_resource type="Resource" path="res://data/endless/curses/colossi.tres" id="c_colossi"]
+[ext_resource type="Resource" path="res://data/endless/curses/war_tax.tres" id="c_war_tax"]
+[ext_resource type="Resource" path="res://data/endless/curses/cracked_hull.tres" id="c_cracked_hull"]
+[ext_resource type="Resource" path="res://data/endless/curses/rust.tres" id="c_rust"]
+[ext_resource type="Resource" path="res://data/endless/curses/ballast.tres" id="c_ballast"]
+[ext_resource type="Resource" path="res://data/endless/curses/worn_battery.tres" id="c_worn_battery"]
+
+[resource]
+script = ExtResource("1")
+wave_templates = Array[ExtResource("2")]([ExtResource("w15"), ExtResource("w16"), ExtResource("w17"), ExtResource("w18")])
+boss_template = ExtResource("w20")
+bosses = Array[ExtResource("3")]([ExtResource("b_mother_leech"), ExtResource("b_corsair"), ExtResource("b_fortress"), ExtResource("b_oracle"), ExtResource("b_forge"), ExtResource("b_mirror")])
+curses = Array[ExtResource("4")]([ExtResource("c_thick_plating"), ExtResource("c_hot_engines"), ExtResource("c_heavy_ammo"), ExtResource("c_mutation"), ExtResource("c_contagion"), ExtResource("c_colossi"), ExtResource("c_war_tax"), ExtResource("c_cracked_hull"), ExtResource("c_rust"), ExtResource("c_ballast"), ExtResource("c_worn_battery")])
+map_generator = ExtResource("map")

@@ -46,11 +46,10 @@ static func blast(spawner: WaveSpawner, parent: Node, center: Vector2, blast_rad
 					elif player.knockback > 0.0:
 						var away: Vector2 = center.direction_to(enemy.global_position)
 						enemy.push(away * player.knockback * BLAST_KNOCKBACK_SCALE)
-			var boss: Boss = spawner.current_boss
-			if is_instance_valid(boss) and boss.is_fighting \
-					and boss.global_position.distance_to(center) <= blast_radius + BOSS_REACH:
-				boss.apply_damage(damage)
-				hits += 1
+			for boss: Boss in spawner.get_bosses():
+				if boss.is_fighting and boss.global_position.distance_to(center) <= blast_radius + BOSS_REACH:
+					boss.apply_damage(damage)
+					hits += 1
 	if parent != null and parent.is_inside_tree():
 		var ring := Shockwave.new()
 		ring.radius = blast_radius

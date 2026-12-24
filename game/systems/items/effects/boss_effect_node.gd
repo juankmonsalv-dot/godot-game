@@ -8,8 +8,8 @@ func _setup() -> void:
 		return
 	spawner.boss_spawned.connect(_on_boss_spawned)
 	spawner.boss_defeated.connect(_on_boss_defeated)
-	if is_instance_valid(spawner.current_boss):
-		_on_boss_spawned(spawner.current_boss)
+	for boss: Boss in spawner.get_bosses():
+		_on_boss_spawned(boss)
 
 
 func _on_boss_spawned(boss: Boss) -> void:

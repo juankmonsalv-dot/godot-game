@@ -48,6 +48,8 @@ func roll_theme(wave: WaveData, mode: WaveSpawner.TimelineMode) -> bool:
 
 ## The theme the next themed floor of `stage` will have (picked now if it was not yet).
 func peek_theme(stage: int) -> EnemyTheme:
+	if _spawner.forced_theme != null:
+		return _spawner.forced_theme
 	if _next_theme == null or _next_stage != stage:
 		_next_theme = ThemeCatalog.pick_theme(stage, _rng)
 		_next_stage = stage

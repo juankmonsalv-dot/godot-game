@@ -165,7 +165,7 @@ func stop_beacons() -> void:
 
 
 ## Opens one portal per node and waits until the ship enters one.
-func choose_portal(nodes: Array[MapNode]) -> MapNode:
+func choose_portal(nodes: Array[MapNode], title: String = "") -> MapNode:
 	clear_portals()
 	if nodes.is_empty():
 		return null
@@ -190,6 +190,8 @@ func choose_portal(nodes: Array[MapNode]) -> MapNode:
 		player.set(&"cruise_enabled", true)
 	if hud != null and hud.has_method(&"show_banner"):
 		var hint: String = "Salta por un portal" if nodes.size() == 1 else "Elige un portal"
+		if title != "":
+			hint = title
 		hud.call(&"show_banner", hint + "\nMantén Shift para volar rápido")
 	var chosen: MapNode = await portal_entered
 	if hud != null and hud.has_method(&"hide_banner"):
@@ -383,6 +385,10 @@ func _show_travel_screen(out: Vector2, node: MapNode, revealed: bool) -> void:
 	overlay.direction = out
 	var state: Node = get_node_or_null(^"/root/GameState")
 	overlay.floor_number = int(state.get(&"floor_number")) if state != null else 0
+	if node.type == MapNode.Type.HOME:
+		overlay.floor_number = 0
+	elif node.type == MapNode.Type.ENDLESS:
+		overlay.floor_number += 1
 	overlay.destination = node.get_display_name() if revealed and node != null else ""
 	add_child(overlay)
 	overlay.play(tunnel_time)

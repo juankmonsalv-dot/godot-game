@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RunCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"endless_hot_engines"
+display_name = "Motores calientes"
+description = "Las naves enemigas vuelan un 12 % más rápido."
+is_curse = true
+floors = 0
+enemy_speed_multiplier = 1.12

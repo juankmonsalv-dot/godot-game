@@ -226,8 +226,11 @@ func _on_boss_phase(_phase: int, boss_id: StringName) -> void:
 	_play(_audio.call(&"resolve", &"boss_phase", boss_id))
 
 
-func _on_boss_defeated(_boss: Boss, boss_id: StringName) -> void:
+func _on_boss_defeated(boss: Boss, boss_id: StringName) -> void:
 	_play(_audio.call(&"resolve", &"boss_death", boss_id))
+	var spawner: WaveSpawner = boss.get_parent() as WaveSpawner
+	if spawner != null and spawner.current_boss != null:
+		return  # its partner still fights
 	_play(&"victory")
 	_audio.call(&"stop_music", 2.5)
 

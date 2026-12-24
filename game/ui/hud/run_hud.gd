@@ -7,6 +7,8 @@ extends CanvasLayer
 
 ## Seconds the name of a new item stays on screen.
 const ITEM_TOAST_TIME: float = 3.0
+const BOSS_BAR_SCENE: PackedScene = preload("res://ui/hud/boss_bar.tscn")
+const PARTNER_BAR_GAP: float = 62.0
 
 var _player: Player
 var _card_hand: CardHand
@@ -29,6 +31,8 @@ var _event_panel := EventPanel.new()
 @onready var _energy_bar: EnergyCells = %EnergyBar
 @onready var _boss_bar: BossBar = %BossBar
 var _minimap := Minimap.new()
+## Second bar, for the partner of a boss (created then).
+var _partner_bar: BossBar
 
 
 func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
@@ -44,7 +48,7 @@ func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
 	_spawner.wave_started.connect(_on_enemies_changed.unbind(1))
 	_spawner.squad_spawned.connect(_on_enemies_changed.unbind(2))
 	_spawner.enemy_died.connect(_on_enemies_changed.unbind(3))
-	_spawner.boss_spawned.connect(_boss_bar.show_boss)
+	_spawner.boss_spawned.connect(_show_boss)
 	_spawner.boss_spawned.connect(_on_enemies_changed.unbind(1))
 	_spawner.boss_defeated.connect(_on_enemies_changed.unbind(2))
 	# The animated hand listens to the CardHand by itself (draw, use, cooldown...).
@@ -54,6 +58,19 @@ func bind(player: Player, card_hand: CardHand, spawner: WaveSpawner) -> void:
 	_on_energy_changed(_card_hand.energy, _card_hand.max_energy)
 	_on_stats_changed()
 	_on_enemies_changed()
+
+
+## A boss that arrives while another one stands gets its own bar, under the first.
+func _show_boss(boss: Boss) -> void:
+	if not _boss_bar.is_busy():
+		_boss_bar.show_boss(boss)
+		return
+	if _partner_bar == null:
+		_partner_bar = BOSS_BAR_SCENE.instantiate() as BossBar
+		_partner_bar.theme = _boss_bar.theme
+		_boss_bar.add_sibling(_partner_bar)
+		_partner_bar.position.y += PARTNER_BAR_GAP
+	_partner_bar.show_boss(boss)
 
 
 ## Floor events: name and goal on the top right, status line, result.

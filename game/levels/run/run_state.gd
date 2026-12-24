@@ -70,6 +70,8 @@ var _start_stage: int = 1
 ## Shown when a boss drops its key (created then).
 var _key_screen: KeyFoundScreen
 var _summary_screen: RunSummaryScreen
+## The floors after a win (null until the ship keeps jumping).
+var _endless: EndlessRun
 ## Created the first time a workshop node is played.
 var _workshop_screen: WorkshopScreen
 
@@ -94,6 +96,8 @@ var _workshop_screen: WorkshopScreen
 
 func _get_floor_wave() -> WaveData:
 	var number: int = GameState.floor_number
+	if _endless != null:
+		_endless.extend(floors, number)
 	var wave: WaveData = floors[(number - 1) % floors.size()]
 	if wave.boss_options.is_empty():
 		return wave

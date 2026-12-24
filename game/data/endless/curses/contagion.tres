@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RunCondition" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/overcharged.tres" id="a0"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/kamikaze.tres" id="a1"]
+[ext_resource type="Resource" path="res://data/enemies/affixes/titan.tres" id="a2"]
+[ext_resource type="Script" path="res://entities/enemies/enemy_affix.gd" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"endless_contagion"
+display_name = "Contagio"
+description = "Cada piso, un 2 % más de naves enemigas llegan con una variante."
+is_curse = true
+floors = 0
+affix_chance_per_floor = 0.02
+affixes = Array[ExtResource("2")]([ExtResource("a0"), ExtResource("a1"), ExtResource("a2")])

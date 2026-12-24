@@ -55,12 +55,16 @@ var current_wave: WaveData
 ## Floors roll an enemy theme and add its squads (the run turns it on; tests
 ## and sandboxes get exactly the squads their wave lists).
 var themes_enabled: bool = false
+## Every themed floor has this one instead of rolling it (null = roll).
+var forced_theme: EnemyTheme
 ## Enemy theme of the running floor (WaveRolls rolls it).
 var current_theme: EnemyTheme
 var alive_count: int = 0
 var is_running: bool = false
-## The boss on the field, if any.
+## The boss on the field, if any (the first one still standing of a pair).
 var current_boss: Boss
+## Every boss still standing.
+var _bosses: Array[Boss] = []
 var timeline_mode: TimelineMode = TimelineMode.ONCE
 ## While true, an empty field does not emit wave_cleared (a floor event ends
 ## the floor with finish_wave()). The EventDirector sets it per floor.
@@ -159,6 +163,8 @@ func start_wave(wave: WaveData, target: Node2D, mode: TimelineMode = TimelineMod
 	var reserve: int = wave.projectile_reserve
 	if _boss_pending:
 		reserve = maxi(reserve, wave.boss.projectile_reserve)
+		if wave.partner_boss != null:
+			reserve += wave.partner_boss.projectile_reserve
 	_projectiles.reserve(reserve)
 	# Enemies too: carriers and mine layers push late floors past the prewarm,
 	# and creating them mid-fight stutters. Done once, before the first squad.
@@ -179,9 +185,7 @@ func finish_wave() -> void:
 	_pending_squads = 0
 	_boss_pending = false
 	_runs_left = 0
-	if current_boss != null:
-		current_boss.queue_free()
-		current_boss = null
+	_free_bosses()
 	_despawn_enemies()
 	alive_count = 0
 	set_process(false)
@@ -194,8 +198,8 @@ func set_target(target: Node2D) -> void:
 	_target = target
 	for enemy: Enemy in get_active_enemies():
 		enemy.set_target(target)
-	if is_instance_valid(current_boss):
-		current_boss.set_target(target)
+	for boss: Boss in _bosses:
+		boss.set_target(target)
 
 
 ## What the enemies go for now: the ship, or what an event or item set.
@@ -228,9 +232,7 @@ func stop_wave() -> void:
 	_runs_left = 0
 	set_process(false)
 	_boss_pending = false
-	if current_boss != null:
-		current_boss.queue_free()
-		current_boss = null
+	_free_bosses()
 	_despawn_enemies()
 	alive_count = 0
 	_projectiles.clear()
@@ -258,8 +260,15 @@ func damage_all_enemies(amount: int, include_boss: bool = true, lethal: bool = t
 		var hit: int = amount if lethal else mini(amount, enemy.health - 1)
 		if hit > 0:
 			enemy.take_damage(hit)
-	if include_boss and is_instance_valid(current_boss) and current_boss.is_fighting:
-		current_boss.apply_damage(amount)
+	if include_boss:
+		for boss: Boss in get_bosses():
+			if boss.is_fighting:
+				boss.apply_damage(amount)
+
+
+## The bosses still standing (a copy: hitting one may defeat it).
+func get_bosses() -> Array[Boss]:
+	return _bosses.duplicate()
 
 
 ## The pool every enemy and boss bullet comes from (events change how it is
@@ -298,7 +307,11 @@ func _process(delta: float) -> void:
 			_pending_squads -= 1
 	if _boss_pending and _elapsed >= current_wave.boss_start_time:
 		_boss_pending = false
-		_spawn_boss(current_wave.boss)
+		var boss: Boss = _spawn_boss(current_wave.boss, _pick_spawn_position())
+		if current_wave.partner_boss != null and boss != null:
+			# Across the ship from the first one.
+			var center: Vector2 = _target.global_position if is_instance_valid(_target) else spawn_bounds.get_center()
+			_spawn_boss(current_wave.partner_boss, center * 2.0 - boss.global_position)
 	if _pending_squads <= 0 and not _boss_pending:
 		if timeline_mode == TimelineMode.LOOP and current_wave.get_total_squads() > 0:
 			# Survive: the timeline starts over right after its last squad.
@@ -325,20 +338,22 @@ func _spawn_squad(squad: SquadData) -> void:
 	squad_spawned.emit(squad, center)
 
 
-func _spawn_boss(boss_data: BossData) -> void:
+func _spawn_boss(boss_data: BossData, at: Vector2) -> Boss:
 	var boss: Boss = boss_data.scene.instantiate() as Boss
 	if boss == null:
 		push_error("WaveSpawner: boss scene of '%s' is not a Boss" % boss_data.id)
-		return
+		return null
 	boss.setup(boss_data, _target, _projectiles, spawn_bounds)
 	boss.minions_requested.connect(_requests.on_minions_requested)
 	boss.defeated.connect(_on_boss_defeated)
 	add_child(boss)
-	var spawn_position: Vector2 = boss.clamp_to_arena(_pick_spawn_position(), boss_data.arena_margin)
+	var spawn_position: Vector2 = boss.clamp_to_arena(at, boss_data.arena_margin)
 	boss.start(spawn_position)
-	current_boss = boss
+	_bosses.append(boss)
+	current_boss = _bosses[0]
 	alive_count += 1
 	boss_spawned.emit(boss)
+	return boss
 
 
 func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAffix = null) -> Enemy:
@@ -419,12 +434,17 @@ func _on_enemy_died(enemy: Enemy, killed_by_player: bool) -> void:
 	_check_cleared()
 
 
-## The boss ends the floor: its minions and the squads still to come go away.
+## The (last) boss ends the floor: its minions and the squads still to come go away.
 func _on_boss_defeated(boss: Boss) -> void:
-	if boss != current_boss:
+	if not _bosses.has(boss):
 		return
-	current_boss = null  # It frees itself after its death burst.
+	_bosses.erase(boss)  # It frees itself after its death burst.
+	current_boss = _bosses[0] if not _bosses.is_empty() else null
 	var boss_position: Vector2 = boss.global_position
+	if current_boss != null:
+		alive_count -= 1
+		boss_defeated.emit(boss.data, boss_position)
+		return
 	_pending_squads = 0
 	_runs_left = 0
 	set_process(false)
@@ -432,6 +452,14 @@ func _on_boss_defeated(boss: Boss) -> void:
 	alive_count = 0
 	boss_defeated.emit(boss.data, boss_position)
 	_check_cleared()
+
+
+func _free_bosses() -> void:
+	for boss: Boss in _bosses:
+		if is_instance_valid(boss):
+			boss.queue_free()
+	_bosses.clear()
+	current_boss = null
 
 
 func _despawn_enemies() -> void:

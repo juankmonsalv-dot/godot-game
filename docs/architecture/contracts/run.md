@@ -7,3 +7,10 @@ Orden de un piso: cartel «Piso N» (1,5 s) → `CardHand.start_floor()` + `Wave
 Pausa: `PauseMenu` (`game/ui/menus/pause/pause_menu.tscn`, nodo `PauseMenu` en `run.tscn`). Esc la abre y la cierra: Continuar, Opciones, Menú principal. `open()`, `close()`, `is_open`, `enabled` (la partida la apaga al morir) → señales `opened()`, `closed()`. Al cerrar deja la pausa como la encontró (la recompensa también pausa).
 Dinero por piso: 10 + 5 × piso; minerales: 2 + piso.
 Pisos de jefe (`WaveData.boss`): el cartel dice «Piso N / Jefe: nombre»; al vencerlo, dinero y minerales ×2 (`boss_loot_multiplier`) y la oferta trae 3 objetos, uno raro si queda alguno.
+
+## Pisos sin fin (`game/systems/endless/`, datos `game/data/endless/`)
+- Al vencer al jefe final con portales, `_try_finish_with_victory` llama `RunTracker.record_win()` y abre dos portales (`RouteDirector.choose_portal(nodos, titulo)`) con `MapNode.Type.HOME` y `ENDLESS`. HOME → resumen de victoria. ENDLESS → botín del jefe y la run sigue. Sin portales (`RunMap.auto_pick` o escena sin `RouteDirector`) va directo al resumen.
+- `EndlessRun` (`run_state._endless`, null hasta seguir): `extend(floors, n)` añade tramos enteros a la lista de pisos, `get_depth(n)` (1 = primer piso tras ganar), `get_theme(n)` (flota de dos facciones, va a `WaveSpawner.forced_theme`), `is_leg_start(n)`, `make_curse_event(n, casco)`. `extra_bosses: Array[BossData]` suma jefes creados en la partida: salen una vez y con su propia vida; llénalo antes de `extend()`.
+- `EndlessConfig` (`endless_config.tres`): pisos por tramo (5, el último con jefe), desde qué piso van en pareja (30), crecimiento de vida, daño, velocidad y afijos. La cantidad de naves no crece (`squad_size`).
+- Maldiciones: `RunCondition` permanentes en `data/endless/curses/`; se eligen con `DecisionDirector.run_event(evento)` al empezar cada tramo. Una nueva = un `.tres` más en `EndlessConfig.curses`.
+- Prueba: `tests/endless/endless_test.gd`. Capturas: `tests/endless/endless_capture.gd`.

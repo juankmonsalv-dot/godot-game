@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MapGenerator" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/map/map_generator.gd" id="1_gen"]
+
+[resource]
+script = ExtResource("1_gen")
+columns = 5
+paths = 4
+combat_weight = 0.5
+event_weight = 0.2
+decision_weight = 0.1
+elite_weight = 0.25
+shop_weight = 0.07
+workshop_weight = 0.06
+treasure_weight = 0.04
+special_min_row = 1
+mandatory_merchant = true
+merchant_extra_rows = 1
+min_shops = 1
+min_elites = 1
+min_workshops = 1

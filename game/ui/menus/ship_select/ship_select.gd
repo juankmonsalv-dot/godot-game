@@ -321,6 +321,9 @@ func _fill_consoles() -> void:
 	_add_bar(_stats, "Daño/s", dps / BAR_MAX_DPS, str(roundi(dps)), tint)
 	_add_label(_stats, "+ " + ship.advantage, 18, Color(0.5, 1.0, 0.6))
 	_add_label(_stats, "- " + ship.disadvantage, 18, Color(1.0, 0.55, 0.5))
+	var depth: int = profile.get_stat(ProfileStats.ship_best(ship.id, RunSummary.DEPTH)) if profile != null else 0
+	if depth > 0:
+		_add_label(_stats, "Récord sin fin: profundidad %d" % depth, 20, Color(0.85, 0.55, 1.0))
 
 	if locked:
 		_add_label(_systems, "NAVE BLOQUEADA", 24, Color(1, 0.8, 0.3))
