@@ -30,7 +30,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _test_catalog() -> void:
-	_check(Scenes.SCENES.size() == 25, "25 scenes")
+	_check(Scenes.SCENES.size() == 35, "35 scenes")
 	for scene: StringName in Scenes.SCENES:
 		var missing: int = 0
 		for layer: Dictionary in Scenes.SCENES[scene].layers:
@@ -52,7 +52,7 @@ func _test_picker() -> void:
 			_check(not squads.is_empty() and squads.all(func(id: StringName) -> bool: return id in ids),
 					"%s: its squads are in the theme" % scene)
 	var used: Dictionary = {}
-	for id: StringName in [&"creatures", &"pirates", &"derelict", &"titans", &"nebula", &"order", &"cult", &"machines"]:
+	for id: StringName in Picker.PLACES:
 		var allowed: Array[StringName] = Picker.get_scenes(id)
 		var picker := Picker.new()
 		var strays: int = 0
