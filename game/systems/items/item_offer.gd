@@ -32,12 +32,28 @@ var is_open: bool = false
 var _screen: ItemChoiceScreen
 ## The tree was paused by this offer (cards) and is resumed on pick or clear.
 var _paused_tree: bool = false
+## See replace_next().
+var _next_items: Callable = Callable()
+var _next_title: String = ""
+
+
+## The next offer() shows the items `pick` returns (Array[ItemData]) and this
+## title instead of its own; if it returns none, the offer stays as it was.
+func replace_next(pick: Callable, title: String) -> void:
+	_next_items = pick
+	_next_title = title
 
 
 ## Shows the items: as cards (use_cards, `title` above them) or as pickups in
 ## a row centered at `center` + offset.
 func offer(items: Array[ItemData], center: Vector2, title: String = "Elige un objeto") -> void:
 	clear()
+	if _next_items.is_valid():
+		var replacement: Array[ItemData] = _next_items.call()
+		_next_items = Callable()
+		if not replacement.is_empty():
+			items = replacement
+			title = _next_title
 	if items.is_empty():
 		return
 	offered.emit(items)
