@@ -22,6 +22,7 @@ Todo el sonido del juego (efectos y música) es **sintético**: se genera con un
 ## Música
 11 pistas en bucle perfecto (la cola de los ecos vuelve al principio): `music_menu` (92 BPM, soñadora), `music_stage1` (104 y otra versión a 100), `music_stage2` (116 y 112, con melodía), `music_stage3` (126 y 130, bajo sucio y toms), `music_boss` (140, genérica), `music_boss_mother_leech` (118, orgánica y lenta), `music_boss_fortress` (136, industrial) y `music_decision` (80, ambiente sin batería).
 - La partida pone la de la etapa del piso (`WaveData.stage`), cambia a la del jefe cuando aparece (`music_boss_<id>`, si no existe `music_boss`), se apaga al vencerlo (suena `victory`) y vuelve a la etapa en el piso siguiente.
+- **Canciones de facción** (`music_theme_<temática>`, dos versiones cada una): Consorcio Minero, Circo Errante, Relojeros, Corte del Eclipse y La Señal. Si la temática del piso tiene canción, suena esa en vez de la de la etapa, y al empezar suena su llegada (`theme_arrive_<temática>`). Todos los enemigos de la facción comparten disparo (`theme_shot_<temática>.wav`).
 - Cada etapa tiene dos versiones: al empezar la etapa se elige una al azar, así dos partidas no suenan igual.
 - Fundido cruzado de 1,2 s entre pistas. Con el menú de pausa abierto la música se oye apagada (filtro paso bajo).
 - Al morir: explosión, `game_over` y la música se apaga.
@@ -40,5 +41,6 @@ Todo el sonido del juego (efectos y música) es **sintético**: se genera con un
 1. Escribe una función `sfx_<nombre>()` en `tools/audio/generate_audio.py` y añádela a `SOUNDS` o `EXTRA_SOUNDS` con su bus, volumen, variación de tono, voces e intervalo.
 2. `python3 tools/audio/generate_audio.py --no-music` (o sin `--no-music` para rehacer la música; tarda unos minutos). Necesita numpy, scipy y ffmpeg.
 3. Abre Godot (o `godot --headless --path game --import`) para importar los archivos nuevos.
+- Facciones: `tools/audio/faction_sounds.py` (muerte y habilidad de cada enemigo), `tools/audio/music/theme_songs.py` (canciones) y `tools/audio/music/theme_effects.py` (disparo, llegada y entradas del banco). Añaden al final del banco sin renumerarlo; un `.wav` nuevo necesita `compress/mode=2` en su `.import`.
 - Un sonido propio para un enemigo, jefe, carta o evento nuevo solo necesita el nombre correcto (`enemy_death_<id>`, `boss_roar_<id>`, `card_play_<id>`, `event_start_<id>`, `decision_open_<id>`): si no existe, suena el genérico. La prueba de audio falla si un enemigo, jefe, carta, evento o decisión no tiene el suyo.
 - Se puede cambiar un `.wav` por otro a mano: el banco (`game/data/audio/sound_bank.tres`) apunta al archivo por su ruta. Si lo haces, apúntalo en `audio-licenses.md`.
