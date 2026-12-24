@@ -145,7 +145,8 @@ func shoot(direction: Vector2, speed: float, offset: Vector2 = Vector2.ZERO) -> 
 	var bullet: EnemyProjectile = e._projectiles.fire(e.global_position + offset + direction * e._radius, direction, speed,
 			e.get_scaled_damage(e.data.projectile_damage), e.data.projectile_lifetime, e.shot_color,
 			e.data.projectile_pierces_rocks, e.data.id)
-	bullet.bounces_left = e.data.projectile_bounces
+	if bullet != null:  # Items can stop every enemy shot.
+		bullet.bounces_left = e.data.projectile_bounces
 	return bullet
 
 

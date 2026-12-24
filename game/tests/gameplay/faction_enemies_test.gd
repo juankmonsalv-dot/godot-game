@@ -61,7 +61,7 @@ func _initialize() -> void:
 	_spawner = WaveSpawner.new()
 	_spawner.spawn_bounds = Rect2(-800, -500, 1600, 1000)
 	root.add_child(_spawner)
-	for test: Callable in [_rocks, _charge, _guard, _cart, _balloon, _bounces, _cannon, _needles, _pendulum, _dial,
+	for test: Callable in [_rocks, _charge, _blast_proof, _guard, _cart, _balloon, _bounces, _cannon, _needles, _pendulum, _dial,
 			_rewind, _flash, _veil, _duel, _echo, _echo_ends, _hops, _mirror]:
 		_new_wave()
 		await test.call()
@@ -129,6 +129,20 @@ func _charge() -> void:
 	_spawner.get_projectile_pool().clear()
 	await _frames(100)
 	_check(_spawner.get_projectile_count() == 0, "blaster: the charge outlives it")
+
+
+func _blast_proof() -> void:
+	var blaster: Enemy = _spawn(&"blaster", Vector2(400, 0))
+	blaster.set_physics_process(false)
+	for is_proof: bool in [false, true]:
+		blaster.trick_requested.emit(blaster, &"rock", {"position": Vector2(200, 0), "radius": 26.0})
+		await _frames(3)
+		if is_proof:
+			_ship.set_meta(&"rock_blast_proof", true)
+		_spawner.get_projectile_pool().clear()
+		blaster._tricks._detonate(Vector2(200, 0))
+		_check((_spawner.get_projectile_count() == 0) == is_proof, "blaster: shards with proof %s" % is_proof)
+	_ship.remove_meta(&"rock_blast_proof")
 
 
 func _guard() -> void:

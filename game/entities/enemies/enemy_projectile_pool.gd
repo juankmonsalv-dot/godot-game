@@ -46,6 +46,7 @@ func reserve(count: int) -> void:
 
 ## `pierces_rocks`: flies through rocks and walls, only the ship stops it (lancers).
 ## `source`: id of who fires it (HitSource), for the end-of-run report.
+## Returns the bullet; null if nothing was fired.
 func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
 		pierces_rocks: bool = false, source: StringName = &"") -> EnemyProjectile:
 	var projectile: EnemyProjectile = _free.pop_back() if not _free.is_empty() else _create()

@@ -10,6 +10,8 @@ extends RefCounted
 const CHIME_PERIOD: float = 4.0
 ## A needle placed later than this before the chime would be unfair: none is placed.
 const MIN_NEEDLE_WARNING: float = 1.0
+## Meta of a ship that rocks blowing up cannot hurt (RockBreakerEffect sets it).
+const ROCK_BLAST_PROOF: StringName = &"rock_blast_proof"
 const REWIND_TIME: float = 0.9
 const REWIND_STEP: float = 0.1
 ## The next hop is shown this long before it happens.
@@ -299,8 +301,10 @@ func _detonate(center: Vector2) -> void:
 	var data: EnemyData = e.data
 	Sfx.play_variant_at(&"enemy_skill", data.id, center)
 	NeonFx.ring(center, e.shot_color, data.charge_radius)
-	AsteroidField.break_any(center, 4.0)
-	if e._projectiles != null:
+	# A ship with the Casco de obra takes nothing from rocks that blow up: they give no shards.
+	var broke_rock: bool = AsteroidField.break_any(center, 4.0) > 0
+	var is_safe: bool = broke_rock and is_instance_valid(e._target) and e._target.has_meta(ROCK_BLAST_PROOF)
+	if e._projectiles != null and not is_safe:
 		var start: float = randf() * TAU
 		for i: int in data.charge_shards:
 			var out: Vector2 = Vector2.from_angle(start + TAU * float(i) / float(data.charge_shards))
