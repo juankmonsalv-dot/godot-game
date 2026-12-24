@@ -14,17 +14,20 @@ const PLAYER_IDS: Array[StringName] = [&"player", &"interceptor", &"gunship", &"
 	&"hive", &"excavator", &"revenant", &"twin_core", &"cathedral"]
 ## Every enemy in game/data/enemies, in alphabetical order.
 const ENEMY_IDS: Array[StringName] = [
-	&"acolyte", &"alarm_buoy", &"anemone", &"ark", &"arrow_satellite", &"assembler", &"battering_ram", &"blinker",
-	&"boarder", &"bomber", &"broadsider", &"bulwark", &"cargo_pod", &"carrier", &"centurion", &"charger",
-	&"chaser", &"comet", &"custodian", &"dead_turret", &"dish_antenna", &"dreadnought", &"dreadnought_turret",
-	&"driller", &"geode", &"inquisitor", &"ironclad", &"jammer", &"javelin", &"laser_spar", &"leech",
-	&"leechling", &"linker", &"living_hole", &"magnet", &"manta", &"medic", &"mine", &"mine_layer", &"missile",
-	&"missile_pod", &"monolith", &"node_station", &"orbiter", &"patroller", &"phaser", &"plasma_sail",
-	&"powder_keg", &"ringed_star", &"rotor_drone", &"salvager", &"scatter_turret", &"scrapper", &"shieldbearer",
-	&"siphon", &"sniper", &"spiral_turret", &"spore_larva", &"swarmling", &"sweeper", &"tracer", &"turret",
-	&"urchin", &"veiled", &"wallbreaker", &"warden", &"wraith",
+	&"acolyte", &"acrobat", &"alarm_buoy", &"anemone", &"ark", &"arrow_satellite", &"assembler", &"balloon",
+	&"battering_ram", &"big_top", &"blaster", &"blinker", &"boarder", &"bomber", &"broadsider", &"bulwark",
+	&"cargo_pod", &"carrier", &"centurion", &"charger", &"chaser", &"comet", &"custodian", &"dead_turret",
+	&"dish_antenna", &"dreadnought", &"dreadnought_turret", &"driller", &"duelist", &"echo", &"geode",
+	&"glitcher", &"great_dial", &"herald", &"hourglass", &"inquisitor", &"ironclad", &"jammer", &"javelin",
+	&"juggler", &"laser_spar", &"leech", &"leechling", &"linker", &"living_hole", &"magnet", &"manta",
+	&"medic", &"mine", &"mine_cart", &"mine_layer", &"mirror_feed", &"missile", &"missile_pod", &"monolith",
+	&"node_station", &"orbiter", &"page_disc", &"patroller", &"pendulum", &"phaser", &"plasma_sail",
+	&"powder_keg", &"quarry_digger", &"repeater", &"ringed_star", &"rock_hauler", &"rotor_drone", &"salvager",
+	&"scatter_turret", &"scrapper", &"second_hand", &"shieldbearer", &"siphon", &"sniper", &"spiral_turret",
+	&"spore_larva", &"stunt_cannon", &"swarmling", &"sweeper", &"tracer", &"turret", &"umbra", &"urchin",
+	&"veiled", &"wallbreaker", &"warden", &"wraith",
 ]
-const BOSS_IDS: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"echo", &"forge", &"singular", &"fortress_elite"]
+const BOSS_IDS: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"ship_echo", &"forge", &"singular", &"fortress_elite"]
 
 ## Mirrors EnemyData.Look, for the legacy placeholders.
 enum Look { DART, DIAMOND, BLOB, TURRET, RAM, BOMB, MINE, CARRIER, MEDIC, LINKER, PHASER, BULWARK, POD, MISSILE, TRACER, MAGNET }
@@ -513,7 +516,7 @@ static func _build() -> void:
 	_add(&"singular", "Jefe: Núcleo Singular", Color(0.62, 0.42, 1.0), 60.0, Look.MAGNET, regular(12, 1.0), {"cores": [[Vector2.ZERO, 0.4]]})
 	_add(&"mirror", "Jefe: Doble Espejo", Color(0.8, 0.72, 1.0), 34.0, Look.DART, mirror([
 		Vector2(1.2, 0.0), Vector2(0.1, -0.35), Vector2(-0.7, -1.0), Vector2(-0.8, 0.0)]), {"cores": [[Vector2(0.3, 0.0), 0.2]]})
-	_add(&"echo", "Jefe: El Eco", Color(1.0, 0.4, 0.5), 34.0, Look.DART, mirror([
+	_add(&"ship_echo", "Jefe: El Eco", Color(1.0, 0.4, 0.5), 34.0, Look.DART, mirror([
 		Vector2(1.2, 0.0), Vector2(0.1, -0.35), Vector2(-0.7, -1.0), Vector2(-0.8, 0.0)]), {"cores": [[Vector2(0.3, 0.0), 0.2]]})
 
 	# Titans (lote de 23): the game draws their PNG sprites; these are codex and fallback shapes.
@@ -564,6 +567,56 @@ static func _build() -> void:
 		Vector2(0.4, -1.0), Vector2(-0.3, -0.9), Vector2(-1.0, 0.0)]), {"cores": [[Vector2(0.2, 0.0), 0.3]]})
 	_add(&"custodian", "Custodio", order, 18.0, Look.LINKER, mirror([Vector2(1.3, 0.0), Vector2(0.0, -0.3),
 		Vector2(-1.2, 0.0)]), {"panels": [regular(16, 1.0)] as Array, "cores": [[Vector2.ZERO, 0.2]]})
+
+	# New factions (issue 242): Mining Consortium, Carnival, Clockmakers, Eclipse Court and The Signal.
+	var mining := Color(1.0, 0.863, 0.102)
+	var carnival := Color(1.0, 0.184, 0.416)
+	var brass := Color(1.0, 0.941, 0.69)
+	var crown := Color(1.0, 1.0, 1.0)
+	var static_pink := Color(1.0, 0.173, 0.941)
+	_add(&"rock_hauler", "Carretilla", mining, 16.0, Look.CARRIER, regular(4, 1.0, PI / 4.0),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"blaster", "Dinamitero", mining, 18.0, Look.MEDIC, regular(8, 0.95),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"quarry_digger", "Excavadora", mining, 27.0, Look.BULWARK, regular(6, 1.0),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"mine_cart", "Vagoneta", mining, 20.0, Look.RAM, regular(4, 1.05, PI / 4.0),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"balloon", "Globo", carnival, 14.0, Look.BLOB, regular(12, 0.9),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"juggler", "Malabarista", carnival, 18.0, Look.MEDIC, star(3, 1.1, 0.6),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"big_top", "Carpa", carnival, 27.0, Look.CARRIER, star(8, 1.05, 0.85),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"stunt_cannon", "Cañón de feria", carnival, 22.0, Look.TURRET, mirror([Vector2(1.1, 0.0), Vector2(1.1, -0.7), Vector2(-0.6, -0.4), Vector2(-1.0, 0.0)]),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"acrobat", "Acróbata", carnival, 11.0, Look.DART, star(3, 1.1, 0.5),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"second_hand", "Segundero", brass, 15.0, Look.DART, mirror([Vector2(1.3, 0.0), Vector2(0.3, -0.6), Vector2(-0.8, -0.5), Vector2(-0.8, 0.0)]),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"pendulum", "Péndulo", brass, 20.0, Look.LINKER, regular(12, 0.95),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"great_dial", "Gran Esfera", brass, 28.0, Look.PHASER, star(12, 1.05, 0.92),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"hourglass", "Reloj de arena", brass, 20.0, Look.MEDIC, mirror([Vector2(1.0, 0.0), Vector2(1.0, -0.6), Vector2(0.0, -0.15), Vector2(-1.0, -0.6), Vector2(-1.0, 0.0)]),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"page_disc", "Paje", crown, 14.0, Look.DIAMOND, regular(12, 0.9),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"herald", "Heraldo", crown, 21.0, Look.MEDIC, star(5, 1.1, 0.7),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"umbra", "Umbra", crown, 27.0, Look.PHASER, star(16, 1.1, 0.85),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"duelist", "Duelista", crown, 17.0, Look.RAM, mirror([Vector2(1.4, 0.0), Vector2(0.0, -0.4), Vector2(-0.9, -0.8), Vector2(-0.6, 0.0)]),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"echo", "Eco", static_pink, 15.0, Look.DART, mirror([Vector2(1.1, 0.0), Vector2(0.2, -0.5), Vector2(-0.7, -0.8), Vector2(-0.8, 0.0)]),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"glitcher", "Desfase", static_pink, 18.0, Look.DIAMOND, regular(4, 1.0, PI / 4.0),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"repeater", "Repetidora", static_pink, 25.0, Look.LINKER, regular(10, 1.0, 0.0, Vector2(0.7, 1.1)),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+	_add(&"mirror_feed", "Reflejo", static_pink, 18.0, Look.TRACER, regular(4, 1.0, PI / 4.0),
+		{"cores": [[Vector2.ZERO, 0.25]]})
+
 
 static func _translated(points: PackedVector2Array, offset: Vector2) -> PackedVector2Array:
 	var result := PackedVector2Array()

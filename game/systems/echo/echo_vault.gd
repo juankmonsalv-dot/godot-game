@@ -6,7 +6,7 @@ extends RefCounted
 ##         wave.boss = EchoVault.roll_boss(profile, rng, 2.0)
 ## Contract: docs/architecture/contracts/meta.md
 
-const BOSS_PATH: String = "res://data/bosses/echo.tres"
+const BOSS_PATH: String = "res://data/bosses/ship_echo.tres"
 
 
 static func has_echo(profile: Node) -> bool:

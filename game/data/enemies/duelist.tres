@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"duelist"
+color = Color(1, 1, 1, 1)
+theme = &"eclipse"
+behavior = 3
+look = 4
+max_health = 18
+speed = 120.0
+contact_damage = 2
+radius = 17.0
+threat = 4
+dash_range = 700.0
+dash_windup = 0.8
+dash_speed = 1300.0
+dash_distance = 520.0
+dash_recover = 1.3
+dash_blink_distance = 250.0
+max_squad_size = 2

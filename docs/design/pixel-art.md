@@ -30,11 +30,28 @@ Capas con paralaje, de lejos a cerca: nebulosa (shader), estrellas lejanas, cuer
 - Etapa 3 «Junto a la estrella»: estrella naranja con corona que ondula, rocas ardientes.
 Las rocas y la estación van atenuadas para que nunca parezcan enemigos. La arena ya no dibuja la rejilla, solo su borde.
 
-### Fondos por temática (issue #190)
-En la partida cada arena muestra un fondo pintado según la temática de los enemigos. El cambio ocurre durante el salto por el portal (`WaveSpawner.peek_theme` adelanta la temática del piso) y no vuelven los dos últimos.
-- Criaturas: `hive_planet`, `ocean_world` · Piratas: `split_moon`, `far_belt`, `raided_planet` · Derrelictos: `ship_graveyard`, `broken_station`, `dead_city`, `dyson_sphere` · Titanes: `volcanic_world`, `ring_world` · Nebulosa: `pulsar`, `spiral_galaxy` · Orden: `star_gate`, `order_fleet`, `shielded_world`, `imperial_route`, `imperial_route_violet` · Culto: `eclipse`, `menhirs`, `void_rift`, `crumbling_world` · Máquinas: `circuit_world`, `assembly_cube`, `solar_swarm`.
-- Generales, para cualquier temática: `ocean_world`, `far_belt`, `pulsar`, `spiral_galaxy` y el escenario de la etapa (arriba).
-- Reparto y pesos: `backdrop_picker.gd` (los propios pesan el doble). Capas y paralaje: `backdrop_scenes.gd`, generado con `tools/backdrops/export_backdrops.py` a partir de `scenes.py`.
+### Fondos por temática (issues #190, #240 y #244)
+En la partida cada arena muestra un fondo de la temática de los enemigos del piso. El cambio ocurre durante el salto por el portal (`WaveSpawner.peek_theme` adelanta la temática) y no vuelven los dos últimos (con menos de 3 fondos, el último). Cada fondo es de **una sola** temática y favorece los escuadrones que le pegan (salen con el triple de peso):
+
+| Temática | Fondo → escuadrones que favorece |
+|---|---|
+| Criaturas | `hive_planet` → enjambres y larvas · `ocean_world` → sanguijuelas y erizos |
+| Piratas | `split_moon` → minas y barriles · `far_belt` → chatarreros y minas · `raided_planet` → abordaje, cañonero, bombarderos · `ice_belt` → corsarios y chatarreros |
+| Derrelictos | `ship_graveyard` → rescatadores y ensambladores · `broken_station` → boyas y misiles · `dead_city` → torretas · `dyson_sphere` → torreta espiral y ensambladores |
+| Orden | `star_gate` → custodio y centurión · `order_fleet` → centurión y patrulla · `shielded_world` → escudero y baluarte · `imperial_route` → patrulla y francotiradores · `imperial_route_violet` → inquisidor y patrulla |
+| Nebulosa | `pulsar` → astro anillado, interferidor, cometas · `spiral_galaxy` → agujero vivo, succionador, veleros · `magenta_nebula` → anémonas, fantasmas, geodas |
+| Culto | `eclipse` → acólitos y velados · `menhirs` → monolito y acólitos · `void_rift` → parpadeadores y velados · `crumbling_world` → kamikazes y monolito |
+| Máquinas | `circuit_world` → trazadores, vallas, nodo · `assembly_cube` → drones, nodo, barredor · `solar_swarm` → satélites, antena, viga láser |
+| Titanes | `volcanic_world` → acorazado y arca · `ring_world` → mantas y dreadnought · `star_side` → torreta de dispersión, imán, guardianes |
+| Consorcio Minero | `quarry_moon` → frente de cantera y vagonetas · `cut_asteroid` → acarreadoras y dinamiteros |
+| Circo Errante | `ferris_wheel` → globos y acróbatas · `tent_moon` → malabaristas y carpa |
+| Relojeros | `armillary` → péndulos y relojes de arena · `dial_world` → segunderos y Gran Esfera |
+| Corte del Eclipse | `black_crown` → heraldo y umbra · `obsidian_palace` → pajes y duelistas |
+| La Señal | `antenna_moon` → repetidoras · `broken_image` → ecos, desfases y espejos |
+
+- `ice_belt`, `magenta_nebula` y `star_side` son los escenarios por código de las etapas 1, 2 y 3 (arriba).
+- Los pisos de jefe usan la temática del jefe (`BossData.theme`); el Doble Espejo, la que toque.
+- Reparto: `PLACES` en `backdrop_picker.gd`. Capas y paralaje: `backdrop_scenes.gd`, generado con `tools/backdrops/export_backdrops.py` a partir de `scenes.py` y `faction_scenes.py` (facciones nuevas).
 
 ## Fases
 1. **Base, naves y fondos** (issue #80, primer PR): escala, horneado, jugador, 24 enemigos y variantes, fondos de las 3 etapas, glow solo en HDR.

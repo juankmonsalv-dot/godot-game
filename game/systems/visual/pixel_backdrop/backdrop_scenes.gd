@@ -203,4 +203,83 @@ const SCENES := {
 			{"texture": "imperial_route_violet_route", "factor": 0.075, "at": Vector2(-295, -63)},
 		],
 	},
+	&"quarry_moon": {
+		"sky": ["#070605", "#15110c", "#251e14", "#3a2f1e"],
+		"layers": [
+			{"texture": "quarry_moon_main", "factor": 0.2, "at": Vector2(222, -12)},
+			{"texture": "quarry_moon_tubs", "factor": 0.23, "at": Vector2(90, -137)},
+			{"texture": "quarry_moon_barge", "factor": 0.25, "at": Vector2(-24, -170)},
+			{"texture": "quarry_moon_rocks", "factor": 0.27, "at": Vector2(3, 133)},
+		],
+	},
+	&"cut_asteroid": {
+		"sky": ["#05070b", "#0d131c", "#18212e", "#283444"],
+		"layers": [
+			{"texture": "cut_asteroid_barge", "factor": 0.13, "at": Vector2(218, -125)},
+			{"texture": "cut_asteroid_tubs", "factor": 0.17, "at": Vector2(61, -116)},
+			{"texture": "cut_asteroid_main", "factor": 0.2, "at": Vector2(-245, -17)},
+			{"texture": "cut_asteroid_rocks", "factor": 0.27, "at": Vector2(-86, 161)},
+		],
+	},
+	&"ferris_wheel": {
+		"sky": ["#08040a", "#180a18", "#2a1226", "#421c34"],
+		"layers": [
+			{"texture": "ferris_wheel_main", "factor": 0.2, "at": Vector2(237, -3)},
+			{"texture": "ferris_wheel_rocks", "factor": 0.26, "at": Vector2(241, 170)},
+		],
+	},
+	&"tent_moon": {
+		"sky": ["#060512", "#100c26", "#1e163c", "#302254"],
+		"layers": [
+			{"texture": "tent_moon_main", "factor": 0.2, "at": Vector2(-240, -17)},
+			{"texture": "tent_moon_tents", "factor": 0.25, "at": Vector2(-33, 18)},
+		],
+	},
+	&"armillary": {
+		"sky": ["#05070f", "#0c1222", "#161f36", "#25304a"],
+		"layers": [
+			{"texture": "armillary_observatory", "factor": 0.11, "at": Vector2(274, -109)},
+			{"texture": "armillary_star", "factor": 0.12, "at": Vector2(-227, -1)},
+			{"texture": "armillary_main", "factor": 0.2, "at": Vector2(-228, -1)},
+		],
+	},
+	&"dial_world": {
+		"sky": ["#080706", "#16130f", "#26211a", "#3a3228"],
+		"layers": [
+			{"texture": "dial_world_far_moon", "factor": 0.12, "at": Vector2(-39, -141)},
+			{"texture": "dial_world_main", "factor": 0.2, "at": Vector2(222, -14)},
+			{"texture": "dial_world_moon", "factor": 0.27, "at": Vector2(-9, 123)},
+		],
+	},
+	&"black_crown": {
+		"sky": ["#040405", "#0c0c10", "#17171e", "#26262f"],
+		"layers": [
+			{"texture": "black_crown_star", "factor": 0.12, "at": Vector2(-248, -59)},
+			{"texture": "black_crown_main", "factor": 0.2, "at": Vector2(-230, -58)},
+		],
+	},
+	&"obsidian_palace": {
+		"sky": ["#060504", "#12100c", "#201b14", "#322a1e"],
+		"layers": [
+			{"texture": "obsidian_palace_halo", "factor": 0.14, "at": Vector2(237, -19)},
+			{"texture": "obsidian_palace_main", "factor": 0.2, "at": Vector2(237, 5)},
+			{"texture": "obsidian_palace_outposts", "factor": 0.25, "at": Vector2(1, -6)},
+		],
+	},
+	&"antenna_moon": {
+		"sky": ["#06040b", "#110a1c", "#1e1230", "#301c48"],
+		"layers": [
+			{"texture": "antenna_moon_waves", "factor": 0.1, "at": Vector2(18, -225)},
+			{"texture": "antenna_moon_main", "factor": 0.2, "at": Vector2(227, 90)},
+			{"texture": "antenna_moon_wreck", "factor": 0.26, "at": Vector2(-35, 160)},
+		],
+	},
+	&"broken_image": {
+		"sky": ["#050608", "#0f1116", "#1b1e26", "#2b303a"],
+		"layers": [
+			{"texture": "broken_image_ghost", "factor": 0.13, "at": Vector2(-40, -7)},
+			{"texture": "broken_image_main", "factor": 0.2, "at": Vector2(-241, -11)},
+			{"texture": "broken_image_pieces", "factor": 0.25, "at": Vector2(-13, -10)},
+		],
+	},
 }

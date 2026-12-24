@@ -267,6 +267,8 @@ func _fire(from: Vector2, direction: Vector2, speed_multiplier: float) -> void:
 		return
 	var bullet: EnemyProjectile = _projectiles.fire(from, direction, data.projectile_speed * speed_multiplier,
 			echo_data().get_hit_damage(build), data.projectile_lifetime, data.projectile_color, build.pierce > 0, data.id)
+	if bullet == null:
+		return
 	bullet.behavior = EchoShot.new(self, build, _weave)
 	_weave = -_weave
 	Sfx.play_variant_at(&"boss_shot", data.id, from)
@@ -307,7 +309,8 @@ func _launch_drones(count: int) -> void:
 		var direction := Vector2.from_angle(_angle + TAU * (float(i) + 0.5) / float(count))
 		var bullet: EnemyProjectile = _projectiles.fire(global_position + direction * 40.0, direction, data.projectile_speed * 0.8,
 				data.projectile_damage, data.projectile_lifetime, data.projectile_color, false, data.id)
-		bullet.behavior = EchoShot.new(self, seeker)
+		if bullet != null:
+			bullet.behavior = EchoShot.new(self, seeker)
 
 
 # --- Beams ----------------------------------------------------------------

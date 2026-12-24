@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"glitcher"
+color = Color(1, 0.1725, 0.9412, 1)
+theme = &"signal"
+behavior = 2
+look = 1
+max_health = 14
+speed = 100.0
+contact_damage = 1
+radius = 18.0
+threat = 3
+preferred_distance = 300.0
+distance_tolerance = 70.0
+strafe_speed = 50.0
+fire_range = 620.0
+fire_interval = 1.8
+fire_windup = 0.3
+burst_count = 2
+burst_spread_degrees = 14.0
+projectile_speed = 300.0
+projectile_damage = 1
+projectile_lifetime = 2.6
+hop_interval = 0.95
+hop_distance = 130.0
+echo_seconds = 5.0
+max_squad_size = 3

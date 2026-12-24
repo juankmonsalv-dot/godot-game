@@ -1,6 +1,7 @@
 """The backdrops Juan chose (issue #190), split in layers. Each function takes `new(name, factor)`,
 which returns an empty canvas: far pieces have a small parallax factor and near ones a big one.
 Run export_backdrops.py after a change."""
+import faction_scenes
 from engine import *
 
 # Nebula colours, dark to light.
@@ -585,4 +586,6 @@ def signal_origin(new):
 
 SCENES = [signal_origin, hive_planet, ocean_world, split_moon, far_belt, raided_planet, ship_graveyard, broken_station, dead_city, dyson_sphere, volcanic_world, ring_world, pulsar, spiral_galaxy,
           star_gate, eclipse, menhirs, void_rift, crumbling_world, circuit_world, assembly_cube, solar_swarm,
-          order_fleet, shielded_world, imperial_route, imperial_route_violet]
+          order_fleet, shielded_world, imperial_route, imperial_route_violet,
+          *faction_scenes.SCENES]
+SKIES.update(faction_scenes.SKIES)

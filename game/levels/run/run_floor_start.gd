@@ -16,6 +16,7 @@ func _start_floor() -> void:
 			await _decisions.run_event(_endless.make_curse_event(GameState.floor_number, _player.max_hp))
 			if _is_game_over or not is_inside_tree():
 				return
+	_spawner.next_wave = _get_floor_wave()  # the portal jump already shows its boss's place
 	if _map != null:
 		_node = await _map.choose_next(floors, GameState.floor_number)
 		if _is_game_over or not is_inside_tree():

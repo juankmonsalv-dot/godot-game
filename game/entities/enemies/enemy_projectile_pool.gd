@@ -13,6 +13,10 @@ const PROJECTILE_SCENE: PackedScene = preload("res://entities/enemies/enemy_proj
 var active_count: int = 0
 ## Every bullet flies this much faster (items can slow them, e.g. 0.8).
 var speed_factor: float = 1.0
+## Above 0 nobody can fire (Eclipse total). Whoever raises it lowers it later.
+var fire_locks: int = 0
+## Chance (0-1) that a bullet falls apart halfway (Ruido blanco).
+var fizzle_chance: float = 0.0
 ## When true, fire() remembers where the last RECENT_SHOT_SLOTS shots came
 ## from (the ion storm lights up enemies as they shoot). Off by default.
 var track_recent_shots: bool = false:
@@ -25,6 +29,9 @@ var track_recent_shots: bool = false:
 var recent_shots: PackedVector3Array = PackedVector3Array()
 
 const RECENT_SHOT_SLOTS: int = 16
+## Seconds a bullet that falls apart flies before that.
+const FIZZLE_MIN: float = 0.25
+const FIZZLE_MAX: float = 0.6
 
 var _recent_index: int = 0
 
@@ -45,16 +52,20 @@ func reserve(count: int) -> void:
 
 
 ## `pierces_rocks`: flies through rocks and walls, only the ship stops it (lancers).
-## Returns the bullet, to give it an EnemyShotBehavior.
 ## `source`: id of who fires it (HitSource), for the end-of-run report.
+## Returns the bullet, to give it an EnemyShotBehavior; null if nothing was fired.
 func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
 		pierces_rocks: bool = false, source: StringName = &"") -> EnemyProjectile:
+	if fire_locks > 0:
+		return null
 	var projectile: EnemyProjectile = _free.pop_back() if not _free.is_empty() else _create()
 	active_count += 1
 	if track_recent_shots:
 		recent_shots[_recent_index] = Vector3(start_position.x, start_position.y, Time.get_ticks_msec() * 0.001)
 		_recent_index = (_recent_index + 1) % RECENT_SHOT_SLOTS
 	projectile.launch(start_position, direction, speed * speed_factor, damage, lifetime, color, pierces_rocks, source)
+	if fizzle_chance > 0.0 and randf() < fizzle_chance:
+		projectile.fizzle_after(minf(lifetime * 0.5, randf_range(FIZZLE_MIN, FIZZLE_MAX)))
 	return projectile
 
 
@@ -107,6 +118,17 @@ func repel_in_radius(center: Vector2, radius: float, speed_scale: float, push: b
 				projectile.slow(speed_scale)
 			moved += 1
 	return moved
+
+
+## The bullets within `radius` of `center` fly at `factor` of their speed this
+## physics frame; call it every frame. They speed up again when they leave.
+func drag_in_radius(center: Vector2, radius: float, factor: float) -> void:
+	var radius_squared: float = radius * radius
+	for child: Node in get_children():
+		var projectile: EnemyProjectile = child as EnemyProjectile
+		if projectile != null and projectile.is_active \
+				and projectile.global_position.distance_squared_to(center) <= radius_squared:
+			projectile.drag = minf(projectile.drag, factor)
 
 
 func _create() -> EnemyProjectile:

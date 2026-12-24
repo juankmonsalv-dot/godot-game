@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"balloon"
+color = Color(1, 0.1843, 0.4157, 1)
+theme = &"carnival"
+behavior = 0
+look = 2
+max_health = 4
+speed = 55.0
+contact_damage = 1
+radius = 14.0
+threat = 1
+weave_amplitude = 40.0
+weave_frequency = 1.2
+surprise_bomb_chance = 0.5
+surprise_scrap = 2
+blast_radius = 90.0
+blast_damage = 2
+blast_enemy_damage = 8
+max_squad_size = 6

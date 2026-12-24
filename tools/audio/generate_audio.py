@@ -2309,10 +2309,10 @@ EXTRA_SOUNDS = [
     ("boss_phase_mirror", sfx_phase_mirror, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
     ("boss_death_mirror", sfx_death_mirror, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
     ("boss_shot_mirror", sfx_shot_mirror, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
-    ("boss_roar_echo", sfx_roar_echo, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
-    ("boss_phase_echo", sfx_phase_echo, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
-    ("boss_death_echo", sfx_death_echo, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
-    ("boss_shot_echo", sfx_shot_echo, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("boss_roar_ship_echo", sfx_roar_echo, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_ship_echo", sfx_phase_echo, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_ship_echo", sfx_death_echo, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_ship_echo", sfx_shot_echo, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
     ("corsair_anchor", sfx_corsair_anchor, "sfx", "SFX", -6.0, 0.03, 1, 0.2, True),
     ("oracle_reflect", sfx_oracle_reflect, "sfx", "SFX", -12.0, 0.08, 3, 0.06, True),
     ("forge_hammer", sfx_forge_hammer, "sfx", "SFX", -4.0, 0.04, 2, 0.1, True),
@@ -3288,6 +3288,168 @@ def sfx_skill_custodian() -> np.ndarray:
     x = at(lowpass(saw(exp_sweep(90, 520, m)), 1800) * np.linspace(.05, 1, m) * .4, 0, n)
     chord = sum(sine(f, k) for f in (523, 784, 1047)) * (1 + .3 * np.sin(np.arange(k) / SR * 70))
     return x + at(chord * env_exp(k, .5) * .3, 1.0, n)
+
+
+# ---------------------------------------------------------------- faction items
+
+def sfx_item_ore_cart() -> np.ndarray:
+    # Iron wheels over a joint and the clang of the bucket.
+    n = int(0.5 * SR)
+    clang = chime([233, 587, 941], 0.3, 0.0, triangle, 0.1) * 0.5
+    return mix(at(clang, 0.0, n), at(clang * 0.6, 0.09, n), lowpass(noise(n), 500) * env_exp(n, 0.2) * 0.7)
+
+
+def sfx_item_sticky_charge() -> np.ndarray:
+    n = int(0.4 * SR)
+    slap = lowpass(noise(n), 900) * env_exp(n, 0.05) * 0.8
+    return mix(slap, at(zap(1500, 1500, 0.05, square) * 0.3, 0.12, n), at(zap(1500, 1500, 0.05, square) * 0.3, 0.24, n))
+
+
+def sfx_item_mother_lode() -> np.ndarray:
+    # The rock cracks and the gold rings.
+    n = int(1.1 * SR)
+    return mix(at(explosion(0.5, 2600, 140, 55, 0.5) * 0.7, 0.0, n),
+               at(chime([1319, 1661, 1976, 2637], 0.7, 0.05, sine, 0.25) * 0.35, 0.12, n))
+
+
+def sfx_item_prize_ticket() -> np.ndarray:
+    n = int(1.3 * SR)
+    bell = sum(at(chime([1568, 3140], 0.12, 0.0, triangle, 0.06) * 0.4, 0.07 * i, n) for i in range(8))
+    return mix(bell, at(chime([midi_hz(m) for m in (72, 76, 79, 84)], 0.6, 0.08, square, 0.25) * 0.2, 0.55, n))
+
+
+def sfx_item_cotton_candy() -> np.ndarray:
+    n = int(0.35 * SR)
+    puff = bandpass(noise(n), 500, 2600) * env_adsr(n, 0.05, 0.05, 0.5, 0.2) * 0.4
+    return mix(puff, at(zap(420, 760, 0.12, sine) * 0.4, 0.02, n))
+
+
+def sfx_item_rubber_ball() -> np.ndarray:
+    n = int(0.45 * SR)
+    t = np.arange(n) / SR
+    boing = sine(260 + 140 * np.exp(-6 * t) * np.sin(2 * np.pi * 17 * t)) * env_exp(n, 0.3)
+    return mix(boing * 0.7, lowpass(noise(n), 700) * env_exp(n, 0.04) * 0.6)
+
+
+def sfx_item_ringmaster_hat() -> np.ndarray:
+    # Drum roll, cymbal and an out-of-tune organ chord.
+    n = int(1.5 * SR)
+    roll = sum(at(lowpass(noise(int(0.05 * SR)), 1500) * env_exp(int(0.05 * SR), 0.03) * (0.2 + 0.03 * i), 0.045 * i, n)
+               for i in range(14))
+    organ = sum(square(midi_hz(m) * d, int(0.6 * SR), 0.35) for m, d in ((60, 1.0), (64, 1.007), (67, 0.994), (72, 1.004)))
+    return mix(roll, at(highpass(noise(int(0.7 * SR)), 5000) * env_exp(int(0.7 * SR), 0.3) * 0.35, 0.65, n),
+               at(organ * env_adsr(int(0.6 * SR), 0.01, 0.1, 0.6, 0.3) * 0.1, 0.65, n))
+
+
+def sfx_item_spare_mainspring() -> np.ndarray:
+    # Four ticks, one second in all, and the spring lets go.
+    n = int(1.5 * SR)
+    ticks = sum(at(zap(2300 if i % 2 == 0 else 1800, 1500, 0.03, square) * 0.4, 0.25 * i, n) for i in range(4))
+    return mix(ticks, at(zap(300, 1400, 0.35, triangle) * 0.5, 1.0, n))
+
+
+def sfx_item_borrowed_minute() -> np.ndarray:
+    # The hit is sucked away and a clock starts.
+    n = int(1.0 * SR)
+    m = int(0.3 * SR)
+    pull = lowpass_sweep(noise(m), exp_sweep(3000, 300, m)) * np.linspace(1.0, 0.0, m) * 0.6
+    ticks = sum(at(zap(1700, 1200, 0.03, square) * 0.4, t, n) for t in (0.35, 0.55, 0.75))
+    return mix(at(pull, 0.0, n), ticks)
+
+
+def sfx_item_midnight_bell() -> np.ndarray:
+    n = int(1.6 * SR)
+    bell = sum(sine(196.0 * r, n) * env_exp(n, d) * a
+               for r, d, a in ((0.5, 1.2, 0.4), (1.0, 1.0, 0.5), (1.19, 0.7, 0.3), (2.0, 0.5, 0.25), (2.74, 0.3, 0.2)))
+    return mix(bell * 0.7, highpass(noise(n), 2500) * env_exp(n, 0.02) * 0.4)
+
+
+def sfx_item_cap_shield() -> np.ndarray:
+    n = int(0.5 * SR)
+    return mix(lowpass(noise(n), 1100) * env_exp(n, 0.12) * 0.8, at(zap(240, 90, 0.2, sine) * 0.7, 0.0, n),
+               at(bandpass(noise(int(0.3 * SR)), 1500, 4000) * env_exp(int(0.3 * SR), 0.15) * 0.25, 0.08, n))
+
+
+def sfx_item_root_network() -> np.ndarray:
+    # Dry roots creaking as they stretch.
+    n = int(0.6 * SR)
+    creak = sum(at(bandpass(noise(int(0.03 * SR)), 300 + 90 * i, 1500 + 150 * i) * 0.7, 0.045 * i, n) for i in range(8))
+    return mix(creak, lowpass(saw(exp_sweep(70, 120, n)), 500) * env_adsr(n, 0.05, 0.1, 0.5, 0.3) * 0.3)
+
+
+def sfx_item_fruiting_body() -> np.ndarray:
+    n = int(0.45 * SR)
+    pop = at(zap(180, 520, 0.12, sine) * 0.7, 0.0, n)
+    return mix(pop, at(chime([523, 784], 0.3, 0.05, sine, 0.15) * 0.2, 0.08, n))
+
+
+def sfx_item_own_shadow() -> np.ndarray:
+    n = int(0.16 * SR)
+    return lowpass(zap(900, 260, 0.16, triangle), 1200)[:n] * 0.6
+
+
+def sfx_item_total_eclipse() -> np.ndarray:
+    # A low choir, then everything goes quiet at once.
+    n = int(2.0 * SR)
+    m = int(1.1 * SR)
+    choir = sum(lowpass(saw(midi_hz(k) * d, m), 700) for k in (38, 45, 50, 53) for d in (0.996, 1.004))
+    choir = choir * np.linspace(0.1, 1.0, m) * 0.09
+    x = mix(at(choir, 0.0, n), at(zap(90, 34, 0.7, sine) * 0.8, 1.05, n))
+    return x + reverb(x, 1.2)[:n] * 0.3
+
+
+def sfx_item_white_noise() -> np.ndarray:
+    n = int(0.14 * SR)
+    return bitcrush(highpass(noise(n), 1200), 5, 6) * env_exp(n, 0.06) * 0.5
+
+
+def sfx_item_homemade_antenna() -> np.ndarray:
+    # Tuning in: static that turns into a clean tone.
+    n = int(0.7 * SR)
+    fade = np.linspace(1.0, 0.0, n)
+    return mix(bandpass(noise(n), 800, 4000) * fade ** 2 * 0.4,
+               sine(exp_sweep(500, 1047, n)) * (1.0 - fade) * env_adsr(n, 0.02, 0.1, 0.7, 0.2) * 0.4)
+
+
+def sfx_item_backup_copy() -> np.ndarray:
+    # Drive spinning up, then a broken picture appears.
+    n = int(0.9 * SR)
+    chatter = sum(at(zap(700 + 250 * (i * 7 % 5), 500, 0.04, square) * 0.25, 0.05 * i, n) for i in range(8))
+    return bitcrush(mix(chatter, at(zap(160, 960, 0.35, saw) * 0.4, 0.4, n)), 6, 4)
+
+
+def sfx_item_unknown_source() -> np.ndarray:
+    # A voice-like tone played backwards, cut dry.
+    n = int(1.1 * SR)
+    t = np.arange(n) / SR
+    voice = lowpass(saw(180 + 40 * np.sin(2 * np.pi * 3.1 * t)), 1400) * env_exp(n, 0.4)
+    return mix(voice[::-1] * 0.5, bandpass(noise(n), 1800, 3200) * (np.sin(2 * np.pi * 9 * t) > 0.4) * 0.12)
+
+
+FACTION_ITEM_SOUNDS = [
+    # name, volume, voices, min_interval
+    ("ore_cart", sfx_item_ore_cart, -10.0, 2, 0.1),
+    ("sticky_charge", sfx_item_sticky_charge, -10.0, 2, 0.1),
+    ("mother_lode", sfx_item_mother_lode, -7.0, 2, 0.1),
+    ("prize_ticket", sfx_item_prize_ticket, -8.0, 1, 0.3),
+    ("cotton_candy", sfx_item_cotton_candy, -15.0, 2, 0.1),
+    ("rubber_ball", sfx_item_rubber_ball, -10.0, 2, 0.1),
+    ("ringmaster_hat", sfx_item_ringmaster_hat, -8.0, 1, 0.3),
+    ("spare_mainspring", sfx_item_spare_mainspring, -11.0, 1, 0.3),
+    ("borrowed_minute", sfx_item_borrowed_minute, -7.0, 1, 0.1),
+    ("midnight_bell", sfx_item_midnight_bell, -9.0, 1, 0.3),
+    ("cap_shield", sfx_item_cap_shield, -9.0, 1, 0.2),
+    ("root_network", sfx_item_root_network, -12.0, 2, 0.15),
+    ("fruiting_body", sfx_item_fruiting_body, -13.0, 2, 0.1),
+    ("own_shadow", sfx_item_own_shadow, -19.0, 2, 0.08),
+    ("total_eclipse", sfx_item_total_eclipse, -7.0, 1, 0.5),
+    ("white_noise", sfx_item_white_noise, -17.0, 2, 0.08),
+    ("homemade_antenna", sfx_item_homemade_antenna, -13.0, 1, 0.5),
+    ("backup_copy", sfx_item_backup_copy, -10.0, 1, 0.2),
+    ("unknown_source", sfx_item_unknown_source, -9.0, 1, 0.3),
+]
+SOUNDS += [("item_" + name, fn, "sfx", "SFX", volume, 0.04, voices, interval, False)
+           for name, fn, volume, voices, interval in FACTION_ITEM_SOUNDS]
 
 
 def _seeded(name: str, fn):

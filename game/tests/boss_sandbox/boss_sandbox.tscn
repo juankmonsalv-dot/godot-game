@@ -13,7 +13,7 @@
 [ext_resource type="Resource" path="res://data/bosses/corsair.tres" id="11_corsair"]
 [ext_resource type="Resource" path="res://data/bosses/oracle.tres" id="12_oracle"]
 [ext_resource type="Resource" path="res://data/bosses/mirror.tres" id="13_mirror"]
-[ext_resource type="Resource" path="res://data/bosses/echo.tres" id="14_echo"]
+[ext_resource type="Resource" path="res://data/bosses/ship_echo.tres" id="14_echo"]
 [ext_resource type="Resource" path="res://data/bosses/singular.tres" id="15_singular"]
 
 [node name="BossSandbox" type="Node2D"]

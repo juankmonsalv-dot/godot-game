@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"acrobat"
+color = Color(1, 0.1843, 0.4157, 1)
+theme = &"carnival"
+behavior = 7
+look = 0
+max_health = 4
+speed = 330.0
+contact_damage = 1
+radius = 11.0
+threat = 1
+bounces_then_chase = 2
+turn_rate = 2.4
+lifetime = 9.0
+max_squad_size = 1

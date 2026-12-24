@@ -41,6 +41,46 @@ func get_ability() -> ShipAbilityController:
 	return null
 
 
+## A canvas in the world, in global coordinates: `painter(canvas)` draws it
+## every frame. It goes away with this node.
+func add_sketch(painter: Callable, layer: int = 0) -> EffectSketch:
+	var sketch := EffectSketch.new()
+	sketch.painter = painter
+	sketch.z_index = layer
+	player.get_parent().add_child.call_deferred(sketch)
+	tree_exiting.connect(sketch.queue_free)
+	return sketch
+
+
+## Where the fight happens: the spawner's bounds, or a box around the ship in
+## scenes without an arena.
+func get_arena() -> Rect2:
+	if spawner != null and spawner.spawn_bounds.has_area():
+		return spawner.spawn_bounds
+	return Rect2(player.global_position - Vector2(800.0, 450.0), Vector2(1600.0, 900.0))
+
+
+func is_fighting() -> bool:
+	return spawner != null and spawner.is_running and not player.is_dead
+
+
+## Hurts every enemy, and the boss, within `radius` of `center`, with no ring
+## or push (Shockwave.blast has them). Returns how many.
+func hurt_near(center: Vector2, radius: float, damage: int) -> int:
+	var hits: int = 0
+	for enemy: Enemy in spawner.get_active_enemies():
+		var reach: float = radius + enemy.data.radius
+		if enemy.global_position.distance_squared_to(center) <= reach * reach:
+			enemy.take_damage(damage)
+			hits += 1
+	var boss: Boss = spawner.current_boss
+	if is_instance_valid(boss) and boss.is_fighting \
+			and boss.global_position.distance_to(center) <= radius + Shockwave.BOSS_REACH:
+		boss.apply_damage(damage)
+		hits += 1
+	return hits
+
+
 ## The item's own sound, at the ship ("item_<name>" in the sound bank).
 func play_item_sound(sound: StringName) -> void:
 	if player != null and player.is_inside_tree():

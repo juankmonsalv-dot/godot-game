@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"repeater"
+color = Color(1, 0.1725, 0.9412, 1)
+theme = &"signal"
+behavior = 2
+look = 9
+max_health = 26
+speed = 45.0
+contact_damage = 1
+radius = 25.0
+threat = 4
+preferred_distance = 520.0
+distance_tolerance = 100.0
+strafe_speed = 25.0
+fire_range = 0.0
+is_relay = true
+max_squad_size = 1

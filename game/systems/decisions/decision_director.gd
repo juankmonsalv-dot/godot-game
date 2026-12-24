@@ -441,7 +441,7 @@ func _run_out_of_time() -> void:
 			if line != null:
 				choices.append_array(line.get_choices())
 		while sent < squads and not choices.is_empty():
-			spawner.spawn_squad(choices[rng.randi() % choices.size()])
+			spawner.spawn_squad(spawner.fit_theme(choices[rng.randi() % choices.size()]))
 			sent += 1
 	time_ran_out.emit(sent)
 	_flash_banner("¡Se acabó el tiempo! Llegan refuerzos" if sent > 0 else "¡Se acabó el tiempo!")

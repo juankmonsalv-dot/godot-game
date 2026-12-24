@@ -96,6 +96,27 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `patroller` | Patrulla (Orden) | `RANGED` a 360 px, en trío | 8 | Los tres disparan a la vez: rompe el trío |
 | `inquisitor` | Inquisidor (Orden) | `RANGED` a 430 px | 24 | Marca el suelo bajo la nave y arde 5 s: no te quedes quieto |
 | `custodian` | Custodio (Orden) | `RANGED` a 430 px | 24 | Levanta un muro de luz de 5 s que te corta el paso |
+| `rock_hauler` | Carretilla (Mineros) | `TRACE`, roca cada 2,2 s | 12 | Cruza la arena y va soltando rocas. Las rocas paran balas de los dos bandos: úsalas para cubrirte. |
+| `blaster` | Dinamitero (Mineros) | `RANGED`, carga de 1,5 s cada 4 s | 13 | Pega cargas a la roca más cercana a ti. Estallan en ocho esquirlas. Aléjate del círculo rojo. La explosión también daña a los suyos. |
+| `quarry_digger` | Excavadora (Mineros) | `CHASE` lento, escudo frontal de rocas | 34 | Avanza empujando un muro de rocas que para tus balas. Gira lento: rodéala, o rompe el muro con mucho fuego. |
+| `mine_cart` | Vagoneta (Mineros) | `DASH` de 900 px con vía | 16 | Dibuja una vía y la recorre a toda velocidad, rompiendo rocas. Sal de la vía: el aviso dura un segundo. |
+| `balloon` | Globo (Circo) | `CHASE` flotando, sorpresa | 4 | Puede esconder chatarra o una bomba. Dorado, premio: reviéntalo. Rojo que parpadea, bomba: hazlo de lejos. |
+| `juggler` | Malabarista (Circo) | `RANGED` a 340 px, 3 pelotas con 2 rebotes | 13 | Lanza tres pelotas, una a una. Cada una rebota dos veces. Atácalo cuando se quede sin pelotas. |
+| `big_top` | Carpa (Circo) | `RANGED`, espiral con 1 rebote | 34 | Suelta pelotas en espiral que rebotan una vez. Gira con la espiral y no te pegues a los bordes. |
+| `stunt_cannon` | Cañón de feria (Circo) | `RANGED` a 460 px, lanza acróbatas | 22 | Dispara acróbatas por la línea que marca. Sal de la línea y derriba al acróbata mientras rebota. |
+| `acrobat` | Acróbata (Circo) | `BOUNCE`, tras 2 rebotes `CHASE` | 4 | Sale del cañón, rebota dos veces y luego te persigue. Es débil. Se va solo a los nueve segundos. |
+| `second_hand` | Segundero (Relojeros) | `RANGED` sin disparar, agujas en espera | 9 | Deja agujas quietas en el aire. Al dar la hora salen todas juntas. Mira las líneas de las agujas y ponte en un hueco antes de la campanada. |
+| `pendulum` | Péndulo (Relojeros) | Pendular, radio 210 px | 14 | Se balancea de un pivote. La pesa y la barra dañan. Su arco está dibujado: quédate fuera y dispara cuando pase. |
+| `great_dial` | Gran Esfera (Relojeros) | `RANGED` lenta, campanada cada 8 s | 36 | Cuando su manecilla llega a las doce, todos disparan a la vez. Cuenta la vuelta, que dura ocho segundos, y prepárate para esquivar. |
+| `hourglass` | Reloj de arena (Relojeros) | `RANGED` a 320 px, rebobina una vez | 18 | La primera vez que lo destruyes vuelve a donde estaba hace tres segundos, con media vida. El aro al final de su rastro te dice dónde volverá. |
+| `page_disc` | Paje (Eclipse) | `RANGED` a 330 px, camuflado | 10 | Casi invisible: solo se ve su aro. Sigue el aro. Se ilumina entero antes de disparar. |
+| `herald` | Heraldo (Eclipse) | `RANGED` sin disparar, destello cada 9,5 s | 24 | Cuenta tres segundos y lanza un destello que quema todo a su alrededor. Escóndete en la sombra de una roca. Si no hay rocas, él mismo las levanta. |
+| `umbra` | Umbra (Eclipse) | `RANGED` a 220 px, oscuridad de 230 px | 36 | Lleva un círculo de oscuridad que esconde a los enemigos. Las coronas y las balas siempre se ven: guíate por ellas. |
+| `duelist` | Duelista (Eclipse) | `DASH` con salto previo a 250 px | 18 | Desaparece, aparece cerca de ti y corta en línea recta. Sal de la línea y dispárale mientras se recupera. |
+| `echo` | Eco (La Señal) | `RANGED` a 280 px, reaparece | 10 | Vuelve a los tres segundos de caer, mientras quede una Repetidora. Destruye primero la Repetidora. Al volver no da chatarra. |
+| `glitcher` | Desfase (La Señal) | Salta cada 0,95 s | 14 | No vuela: salta de un sitio a otro y dispara de a dos. Dispara al contorno: ahí va a aparecer. |
+| `repeater` | Repetidora (La Señal) | `RANGED` sin disparar a 520 px | 26 | No ataca. Devuelve a la arena las naves de La Señal que caen. Sus hilos muestran a quién va a devolver. Destrúyela primero. |
+| `mirror_feed` | Reflejo (La Señal) | Posición reflejada | 15 | Se mueve al lado opuesto de la arena y dispara cuando tú disparas. Si dejas de disparar, él también. Llévalo contra una esquina. |
 
 Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al terminar la oleada o al morir la nave.
 
@@ -155,6 +176,27 @@ Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al te
 | `patroller_wing` | Patrulla en trío | 3 patroller |
 | `inquisitor_trial` | Juicio del Inquisidor | 1 inquisitor + 2 chaser |
 | `custodian_gate` | Custodio del muro | 1 custodian + 3 patroller |
+| `rock_hauler_pair` | Carretillas | 2 rock_hauler |
+| `blast_crew` | Cuadrilla de voladura | 1 rock_hauler + 1 blaster |
+| `mine_cart_run` | Vagonetas | 2 mine_cart |
+| `quarry_front` | Frente de cantera | 1 quarry_digger + 1 blaster + 1 rock_hauler |
+| `balloon_bunch` | Racimo de globos | 4 balloon |
+| `juggler_act` | Número de malabares | 1 juggler + 2 balloon |
+| `stunt_show` | Hombre bala | 1 stunt_cannon + 2 balloon |
+| `big_top_show` | Gran función | 1 big_top + 1 juggler + 2 balloon |
+| `second_hand_trio` | Segunderos | 3 second_hand |
+| `pendulum_sweep` | Péndulos | 1 pendulum + 1 second_hand |
+| `hourglass_pair` | Relojes de arena | 1 hourglass + 2 second_hand |
+| `great_dial_hour` | La hora en punto | 1 great_dial + 2 second_hand + 1 hourglass |
+| `page_disc_court` | Pajes | 3 page_disc |
+| `duelist_challenge` | Duelo | 1 duelist + 2 page_disc |
+| `herald_dawn` | Anuncio del Heraldo | 1 herald + 2 page_disc |
+| `umbra_night` | Noche de Umbra | 1 umbra + 2 page_disc + 1 duelist |
+| `echo_trio` | Ecos | 3 echo |
+| `glitcher_burst` | Desfases | 2 glitcher |
+| `mirror_feed_duo` | Reflejo y ecos | 1 mirror_feed + 2 echo |
+| `repeater_network` | Red repetidora | 1 repeater + 3 echo |
+| `repeater_mix` | Retransmisión | 1 repeater + 1 glitcher + 1 echo + 1 mirror_feed |
 
 ## Los 20 pisos
 Cada piso normal manda escuadrones durante unos 13 a 18 s; con la limpieza final dura de 20 a 30 s. Los pisos de jefe duran lo que tarde el jefe (objetivo: 90 s o más). La dificultad no sube por duración sino por enemigos: cada piso sube la vida un 6 % y el daño un 5 % respecto al piso 1 (`enemy_health_multiplier`, `enemy_damage_multiplier`). El daño se redondea: un golpe de 1 pasa a 2 desde el piso 11. Cada etapa presenta enemigos nuevos de uno en uno y luego los mezcla. «A / B» = la línea elige al azar.
