@@ -5,7 +5,7 @@ extends SceneTree
 ## Exits with code 1 if any check fails.
 
 const ARENA_BOUNDS: Rect2 = Rect2(-1150.0, -1150.0, 2300.0, 2300.0)
-const IDS: Array[StringName] = [&"corsair", &"oracle", &"forge", &"mirror"]
+const IDS: Array[StringName] = [&"corsair", &"oracle", &"forge", &"mirror", &"singular"]
 
 ## Stands in for the ship: takes hits without dying.
 class Dummy:

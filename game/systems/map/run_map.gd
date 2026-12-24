@@ -27,6 +27,12 @@ const GROUP: StringName = &"run_map"
 ## Longest stage when a floor list has no boss to end it.
 @export_range(2, 30) var max_rows: int = 8
 
+## Map rules of single stages (stage number -> MapGenerator) instead of `generator`.
+var stage_generators: Dictionary = {}
+## Not empty = the next stage starts through one portal with this caption (the
+## rift) instead of silently. Used once.
+var entry_text: String = ""
+
 ## True = every RunMap picks the first reachable node without showing the
 ## screen and plays it as a plain wave (the boss stays the boss): the old
 ## floor-after-floor flow, for tests about something else.
@@ -92,11 +98,12 @@ func prepare(floors: Array[WaveData], floor_number: int) -> RunMapData:
 		if wave != null and wave.has_boss():
 			break
 		floor += 1
-	map = generator.generate(waves, first, rng)
+	var rules: MapGenerator = get_generator(waves[0].stage if waves[0] != null else 1)
+	map = rules.generate(waves, first, rng)
 	if extra_elites > 0:
-		generator.add_nodes(map, MapNode.Type.ELITE, extra_elites, rng)
+		rules.add_nodes(map, MapNode.Type.ELITE, extra_elites, rng)
 	if extra_decisions > 0:
-		_mark_echoes(generator.add_nodes(map, MapNode.Type.DECISION, extra_decisions, rng))
+		_mark_echoes(rules.add_nodes(map, MapNode.Type.DECISION, extra_decisions, rng))
 	map_changed.emit(map)
 	return map
 
@@ -119,6 +126,16 @@ func choose_next(floors: Array[WaveData], floor_number: int) -> MapNode:
 			node.type = MapNode.Type.COMBAT
 	elif stage_start:
 		node = available[rng.randi_range(0, available.size() - 1)]
+		if entry_text != "" and portals != null:
+			node.quest_tag = &"entry"
+			node.quest_text = entry_text
+			node.revealed = true
+			entry_text = ""
+			is_choosing = true
+			node = await portals.call(&"choose_portal", [node] as Array[MapNode])
+			is_choosing = false
+			if node == null or not is_inside_tree():
+				return node
 	elif portals != null:
 		if void_eye:
 			apply_void_eye(available)
@@ -139,6 +156,11 @@ func choose_next(floors: Array[WaveData], floor_number: int) -> MapNode:
 		tree.paused = false
 	visit(node)
 	return node
+
+
+## The map rules of `stage`.
+func get_generator(stage: int) -> MapGenerator:
+	return stage_generators.get(stage, generator)
 
 
 ## Shows the whole map without picking (star map). Pauses until closed.
@@ -192,7 +214,8 @@ func visit(node: MapNode) -> void:
 ## workshop, one place (a plain wave first, an elite last) becomes one (a workshop if the current place is
 ## a shop or the mandatory merchant comes right after). The compass reveals it either way.
 func ensure_service() -> void:
-	if not guarantee_service or map == null or map.get_current() == null:
+	if not guarantee_service or map == null or map.get_current() == null \
+			or not get_generator(map.stage).allow_services:
 		return
 	var current: MapNode = map.get_current()
 	var options: Array[MapNode] = current.next

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://tests/boss_sandbox/boss_sandbox.gd" id="1_sandbox"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -13,11 +13,12 @@
 [ext_resource type="Resource" path="res://data/bosses/corsair.tres" id="11_corsair"]
 [ext_resource type="Resource" path="res://data/bosses/oracle.tres" id="12_oracle"]
 [ext_resource type="Resource" path="res://data/bosses/mirror.tres" id="13_mirror"]
+[ext_resource type="Resource" path="res://data/bosses/singular.tres" id="14_singular"]
 
 [node name="BossSandbox" type="Node2D"]
 script = ExtResource("1_sandbox")
 bosses = Array[ExtResource("2_wave")]([ExtResource("3_leech"), ExtResource("4_fortress"), ExtResource("9_elite")])
-extra_bosses = Array[ExtResource("10_boss")]([ExtResource("11_corsair"), ExtResource("12_oracle"), ExtResource("13_mirror")])
+extra_bosses = Array[ExtResource("10_boss")]([ExtResource("11_corsair"), ExtResource("12_oracle"), ExtResource("13_mirror"), ExtResource("14_singular")])
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("5_arena")

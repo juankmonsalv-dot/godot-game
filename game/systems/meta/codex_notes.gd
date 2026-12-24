@@ -79,6 +79,7 @@ const ENEMIES: Dictionary = {
 	&"corsair": ["Dispara andanadas por los costados y te lanza el ancla con una cadena.", "Quédate delante o detrás del barco y sal de la franja roja cuando marque el ancla."],
 	&"oracle": ["Sus espejos te devuelven las balas y desde la fase 2 crea copias.", "Rompe primero los espejos. El verdadero es el único con sombra."],
 	&"forge": ["Fabrica torretas y lanza un martillo donde estás.", "Sal del círculo rojo y dispara al horno abierto: recibe el doble."],
+	&"singular": ["No se mueve: te arrastra hacia él. Sus anillos paran tus balas y suelta espirales.", "Dispara por los huecos cuando los anillos se alinean contigo y aléjate cuando el círculo se cierre."],
 	&"mirror": ["Copia tu nave y en la fase 3 se parte en dos.", "Aléjate del cono que marca. Las dos mitades comparten la vida: dispara a la que tengas más cerca."],
 }
 const HAZARDS: Dictionary = {

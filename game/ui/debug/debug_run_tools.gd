@@ -333,6 +333,20 @@ func go_to_floor(floor_number: int) -> String:
 	return "Piso %d" % floor_number
 
 
+## Straight to the last boss with the three signal fragments: beating it opens
+## the secret stage.
+func open_rift() -> String:
+	var secret: SecretSignal = find_piece(&"SecretSignal") as SecretSignal
+	if secret == null:
+		return "La grieta solo existe en la partida (run.tscn)"
+	if secret.is_rift_open:
+		return "La grieta ya está abierta"
+	while not secret.is_complete():
+		secret.add_fragment()
+	go_to_floor(get_run_floors().size())
+	return "Señal completa: vence a este jefe y se abre la grieta"
+
+
 func get_floor_number() -> int:
 	var game_state: Node = _get_game_state()
 	return int(game_state.get(&"floor_number")) if game_state != null else 1

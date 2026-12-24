@@ -24,7 +24,7 @@ const ENEMY_IDS: Array[StringName] = [
 	&"siphon", &"sniper", &"spiral_turret", &"spore_larva", &"swarmling", &"sweeper", &"tracer", &"turret",
 	&"urchin", &"veiled", &"wallbreaker", &"warden", &"wraith",
 ]
-const BOSS_IDS: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"forge", &"fortress_elite"]
+const BOSS_IDS: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"forge", &"singular", &"fortress_elite"]
 
 ## Mirrors EnemyData.Look, for the legacy placeholders.
 enum Look { DART, DIAMOND, BLOB, TURRET, RAM, BOMB, MINE, CARRIER, MEDIC, LINKER, PHASER, BULWARK, POD, MISSILE, TRACER, MAGNET }
@@ -510,6 +510,7 @@ static func _build() -> void:
 		Vector2(1.1, 0.0), Vector2(0.6, -0.45), Vector2(-0.5, -0.5), Vector2(-1.0, -0.25), Vector2(-1.0, 0.0)]), {"cores": [[Vector2(0.2, 0.0), 0.2]]})
 	_add(&"oracle", "Jefe: Oráculo del Vacío", Color(0.69, 0.36, 1.0), 50.0, Look.PHASER, regular(6, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
 	_add(&"forge", "Jefe: Forja Titán", Color(1.0, 0.55, 0.15), 60.0, Look.CARRIER, regular(8, 1.0, PI / 8.0), {"cores": [[Vector2.ZERO, 0.36]]})
+	_add(&"singular", "Jefe: Núcleo Singular", Color(0.62, 0.42, 1.0), 60.0, Look.MAGNET, regular(12, 1.0), {"cores": [[Vector2.ZERO, 0.4]]})
 	_add(&"mirror", "Jefe: Doble Espejo", Color(0.8, 0.72, 1.0), 34.0, Look.DART, mirror([
 		Vector2(1.2, 0.0), Vector2(0.1, -0.35), Vector2(-0.7, -1.0), Vector2(-0.8, 0.0)]), {"cores": [[Vector2(0.3, 0.0), 0.2]]})
 

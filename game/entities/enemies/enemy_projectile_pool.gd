@@ -78,6 +78,17 @@ func clear_in_radius(center: Vector2, radius: float) -> int:
 	return removed
 
 
+## Bullets in flight within `radius` of `center` (global).
+func count_in_radius(center: Vector2, radius: float) -> int:
+	var count: int = 0
+	for child: Node in get_children():
+		var projectile: EnemyProjectile = child as EnemyProjectile
+		if projectile != null and projectile.is_active \
+				and projectile.global_position.distance_squared_to(center) <= radius * radius:
+			count += 1
+	return count
+
+
 ## Pushes the bullets in flight within `radius` of `center` (global) straight
 ## away from it, at their speed times `speed_scale`. With `push` false they
 ## keep their direction and are only slowed. Returns how many changed.

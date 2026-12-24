@@ -4,6 +4,15 @@ extends RefCounted
 ## centre of the texture measured from the middle of the screen (backdrop pixels).
 
 const SCENES := {
+	&"signal_origin": {
+		"sky": ["#04020c", "#0c0620", "#1a0c38", "#2c1450"],
+		"layers": [
+			{"texture": "signal_origin_signal", "factor": 0.05, "at": Vector2(214, -57)},
+			{"texture": "signal_origin_glow", "factor": 0.08, "at": Vector2(211, -54)},
+			{"texture": "signal_origin_hole", "factor": 0.09, "at": Vector2(212, -54)},
+			{"texture": "signal_origin_beacons", "factor": 0.14, "at": Vector2(4, 14)},
+		],
+	},
 	&"hive_planet": {
 		"sky": ["#07040f", "#140a26", "#2a1440", "#4a2056"],
 		"layers": [

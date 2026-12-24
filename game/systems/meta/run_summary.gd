@@ -23,6 +23,8 @@ var ship: ShipData
 var start_stage: int = 1
 var stage: int = 1
 var floor_number: int = 0
+## The boss of the secret stage fell.
+var true_ending: bool = false
 ## Seconds of play (pauses and menus do not count).
 var time: float = 0.0
 var kills: int = 0

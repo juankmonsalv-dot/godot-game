@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SingularData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/singular/singular_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/bosses/singular/singular.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"singular"
+display_name = "Núcleo Singular"
+scene = ExtResource("2_scene")
+max_health = 3400
+color = Color(0.62, 0.42, 1, 1)
+edge_color = Color(1, 0.36, 0.42, 1)
+contact_damage = 2
+intro_time = 1.8
+arena_margin = 220.0
+projectile_speed = 205.0
+projectile_lifetime = 4.5
+projectile_color = Color(0.72, 0.5, 1, 1)
+projectile_reserve = 340

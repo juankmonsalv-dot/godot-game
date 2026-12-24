@@ -39,6 +39,9 @@ SPRITES = {
     "forge": (forge_body, 340, False),
     "forge_hammer": (designs.forge_hammer, 340, False),
     "forge_belt": (designs.forge_belt, 120, True),
+    "singular": (designs.singular_core, 176, False),
+    "singular_outer": (designs.singular_outer, 592, False),
+    "singular_inner": (designs.singular_inner, 416, False),
 }
 # Piezas que se recortan a su dibujo (el cuerpo no: su centro es el del jefe).
 CROPPED = ("corsair_anchor", "forge_hammer")

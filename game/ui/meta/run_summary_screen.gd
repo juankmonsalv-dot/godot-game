@@ -154,8 +154,9 @@ func _build_header(lost: bool) -> ReportRank:
 	var color: Color = _palette.danger if lost else _palette.heal
 	var row := Control.new()
 	_place(row, Rect2(60, 20, 1480, 130), "BITÁCORA DE VUELO · REPORTE POST-MISIÓN", color)
-	_label(row, Vector2(8.0, -12.0), TITLES.get(_summary.reason, "FIN"), 60, color)
-	var place: String = "Piso %d · Etapa %d de 3" % [_summary.floor_number, _summary.stage]
+	_label(row, Vector2(8.0, -12.0), "FINAL VERDADERO" if _summary.true_ending else TITLES.get(_summary.reason, "FIN"), 60, color)
+	var place: String = "Piso %d · %s" % [_summary.floor_number,
+			"Etapa %d de 3" % _summary.stage if _summary.stage <= 3 else "Más allá de la grieta"]
 	var last_theme: EnemyTheme = null
 	if not _summary.floor_themes.is_empty():
 		last_theme = ThemeCatalog.get_theme(_summary.floor_themes[-1])

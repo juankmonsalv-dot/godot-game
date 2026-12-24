@@ -13,6 +13,8 @@ const ITEMS_TAKEN: StringName = &"items_taken"
 const BEST_FLOOR: StringName = &"best_floor"
 ## Runs that beat the last stage's boss.
 const RUNS_WON: StringName = &"runs_won"
+## Runs that beat the boss of the secret stage.
+const TRUE_WINS: StringName = &"true_wins"
 ## Núcleos earned in runs (floors, bosses, wins), all time.
 const CORES_EARNED: StringName = &"cores_earned"
 
