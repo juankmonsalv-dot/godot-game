@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"big_top"
+color = Color(1, 0.1843, 0.4157, 1)
+theme = &"carnival"
+behavior = 2
+look = 7
+max_health = 34
+speed = 28.0
+contact_damage = 2
+radius = 27.0
+threat = 5
+preferred_distance = 360.0
+distance_tolerance = 120.0
+strafe_speed = 15.0
+fire_range = 900.0
+fire_interval = 0.45
+fire_windup = 0.0
+burst_count = 2
+projectile_speed = 170.0
+projectile_damage = 1
+projectile_lifetime = 5.0
+ring_pattern = true
+spin_degrees_per_shot = 17.0
+projectile_bounces = 1
+max_squad_size = 1

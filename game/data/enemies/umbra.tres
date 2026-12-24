@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"umbra"
+color = Color(1, 1, 1, 1)
+theme = &"eclipse"
+behavior = 2
+look = 10
+max_health = 36
+speed = 55.0
+contact_damage = 2
+radius = 27.0
+threat = 5
+preferred_distance = 220.0
+distance_tolerance = 60.0
+strafe_speed = 30.0
+fire_range = 520.0
+fire_interval = 2.6
+fire_windup = 0.5
+burst_count = 5
+burst_spread_degrees = 70.0
+projectile_speed = 200.0
+projectile_damage = 1
+projectile_lifetime = 3.0
+dark_radius = 230.0
+max_squad_size = 1

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"mine_cart"
+color = Color(1, 0.8627, 0.102, 1)
+theme = &"miners"
+behavior = 3
+look = 4
+max_health = 16
+speed = 95.0
+contact_damage = 2
+radius = 20.0
+threat = 3
+dash_range = 620.0
+dash_windup = 1.0
+dash_speed = 900.0
+dash_distance = 900.0
+dash_recover = 1.2
+breaks_rocks = true
+rail_look = true
+max_squad_size = 3

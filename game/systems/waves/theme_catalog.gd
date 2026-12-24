@@ -37,7 +37,7 @@ static func get_theme(id: StringName) -> EnemyTheme:
 
 ## Weight of a theme on a floor of `stage`.
 static func weight_for(theme: EnemyTheme, stage: int) -> float:
-	return 1.0 if theme.stage == stage else OFF_STAGE_WEIGHT
+	return theme.roll_weight * (1.0 if theme.stage == stage else OFF_STAGE_WEIGHT)
 
 
 static func pick_theme(stage: int, rng: RandomNumberGenerator) -> EnemyTheme:
