@@ -14,6 +14,8 @@ const GUN_BEAM: float = 58.0
 const GUN_RADIUS: float = 9.0
 const BOW: float = 62.0
 const CHAIN_LINK: float = 13.0
+## Threat 5: mines in the wall, the gap included.
+const WALL_MINES: int = 9
 
 var attack: Attack = Attack.SAIL
 ## Direction of the bow (global angle).
@@ -295,6 +297,23 @@ func _on_part_hit(part: BossPart, amount: int) -> void:
 func _on_phase_started(_new_phase: int) -> void:
 	if is_fighting:
 		_mount_guns()
+
+
+## Threat 5, "Campo minado": a wall of mines falls across the ship's way, one
+## after another, with a gap to slip through.
+func _threat_attack() -> void:
+	var ship: Vector2 = get_target().global_position
+	var wall: Vector2 = global_position.direction_to(ship).orthogonal() * (1.0 if randf() < 0.5 else -1.0)
+	var spacing: float = corsair_data().mine_radius * 1.7
+	var gap: int = randi_range(1, WALL_MINES - 2)
+	for i: int in WALL_MINES:
+		if i == gap:
+			continue
+		var center: Vector2 = ship + wall * spacing * (float(i) - float(WALL_MINES - 1) * 0.5)
+		if center != clamp_to_arena(center, 20.0):
+			continue
+		get_hazards().add_blast(center, corsair_data().mine_radius, 1.1 + 0.1 * i, corsair_data().mine_damage,
+				Color(1.0, 0.5, 0.2), _on_mine_blown)
 
 
 func _on_defeated() -> void:

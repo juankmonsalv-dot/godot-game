@@ -23,6 +23,9 @@ var ship: ShipData
 var start_stage: int = 1
 var stage: int = 1
 var floor_number: int = 0
+## Threat level played (0 = normal) and the one this run opened (0 = none).
+var threat_level: int = 0
+var threat_opened: int = 0
 ## Seconds of play (pauses and menus do not count).
 var time: float = 0.0
 var kills: int = 0

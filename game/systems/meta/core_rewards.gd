@@ -10,6 +10,8 @@ extends Resource
 @export var per_boss: PackedInt32Array = PackedInt32Array([3, 5, 8])
 ## Beating the last stage's boss.
 @export_range(0, 1000) var per_win: int = 10
+## Added to per_win for each threat level of the run won.
+@export_range(0, 100) var per_threat_level: int = 5
 
 
 func for_boss(stage: int) -> int:
