@@ -51,6 +51,7 @@ func _start_floor() -> void:
 		if _map != null:
 			wave = _map.modify_wave(_node, wave)
 		wave = _decisions.apply_to_wave(wave)
+		wave = ThreatLevels.apply_to_wave(wave, GameState.floor_number, elite_affixes)
 		if type == MapNode.Type.COMBAT or type == MapNode.Type.BOSS:
 			_events.event_chance = clampf(_base_event_chance + _inventory.event_chance_bonus, 0.0, 1.0)
 			event = _events.choose_event(wave, GameState.floor_number)
@@ -60,6 +61,8 @@ func _start_floor() -> void:
 	_event_succeeded = false
 	_hud.set_elite_floor(type == MapNode.Type.ELITE)
 	var title: String = "Etapa %d · Piso %d" % [wave.stage, GameState.floor_number]
+	if DifficultyModifiers.threat_level > 0:
+		title = "%s · Amenaza %d" % [title, DifficultyModifiers.threat_level]
 	if _node != null and (type == MapNode.Type.ELITE or type == MapNode.Type.SHOP):
 		title = "%s\n%s" % [title, _node.get_display_name()]
 	if wave.has_boss():

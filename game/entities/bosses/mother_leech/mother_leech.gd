@@ -5,6 +5,10 @@ extends Boss
 ## and a split halves it. Each body charges along a glowing lane, and from time
 ## to time one of them glows and spits out small leeches.
 
+const ACID_SPLASHES: int = 6
+const ACID_RADIUS: float = 62.0
+const ACID_COLOR := Color(0.62, 1.0, 0.2)
+
 var _bodies: Array[LeechBody] = []
 var _brood_left: float = 0.0
 var _brooding_body: LeechBody
@@ -115,6 +119,24 @@ func _on_phase_started(new_phase: int) -> void:
 		twin.rotation = body.rotation
 		get_telegraph().warn_circle(center, body.radius * 2.5, 0.3, Color.WHITE)
 	_brooding_body = null
+
+
+## Threat 5, "Marea ácida": every body spits acid around the ship; each splash
+## leaves a pool that burns for a while.
+func _threat_attack() -> void:
+	var ship: Vector2 = get_target().global_position
+	var bodies: Array[LeechBody] = get_active_bodies()
+	for i: int in ACID_SPLASHES:
+		var center: Vector2 = ship
+		if i > 0:
+			center += Vector2.from_angle(TAU * float(i) / float(ACID_SPLASHES - 1) + randf() * 0.5) * randf_range(170.0, 260.0)
+		get_hazards().add_blast(clamp_to_arena(center, 20.0), ACID_RADIUS, 1.1 + 0.12 * i, 1, ACID_COLOR, _on_acid_landed)
+	for body: LeechBody in bodies:
+		NeonFx.ring(body.global_position, ACID_COLOR, body.radius * 1.8)
+
+
+func _on_acid_landed(center: Vector2) -> void:
+	get_hazards().add_pool(center, ACID_RADIUS, 3.5, 1, ACID_COLOR)
 
 
 func _on_defeated() -> void:

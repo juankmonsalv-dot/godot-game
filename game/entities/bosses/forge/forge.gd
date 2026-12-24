@@ -14,6 +14,8 @@ const BELT_RADIUS: float = 24.0
 const TURRET_OFFSET := Vector2(165.0, 14.0)
 const HAMMER_FALL: float = 0.28
 const SLAG_COLOR := Color(1.0, 0.45, 0.12)
+const HAMMERING_BLOWS: int = 4
+const HAMMERING_RADIUS: float = 105.0
 
 var attack: Attack = Attack.PAUSE
 var hammer_target: Vector2 = Vector2.ZERO
@@ -238,6 +240,24 @@ func _on_part_hit(part: BossPart, amount: int) -> void:
 func _on_phase_started(new_phase: int) -> void:
 	if is_fighting and new_phase == 1:
 		_start_belt(1)
+
+
+## Threat 5, "Martilleo": four sparks of the hammer chase the ship, each one
+## marked where the ship is when the one before lands.
+func _threat_attack() -> void:
+	_mark_strike(HAMMERING_BLOWS)
+
+
+func _mark_strike(left: int) -> void:
+	var center: Vector2 = clamp_to_arena(get_target().global_position, 30.0)
+	get_hazards().add_blast(center, HAMMERING_RADIUS, 0.75, 1, SLAG_COLOR, _on_strike_landed.bind(left - 1))
+
+
+func _on_strike_landed(center: Vector2, left: int) -> void:
+	Sfx.play_at(&"forge_hammer", center)
+	fire_ring(center, 6, randf() * TAU, 0.7)
+	if left > 0 and is_fighting and get_target() != null:
+		_mark_strike(left)
 
 
 func _on_defeated() -> void:

@@ -10,6 +10,9 @@ const CLONES: int = RITUAL_POINTS - 1
 const REFLECT_COLOR := Color(1.0, 0.31, 0.78)
 ## Never lands closer than this to the ship.
 const SAFE_LANDING: float = 210.0
+const ECLIPSE_ORBS: int = 20
+const ECLIPSE_RADIUS: float = 300.0
+const ECLIPSE_GAP_DEGREES: float = 70.0
 
 enum Attack { PAUSE, LITANY_WINDUP, LITANY, JUMP_WINDUP }
 
@@ -253,6 +256,22 @@ func _on_phase_started(_new_phase: int) -> void:
 	if is_fighting:
 		_raise_mirrors()
 		_jump_left = 0.0
+
+
+## Threat 5, "Eclipse": a circle of orbs closes on the place where the ship was;
+## the way out is the gap that the warning leaves open.
+func _threat_attack() -> void:
+	var center: Vector2 = get_target().global_position
+	var gap: float = randf() * TAU
+	for i: int in ECLIPSE_ORBS:
+		var angle: float = gap + deg_to_rad(ECLIPSE_GAP_DEGREES) * 0.5 \
+				+ (TAU - deg_to_rad(ECLIPSE_GAP_DEGREES)) * float(i) / float(ECLIPSE_ORBS - 1)
+		var from: Vector2 = center + Vector2.from_angle(angle) * ECLIPSE_RADIUS
+		get_hazards().add_blast(from, 16.0, 1.2, 1, REFLECT_COLOR, _on_eclipse_orb.bind(center))
+
+
+func _on_eclipse_orb(from: Vector2, center: Vector2) -> void:
+	fire_bullet(from, from.direction_to(center), 0.75)
 
 
 func _on_defeated() -> void:
