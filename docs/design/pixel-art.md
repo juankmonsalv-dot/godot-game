@@ -43,7 +43,7 @@ En la partida cada arena muestra un fondo de la temática de los enemigos del pi
 | Culto | `eclipse` → acólitos y velados · `menhirs` → monolito y acólitos · `void_rift` → parpadeadores y velados · `crumbling_world` → kamikazes y monolito |
 | Máquinas | `circuit_world` → trazadores, vallas, nodo · `assembly_cube` → drones, nodo, barredor · `solar_swarm` → satélites, antena, viga láser |
 | Titanes | `volcanic_world` → acorazado y arca · `ring_world` → mantas y dreadnought · `star_side` → torreta de dispersión, imán, guardianes |
-| Consorcio Minero | `cut_asteroid` → acarreadoras y frente de cantera |
+| Consorcio Minero | `quarry_moon` → frente de cantera y vagonetas · `cut_asteroid` → acarreadoras y dinamiteros |
 | Circo Errante | `ferris_wheel` → globos y acróbatas · `tent_moon` → malabaristas y carpa |
 | Relojeros | `armillary` → péndulos y relojes de arena · `dial_world` → segunderos y Gran Esfera |
 | Corte del Eclipse | `black_crown` → heraldo y umbra · `obsidian_palace` → pajes y duelistas |

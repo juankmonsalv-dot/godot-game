@@ -194,6 +194,15 @@ const SCENES := {
 			{"texture": "imperial_route_violet_route", "factor": 0.075, "at": Vector2(-295, -63)},
 		],
 	},
+	&"quarry_moon": {
+		"sky": ["#070605", "#15110c", "#251e14", "#3a2f1e"],
+		"layers": [
+			{"texture": "quarry_moon_main", "factor": 0.2, "at": Vector2(222, -12)},
+			{"texture": "quarry_moon_tubs", "factor": 0.23, "at": Vector2(90, -137)},
+			{"texture": "quarry_moon_barge", "factor": 0.25, "at": Vector2(-24, -170)},
+			{"texture": "quarry_moon_rocks", "factor": 0.27, "at": Vector2(3, 133)},
+		],
+	},
 	&"cut_asteroid": {
 		"sky": ["#05070b", "#0d131c", "#18212e", "#283444"],
 		"layers": [

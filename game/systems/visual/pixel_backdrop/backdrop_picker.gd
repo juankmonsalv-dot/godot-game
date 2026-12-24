@@ -54,7 +54,8 @@ const PLACES := {
 		&"star_side": [&"titan_battery", &"magnet_anchor", &"warden_wall"],
 	},
 	&"miners": {
-		&"cut_asteroid": [&"rock_hauler_pair", &"quarry_front"],
+		&"quarry_moon": [&"quarry_front", &"mine_cart_run"],
+		&"cut_asteroid": [&"rock_hauler_pair", &"blast_crew"],
 	},
 	&"carnival": {
 		&"ferris_wheel": [&"balloon_bunch", &"stunt_show"],

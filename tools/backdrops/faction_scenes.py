@@ -5,6 +5,7 @@ from engine import *
 
 # Nebula colours, dark to light.
 SKIES = {
+    "quarry_moon": ["#070605", "#15110c", "#251e14", "#3a2f1e"],
     "cut_asteroid": ["#05070b", "#0d131c", "#18212e", "#283444"],
     "ferris_wheel": ["#08040a", "#180a18", "#2a1226", "#421c34"],
     "tent_moon": ["#060512", "#100c26", "#1e163c", "#302254"],
@@ -15,6 +16,7 @@ SKIES = {
     "antenna_moon": ["#06040b", "#110a1c", "#1e1230", "#301c48"],
     "broken_image": ["#050608", "#0f1116", "#1b1e26", "#2b303a"],
 }
+STONE = ["#0e0b0a", "#2c2620", "#5a4e3e", "#92805f", "#c8b48a", "#f0e2ba"]
 YELLOW = ["#2a1c02", "#5a4004", "#92700a", "#c89c10", "#f0c81c", "#fff08a"]
 IRON = ["#0e0f12", "#1c1e24", "#2e3138", "#464a54", "#646a76", "#8c94a2"]
 RED = ["#2e0410", "#5e0a20", "#981432", "#cc2244", "#f0446a", "#ff94a8"]
@@ -114,6 +116,49 @@ def swag(a, b, sag, n=14):
 
 def disc(x, y, a, b=None, n=18):
     return [(x + a * math.cos(t), y + (b or a) * math.sin(t)) for t in np.linspace(0, math.tau, n)]
+
+
+def quarry_moon(new):
+    im = new("main", .2); cx, cy, R = 706, 262, 164
+    n = np.array([-.36, -.44, .82]); n /= np.linalg.norm(n); a = np.cross([0, 1., 0], n); a /= np.linalg.norm(a); b = np.cross(n, a); q = .5; a, b = a * math.cos(q) + b * math.sin(q), b * math.cos(q) - a * math.sin(q)
+    x0, y0 = PAD + cx - R - 4, PAD + cy - R - 4; box = np.s_[y0:y0 + 2 * R + 8, x0:x0 + 2 * R + 8]; X, Y = (XX[box] - cx) / R, (YY[box] - cy) / R
+    TOP, DH, W0, DW, N = .87, .13, .6, .084, 6
+    def solid_at(z):
+        h = X * n[0] + Y * n[1] + z * n[2]; u = X * a[0] + Y * a[1] + z * a[2]; v = X * b[0] + Y * b[1] + z * b[2]
+        lv = np.clip(np.floor((TOP - h) / DH), -1, 99); w = np.where(lv < 0, W0 + .03, W0 - lv * DW); s = (np.maximum(np.abs(u), np.abs(v)) < w) & (np.hypot(u, v) < w * 1.27) & (lv < N)
+        return (X * X + Y * Y + z * z < 1) & ~s, h, u, v
+    Z = np.full_like(X, -9); step = .004
+    for z in np.arange(1, -1, -step):   # march from the viewer into the moon
+        s, *_ = solid_at(z); Z = np.where((Z < -5) & s, z, Z)
+    hit = Z > -5; _, h, u, v = solid_at(Z); skin = hit & (np.sqrt(np.clip(1 - X * X - Y * Y, 0, 1)) - Z < step * 1.6)
+    M = np.zeros((H, W), bool); M[box] = hit; S = np.zeros((H, W), bool); S[box] = skin; full = lambda q, d=0.: (lambda o: (o.__setitem__(box, q), o)[1])(np.full((H, W), d, np.float32))
+    tmp = im.copy(); away = lambda x, y: math.hypot(x + .32, y + .4) < .72; body(tmp, cx, cy, R, R, STONE, 12, 4, 60, crater_field(3, 34, .02, .12, away), rim="#ffe6b0"); put(im, ~(dist(cx, cy) < R) | S, tmp)
+    # faces of the cut: floors look along n, walls along a or b
+    k = np.floor((TOP - h) / DH + .06); fl = (TOP - h) / DH - np.floor((TOP - h) / DH); floor_ = (fl > .93) | (fl < .06) | (k >= N); wu = np.abs(u) > np.abs(v); L = np.array([-.35, -.75, .56])
+    wall = np.where(wu, -np.sign(u) * (a @ L), -np.sign(v) * (b @ L)); corner = np.hypot(u, v) > (np.maximum(np.abs(u), np.abs(v)) * 1.2); wall = np.where(corner & (np.abs(np.abs(u) - np.abs(v)) < .16), (-np.sign(u) * (a @ L) - np.sign(v) * (b @ L)) * .7, wall)
+    deep = np.clip(k / N, 0, 1); f = fbm(24, 5)[box]; shade = np.where(floor_, .8, .36 + .34 * wall) - deep * .46 + (f - .5) * .12 + np.where(floor_, 0, .05 * np.sin(h * 150))
+    ore = ["#140b06", "#3a2110", "#6e441c", "#a87430", "#dcac58", "#ffe6a8"]; cut = np.zeros((H, W), bool); cut[box] = hit & ~skin; put(im, cut, ramp(full(np.clip(shade, .03, 1)), ore, 12))
+    vein = full((np.abs(fbm(40, 8)[box] - .5 + h * .12) < .018) & ~floor_ & hit & ~skin) > .5; put(im, vein, hx("#ffd860"), .85)
+    P2 = lambda U, V, HH: (cx + (a[0] * U + b[0] * V + n[0] * HH) * R, cy + (a[1] * U + b[1] * V + n[1] * HH) * R, a[2] * U + b[2] * V + n[2] * HH)
+    def seen(p): i, j = int(p[1] - cy + R + 4), int(p[0] - cx + R + 4); return 0 <= i < X.shape[0] and 0 <= j < X.shape[1] and hit[i, j] and p[2] > Z[i, j] - .05
+    edge, lamp = [], []
+    for lv in range(N):
+        w = W0 - lv * DW - (DW if lv < N - 1 else 0); g = TOP - (lv + 1) * DH + .004
+        for i in range(240):   # rounded square: the lit rim of each bench
+            t = math.tau * i / 240; c, s = math.cos(t), math.sin(t); r = min(w / max(abs(c), abs(s)), w * 1.27); p = P2(r * c, r * s, g)
+            if r * r + g * g < .985 and seen(p): edge.append(p[:2]); (lamp.append((p[0], p[1] - 1)) if i % 24 == lv % 3 * 8 else None)
+    lights(im, edge, "#ffdc98", 1); bulbs(im, lamp, "#fff6c8", "#ffb030", 7, 2)
+    # bottom: lit pit with a drilling rig; ramps and trucks between benches
+    w = W0 - N * DW + DW; bx, by, _ = P2(0, 0, TOP - N * DH); add(im, np.exp(-dist(bx, by) / 20) * .5 * M, "#ffae40", 7)
+    polys(im, [([(bx - 9, by + 4), (bx - 2, by - 22)], IRON[5], 2), ([(bx + 9, by + 4), (bx + 2, by - 22)], IRON[3], 2)] + [([(bx - 8 + j, by - j * 4), (bx + 8 - j, by - j * 4 - 3)], IRON[4], 1) for j in range(6)] + [([(bx - 4, by - 26), (bx + 4, by - 26), (bx + 4, by - 20), (bx - 4, by - 20)], YELLOW[4]), ([(bx - 13, by + 2), (bx + 13, by + 2), (bx + 13, by + 7), (bx - 13, by + 7)], YELLOW[3])]); bulbs(im, [(bx, by - 28)], "#fff6c8", "#ffb030", 10, 2)
+    for lv, U, V in ((0, .1, .55), (1, .46, -.1), (2, -.1, .38), (1, -.3, .46), (3, .29, .1)):
+        x, y, z = P2(U, V, TOP - (lv + 1) * DH + .02); polys(im, [([(x - 5, y - 4), (x + 3, y - 4), (x + 3, y + 1), (x - 5, y + 1)], YELLOW[4]), ([(x + 3, y - 2), (x + 6, y - 2), (x + 6, y + 1), (x + 3, y + 1)], IRON[4]), ([(x - 5, y + 2), (x + 6, y + 2)], "#140b06", 1)])
+    town = [(790 + x * 8 + y * 2, 318 + y * 7 - x * 3) for x in range(5) for y in range(5) if (x * 3 + y * 5) % 4]
+    polys(im, [z for x, y in town for z in ((([(x - 2, y - 2), (x + 3, y - 2), (x + 3, y + 2), (x - 2, y + 2)]), "#2c2620"), ([(x - 2, y - 2), (x + 3, y - 2)], "#7a6644", 1))]); bulbs(im, town[::2], "#ffe9a0", "#ffae30", 5, 1)
+    ship = (462, 104); barge(new("barge", .25), *ship, 1.15, IRON, YELLOW, "#fff0a0"); s = new("tubs", .23); e = P2(-W0 * .75, -W0 * .5, TOP - .12); Q = swag((ship[0] + 40, ship[1] + 8), (e[0], e[1]), 22, 13)
+    polys(s, [(Q, IRON[3], 1)] + [z for x, y in Q[1:-1] for z in (([(x - 4, y), (x + 4, y), (x + 2, y + 5), (x - 2, y + 5)], YELLOW[3]), ([(x - 4, y), (x + 4, y)], YELLOW[5], 1))])
+    r = np.random.RandomState(5); s = new("rocks", .27)
+    for i in range(15): x, y, g = r.uniform(430, 560), 392 + r.normal(0, 36), 2 + 9 * r.rand() ** 2; body(s, x, y, g * 1.2, g, ["#0c0a09", "#2a231c", "#54483a", "#8a785c", "#c0aa80"], i, 1, 8, wob=.12, levels=6)
 
 
 def cut_asteroid(new):
@@ -422,4 +467,4 @@ def broken_image(new):
     polys(s, P)
 
 
-SCENES = [cut_asteroid, ferris_wheel, tent_moon, armillary, dial_world, black_crown, obsidian_palace, antenna_moon, broken_image]
+SCENES = [quarry_moon, cut_asteroid, ferris_wheel, tent_moon, armillary, dial_world, black_crown, obsidian_palace, antenna_moon, broken_image]
