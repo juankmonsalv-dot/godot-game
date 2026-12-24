@@ -29,6 +29,8 @@ signal zone_requested(source: Enemy, center: Vector2, angle: float)
 signal revive_requested(source: Enemy, wreck: Dictionary)
 ## Alarm buoys: the ship was seen, every enemy shoots.
 signal alarm_raised(source: Enemy)
+## Something EnemyTricks needs from the spawner: "rock", "charge", "scrap", "launch", "veil" or "echo".
+signal trick_requested(source: Enemy, kind: StringName, info: Dictionary)
 
 enum DashState { APPROACH, WINDUP, DASH, RECOVER }
 
@@ -199,6 +201,7 @@ var _abilities: EnemyAbilities = EnemyAbilities.new(self)
 var _drawer: EnemyDrawer = EnemyDrawer.new(self)
 var _mounts: EnemyMounts = EnemyMounts.new(self)
 var _tactics: EnemyTactics = EnemyTactics.new(self)
+var _tricks: EnemyTricks = EnemyTricks.new(self)
 
 
 func _ready() -> void:
@@ -342,6 +345,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		deflectors.append(self)
 	_mounts.reset()
 	_tactics.reset()
+	_tricks.reset()
 	if data.has_mounts():
 		mounts_requested.emit(self)
 
@@ -393,6 +397,8 @@ func take_damage(raw_amount: float) -> void:
 	damaged.emit(mini(amount, health))
 	health -= amount
 	_tactics.on_damaged()
+	if health <= 0 and _tricks.try_rewind():
+		return
 	if health <= 0:
 		_die(true)
 	elif _hit_flash <= 0.0:
@@ -550,6 +556,7 @@ func _physics_process(delta: float) -> void:
 	_abilities.update(delta)
 	if is_active:
 		_tactics.update(delta)
+		_tricks.update(delta)
 
 
 ## `base` damage times the floor multiplier, rounded; never below 1 if `base` hurts.
@@ -583,14 +590,18 @@ func _die(killed_by_player: bool) -> void:
 				count += affix.kamikaze_burst_count
 		_weapons.release_burst(count)
 	EnemyTactics.on_enemy_down(self, killed_by_player)
+	EnemyTricks.on_enemy_down(self)
+	if killed_by_player and data.surprise_bomb_chance > 0.0 and not _tricks.is_bomb:
+		trick_requested.emit(self, &"scrap", {"position": global_position, "count": data.surprise_scrap})
 	if data.cloud_radius > 0.0:
 		Sfx.play_variant_at(&"enemy_skill", data.id, global_position)
 		zone_requested.emit(self, global_position, 0.0)
-	if data.blast_radius > 0.0:
+	if _tricks.is_armed():
 		_blow_up()
 	_set_active(false)
 	_mounts.on_died(killed_by_player)
-	died.emit(self, killed_by_player)
+	# What a relay brings back gives no reward the second time.
+	died.emit(self, killed_by_player and not _tricks.is_echo)
 
 
 ## Hurts the ship here and asks the spawner to hurt the enemies around.
@@ -620,6 +631,7 @@ func _set_active(value: bool) -> void:
 	_hit_flash = 0.0
 	modulate = Color.WHITE
 	_tactics.release()
+	_tricks.release()
 	if _partner != null:
 		_abilities.unlink()
 	_linkers.erase(self)

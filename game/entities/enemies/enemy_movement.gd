@@ -17,7 +17,7 @@ func update(delta: float) -> void:
 	if e.affix != null and e.affix.kamikaze:
 		kamikaze_dive(delta)
 		return
-	if e._tactics.move(delta):
+	if e._tactics.move(delta) or e._tricks.move(delta):
 		return
 	match e.data.behavior:
 		EnemyData.Behavior.CHASE:
@@ -164,6 +164,12 @@ func dash(delta: float) -> void:
 			chase(delta)
 			var reach: float = e.data.dash_range
 			if e.global_position.distance_squared_to(e._target.global_position) <= reach * reach:
+				if e.data.dash_blink_distance > 0.0:
+					# Duelists: vanish and appear next to the ship, already marking the cut.
+					NeonFx.ring(e.global_position, e.accent_color, e._radius * 2.0)
+					var away: Vector2 = Vector2.from_angle(randf() * TAU) * e.data.dash_blink_distance
+					e.global_position = clamp_to_bounds(e._target.global_position + away)
+					Sfx.play_at(&"enemy_blink", e.global_position)
 				e._aim = e.global_position.direction_to(e._target.global_position)
 				e.rotation = e._aim.angle()
 				e._dash_state = Enemy.DashState.WINDUP
@@ -177,6 +183,8 @@ func dash(delta: float) -> void:
 				e._dash_state = Enemy.DashState.DASH
 				e._dash_left = e.data.dash_distance
 				Sfx.play_at(&"enemy_dash", e.global_position)
+				if e.data.dash_blink_distance > 0.0:
+					Sfx.play_variant_at(&"enemy_skill", e.data.id, e.global_position)
 				e.queue_redraw()
 		Enemy.DashState.DASH:
 			var step: float = minf(e.data.dash_speed * e._speed_scale * delta, e._dash_left)
