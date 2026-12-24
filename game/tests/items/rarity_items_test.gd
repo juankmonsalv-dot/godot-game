@@ -18,7 +18,7 @@ const NEW_IDS: Array[String] = ["hull_patch",
 ## Pool sizes per tier (filler, upgrade, key, legendary): the 36/24/14/8 of the
 ## rarity design, +1 legendary (star map, quests), -21 stat items and +5 wave
 ## and money items (issue #72), +2 upgrade, +2 key, +2 legendary cursed items (issue #73), +4 filler, +3 upgrade route items and +1 filler, +1 key cursed route items (issue #74).
-const POOL_SIZES: Array[int] = [37, 45, 33, 19]
+const POOL_SIZES: Array[int] = [37, 45, 33, 20]
 ## The 21 pure stat items removed by issue #72. None may come back as an item.
 const REMOVED_IDS: Array[String] = ["afterburner", "aux_thruster", "light_alloy", "spare_core",
 		"calibrated_sight", "sharp_rounds", "hv_rounds", "coolant", "hair_trigger", "light_mag",

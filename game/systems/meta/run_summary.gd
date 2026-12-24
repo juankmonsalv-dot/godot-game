@@ -23,6 +23,8 @@ var ship: ShipData
 var start_stage: int = 1
 var stage: int = 1
 var floor_number: int = 0
+## The boss of the secret stage fell.
+var true_ending: bool = false
 ## Threat level played (0 = normal) and the one this run opened (0 = none).
 var threat_level: int = 0
 var threat_opened: int = 0

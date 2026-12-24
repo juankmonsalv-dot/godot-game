@@ -379,7 +379,64 @@ def corsair_anchor(n=240):
     return spec(n, PIR, [P(IRON, ANCHOR, h=.6, round=.04), P(BRASS, full_ring(.5, .665, .035, .014), h=.4, round=.02, lift=.5)], [])
 
 
+# ============================ NÚCLEO SINGULAR ============================
+INDIGO = ["#0c1030", "#1a2254", "#2e3c86", "#4a62bc", "#7c98e8", "#c4d4ff"]
+SING = dict(outline_color="#06030f", bevel=True, dither=.5)
+
+
+def _ring_arcs(gaps, gap, r, th, a0=0.0, a1=1.0):
+    """Arcos entre los huecos. El hueco 0 está centrado en el ángulo 0, como en RingPart."""
+    sector = 360 / gaps
+    span = sector - gap
+    return [arc(.5, .5, r, th, k * sector + gap / 2 + span * a0, k * sector + gap / 2 + span * a1) for k in range(gaps)]
+
+
+def singular_outer(n=592):
+    """Anillo exterior: blindaje índigo con costillas de bronce y garras en las puntas (3 huecos de 56°)."""
+    r, th, gaps, gap = 288 / 592, 48 / 592, 3, 56
+    ribs = [arc(.5, .5, r, th, c - 1.6, c + 1.6) for k in range(gaps) for c in (k * 120 + 43, k * 120 + 60, k * 120 + 77)]
+    lamps = [dot(*polar(.5, .5, r - th / 2, k * 120 + c), .0075) for k in range(gaps) for c in (51.5, 68.5)]
+    tips = _ring_arcs(gaps, gap, r, th, 0, .085) + _ring_arcs(gaps, gap, r, th, .915, 1)
+    return spec(n, SING, [
+        P(INDIGO, _ring_arcs(gaps, gap, r, th), h=.8, round=.03),
+        P(INDIGO, _ring_arcs(gaps, gap, r - th * .28, th * .44, .1, .9), h=.4, round=.015, lift=.2, bright=-.2),
+        P(BRONZE, ribs, h=.6, round=.012, lift=.3),
+        P(BRONZE, tips, h=.8, round=.02, lift=.3),
+    ], [("#ff7ad8", lamps), ("#ffffff", [dot(*polar(.5, .5, r - th / 2, k * 120 + c), .003) for k in range(gaps) for c in (51.5, 68.5)]),
+        ("#0c1030", [("line", [polar(.5, .5, r - th * .2, k * 120 + 34), polar(.5, .5, r - th * .75, k * 120 + 38)], .0035) for k in range(gaps)])])
+
+
+def singular_inner(n=416):
+    """Anillo interior: cristal del vacío engarzado, más viejo y agrietado (4 huecos de 46°)."""
+    r, th, gaps, gap = 200 / 416, 48 / 416, 4, 46
+    gems = []
+    for k in range(gaps):
+        for c in (34, 56):
+            a = k * 90 + c
+            gems.append(("poly", [polar(.5, .5, r - th * .12, a), polar(.5, .5, r - th / 2, a + 4.5), polar(.5, .5, r - th * .88, a), polar(.5, .5, r - th / 2, a - 4.5)]))
+    return spec(n, SING, [
+        P(VOID, _ring_arcs(gaps, gap, r, th), h=.8, round=.04, bright=.22),
+        P(VGOLD, _ring_arcs(gaps, gap, r, th * .16) + _ring_arcs(gaps, gap, r - th * .84, th * .16), h=.4, round=.01, lift=.2),
+        P(VGOLD, _ring_arcs(gaps, gap, r, th, 0, .07) + _ring_arcs(gaps, gap, r, th, .93, 1), h=.6, round=.015, lift=.3),
+        P(AMETH, gems, h=.7, round=.02, lift=.4, bright=.1),
+    ], [("#b05cff", [("line", [polar(.5, .5, r - th * .3, k * 90 + 43), polar(.5, .5, r - th * .5, k * 90 + 46), polar(.5, .5, r - th * .72, k * 90 + 44)], .006) for k in range(gaps)])])
+
+
+MAGMA = ["#2a0626", "#5a0f50", "#982083", "#d83cae", "#ff86d6", "#ffe0f6"]
+
+
+def singular_core(n=176):
+    """La singularidad: disco magenta en espiral, anillo de fotones y el agujero negro en el centro."""
+    blades = [("poly", [polar(.5, .5, .20, a), polar(.5, .5, .40, a + 14), polar(.5, .5, .485, a + 52), polar(.5, .5, .37, a + 44), polar(.5, .5, .24, a + 40)]) for a in range(0, 360, 60)]
+    return spec(n, SING, [
+        P(MAGMA, blades, h=.6, round=.05, bright=-.1),
+        P(MAGMA, [dot(.5, .5, .33)], h=1, round=.16, lift=.2, bright=.1),
+    ], [("#ff86d6", full_ring(.5, .5, .265, .02)), ("#ffffff", full_ring(.5, .5, .225, .03)), ("#000000", [dot(.5, .5, .195)]),
+        ("#5a0f50", [arc(.5, .5, .16, .012, 200, 300)])])
+
+
 DESIGNS = {
+    "singular_core": singular_core, "singular_inner": singular_inner, "singular_outer": singular_outer,
     "corsair_a": corsair_a, "corsair_b": corsair_b, "corsair_c": corsair_c,
     "oracle_a": oracle_a, "oracle_b": oracle_b, "oracle_c": oracle_c,
     "forge_a": forge_a, "forge_b": forge_b, "forge_c": forge_c,
