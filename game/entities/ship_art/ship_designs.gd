@@ -512,7 +512,7 @@ static func _build() -> void:
 	_add(&"forge", "Jefe: Forja Titán", Color(1.0, 0.55, 0.15), 60.0, Look.CARRIER, regular(8, 1.0, PI / 8.0), {"cores": [[Vector2.ZERO, 0.36]]})
 	_add(&"mirror", "Jefe: Doble Espejo", Color(0.8, 0.72, 1.0), 34.0, Look.DART, mirror([
 		Vector2(1.2, 0.0), Vector2(0.1, -0.35), Vector2(-0.7, -1.0), Vector2(-0.8, 0.0)]), {"cores": [[Vector2(0.3, 0.0), 0.2]]})
-	_add(&"echo", "Jefe: El Eco", Color(1.0, 0.8, 0.32), 34.0, Look.DART, mirror([
+	_add(&"echo", "Jefe: El Eco", Color(1.0, 0.4, 0.5), 34.0, Look.DART, mirror([
 		Vector2(1.2, 0.0), Vector2(0.1, -0.35), Vector2(-0.7, -1.0), Vector2(-0.8, 0.0)]), {"cores": [[Vector2(0.3, 0.0), 0.2]]})
 
 	# Titans (lote de 23): the game draws their PNG sprites; these are codex and fallback shapes.

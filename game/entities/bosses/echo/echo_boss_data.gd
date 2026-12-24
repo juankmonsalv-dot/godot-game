@@ -6,7 +6,7 @@ extends BossData
 
 ## What it fights with. Null = the target's current build.
 @export var build: EchoBuild
-@export var look: EchoSkin.Look = EchoSkin.Look.GOLD
+@export var look: EchoSkin.Look = EchoSkin.Look.HOLOGRAM
 
 @export_group("Strength")
 ## max_health times this, from the weakest build to the most broken one.
