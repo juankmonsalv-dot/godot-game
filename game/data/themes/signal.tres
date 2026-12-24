@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyTheme" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://systems/waves/enemy_theme.gd" id="1_t"]
+[ext_resource type="Resource" path="res://data/squads/echo_trio.tres" id="q1"]
+[ext_resource type="Resource" path="res://data/squads/glitcher_burst.tres" id="q2"]
+[ext_resource type="Resource" path="res://data/squads/mirror_feed_duo.tres" id="q3"]
+[ext_resource type="Resource" path="res://data/squads/repeater_network.tres" id="q4"]
+[ext_resource type="Resource" path="res://data/squads/repeater_mix.tres" id="q5"]
+
+[resource]
+script = ExtResource("1_t")
+id = &"signal"
+display_name = "La Señal"
+stage = 3
+color = Color(1, 0.1725, 0.9412, 1)
+edge_color = Color(1, 0.1725, 0.9412, 1)
+projectile_color = Color(1, 0.1725, 0.9412, 1)
+squads = Array[Resource]([ExtResource("q1"), ExtResource("q2"), ExtResource("q3"), ExtResource("q4"), ExtResource("q5")])

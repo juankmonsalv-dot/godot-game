@@ -9,6 +9,8 @@ extends Resource
 @export var display_name: String = ""
 ## Stage (1-3) the theme belongs to.
 @export_range(1, 9) var stage: int = 1
+## How often it is rolled against the other themes of its stage (1 = like any other).
+@export_range(0.0, 5.0) var roll_weight: float = 1.0
 @export var squads: Array[SquadData] = []
 ## Color of the floor banner line that names the theme.
 @export var color: Color = Color.WHITE

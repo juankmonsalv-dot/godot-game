@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"juggler"
+color = Color(1, 0.1843, 0.4157, 1)
+theme = &"carnival"
+behavior = 2
+look = 8
+max_health = 13
+speed = 90.0
+contact_damage = 1
+radius = 18.0
+threat = 3
+preferred_distance = 340.0
+distance_tolerance = 70.0
+strafe_speed = 50.0
+fire_range = 640.0
+fire_interval = 0.8
+fire_windup = 0.25
+projectile_speed = 270.0
+projectile_damage = 1
+projectile_lifetime = 5.0
+projectile_bounces = 2
+juggle_balls = 3
+juggle_reload = 2.2
+max_squad_size = 2

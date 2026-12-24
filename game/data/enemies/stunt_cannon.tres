@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+[ext_resource type="Resource" path="res://data/enemies/acrobat.tres" id="2_launch"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"stunt_cannon"
+color = Color(1, 0.1843, 0.4157, 1)
+theme = &"carnival"
+behavior = 2
+look = 3
+max_health = 22
+speed = 45.0
+contact_damage = 1
+radius = 22.0
+threat = 4
+preferred_distance = 460.0
+distance_tolerance = 100.0
+strafe_speed = 25.0
+fire_range = 760.0
+fire_interval = 4.5
+fire_windup = 1.0
+aim_line = true
+launch_enemy = ExtResource("2_launch")
+max_squad_size = 1

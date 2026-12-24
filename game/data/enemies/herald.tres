@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"herald"
+color = Color(1, 1, 1, 1)
+theme = &"eclipse"
+behavior = 2
+look = 8
+max_health = 24
+speed = 60.0
+contact_damage = 1
+radius = 21.0
+threat = 4
+preferred_distance = 430.0
+distance_tolerance = 100.0
+strafe_speed = 35.0
+fire_range = 0.0
+projectile_damage = 2
+flash_interval = 6.5
+flash_windup = 3.0
+flash_range = 1000.0
+max_squad_size = 1

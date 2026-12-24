@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"blaster"
+color = Color(1, 0.8627, 0.102, 1)
+theme = &"miners"
+behavior = 2
+look = 8
+max_health = 13
+speed = 85.0
+contact_damage = 1
+radius = 18.0
+threat = 3
+preferred_distance = 380.0
+distance_tolerance = 70.0
+strafe_speed = 50.0
+fire_range = 620.0
+fire_interval = 30.0
+projectile_speed = 240.0
+projectile_damage = 1
+projectile_lifetime = 1.6
+charge_interval = 4.0
+charge_fuse = 1.5
+charge_reach = 260.0
+charge_shards = 8
+charge_radius = 95.0
+charge_enemy_damage = 12
+max_squad_size = 2

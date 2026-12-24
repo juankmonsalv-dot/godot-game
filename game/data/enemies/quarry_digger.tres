@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"quarry_digger"
+color = Color(1, 0.8627, 0.102, 1)
+theme = &"miners"
+behavior = 0
+look = 11
+max_health = 34
+speed = 62.0
+contact_damage = 2
+radius = 27.0
+threat = 5
+turn_rate = 0.9
+guard_degrees = 130.0
+guard_strength = 0.8
+rock_guard = true
+max_squad_size = 1

@@ -21,6 +21,10 @@
 - Habilidades que necesitan a otros enemigos van por señales que atiende el `WaveSpawner` (diferido, nunca en mitad de un paso de física): `spawn_requested(enemy_data, count, center)` (minas, perseguidores de la nodriza; cuentan en `alive_count`) y `heal_requested(source, center, radius, amount)` (cura a los enemigos activos del radio, menos a quien cura).
 - Estallido al morir (`death_burst_count`) y vida limitada (`lifetime`, muere con `killed_by_player = false`) los resuelve el propio `Enemy`.
 - División: si `EnemyData.splits()`, al morir por el jugador el spawner suelta `split_count` enemigos `split_into` en ese punto **antes** de emitir `enemy_died`; cuentan en `alive_count` y `wave_cleared` los espera.
+- `Enemy.trick_requested(source, kind, info)` (facciones del issue 242, `EnemyTricks`): una sola señal diferida que atiende `EnemyRequests`. `kind`: `rock` y `charge` (roca en la arena, daño de una carga), `scrap` (premio del globo), `launch` (acróbata), `veil` (oscuridad de Umbra), `echo` (nave que devuelve una Repetidora: `died` sale con `killed_by_player = false`, no da chatarra).
+- Reloj común de los Relojeros: `EnemyTricks.time_to_chime()`; toda aguja en espera (`EnemyProjectile.hold(seconds)`) sale en la misma campanada (`CHIME_PERIOD`) y con al menos `MIN_NEEDLE_WARNING` de aviso. `EnemyProjectile.bounces_left`: rebotes que le quedan a una bala.
+- Rocas: `AsteroidField.nearest_rock(punto, alcance)` y `rocks_near(punto, alcance)` devuelven `Vector3(x, y, radio)`; `add_rock(punto, radio, rng, máximo)`.
+- `EnemyTheme.roll_weight` (1 por defecto): cuánto sale una temática frente a las demás de su etapa. El Circo Errante lleva 0,12.
 - Balas enemigas: en pool dentro del `WaveSpawner` (`EnemyProjectilePool`); `get_projectile_count()` dice cuántas vuelan. Se borran al emitir `wave_cleared` y en `stop_wave()`.
 
 ## Jefes (`game/entities/bosses/`)

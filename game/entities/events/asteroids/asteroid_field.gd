@@ -58,6 +58,29 @@ static func break_any(point: Vector2, radius: float) -> int:
 	return broken
 
 
+## The rock whose edge is closest to the global `point`, within `reach`: x, y and radius (z = 0: none).
+static func nearest_rock(point: Vector2, reach: float) -> Vector3:
+	var best := Vector3.ZERO
+	var best_distance: float = reach
+	for rock: Vector3 in rocks_near(point, reach):
+		var distance: float = point.distance_to(Vector2(rock.x, rock.y)) - rock.z
+		if distance <= best_distance:
+			best = rock
+			best_distance = distance
+	return best
+
+
+## Rocks within `reach` of the global `point`: x, y (global) and radius.
+static func rocks_near(point: Vector2, reach: float) -> Array[Vector3]:
+	var rocks: Array[Vector3] = []
+	for field: AsteroidField in active_fields:
+		for i: int in field._centers.size():
+			var center: Vector2 = field.to_global(field._centers[i])
+			if center.distance_to(point) - field._radii[i] <= reach:
+				rocks.append(Vector3(center.x, center.y, field._radii[i]))
+	return rocks
+
+
 func _ready() -> void:
 	material = PixelRock.material(edge_color)
 	collision_layer = WORLD_LAYER
@@ -86,6 +109,14 @@ func generate(bounds: Rect2, count: int, rng: RandomNumberGenerator,
 				break
 	queue_redraw()
 	return _centers.size()
+
+
+## One more rock at the global `point` (haulers and heralds). Over `most`, the oldest one crumbles.
+func add_rock(point: Vector2, radius: float, rng: RandomNumberGenerator, most: int) -> void:
+	if _centers.size() >= most:
+		break_rock(0)
+	_add_rock(to_local(point), radius, rng)
+	queue_redraw()
 
 
 ## Removes every rock.

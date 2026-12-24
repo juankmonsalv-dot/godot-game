@@ -53,10 +53,11 @@ func reserve(count: int) -> void:
 
 ## `pierces_rocks`: flies through rocks and walls, only the ship stops it (lancers).
 ## `source`: id of who fires it (HitSource), for the end-of-run report.
+## Returns the bullet; null if nothing was fired.
 func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
-		pierces_rocks: bool = false, source: StringName = &"") -> void:
+		pierces_rocks: bool = false, source: StringName = &"") -> EnemyProjectile:
 	if fire_locks > 0:
-		return
+		return null
 	var projectile: EnemyProjectile = _free.pop_back() if not _free.is_empty() else _create()
 	active_count += 1
 	if track_recent_shots:
@@ -65,6 +66,7 @@ func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int
 	projectile.launch(start_position, direction, speed * speed_factor, damage, lifetime, color, pierces_rocks, source)
 	if fizzle_chance > 0.0 and randf() < fizzle_chance:
 		projectile.fizzle_after(minf(lifetime * 0.5, randf_range(FIZZLE_MIN, FIZZLE_MAX)))
+	return projectile
 
 
 ## Removes every bullet in flight (end of a wave, game over).
