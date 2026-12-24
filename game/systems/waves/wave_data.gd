@@ -12,6 +12,9 @@ extends Resource
 @export_range(0.1, 10.0) var enemy_health_multiplier: float = 1.0
 @export_range(0.1, 5.0) var enemy_speed_multiplier: float = 1.0
 @export_range(0.1, 10.0) var enemy_damage_multiplier: float = 1.0
+## The three numbers below always apply on this floor (endless floors), not only when
+## DifficultyModifiers.use_floor_curve is on.
+@export var own_curve: bool = false
 ## Only when DifficultyModifiers.use_floor_curve is on: enemy bullets fly this
 ## much faster and shooters fire this much more often. Bosses keep their own numbers.
 @export_range(0.1, 5.0) var enemy_projectile_speed_multiplier: float = 1.0
@@ -37,6 +40,8 @@ extends Resource
 ## Other bosses this floor can bring instead of `boss`. The run draws one of all
 ## of them (BossData.roll_weight) once per floor, see roll_boss().
 @export var boss_options: Array[BossData] = []
+## Second boss that fights at the same time as `boss`: the floor ends when both fall.
+@export var partner_boss: BossData
 ## Health of a drawn boss that is_wildcard, times its own.
 @export_range(0.1, 10.0) var wildcard_health_multiplier: float = 1.0
 ## Seconds after the wave starts when the boss begins to appear.

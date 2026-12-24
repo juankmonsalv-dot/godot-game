@@ -44,3 +44,12 @@ extends BossData
 @export_range(1, 16) var core_spiral_arms: int = 5
 ## Bullets in the core's fan.
 @export_range(1, 32) var core_fan_count: int = 9
+
+
+## The core and the turrets keep their share.
+func with_health(total: int) -> BossData:
+	var copy: FortressData = super(total) as FortressData
+	var ratio: float = float(total) / float(core_health + turret_health * turret_count)
+	copy.core_health = maxi(1, roundi(float(core_health) * ratio))
+	copy.turret_health = maxi(1, roundi(float(turret_health) * ratio))
+	return copy

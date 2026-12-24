@@ -61,8 +61,9 @@ func show_summary(summary: RunSummary) -> void:
 	_sheet.offset_top = -SHEET.y * 0.5
 	_sheet.offset_bottom = SHEET.y * 0.5
 	root.add_child(_sheet)
-	var lost: bool = summary.reason == RunSummary.Reason.DEATH
-	var rank: ReportRank = _build_header(lost)
+	# Shot down past a win: the title says victory, the rest shows the crash.
+	var lost: bool = summary.reason == RunSummary.Reason.DEATH or summary.killer != &""
+	var rank: ReportRank = _build_header(summary.reason == RunSummary.Reason.DEATH)
 	_build_left(lost)
 	var chart: ReportFloorChart = _build_chart(lost)
 	_build_trophies()
@@ -155,8 +156,12 @@ func _build_header(lost: bool) -> ReportRank:
 	var row := Control.new()
 	_place(row, Rect2(60, 20, 1480, 130), "BITÁCORA DE VUELO · REPORTE POST-MISIÓN", color)
 	_label(row, Vector2(8.0, -12.0), "FINAL VERDADERO" if _summary.true_ending else TITLES.get(_summary.reason, "FIN"), 60, color)
+	if _summary.depth > 0:
+		_label(row, Vector2(600.0 if _summary.true_ending else 330.0, 8.0), "PROFUNDIDAD %d" % _summary.depth, 32, _palette.secondary)
 	var place: String = "Piso %d · %s" % [_summary.floor_number,
 			"Etapa %d de 3" % _summary.stage if _summary.stage <= 3 else "Más allá de la grieta"]
+	if _summary.depth > 0:
+		place = "Piso %d · Sin fin" % _summary.floor_number
 	if _summary.threat_level > 0:
 		place += " · Amenaza %d" % _summary.threat_level
 	var last_theme: EnemyTheme = null
@@ -221,7 +226,10 @@ func _build_trophies() -> void:
 func _build_records() -> ReportRecordBars:
 	var bars := ReportRecordBars.new()
 	var streak: int = int(_summary.longest_streak)
-	for row: Array in [["Piso", _summary.floor_number, RunSummary.FLOOR], ["Enemigos", _summary.kills, RunSummary.KILLS],
+	var reach: Array = ["Piso", _summary.floor_number, RunSummary.FLOOR]
+	if _summary.depth > 0:
+		reach = ["Profundidad", _summary.depth, RunSummary.DEPTH]
+	for row: Array in [reach, ["Enemigos", _summary.kills, RunSummary.KILLS],
 			["Daño hecho", _summary.damage_dealt, RunSummary.DAMAGE], ["Mejor golpe", _summary.best_hit, RunSummary.BEST_HIT],
 			["Racha sin daño", streak, RunSummary.STREAK]]:
 		var best: int = _summary.best_before(row[2])

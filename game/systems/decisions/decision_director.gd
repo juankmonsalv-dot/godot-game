@@ -107,6 +107,14 @@ func run_before_floor(floor_number: int, always: bool = false) -> bool:
 	if event == null or screen == null:
 		return false
 	seen_ids.append(event.id)
+	await run_event(event)
+	return true
+
+
+## Shows one event, whatever the floor, and waits until the player closes it.
+func run_event(event: DecisionEventData) -> void:
+	if event == null or screen == null:
+		return
 	decision_started.emit(event)
 	var tree: SceneTree = get_tree()
 	var was_paused: bool = tree.paused
@@ -116,7 +124,6 @@ func run_before_floor(floor_number: int, always: bool = false) -> bool:
 	screen.show_result(resolve(event, index))
 	await screen.closed
 	tree.paused = was_paused
-	return true
 
 
 func choose_event(floor_number: int, always: bool = false) -> DecisionEventData:
@@ -446,9 +453,7 @@ func _on_boss_spawned(boss: Boss) -> void:
 		multiplier *= condition.boss_health_multiplier
 	if multiplier == 1.0 or boss == null:
 		return
-	boss.max_health = maxi(1, roundi(float(boss.max_health) * multiplier))
-	boss.health = boss.max_health
-	boss.health_changed.emit(boss.health, boss.max_health)
+	boss.scale_health(multiplier)
 
 
 func _on_boss_defeated(_boss_data: BossData, _position: Vector2) -> void:

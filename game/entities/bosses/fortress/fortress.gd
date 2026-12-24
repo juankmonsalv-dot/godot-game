@@ -52,6 +52,14 @@ func _get_max_health() -> int:
 	return stats.core_health + stats.turret_health * stats.turret_count
 
 
+func _scale_parts(multiplier: float) -> int:
+	var total: int = 0
+	for part: FortressTurret in [_core] + _turrets:
+		part.health = maxi(1, roundi(float(part.health) * multiplier))
+		total += part.health
+	return total
+
+
 func _get_intro_radius() -> float:
 	var stats: FortressData = fortress_data()
 	return stats.turret_distance + stats.turret_radius

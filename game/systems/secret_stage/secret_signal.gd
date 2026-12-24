@@ -149,6 +149,14 @@ func _is_marked(node: MapNode) -> bool:
 	return node != null and node == _target and node.quest_tag == ELITE_TAG
 
 
+## The run went on past its end without the rift (endless floors): no more
+## fragments, and the counter leaves the HUD.
+func close() -> void:
+	_target = null
+	fragments = 0
+	fragment_found.emit(0)
+
+
 # --- Fragment 3: a clean floor ------------------------------------------------
 
 func _on_hp_changed(hp: int, max_hp: int) -> void:

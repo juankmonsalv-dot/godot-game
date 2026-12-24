@@ -86,3 +86,7 @@ Escucha `WaveSpawner` (`enemy_died` del jugador, `boss_defeated`, `wave_cleared`
 - Al empezar la run, `run.gd` llama `ShipTalents.apply_to_ship(ship, get_owned(...))` (devuelve una COPIA de la nave y de su habilidad; el `.tres` no cambia) antes de `ShipLoadout.apply`, suma `get_start_money` con `GameState.add_loot` y, tras `ShipLoadout.apply`, llama `ShipTalents.attach_effects` (los efectos cuelgan de `ItemInventory` sin contar como objetos).
 - Pantalla: `TalentTreeScreen` (`game/ui/meta/talent_tree/`), se abre desde el botón "Árbol de talentos" de la consola derecha de `ship_select`, el de la nave proyectada (`open_tree(ship)` → `signal closed()`). Posiciones en `TalentTreeLayout`, fondo y cables en `TalentTreeLinks`, cada talento es un `TalentNodeButton`. Sonidos `talent_rank/full/row/capstone/refund/reset/denied`.
 - Balance: `game/tests/meta/talent_balance_sim.gd` (lento, minutos) juega runs con un bot sin árbol y con una build de 80 Núcleos; falla si la media de pisos sube más de 1.
+
+## Profundidad (pisos sin fin)
+- `RunTracker.start_endless(piso_de_victoria)`: desde ahí `RunSummary.win_floor` y `depth` cuentan, los jefes no suman `stage_boss_<n>` y el récord `best_depth_<nave>` (`RunSummary.DEPTH`) se guarda en cada piso.
+- Si la nave cae después de ganar, `finish_run()` deja `reason = VICTORY` y conserva `killer`. La selección de nave muestra el récord.

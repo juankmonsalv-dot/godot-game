@@ -64,13 +64,15 @@ func _on_run_won() -> void:
 
 
 func _on_boss_spawned(boss: Boss) -> void:
-	_build = (boss as EchoBoss).build if boss is EchoBoss else null
+	if boss is EchoBoss:  # its partner (WaveData.partner_boss) may come after it
+		_build = (boss as EchoBoss).build
 
 
 func _on_boss_defeated(data: BossData, _position: Vector2) -> void:
-	if _build == null:
+	var echo: EchoBossData = data as EchoBossData
+	if echo == null or _build == null:
 		return
-	if (data as EchoBossData).build != null:  # the Test panel's Echo is a copy of the current ship
+	if echo.build != null:  # the Test panel's Echo is a copy of the current ship
 		EchoVault.remove_echo(_profile, _build.ship_id)
 	_item_offer.replace_next(_pick_loot, "Eco vencido: quédate con uno de sus objetos")
 

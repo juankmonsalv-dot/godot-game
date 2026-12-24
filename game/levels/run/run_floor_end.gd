@@ -231,21 +231,67 @@ func _on_key_screen_closed() -> void:
 	_reward_floor()
 
 
-## The last stage's boss fell: the run is won and the pilot goes home.
+## The last stage's boss fell: the win is saved and the pilot picks a portal,
+## home or endless floors (without portals, straight home).
 func _try_finish_with_victory(stage: int) -> bool:
+	if _endless != null:
+		return false  # already won: endless bosses open no rift and end nothing
 	if _try_open_rift(stage):
 		return false
 	if _try_show_origin_ending(stage):
 		return true
 	if not end_on_final_boss or _is_game_over or stage < _last_stage():
 		return false
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker != null:
+		tracker.record_win()
+	if _route == null or RunMap.auto_pick:
+		_finish_with_victory()
+	else:
+		_offer_way_home()
+	return true
+
+
+func _offer_way_home() -> void:
+	var plan := EndlessRun.new(GameState.floor_number, _rng)
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	plan.guest_boss = func() -> BossData: return EchoVault.roll_boss(profile, _rng, plan.config.guest_boss_health)
+	floors = floors.duplicate()  # the scene's own list stays as it is
+	plan.extend(floors, GameState.floor_number + 1)
+	_spawner.forced_theme = plan.get_theme(GameState.floor_number + 1)  # the jump shows its place
+	var next_stage: int = floors[GameState.floor_number].stage
+	var backdrop: PixelBackdrop = get_node_or_null(^"Background") as PixelBackdrop
+	if backdrop != null and next_stage != _get_floor_wave().stage:
+		backdrop.set_next_stage(next_stage)  # back from the secret stage
+	var home := MapNode.new(MapNode.Type.HOME)
+	var onward := MapNode.new(MapNode.Type.ENDLESS)
+	home.revealed = true
+	onward.revealed = true
+	var ways: Array[MapNode] = [home, onward]
+	var chosen: MapNode = await _route.choose_portal(ways, "¡Victoria guardada! ¿Volver a casa o seguir saltando?")
+	if _is_game_over or not is_inside_tree():
+		return
+	if chosen != onward:
+		_finish_with_victory()
+		return
+	_endless = plan
+	if _secret != null:
+		_secret.close()
+	if _map != null and plan.config.map_generator != null:
+		_map.generator = plan.config.map_generator
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker != null:
+		tracker.start_endless(GameState.floor_number)
+	_reward_floor()
+
+
+func _finish_with_victory() -> void:
 	_stop_run()
 	_hud.hide_banner()
 	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
 	if tracker != null:
 		tracker.win_run()
 	_show_summary(RunSummary.Reason.VICTORY)
-	return true
 
 
 ## With the three signal fragments the last boss is not the end: the win is

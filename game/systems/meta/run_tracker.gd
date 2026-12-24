@@ -47,6 +47,8 @@ var _last_money: int = 0
 var _last_minerals: int = 0
 ## summary.time when the hull was last hit.
 var _last_hit_time: float = 0.0
+## This ship's best depth before this run.
+var _depth_before: int = 0
 
 
 func _ready() -> void:
@@ -101,14 +103,17 @@ func finish_run(reason: RunSummary.Reason = RunSummary.Reason.DEATH) -> RunSumma
 		return summary
 	_finished = true
 	set_process(false)
+	if won and reason == RunSummary.Reason.DEATH:
+		reason = RunSummary.Reason.VICTORY  # lost past the win: still a win, but keeps its killer
+	elif reason != RunSummary.Reason.DEATH:
+		summary.killer = &""
 	summary.reason = reason
 	summary.threat_level = DifficultyModifiers.threat_level
 	summary.longest_streak = maxf(summary.longest_streak, summary.time - _last_hit_time)
-	if reason != RunSummary.Reason.DEATH:
-		summary.killer = &""
 	if _state != null:
 		summary.floor_number = int(_state.get(&"floor_number"))
-	summary.stage = start_stage + bosses_this_run - (0 if reason == RunSummary.Reason.DEATH else 1)
+	if summary.win_floor == 0:
+		summary.stage = start_stage + bosses_this_run - (0 if reason == RunSummary.Reason.DEATH else 1)
 	if inventory != null:
 		summary.items = inventory.items.duplicate()
 	if card_hand != null:
@@ -173,12 +178,15 @@ func _check_records() -> void:
 		RunSummary.BEST_HIT: summary.best_hit,
 		RunSummary.STREAK: int(summary.longest_streak),
 		RunSummary.SCORE: summary.score(),
+		RunSummary.DEPTH: summary.depth,
 	}
 	for stat: StringName in values:
 		var id: StringName = ProfileStats.ship_best(summary.ship.id, stat)
 		var value: int = values[stat]
-		summary.previous_best[stat] = _profile.get_stat(id)
-		if value > 0 and value > _profile.get_stat(id):
+		# The depth is saved floor by floor: compare with what it was before.
+		var best: int = _depth_before if stat == RunSummary.DEPTH else _profile.get_stat(id)
+		summary.previous_best[stat] = best
+		if value > 0 and value > best:
 			summary.records.append(stat)
 			_profile.set_stat_max(id, value)
 
@@ -290,6 +298,15 @@ func record_win() -> void:
 	run_won.emit()
 
 
+## The ship keeps jumping after winning on `win_floor`: from here on the run
+## counts depth, and its bosses close no stage.
+func start_endless(win_floor: int) -> void:
+	summary.stage = start_stage + bosses_this_run - 1
+	summary.win_floor = win_floor
+	if _profile != null and ship_id != &"":
+		_depth_before = _profile.get_stat(ProfileStats.ship_best(ship_id, RunSummary.DEPTH))
+
+
 ## The boss of the secret stage fell. True the first time ever on this profile
 ## (and always in test mode, which shows the prize but does not count).
 func record_true_win() -> bool:
@@ -369,7 +386,8 @@ func _on_boss_defeated(boss: BossData, _position: Vector2) -> void:
 	_profile.add_stat(ProfileStats.BOSSES_KILLED)
 	if boss != null:
 		_profile.add_stat(ProfileStats.boss(boss.id))
-	_profile.add_stat(ProfileStats.stage_boss(stage))
+	if summary.win_floor == 0:
+		_profile.add_stat(ProfileStats.stage_boss(stage))
 	if _boss_fight and not _hit_in_boss:
 		flawless_bosses += 1
 		if ship_id != &"":
@@ -391,6 +409,11 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 
 func _on_floor_changed(floor_number: int) -> void:
 	_profile.set_stat_max(ProfileStats.BEST_FLOOR, floor_number)
+	if summary.win_floor > 0 and not _finished:
+		summary.depth = floor_number - summary.win_floor
+		if ship_id != &"":
+			_profile.set_stat_max(ProfileStats.ship_best(ship_id, RunSummary.DEPTH), summary.depth)
+		_profile.save_if_dirty()
 
 
 func _on_item_added(item: ItemData) -> void:

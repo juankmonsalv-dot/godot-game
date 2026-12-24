@@ -189,11 +189,12 @@ func _draw_stages(palette: NeonPalette) -> void:
 		while last + 1 < count and summary.stage_of(last + 1) == stage:
 			last += 1
 		var color: Color = colors[(stage - 1) % colors.size()]
+		var stage_title: String = "SIN FIN %d" % (stage - summary.stage) if summary.is_endless_floor(first) else "ETAPA %d" % stage
 		var left: float = _spot(first).x - STEP * 0.5 + 4.0
 		var area := Rect2(left, 134.0, _spot(last).x + STEP * 0.5 - 4.0 - left, STRIP_TOP - 148.0)
 		draw_rect(area, Color(color, 0.055))
 		draw_rect(area, Color(color, 0.25), false, 1.0)
-		MetaInk.text(self, Vector2(maxf(area.position.x, 20.0) + 14.0, 162.0), "ETAPA %d" % stage, 24, Color(color, 0.9))
+		MetaInk.text(self, Vector2(maxf(area.position.x, 20.0) + 14.0, 162.0), stage_title, 24, Color(color, 0.9))
 		first = last + 1
 
 
@@ -202,7 +203,7 @@ func _draw_floor(index: int, palette: NeonPalette) -> void:
 	if at.x < -120.0 or at.x > size.x + 120.0:
 		return
 	var radius: float = _radius(index)
-	var crashed: bool = _is_last(index) and summary.reason == RunSummary.Reason.DEATH
+	var crashed: bool = _is_last(index) and (summary.reason == RunSummary.Reason.DEATH or summary.killer != &"")
 	var color: Color = palette.danger if crashed else MetaInk.floor_color(summary.floor_themes[index])
 	if _is_stop(index) and not crashed:
 		color = palette.accent

@@ -48,6 +48,11 @@ func show_boss(boss: Boss) -> void:
 	queue_redraw()
 
 
+## True while it follows a boss that has not fallen.
+func is_busy() -> bool:
+	return is_instance_valid(_boss)
+
+
 func get_fraction() -> float:
 	return _fraction
 

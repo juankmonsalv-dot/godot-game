@@ -25,6 +25,8 @@ const TYPE_COLORS: Dictionary = {
 	MapNode.Type.BOSS: Color(1.0, 0.2, 0.3),
 	MapNode.Type.WORKSHOP: Color(0.35, 1.0, 0.55),
 	MapNode.Type.TREASURE: Color(0.55, 0.75, 1.0),
+	MapNode.Type.HOME: Color(0.5, 1.0, 0.6),
+	MapNode.Type.ENDLESS: Color(0.85, 0.4, 1.0),
 }
 
 var map: RunMapData
@@ -277,6 +279,19 @@ static func draw_icon(canvas: CanvasItem, type: MapNode.Type, c: Vector2, s: flo
 			canvas.draw_polyline(gem, color, 2.0, true)
 			canvas.draw_line(c + Vector2(-s * 0.3, -s * 0.25), c + Vector2(0.0, s * 0.9), color, 1.5, true)
 			canvas.draw_line(c + Vector2(s * 0.3, -s * 0.25), c + Vector2(0.0, s * 0.9), color, 1.5, true)
+		MapNode.Type.HOME:
+			# House.
+			var house := PackedVector2Array([c + Vector2(-s, 0.0), c + Vector2(0.0, -s), c + Vector2(s, 0.0),
+					c + Vector2(s * 0.7, 0.0), c + Vector2(s * 0.7, s * 0.85), c + Vector2(-s * 0.7, s * 0.85),
+					c + Vector2(-s * 0.7, 0.0), c + Vector2(-s, 0.0)])
+			canvas.draw_polyline(house, color, 2.0, true)
+		MapNode.Type.ENDLESS:
+			# Infinity sign.
+			var loop := PackedVector2Array()
+			for i: int in 33:
+				var t: float = TAU * float(i) / 32.0
+				loop.append(c + Vector2(cos(t), sin(t) * cos(t)) * s * 1.2 / (1.0 + sin(t) * sin(t)))
+			canvas.draw_polyline(loop, color, 2.5, true)
 		MapNode.Type.BOSS:
 			# Horned crest with an eye.
 			var crest := PackedVector2Array([

@@ -99,6 +99,16 @@ func _on_body_hit(part: BossPart, amount: int) -> void:
 	apply_damage(dealt)
 
 
+func _scale_parts(multiplier: float) -> int:
+	if get_active_bodies().is_empty():
+		return super(multiplier)  # the first body takes it all when the fight starts
+	var total: int = 0
+	for body: LeechBody in get_active_bodies():
+		body.health = maxi(1, roundi(float(body.health) * multiplier))
+		total += body.health
+	return total
+
+
 ## Every body splits in two, halving its health.
 func _on_phase_started(new_phase: int) -> void:
 	if not is_fighting:

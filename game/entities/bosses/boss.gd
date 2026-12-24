@@ -70,6 +70,13 @@ func start(spawn_position: Vector2) -> void:
 		_begin_fight()
 
 
+## More (or less) health for a boss that just appeared: items and curses.
+func scale_health(multiplier: float) -> void:
+	max_health = maxi(1, _scale_parts(multiplier))
+	health = max_health
+	health_changed.emit(health, max_health)
+
+
 ## Removes health and handles phases and defeat. Parts call this.
 func apply_damage(amount: int) -> void:
 	if not is_fighting or amount <= 0:
@@ -135,7 +142,7 @@ func hurt_target(amount: int) -> void:
 ## Enemies in play besides the boss (its minions and the floor's squads).
 func count_minions() -> int:
 	var spawner: WaveSpawner = get_parent() as WaveSpawner
-	return maxi(0, spawner.alive_count - 1) if spawner != null else 0
+	return maxi(0, spawner.alive_count - spawner.get_bosses().size()) if spawner != null else 0
 
 
 func _process(delta: float) -> void:
@@ -236,6 +243,12 @@ func clamp_to_arena(point: Vector2, margin: float) -> Vector2:
 ## Total health for the bar. Default: BossData.max_health.
 func _get_max_health() -> int:
 	return data.max_health
+
+
+## Scales the health of the parts that share the boss's (or it could never be
+## emptied) and returns the new total.
+func _scale_parts(multiplier: float) -> int:
+	return roundi(float(max_health) * multiplier)
 
 
 ## Size of the intro and death rings.

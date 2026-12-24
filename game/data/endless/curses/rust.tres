@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RunCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"endless_rust"
+display_name = "Óxido"
+description = "Pierdes 1 de casco máximo cada 5 pisos."
+is_curse = true
+floors = 0
+max_hull_loss = 1
+max_hull_loss_every = 5
