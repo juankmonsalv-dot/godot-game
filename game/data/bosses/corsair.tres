@@ -8,6 +8,7 @@
 script = ExtResource("1_data")
 id = &"corsair"
 display_name = "Corsario Ancla"
+theme = &"pirates"
 scene = ExtResource("2_scene")
 max_health = 1150
 color = Color(1, 0.6, 0.2, 1)

@@ -1,6 +1,6 @@
 extends SceneTree
-## Painted backdrops by enemy theme (issue #190): every scene loads, each theme gets its own and
-## the general ones without repeats, and the scene shown in a jump matches the floor's theme.
+## Painted backdrops by enemy theme (issue #190): every scene loads, every scene has one theme and
+## its squads exist, no repeats, and the scene shown in a jump matches the floor's theme.
 ## Run: godot --headless --path game -s res://tests/visual/backdrop_scenes_test.gd
 ## Exits with code 1 if any check fails.
 
@@ -40,11 +40,20 @@ func _test_catalog() -> void:
 
 
 func _test_picker() -> void:
-	for id: StringName in Picker.OWN:
-		_check(ThemeCatalog.get_theme(id) != null, "theme %s exists" % id)
+	var owners: Dictionary = {}
+	for theme: EnemyTheme in ThemeCatalog.get_themes():
+		_check(Picker.PLACES.has(theme.id) and Picker.get_scenes(theme.id).size() >= 2, "%s: has places" % theme.id)
+		var ids: Array = theme.squads.map(func(squad: SquadData) -> StringName: return squad.id)
+		for scene: StringName in Picker.get_scenes(theme.id):
+			_check(not owners.has(scene) and (Scenes.SCENES.has(scene) or Picker.STAGE_SCENES.has(scene)),
+					"%s: exists, with one theme" % scene)
+			owners[scene] = theme.id
+			var squads: Array[StringName] = Picker.get_squads(theme.id, scene)
+			_check(not squads.is_empty() and squads.all(func(id: StringName) -> bool: return id in ids),
+					"%s: its squads are in the theme" % scene)
 	var used: Dictionary = {}
 	for id: StringName in [&"creatures", &"pirates", &"derelict", &"titans", &"nebula", &"order", &"cult", &"machines"]:
-		var allowed: Dictionary = Picker.get_weights(id)
+		var allowed: Array[StringName] = Picker.get_scenes(id)
 		var picker := Picker.new()
 		var strays: int = 0
 		var repeats: int = 0
@@ -56,7 +65,7 @@ func _test_picker() -> void:
 			last = scene
 			used[scene] = true
 		_check(strays == 0 and repeats == 0, "%s: only its scenes, never twice in a row" % id)
-	_check(used.size() == Scenes.SCENES.size() + 1, "every scene comes up (%d)" % used.size())
+	_check(used.size() == Scenes.SCENES.size() + Picker.STAGE_SCENES.size(), "every scene comes up (%d)" % used.size())
 
 
 func _test_jump() -> void:
@@ -71,7 +80,7 @@ func _test_jump() -> void:
 	_check(backdrop.get_scene_name() == Picker.CLASSIC, "starts with the stage's scenery")
 	var wave: WaveData = load("res://data/waves/floor_01.tres")
 	spawner.start_wave(wave, target)
-	_check(Picker.get_weights(spawner.current_theme.id).has(backdrop.get_scene_name()), "first floor: scene of its theme")
+	_check(Picker.get_scenes(spawner.current_theme.id).has(backdrop.get_scene_name()), "first floor: scene of its theme")
 	for i: int in 12:
 		spawner.stop_wave()
 		backdrop.travel(Vector2(3000.0 * i, 0.0), 0.05)
@@ -80,7 +89,17 @@ func _test_jump() -> void:
 		await create_timer(0.1).timeout
 		spawner.start_wave(wave, target)
 		if spawner.current_theme != peeked or backdrop.get_scene_name() != shown \
-				or not Picker.get_weights(peeked.id).has(shown):
+				or not Picker.get_scenes(peeked.id).has(shown):
 			_check(false, "jump %d: the scene matches the floor's theme and stays" % i)
 			return
 	_check(true, "12 jumps: the scene matches the floor's theme and stays")
+	spawner.stop_wave()
+	spawner.next_wave = load("res://data/waves/floor_07.tres")
+	backdrop.travel(Vector2(90000.0, 0.0), 0.05)
+	var lair: StringName = backdrop.get_scene_name()
+	_check(Picker.get_scenes(&"creatures").has(lair), "a boss floor shows its boss's place")
+	_check(spawner.favored_squads == Picker.get_squads(&"creatures", lair), "the place favors its squads")
+	await create_timer(0.1).timeout
+	spawner.start_wave(spawner.next_wave, target)
+	_check(spawner.current_theme.id == &"creatures" and backdrop.get_scene_name() == lair, "and keeps it when the wave starts")
+	spawner.stop_wave()
