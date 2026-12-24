@@ -9,6 +9,7 @@ func _start_floor() -> void:
 		push_error("Run: no floors assigned")
 		return
 	_node = null
+	_spawner.next_wave = _get_floor_wave()  # the portal jump already shows its boss's place
 	if _map != null:
 		_node = await _map.choose_next(floors, GameState.floor_number)
 		if _is_game_over or not is_inside_tree():

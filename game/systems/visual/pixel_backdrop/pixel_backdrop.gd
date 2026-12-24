@@ -178,12 +178,19 @@ func get_scene_name() -> StringName:
 	return _scene
 
 
+## A scene of the theme; its squads will come more often on that floor.
+func _pick_scene(theme: EnemyTheme) -> void:
+	_theme_id = theme.id
+	_scene = _picker.pick(_theme_id)
+	spawner.favored_squads = Picker.get_squads(_theme_id, _scene)
+
+
 ## The first floor's scene, before its wave starts.
 func _open_scene() -> void:
 	var theme: EnemyTheme = spawner.peek_theme(_stage)
 	if theme != null and _theme_id == &"":
-		_theme_id = theme.id
-		show_scene(_picker.pick(_theme_id))
+		_pick_scene(theme)
+		show_scene(_scene)
 
 
 ## Floors reached through a portal already show their scene (travel); the others change here.
@@ -200,8 +207,7 @@ func _on_wave_started(wave: WaveData) -> void:
 	if clampi(wave.stage, 1, 3) != _stage:
 		_stage = clampi(wave.stage, 1, 3)
 		_sector = 0
-	_theme_id = theme.id
-	_scene = _picker.pick(_theme_id)
+	_pick_scene(theme)
 	_change_look(_origin, SWAP_TIME)
 
 
@@ -212,8 +218,7 @@ func travel(origin: Vector2, duration: float) -> void:
 	_sector += 1
 	var theme: EnemyTheme = spawner.peek_theme(maxi(_stage, 1)) if spawner != null else null
 	if theme != null:
-		_theme_id = theme.id
-		_scene = _picker.pick(_theme_id)
+		_pick_scene(theme)
 	_change_look(origin, duration)
 
 
@@ -234,8 +239,8 @@ func _change_look(origin: Vector2, duration: float) -> void:
 
 ## What to draw: the painted scene, or the stage's scenery for this sector.
 func _get_look() -> Dictionary:
-	var look: Dictionary = Art.sector_look(maxi(_stage, 1), _sector)
-	if _scene == Picker.CLASSIC:
+	var look: Dictionary = Art.sector_look(Picker.STAGE_SCENES.get(_scene, maxi(_stage, 1)), _sector)
+	if not Scenes.SCENES.has(_scene):
 		return look
 	var scene: Dictionary = Scenes.SCENES[_scene]
 	var sky: Array = scene.sky

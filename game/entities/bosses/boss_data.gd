@@ -6,6 +6,8 @@ extends Resource
 @export var id: StringName = &"boss"
 ## Shown on the boss bar and on the floor banner.
 @export var display_name: String = "Jefe"
+## Enemy theme (EnemyTheme.id) of its floor: escort and backdrop. Empty = the one rolled.
+@export var theme: StringName = &""
 ## The boss scene; its root script extends Boss.
 @export var scene: PackedScene
 @export_range(1, 100000) var max_health: int = 900

@@ -14,7 +14,6 @@ var _failed: bool = false
 
 
 func _initialize() -> void:
-	var budget: int = ThemeCatalog.budget_for(1, 1)
 	for id: StringName in NEW_ENEMIES:
 		var data: EnemyData = load("res://data/enemies/%s.tres" % id)
 		_check(data != null and data.id == id, "%s: data" % id)
@@ -23,7 +22,7 @@ func _initialize() -> void:
 		_check(_theme_has(NEW_ENEMIES[id], id), "%s: no squad in its theme" % id)
 	for theme: EnemyTheme in ThemeCatalog.get_themes():
 		if theme.stage == 1:
-			_check(ThemeCatalog.pick_squad(theme, budget, RandomNumberGenerator.new()) != null,
+			_check(theme.squads.any(func(squad: SquadData) -> bool: return EnemyTheme.top_threat(squad) <= 2),
 					"%s: nothing fits floor 1" % theme.id)
 	await process_frame
 	_check_abilities()

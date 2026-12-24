@@ -7,6 +7,7 @@
 script = ExtResource("1_data")
 id = &"fortress"
 display_name = "Fortaleza torreta"
+theme = &"order"
 scene = ExtResource("2_scene")
 max_health = 1800
 phase_thresholds = PackedFloat32Array(0.67, 0.34)

@@ -9,10 +9,10 @@ extends "res://levels/run/run_floor_start.gd"
 static var forge_weights: PackedFloat32Array = PackedFloat32Array([65.0, 35.0, 0.0, 0.0])
 
 
-func _on_wave_started(_wave: WaveData) -> void:
+func _on_wave_started(wave: WaveData) -> void:
 	_hud.hide_banner()
 	var theme: EnemyTheme = _spawner.current_theme
-	if theme != null:
+	if theme != null and not wave.has_boss():
 		var text: String = "Flota: %s" % theme.display_name
 		_hud.show_banner(text)
 		await get_tree().create_timer(2.5).timeout
