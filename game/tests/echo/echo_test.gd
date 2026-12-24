@@ -29,6 +29,7 @@ func _run() -> void:
 	await _test_limits()
 	await _test_laser()
 	await _test_shield()
+	await _test_threat_attack()
 	await _test_run()
 	_clean()
 	print("Echo: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
@@ -217,6 +218,14 @@ func _test_shield() -> void:
 	_check(boss.shield == 0 and boss.health == boss.max_health, "the shield takes the hit")
 	boss._body.take_damage(10.0)
 	_check(boss.health == boss.max_health - 10, "then the hull does")
+
+
+func _test_threat_attack() -> void:
+	var spawner: WaveSpawner = await _fight(_build())
+	var boss: EchoBoss = spawner.current_boss as EchoBoss
+	var before: int = boss.get_telegraph().get_warning_count()
+	boss._threat_attack()
+	_check(boss.get_telegraph().get_warning_count() == before + 3, "threat 5: a cut that echoes twice, announced")
 
 
 ## The whole trip in run.tscn: win, save, meet it, beat it, take its item.

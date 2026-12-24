@@ -14,6 +14,8 @@ const ITEM_RADIUS: float = 72.0
 const MAX_MINES: int = 6
 const MAX_FIRES: int = 5
 const DRONE_SHOTS: int = 4
+## Turn between the three cuts of the threat attack.
+const CUT_STEP_DEGREES: float = 16.0
 ## Abilities (ShipAbility.id) it plays as a straight ram.
 const RAMS: Array[StringName] = [&"dash", &"charge"]
 ## Abilities it plays as a blast around itself.
@@ -398,6 +400,17 @@ func _do_ability(ability: StringName) -> void:
 		_:  # phase, and any ability added later
 			_phased_left = 1.6
 			fire_ring(global_position, 14, _angle, 0.8)
+
+
+## Threat 5 and up: a cut at the ship that echoes twice, each one later and
+## turned a little further.
+func _threat_attack() -> void:
+	var from: Vector2 = global_position
+	var aim: Vector2 = from.direction_to(get_target().global_position)
+	for i: int in 3:
+		var direction: Vector2 = aim.rotated(deg_to_rad(CUT_STEP_DEGREES) * float(i) * _side)
+		get_hazards().add_beam(from, from + direction * echo_data().beam_length, 44.0, 1.0 + 0.4 * float(i),
+				data.projectile_damage, data.projectile_color)
 
 
 func _end_ram() -> void:
