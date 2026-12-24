@@ -156,6 +156,8 @@ func _build_header(lost: bool) -> ReportRank:
 	_place(row, Rect2(60, 20, 1480, 130), "BITÁCORA DE VUELO · REPORTE POST-MISIÓN", color)
 	_label(row, Vector2(8.0, -12.0), TITLES.get(_summary.reason, "FIN"), 60, color)
 	var place: String = "Piso %d · Etapa %d de 3" % [_summary.floor_number, _summary.stage]
+	if _summary.threat_level > 0:
+		place += " · Amenaza %d" % _summary.threat_level
 	var last_theme: EnemyTheme = null
 	if not _summary.floor_themes.is_empty():
 		last_theme = ThemeCatalog.get_theme(_summary.floor_themes[-1])

@@ -14,6 +14,10 @@ signal defeated(boss: Boss)
 signal minions_requested(enemy_data: EnemyData, count: int, center: Vector2)
 
 const DEATH_TIME: float = 0.9
+## Threat level 5: seconds from the start of the last phase to the boss's extra
+## attack, and between one and the next.
+const THREAT_ATTACK_FIRST: float = 2.0
+const THREAT_ATTACK_INTERVAL: float = 7.0
 
 var data: BossData
 var health: int = 0
@@ -35,6 +39,7 @@ var _death_left: float = 0.0
 var _telegraph: AttackTelegraph
 var _damage_carry: float = 0.0
 var _hazards: BossHazards
+var _threat_attack_left: float = THREAT_ATTACK_FIRST
 
 
 ## Called by the spawner before the boss enters the tree.
@@ -149,6 +154,7 @@ func _process(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if is_fighting and get_target() != null:
 		_fight(delta)
+		_update_threat_attack(delta)
 
 
 func _draw() -> void:
@@ -161,6 +167,19 @@ func _draw() -> void:
 	var size: float = _get_intro_radius()
 	draw_arc(Vector2.ZERO, size * (0.5 + t * 2.5), 0.0, TAU, 48, color, 6.0 * (1.0 - t) + 1.0)
 	draw_arc(Vector2.ZERO, size * (0.2 + t * 1.6), 0.0, TAU, 48, Color(1.0, 1.0, 1.0, color.a), 3.0)
+
+
+func is_last_phase() -> bool:
+	return phase >= data.get_phase_count() - 1
+
+
+func _update_threat_attack(delta: float) -> void:
+	if not is_last_phase() or not ThreatLevels.is_active(ThreatLevels.BOSS_ATTACK):
+		return
+	_threat_attack_left -= delta
+	if _threat_attack_left <= 0.0:
+		_threat_attack_left = THREAT_ATTACK_INTERVAL
+		_threat_attack()
 
 
 ## Fires one boss bullet with the BossData bullet stats.
@@ -242,6 +261,14 @@ func _fight(_delta: float) -> void:
 ## A new phase started (1, 2…).
 func _on_phase_started(_new_phase: int) -> void:
 	pass
+
+
+## Extra attack of the last phase on threat level 5 and up. It runs on top of
+## the boss's own attacks, so it must warn first (hazards and telegraph do).
+## Default: a beam at the ship.
+func _threat_attack() -> void:
+	var direction: Vector2 = global_position.direction_to(get_target().global_position)
+	get_hazards().add_beam(global_position, global_position + direction * 1400.0, 60.0, 1.1, 1, data.projectile_color)
 
 
 ## Turn every part off here.
