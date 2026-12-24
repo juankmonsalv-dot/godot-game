@@ -8,12 +8,12 @@ Run from the repository root:  python3 tools/audio/faction_sounds.py [id ...]
 A new wav needs compress/mode=2 (QOA) in its .import, like the rest of the folder."""
 
 import os
-import re
 import sys
 import zlib
 
 import numpy as np
 
+import bank
 import generate_audio as g
 
 VOWEL_O = (450.0, 850.0, 2700.0)
@@ -323,32 +323,12 @@ def render(kind: str, enemy: str) -> np.ndarray:
     return x * min(.85 / np.max(np.abs(x)), .2 / np.sqrt(np.mean(x ** 2)))
 
 
-def add_to_bank(names) -> int:
-    """Appends (sound, enemy, kind, volume) entries that the bank lacks."""
-    text = open(g.BANK_PATH, encoding="utf-8").read()
-    ext, sub, refs = [], [], []
+def bank_entries(names) -> list:
+    entries = []
     for sound, enemy, kind, volume in names:
-        if f'id = &"{sound}"' in text:
-            continue
-        key = f"{kind}_{enemy}"
         jitter, voices, interval = (.06, 3, .04) if kind == "death" else (.04, 2, .1)
-        ext.append(f'[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/{sound}.wav" id="s_{key}"]\n')
-        sub.append(f'[sub_resource type="Resource" id="d_{key}"]\nscript = ExtResource("data_script")\nid = &"{sound}"\n'
-                   f'streams = Array[AudioStream]([ExtResource("s_{key}")])\nbus = &"SFX"\nvolume_db = {float(volume)}\n'
-                   f'pitch_jitter = {jitter}\nmax_voices = {voices}\nmin_interval = {interval}\npositional = true\n\n')
-        refs.append(f', SubResource("d_{key}")')
-    if not refs:
-        return 0
-    last = text.rindex("[ext_resource")
-    cut = text.index("\n", last) + 1
-    text = text[:cut] + "".join(ext) + text[cut:]
-    text = text.replace("\n[resource]\n", "\n" + "".join(sub) + "[resource]\n")
-    end = text.rindex("])")
-    text = text[:end] + "".join(refs) + text[end:]
-    text = re.sub(r"load_steps=(\d+)", lambda m: "load_steps=%d" % (int(m[1]) + 2 * len(refs)), text, count=1)
-    with open(g.BANK_PATH, "w", encoding="utf-8") as out:
-        out.write(text)
-    return len(refs)
+        entries.append(dict(id=sound, streams=[f"sfx/{sound}.wav"], volume_db=volume, pitch_jitter=jitter, max_voices=voices, min_interval=interval))
+    return entries
 
 
 def main() -> None:
@@ -358,7 +338,7 @@ def main() -> None:
             sound = f"enemy_{kind}_{enemy}"
             g.write_wav(os.path.join(g.SFX_DIR, sound + ".wav"), render(kind, enemy))
             names.append((sound, enemy, kind, volume))
-    print(f"{len(names)} sounds, {add_to_bank(names)} new bank entries")
+    print(f"{len(names)} sounds, {bank.append(bank_entries(names))} new bank entries")
 
 
 if __name__ == "__main__":
