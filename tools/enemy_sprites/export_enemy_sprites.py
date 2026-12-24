@@ -24,6 +24,7 @@ import themes_v3  # noqa: E402
 from themes_v3 import taper, spec  # noqa: E402
 import themes_v4  # noqa: E402
 import themes_v5  # noqa: E402
+import themes_v6  # noqa: E402
 from themes_v4 import NEBD, PNK, PWH  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "..", "game", "assets", "textures", "enemies")
@@ -65,6 +66,8 @@ PICKS = {
     "spore_larva": "r6-spore_larva_a", "urchin": "r6-urchin_b", "salvager": "r6-salvager_b", "assembler": "r6-salvager_a",
     "cargo_pod": "r6-cargo_pod_b", "alarm_buoy": "r6-alarm_buoy_a", "patroller": "r6-patroller_a",
     "inquisitor": "r6-inquisitor_a", "custodian": "r6-inquisitor_b",
+    # Facciones nuevas: Mineros, Circo, Relojeros, Eclipse y La Señal (issue 242).
+    **{name: "r7-" + name for name in themes_v6.NEW},
 }
 
 # Lado mayor del sprite vectorial anterior sin su anillo (texeles), por enemigo.
@@ -87,6 +90,11 @@ OLD_EXTENT = {
     # Ronda 5 (issue 211): ~4,4 texeles por unidad de radio.
     "boarder": 72, "broadsider": 98, "powder_keg": 62, "spore_larva": 72, "urchin": 80, "salvager": 72,
     "assembler": 72, "cargo_pod": 110, "alarm_buoy": 68, "patroller": 56, "inquisitor": 84, "custodian": 88,
+    # Facciones nuevas (issue 242): ~4,4 texeles por unidad de radio.
+    "rock_hauler": 70, "blaster": 79, "quarry_digger": 119, "mine_cart": 88, "balloon": 62, "juggler": 79,
+    "big_top": 119, "stunt_cannon": 97, "acrobat": 48, "second_hand": 66, "pendulum": 88, "great_dial": 123,
+    "hourglass": 88, "page_disc": 62, "herald": 92, "umbra": 119, "duelist": 75, "echo": 66, "glitcher": 79,
+    "repeater": 110, "mirror_feed": 79,
 }
 
 
@@ -103,6 +111,8 @@ def catalog() -> dict:
         out[f"r4-{key}"] = sprite[2]
     for key, sprite in themes_v5.NEW.items():
         out[f"r6-{key}"] = sprite
+    for key, sprite in themes_v6.NEW.items():
+        out[f"r7-{key}"] = sprite
     out["r5-fan"] = FANTASMA
     return out
 
@@ -126,7 +136,8 @@ def bake(sprite: dict, target: int) -> np.ndarray:
         diff = abs(extent(arr) - target)
         if best is None or diff < best[0]:
             best = (diff, arr)
-    return best[1]
+    post = sprite.get("post")
+    return post(best[1]) if post else best[1]
 
 
 def main() -> None:

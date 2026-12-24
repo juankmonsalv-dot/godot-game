@@ -49,14 +49,18 @@ func _process(_delta: float) -> bool:
 			for id: StringName in [&"shot", &"floor_start"]:
 				if int(counts.get(id, 0)) == 0:
 					return _fail("'%s' never played in a run" % id)
-			if not String(_audio.get(&"current_music")).begins_with("music_stage"):
-				return _fail("run did not start stage music (%s)" % _audio.get(&"current_music"))
+			var song: String = String(_audio.get(&"current_music"))
+			if not (song.begins_with("music_stage") or song.begins_with("music_theme")):
+				return _fail("run did not start floor music (%s)" % song)
 			var spawner: WaveSpawner = current_scene.find_child("WaveSpawner", true, false) as WaveSpawner
 			if spawner == null:
 				return _fail("no WaveSpawner in run")
 			if spawner.get_active_enemies().is_empty():
 				return false  # Wait for the first squad.
 			spawner.damage_all_enemies(9999, false, true)
+			var error: String = _check_theme_music(spawner)
+			if not error.is_empty():
+				return _fail(error)
 			_wait = 5
 		3:
 			var counts: Dictionary = _audio.get(&"play_counts")
@@ -171,6 +175,23 @@ func _check_static() -> String:
 		return "loop did not stop"
 	owner.free()
 	return ""
+
+
+## A floor whose theme has a song plays it; the others keep the stage music.
+func _check_theme_music(spawner: WaveSpawner) -> String:
+	var before: EnemyTheme = spawner.current_theme
+	var error: String = ""
+	for case: Array in [[&"miners", "music_theme_miners"], [&"no_song", "music_stage"], [&"signal", "music_theme_signal"]]:
+		var theme := EnemyTheme.new()
+		theme.id = case[0]
+		spawner.current_theme = theme
+		spawner.wave_started.emit(spawner.current_wave)
+		if not String(_audio.get(&"current_music")).begins_with(case[1]):
+			error = "theme '%s' plays '%s'" % [case[0], _audio.get(&"current_music")]
+	if int((_audio.get(&"play_counts") as Dictionary).get(&"theme_arrive_miners", 0)) == 0:
+		error = "faction arrival never played"
+	spawner.current_theme = before
+	return error
 
 
 ## Ids of the resources in a folder that have one (pools and lists have none).

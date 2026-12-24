@@ -22,6 +22,7 @@ func draw() -> void:
 	var r: float = e._radius
 	draw_hazards()
 	e._tactics.draw_under()
+	e._tricks.draw_under()
 	draw_warnings(r)
 	var alpha: float = 1.0
 	if data.lifetime > 0.0 and e._life_left <= Enemy.MINE_WARN_TIME:
@@ -37,6 +38,7 @@ func draw() -> void:
 	e._art.draw(e, alpha, core_color())
 	draw_new_looks(r)
 	e._tactics.draw_over()
+	e._tricks.draw_over()
 	if e.affix != null:
 		draw_affix(r)
 	match data.look:
@@ -44,7 +46,7 @@ func draw() -> void:
 			var spin: float = e._age * 3.0
 			e.draw_arc(Vector2.ZERO, r * 1.6, spin, spin + PI * 0.6, 12, Color(e.accent_color, 0.6), 2.0)
 			e.draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(e.accent_color, 0.6), 2.0)
-	if data.guard_degrees > 0.0:
+	if data.guard_degrees > 0.0 and (not data.rock_guard or e._is_guard_broken):
 		draw_guard(r)
 	if data.deflects():  # The field that bends the ship's bullets: faint, turning dashes.
 		var turn: float = -e.rotation + e._age * 0.8
@@ -187,6 +189,13 @@ func draw_warnings(r: float) -> void:
 		var warn: Color = e.accent_color
 		warn.a = 0.15 + 0.45 * fill
 		# Rotation is locked on the charge direction: forward is +x.
+		if data.rail_look:
+			for side: float in [-1.0, 1.0]:
+				e.draw_line(Vector2(r, r * 0.7 * side), Vector2(data.dash_distance, r * 0.7 * side), Color(warn, 0.9), 3.0)
+			for i: int in int(data.dash_distance * fill / 34.0):
+				var x: float = r + 34.0 * float(i)
+				e.draw_line(Vector2(x, -r), Vector2(x, r), Color(warn, 0.7), 4.0)
+			return
 		e.draw_line(Vector2(r, 0.0), Vector2(data.dash_distance, 0.0), warn, r * 1.6)
 	if data.aim_line and e._is_charging:
 		var line: Color = e.shot_color

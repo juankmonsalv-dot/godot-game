@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## Add a design: a new `match` branch with the item id (ItemData.id, or
 ## ItemData.icon when set). Detailed icons (64 texels, several materials) live
-## in ItemIconDesignsFine. Unknown ids get the generic module.
+## in ItemIconDesignsFine and ItemIconDesignsFactions. Unknown ids get the generic module.
 
 
 static func has_design(id: StringName) -> bool:
@@ -856,5 +856,6 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.detail([-0.72, -0.35, 0.72, -0.35])
 			s.bright([0.0, -0.18, 0.38, -0.04, 0.34, 0.32, 0.0, 0.7, -0.34, 0.32, -0.38, -0.04])
 		_:
-			return ItemIconDesignsFine.build(id)
+			var fine: ItemIconShape = ItemIconDesignsFine.build(id)
+			return fine if fine != null else ItemIconDesignsFactions.build(id)
 	return s

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"great_dial"
+color = Color(1, 0.9412, 0.6902, 1)
+theme = &"clockmakers"
+behavior = 2
+look = 10
+max_health = 36
+speed = 30.0
+contact_damage = 2
+radius = 28.0
+threat = 5
+preferred_distance = 400.0
+distance_tolerance = 120.0
+strafe_speed = 15.0
+fire_range = 0.0
+chime_volley = 2
+burst_count = 10
+projectile_speed = 210.0
+projectile_damage = 1
+projectile_lifetime = 3.6
+max_squad_size = 1

@@ -414,6 +414,7 @@ func _create_enemy() -> Enemy:
 	enemy.zone_requested.connect(_requests.on_zone_requested)
 	enemy.revive_requested.connect(_requests.on_revive_requested)
 	enemy.alarm_raised.connect(_requests.on_alarm_raised)
+	enemy.trick_requested.connect(_requests.on_trick_requested)
 	return enemy
 
 

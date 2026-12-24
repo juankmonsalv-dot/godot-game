@@ -5,7 +5,12 @@ extends RefCounted
 ## heal (or shield) the enemies around them and bosses call minions. Every
 ## enemy it adds goes through the spawner, so it counts towards the same wave.
 
+## Most rocks enemies can leave at once, and the free space they keep around the ship.
+const MAX_ROCKS: int = 12
+const ROCK_CLEARANCE: float = 36.0
+
 var _spawner: WaveSpawner
+var _rocks: AsteroidField
 var _rng: RandomNumberGenerator
 
 
@@ -90,21 +95,80 @@ func on_alarm_raised(source: Enemy) -> void:
 			enemy._tactics.alert()
 
 
+## What EnemyTricks asks for (deferred: bodies and enemies are added outside the physics step).
+func on_trick_requested(source: Enemy, kind: StringName, info: Dictionary) -> void:
+	_do_trick.call_deferred(source, source.data, source.life_id, kind, info)
+
+
+func _do_trick(source: Enemy, data: EnemyData, life: int, kind: StringName, info: Dictionary) -> void:
+	if not _spawner.is_running:
+		return
+	var is_same: bool = source.is_active and source.life_id == life
+	match kind:
+		&"rock":
+			_add_rock(data, info["position"], info["radius"])
+		&"charge":
+			_hurt_around(info["position"], data.charge_radius, data.charge_enemy_damage)
+		&"scrap":
+			for field: Node in _spawner.get_tree().get_nodes_in_group(ScrapField.GROUP):
+				(field as ScrapField).drop(info["position"], info["count"])
+		&"launch":
+			if is_same:
+				var aim: Vector2 = info["aim"]
+				var start: Vector2 = source.global_position + aim * (source._radius + data.launch_enemy.radius)
+				var acrobat: Enemy = _spawner._spawn_enemy(data.launch_enemy, _spawner._clamp_to_bounds(start))
+				acrobat._heading = aim
+		&"veil":
+			if is_same:
+				var veil := EnemyVeil.new()
+				veil.setup(source, _spawner)
+				_spawner.add_child(veil)
+		&"echo":
+			# Only while a relay still stands: its death lets them go.
+			if is_same:
+				var enemy: Enemy = _spawner._spawn_enemy(info["data"], info["position"], info["affix"])
+				enemy.health = maxi(1, ceili(float(enemy.max_health) * EnemyTricks.ECHO_HEALTH))
+				enemy._tricks.is_echo = true
+				Sfx.play_variant_at(&"enemy_skill", &"echo", enemy.global_position)
+				NeonFx.ring(enemy.global_position, enemy.accent_color, enemy._radius * 2.5)
+
+
+## Rocks of haulers and heralds share one field. None lands on the ship: it would trap it.
+func _add_rock(data: EnemyData, center: Vector2, radius: float) -> void:
+	var target: Node2D = _spawner.get_target()
+	if target != null and target.global_position.distance_to(center) < radius + ROCK_CLEARANCE:
+		return
+	if AsteroidField.touches_any(center, radius):
+		return
+	if not is_instance_valid(_rocks):
+		_rocks = AsteroidField.new()
+		_spawner.add_child(_rocks)
+	_rocks.add_rock(center, radius, _rng, MAX_ROCKS)
+	Sfx.play_variant_at(&"enemy_skill", data.id, center)
+
+
 ## End of a wave: no zones, no wrecks for the next one.
 func clear_field() -> void:
 	EnemyTactics.wrecks.clear()
+	EnemyTricks.fallen.clear()
+	if is_instance_valid(_rocks):
+		_rocks.clear()
 	for child: Node in _spawner.get_children():
-		if child is EnemyZone:
+		if child is EnemyZone or child is EnemyVeil:
 			child.queue_free()
 
 
 func _blast(source: EnemyData, center: Vector2) -> void:
 	if not _spawner.is_running:
 		return
-	var damage: float = float(source.blast_enemy_damage) * Balance.ENEMY_HEALTH_TUNING \
+	_hurt_around(center, source.blast_radius, source.blast_enemy_damage)
+
+
+func _hurt_around(center: Vector2, radius: float, amount: int) -> void:
+	var damage: float = float(amount) * Balance.ENEMY_HEALTH_TUNING \
 			* _spawner.current_wave.enemy_health_multiplier * DifficultyModifiers.enemy_health
 	for enemy: Enemy in _spawner.get_active_enemies():
-		var reach: float = source.blast_radius + enemy._radius
+		var reach: float = radius + enemy._radius
 		if enemy.is_active and enemy.global_position.distance_squared_to(center) <= reach * reach:
 			enemy.take_damage(damage)
 

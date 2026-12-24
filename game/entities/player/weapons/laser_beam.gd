@@ -132,6 +132,8 @@ func _physics_process(delta: float) -> void:
 			_beams.append(end)
 			for i: int in ticks:
 				_burn(space, from, end, stats, stats.damage, true)
+			if ticks > 0 and not hit.is_empty() and hit["collider"].has_method(&"take_bullet"):
+				hit["collider"].call(&"take_bullet", end, stats.damage * ticks)
 			left -= from.distance_to(end)
 			if hit.is_empty() or left <= 0.0:
 				break

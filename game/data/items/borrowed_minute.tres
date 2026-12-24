@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="2_effect"]
+[ext_resource type="Script" path="res://systems/items/effects/borrowed_time_effect.gd" id="3_script"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_script")
+
+[resource]
+script = ExtResource("1_item")
+id = &"borrowed_minute"
+display_name = "Minuto prestado"
+description = "Cuando te golpean, el daño llega 5 s después. Si destruyes 6 enemigos o limpias el piso antes, no llega. Un reloj sobre tu nave muestra la cuenta."
+rarity = 2
+color = Color(1.0, 0.941, 0.69, 1)
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_1")])

@@ -11,7 +11,7 @@ func _initialize() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var themes: Array[EnemyTheme] = ThemeCatalog.get_themes()
-	_check(themes.size() == 8, "8 themes expected, got %d" % themes.size())
+	_check(themes.size() == 13, "13 themes expected, got %d" % themes.size())
 	for stage: int in [1, 2, 3]:
 		var own: int = 0
 		for n: int in 400:
