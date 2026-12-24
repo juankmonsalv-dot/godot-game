@@ -6,7 +6,7 @@ Todo lo de depuración vive en esta carpeta. El juego no depende de ella: `Game`
 Menú principal → **Test**. El panel aparece arriba a la derecha. **F1** lo oculta. Fuera del modo Test no existe.
 
 ## Pestañas
-- **General** (atajos): F2 +100 oro · F3 pasar oleada · F4 invencible · F5 reparar casco · F6 energía llena · F7 matar a todos · F8 velocidad (×0,25 a ×4) · F9 hitboxes · F11 estadísticas · F10 menú. Sin tecla: +1000 oro, +1 casco máximo, borrar balas enemigas, piso abierto (no termina al matar a todos), destruir nave.
+- **General** (atajos): F2 +100 oro · F3 pasar oleada · F4 invencible · F5 reparar casco · F6 energía llena · F7 matar a todos · F8 velocidad (×0,25 a ×4) · F9 hitboxes · F11 estadísticas · F10 menú. Sin tecla: +1000 oro, +1 casco máximo, borrar balas enemigas, piso abierto (no termina al matar a todos), destruir nave, abrir la grieta (jefe del piso 20 con los tres fragmentos de señal).
 - **Objetos**: todos los `ItemData` de `game/data/`, con id y rareza. Buscar, «Dar objeto» (o doble clic) y «3 al azar». ✓ marca los que ya tienes.
 - **Cartas**: «Al mazo» o «A la mano (Q)».
 - **Eventos**: eventos de piso (`EventData`) y, si existen, eventos de decisión (`DecisionEventData`). «Lanzar ahora» o «Fijar en cada piso» (★ marca el fijo); «Quitar fijos».

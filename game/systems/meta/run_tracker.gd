@@ -290,13 +290,17 @@ func record_win() -> void:
 	run_won.emit()
 
 
-## The boss of the secret stage fell. True the first time ever on this profile.
+## The boss of the secret stage fell. True the first time ever on this profile
+## (and always in test mode, which shows the prize but does not count).
 func record_true_win() -> bool:
 	if _finished or summary.true_ending:
 		return false
 	summary.true_ending = true
 	if _profile == null:
 		return false
+	var game: Node = get_node_or_null(^"/root/Game")
+	if game != null and bool(game.get(&"is_test_mode")):
+		return true
 	var is_first: bool = _profile.get_stat(ProfileStats.TRUE_WINS) == 0
 	_profile.add_stat(ProfileStats.TRUE_WINS)
 	_profile.save_if_dirty()

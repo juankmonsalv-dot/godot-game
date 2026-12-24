@@ -168,8 +168,6 @@ func set_stage(stage: int) -> void:
 		return
 	_stage = stage
 	_sector = 0
-	if STAGE_SCENES.has(_stage):
-		_scene = STAGE_SCENES[_stage]
 	_apply_look(_get_look())
 
 
@@ -199,6 +197,13 @@ func _open_scene() -> void:
 
 ## Floors reached through a portal already show their scene (travel); the others change here.
 func _on_wave_started(wave: WaveData) -> void:
+	var stage: int = clampi(wave.stage, 1, LAST_STAGE)
+	if STAGE_SCENES.has(stage):
+		if stage != _stage or _scene != STAGE_SCENES[stage]:
+			_stage = stage
+			_scene = STAGE_SCENES[stage]
+			_change_look(_origin, SWAP_TIME)
+		return
 	var theme: EnemyTheme = spawner.current_theme
 	if theme == null:
 		if wave.stage != _stage:
@@ -206,14 +211,13 @@ func _on_wave_started(wave: WaveData) -> void:
 			_theme_id = &""
 		set_stage(wave.stage)
 		return
-	var stage: int = clampi(wave.stage, 1, LAST_STAGE)
-	if stage == _stage and (theme.id == _theme_id or STAGE_SCENES.has(stage)):
+	if stage == _stage and theme.id == _theme_id:
 		return
 	if stage != _stage:
 		_stage = stage
 		_sector = 0
 	_theme_id = theme.id
-	_scene = STAGE_SCENES.get(_stage, _picker.pick(_theme_id))
+	_scene = _picker.pick(_theme_id)
 	_change_look(_origin, SWAP_TIME)
 
 
@@ -223,9 +227,11 @@ func _on_wave_started(wave: WaveData) -> void:
 func travel(origin: Vector2, duration: float) -> void:
 	_sector += 1
 	var theme: EnemyTheme = spawner.peek_theme(maxi(_stage, 1)) if spawner != null else null
-	if theme != null:
+	if STAGE_SCENES.has(_stage):
+		_scene = STAGE_SCENES[_stage]
+	elif theme != null:
 		_theme_id = theme.id
-		_scene = STAGE_SCENES.get(_stage, _picker.pick(_theme_id))
+		_scene = _picker.pick(_theme_id)
 	_change_look(origin, duration)
 
 

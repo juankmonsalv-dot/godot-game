@@ -30,6 +30,7 @@ func play(ship: ShipData, is_first: bool) -> void:
 	view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(view)
 	var box := VBoxContainer.new()
+	box.theme = NeonUi.hud_theme()
 	box.add_theme_constant_override(&"separation", 12)
 	box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH

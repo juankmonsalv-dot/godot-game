@@ -7,6 +7,8 @@ extends SceneTree
 const TIME_SCALE: float = 10.0
 
 var _failures: int = 0
+## Tests that got to their end (a script error cuts one short without failing).
+var _finished: int = 0
 
 
 func _initialize() -> void:
@@ -14,11 +16,17 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# Its own profile: the real one must not win the relic here.
+	var profile: Node = root.get_node(^"Profile")
+	profile.set(&"file_path", "user://secret_stage_test.json")
+	profile.call(&"load_profile")
+	profile.call(&"reset")
 	_test_data()
 	_test_map()
 	await _test_fragments()
 	await _test_relic()
 	await _test_trip()
+	_check(_finished == 5, "every test ran to its end (%d)" % _finished)
 	print("Secret stage: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -48,6 +56,7 @@ func _test_data() -> void:
 	for item: ItemData in pool.items:
 		ok = ok and not SecretSignal.is_fragment(item)
 	_check(ok, "fragments are not in the item pool")
+	_finished += 1
 
 
 ## No shop, workshop or merchant in the secret stage, whatever the seed.
@@ -62,10 +71,11 @@ func _test_map() -> void:
 		run_map.rng.seed = i
 		var map: RunMapData = run_map.prepare(data.floors, 1)
 		clean = clean and map.stage == 4 and map.get_row_count() == 4
-		for node: MapNode in map.nodes:
+		for node: MapNode in map.get_all_nodes():
 			clean = clean and not node.type in [MapNode.Type.SHOP, MapNode.Type.WORKSHOP, MapNode.Type.TREASURE]
 	_check(clean, "stage 4 is three floors and a boss, without services")
 	run_map.free()
+	_finished += 1
 
 
 func _node(type: MapNode.Type, row: int) -> MapNode:
@@ -99,9 +109,9 @@ func _test_fragments() -> void:
 	run_map.map = RunMapData.new()
 	run_map.map.stage = 2
 	for row: int in 7:
-		run_map.map.nodes.append(_node(MapNode.Type.COMBAT, row))
+		run_map.map.rows.append([_node(MapNode.Type.COMBAT, row)])
 	_check(run_map.map.get_row_count() == 7, "test map has 7 rows (%d)" % run_map.map.get_row_count())
-	var here: MapNode = run_map.map.nodes[0]
+	var here: MapNode = run_map.map.get_row(0)[0]
 	var shop: MapNode = _node(MapNode.Type.SHOP, 1)
 	shop.mandatory = true
 	var plain: MapNode = _node(MapNode.Type.COMBAT, 1)
@@ -135,6 +145,7 @@ func _test_fragments() -> void:
 	_check(secret.is_complete(), "a clean floor gives fragment 3 (hull paid is not a hit)")
 	for node: Node in [secret, run_map, player]:
 		node.free()
+	_finished += 1
 
 
 ## Horizonte de sucesos: waits for enough bullets, eats them and hits back.
@@ -166,6 +177,7 @@ func _test_relic() -> void:
 			await physics_frame
 		_check(pool.count_in_radius(player.global_position, 230.0) == 0, "seven bullets are swallowed")
 	world.free()
+	_finished += 1
 
 
 ## The real run: floor 20 with the three fragments, through the rift to the end.
@@ -190,11 +202,9 @@ func _test_trip() -> void:
 	var normal: Array = run.get(&"floors")
 	var length: int = normal.size()
 	var true_wins: int = profile.call(&"get_stat", ProfileStats.TRUE_WINS) if profile != null else 0
-	while not secret.is_complete():
-		secret.add_fragment()
-	game_state.set(&"floor_number", length)
-	spawner.stop()
-	run.call(&"_start_floor")
+	var tools: DebugRunTools = DebugRunTools.new(self)
+	tools.open_rift()
+	_check(secret.is_complete() and int(game_state.get(&"floor_number")) == length, "the Test panel jumps to the last boss with the signal")
 	var seen: Dictionary = {}
 	var ending: OriginEnding = null
 	for i: int in 12000:
@@ -220,7 +230,7 @@ func _test_trip() -> void:
 		return
 	if profile != null:
 		_check(profile.call(&"get_stat", ProfileStats.TRUE_WINS) == true_wins + 1, "the true win is counted")
-		_check(not (profile.call(&"get_locked_ids", "item:") as Array).has("item:event_horizon"), "the relic is open for later runs")
+		_check(not (profile.call(&"get_locked_ids", "item:") as Dictionary).has("item:event_horizon"), "the relic is open for later runs")
 	_check(ending.find_child("ContinueButton", true, false) != null, "it can be closed")
 	ending.closed.emit()
 	for i: int in 30:
@@ -231,6 +241,7 @@ func _test_trip() -> void:
 	else:
 		_check(summary.call(&"is_open") and tracker.summary.true_ending, "then the summary of the run")
 	Engine.time_scale = 1.0
+	_finished += 1
 
 
 func _pick_rewards(run: Node) -> void:

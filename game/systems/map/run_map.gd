@@ -15,6 +15,8 @@ signal floor_finished(node: MapNode, cleared: bool)
 signal star_map_changed(unlocked: bool)
 
 const GROUP: StringName = &"run_map"
+## Quest tag of a portal that is the way into a special stage (entry_text).
+const ENTRY_TAG: StringName = &"entry"
 
 @export var generator: MapGenerator
 ## MapScreen (typed loosely: scripts run by tests compile before the autoloads exist).
@@ -127,7 +129,7 @@ func choose_next(floors: Array[WaveData], floor_number: int) -> MapNode:
 	elif stage_start:
 		node = available[rng.randi_range(0, available.size() - 1)]
 		if entry_text != "" and portals != null:
-			node.quest_tag = &"entry"
+			node.quest_tag = ENTRY_TAG
 			node.quest_text = entry_text
 			node.revealed = true
 			entry_text = ""
