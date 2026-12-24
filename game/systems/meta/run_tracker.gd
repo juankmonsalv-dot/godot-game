@@ -7,6 +7,9 @@ extends Node
 ## Lives in run.tscn; the profile part does nothing if Profile is missing.
 ## Contract: docs/architecture/contracts/meta.md
 
+## The last stage's boss fell (once per run). The run may go on afterwards.
+signal run_won()
+
 @export var spawner: WaveSpawner
 @export var player: Player
 @export var inventory: ItemInventory
@@ -270,15 +273,24 @@ func _on_milestone_reached(milestone: MilestoneData) -> void:
 		summary.milestones.append(milestone)
 
 
-## The last stage's boss fell: the run is won (+Núcleos, win stats) and ends.
-func win_run() -> void:
-	if _finished or _profile == null:
+## The last stage's boss fell: counts the win (+Núcleos, win stats) and saves
+## it without ending the run. Only the first call counts.
+func record_win() -> void:
+	if _finished or won or _profile == null:
 		return
 	won = true
 	_profile.add_stat(ProfileStats.RUNS_WON)
 	if ship_id != &"":
 		_profile.add_stat(ProfileStats.ship_wins(ship_id))
 	_give_cores(rewards.per_win if rewards != null else 0)
+	_profile.check_milestones(snapshot())
+	_profile.save_if_dirty()
+	run_won.emit()
+
+
+## Counts the win and ends the run.
+func win_run() -> void:
+	record_win()
 	finish_run(RunSummary.Reason.VICTORY)
 
 
