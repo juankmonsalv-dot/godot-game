@@ -57,6 +57,11 @@ var current_wave: WaveData
 var themes_enabled: bool = false
 ## Enemy theme of the running floor (WaveRolls rolls it).
 var current_theme: EnemyTheme
+## Ids of the theme's squads that suit the place in the backdrop: they come more often
+## (PixelBackdrop sets them with each scene).
+var favored_squads: Array[StringName] = []
+## The floor about to be played, if the run already knows it: a boss decides its theme (peek_theme).
+var next_wave: WaveData
 var alive_count: int = 0
 var is_running: bool = false
 ## The boss on the field, if any.
@@ -135,13 +140,20 @@ func _ready() -> void:
 ## Theme of the next themed floor of `stage`, known before it starts (the backdrop changes
 ## during the portal jump). Null while themes are off.
 func peek_theme(stage: int) -> EnemyTheme:
-	return _rolls.peek_theme(stage) if themes_enabled else null
+	return _rolls.peek_theme(stage, next_wave) if themes_enabled else null
+
+
+## A squad of the running floor's theme in place of `squad` if this one is of another faction
+## (reinforcements that take a squad from the floor's lines).
+func fit_theme(squad: SquadData) -> SquadData:
+	return _rolls.fit_theme(squad, current_wave) if current_wave != null else squad
 
 
 func start_wave(wave: WaveData, target: Node2D, mode: TimelineMode = TimelineMode.ONCE) -> void:
 	stop_wave()
 	var rolled: bool = _rolls.roll_theme(wave, mode)
 	current_theme = _rolls.theme
+	next_wave = null
 	if rolled:
 		theme_rolled.emit(current_theme)
 	current_wave = wave
@@ -293,7 +305,8 @@ func _process(delta: float) -> void:
 			_spawn_squad(_rolls.roll_drop(spawn, current_wave, extra_chance))
 			var second_chance: float = WaveRolls.second_squad_chance(current_wave, extra_chance)
 			if second_chance > 0.0 and _rng.randf() < second_chance:
-				_spawn_squad(WaveRolls.size_squad(spawn.pick_squad(_rng), current_wave))
+				_spawn_squad(WaveRolls.size_squad(
+						_rolls.fit_theme(spawn.pick_squad(_rng), current_wave), current_wave))
 			_spawned_times[i] += 1
 			_pending_squads -= 1
 	if _boss_pending and _elapsed >= current_wave.boss_start_time:

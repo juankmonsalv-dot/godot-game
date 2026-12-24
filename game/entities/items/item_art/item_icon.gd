@@ -12,6 +12,8 @@ extends RefCounted
 ## Largest grid an icon is baked at (texels per side).
 const MAX_TEXELS: int = 32
 const MIN_TEXELS: int = 12
+## Material colours darker than this stay dark (the ramp ignores brightness).
+const DARK_TINT: float = 0.25
 ## Brightness of the icon in an HDR viewport (the arena): >1 lets highlights
 ## bloom a little, like a hologram.
 const HOLOGRAM_GLOW: float = 1.2
@@ -237,7 +239,7 @@ func _bake(color: Color, mask: bool = false) -> CanvasTexture:
 	var item_ramp: PackedColorArray = PixelDesigns.ramp_for(color)
 	var tint_ramps: Array[PackedColorArray] = []
 	for tint: Color in _tints:
-		tint_ramps.append(PixelDesigns.ramp_for(tint))
+		tint_ramps.append(PixelDesigns.ramp_for(tint, 1.0, 0.5 if tint.v < DARK_TINT else 1.0))
 	var outline: Color = item_ramp[0].darkened(0.6)
 	var image := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	for y: int in n:

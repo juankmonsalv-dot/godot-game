@@ -1,7 +1,8 @@
 class_name EnemyTheme
 extends Resource
 ## An enemy theme (creatures, pirates, nebula...). Each floor rolls one theme
-## of its stage and brings some of its squads on top of the floor's own.
+## of its stage: its squads take the place of the floor's lines that bring other
+## factions, and of part of the neutral ones (WaveRolls).
 ## Catalog lives in game/data/themes/.
 
 @export var id: StringName = &""
@@ -17,6 +18,26 @@ extends Resource
 @export var edge_color: Color = Color("#ff5d4a")
 ## Colour of its enemies' shots (EnemyProjectile keeps it unless it is the player's cyan-blue).
 @export var projectile_color: Color = Color(1.0, 0.55, 0.2)
+
+
+## True for its own enemies, the neutral ones (no theme) and the guests its squads bring
+## (snipers fly as corsairs with the pirates).
+func is_home(enemy: EnemyData) -> bool:
+	if enemy == null or enemy.theme == &"" or enemy.theme == id:
+		return true
+	for squad: SquadData in squads:
+		for member: SquadMember in squad.members:
+			if member.enemy == enemy:
+				return true
+	return false
+
+
+## True if the squad brings an enemy of another faction.
+func has_strangers(squad: SquadData) -> bool:
+	for member: SquadMember in squad.members:
+		if not is_home(member.enemy):
+			return true
+	return false
 
 
 ## Threat of a squad: sum of EnemyData.threat of its members.

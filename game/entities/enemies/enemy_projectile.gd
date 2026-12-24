@@ -20,12 +20,16 @@ var is_active: bool = false
 var bounces_left: int = 0
 ## Seconds it still waits in the air, harmless, pointing where it will go (needles).
 var hold_left: float = 0.0
+## Share of its speed it flies at this frame (EnemyProjectilePool.drag_in_radius).
+var drag: float = 1.0
 
 var _velocity: Vector2 = Vector2.ZERO
 var _damage: int = 1
 ## Who fired it (HitSource id).
 var _source: StringName = &""
 var _lifetime: float = 0.0
+## Falls apart in static when its life ends.
+var _fizzles: bool = false
 var _color: Color = Color.WHITE
 var _query := PhysicsRayQueryParameters2D.new()
 
@@ -53,6 +57,8 @@ func launch(start_position: Vector2, direction: Vector2, speed: float, damage: i
 	_velocity = direction.normalized() * speed
 	_damage = damage
 	_lifetime = lifetime
+	_fizzles = false
+	drag = 1.0
 	color = warm(color)
 	if _color != color:
 		_color = color
@@ -81,6 +87,12 @@ func slow(speed_scale: float) -> void:
 	_velocity *= maxf(0.0, speed_scale)
 
 
+## Falls apart in `seconds` if it hits nothing before.
+func fizzle_after(seconds: float) -> void:
+	_lifetime = seconds
+	_fizzles = true
+
+
 ## Removes the bullet without hitting anything.
 func expire() -> void:
 	if not is_active:
@@ -102,7 +114,8 @@ func _physics_process(delta: float) -> void:
 			expire()
 			return
 	var from: Vector2 = global_position
-	var to: Vector2 = from + _velocity * delta
+	var to: Vector2 = from + _velocity * (delta * drag)
+	drag = 1.0
 	if not EnemyTactics.blockers.is_empty() and EnemyTactics.blocks(from, to):
 		NeonFx.hit(from, _color, _velocity)
 		expire()
@@ -126,6 +139,9 @@ func _physics_process(delta: float) -> void:
 	global_position = to
 	_lifetime -= delta
 	if _lifetime <= 0.0:
+		if _fizzles:
+			NeonFx.hit(global_position, Color(1.0, 0.17, 0.94))
+			Sfx.play_at(&"item_white_noise", global_position)
 		expire()
 
 

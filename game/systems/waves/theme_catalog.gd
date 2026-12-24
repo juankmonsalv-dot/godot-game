@@ -1,15 +1,20 @@
 class_name ThemeCatalog
 extends RefCounted
-## Rolls the theme of a floor and its threat budget. Pure rules, no scene.
+## Rolls the theme of a floor. Pure rules, no scene (WaveRolls picks its squads).
 
 const THEMES_DIR: String = "res://data/themes"
 ## A theme of another stage still comes up, but much less often.
 const OFF_STAGE_WEIGHT: float = 0.15
-const BUDGET_BASE: int = 8
-const BUDGET_PER_STAGE: int = 10
-const BUDGET_PER_FLOOR: int = 1
-## Chance that a timeline line swaps its squad for a themed one (while budget lasts).
-const THEME_CHANCE: float = 0.5
+## Chance that a timeline line with only neutral enemies swaps its squad for a themed one
+## of similar threat. Lines with enemies of other factions always do.
+const THEME_CHANCE: float = 0.65
+## Threat of the themed squad compared with the one it replaces.
+const MATCH_MIN: float = 0.5
+const MATCH_MAX: float = 1.4
+## With nothing in that range, the closest one up to this much.
+const MATCH_LIMIT: float = 2.0
+## Weight of the squads that suit the place in the backdrop (WaveSpawner.favored_squads).
+const FAVORED_WEIGHT: float = 3.0
 
 static var _themes: Array[EnemyTheme] = []
 
@@ -53,22 +58,3 @@ static func pick_theme(stage: int, rng: RandomNumberGenerator) -> EnemyTheme:
 		if roll <= 0.0:
 			return theme
 	return themes[themes.size() - 1]
-
-
-## Threat the themed squads of a floor may add up to. Grows with stage and floor.
-static func budget_for(stage: int, floor_number: int) -> int:
-	return BUDGET_BASE + BUDGET_PER_STAGE * (stage - 1) + BUDGET_PER_FLOOR * floor_number
-
-
-## A squad of the theme that still fits in `budget_left`, or null. With
-## `max_threat` > 0, squads with any enemy above that threat are left out.
-static func pick_squad(theme: EnemyTheme, budget_left: int, rng: RandomNumberGenerator,
-		max_threat: int = 0) -> SquadData:
-	var fits: Array[SquadData] = []
-	for squad: SquadData in theme.squads:
-		if squad != null and EnemyTheme.squad_threat(squad) <= budget_left \
-				and (max_threat <= 0 or EnemyTheme.top_threat(squad) <= max_threat):
-			fits.append(squad)
-	if fits.is_empty():
-		return null
-	return fits[rng.randi() % fits.size()]

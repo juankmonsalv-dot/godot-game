@@ -1,7 +1,7 @@
 class_name WaveRolls
 extends RefCounted
 ## The random choices WaveSpawner makes per floor and per enemy: the floor's
-## enemy theme and its threat budget, the variant (affix) of each enemy and
+## enemy theme and the squads it brings, the variant (affix) of each enemy and
 ## the difficulty curve (DifficultyModifiers). Shares the spawner's
 ## RandomNumberGenerator so seeded waves stay repeatable.
 
@@ -16,8 +16,6 @@ var theme: EnemyTheme
 ## Theme already picked for the next themed floor (peek_theme), and its stage.
 var _next_theme: EnemyTheme
 var _next_stage: int = 0
-## Threat the floor's theme may still add.
-var _theme_budget_left: int = 0
 ## Enemy type of the last loose group.
 var _last_loose: EnemyData
 
@@ -27,31 +25,35 @@ func _init(spawner: WaveSpawner, rng: RandomNumberGenerator) -> void:
 	_rng = rng
 
 
-## Picks the floor's theme and threat budget (regular timeline floors only).
-## Returns false when the floor does not roll one (`theme` stays null).
+## Picks the floor's theme (floors with a timeline; a boss brings its own, see
+## BossData.theme). Returns false when the floor has none (`theme` stays null).
 func roll_theme(wave: WaveData, mode: WaveSpawner.TimelineMode) -> bool:
 	theme = null
 	_last_loose = null
-	_theme_budget_left = 0
-	if not _spawner.themes_enabled or mode != WaveSpawner.TimelineMode.ONCE or wave.has_boss() \
-			or wave.get_total_squads() == 0:
+	if not _spawner.themes_enabled or mode == WaveSpawner.TimelineMode.NONE \
+			or (wave.get_total_squads() == 0 and not wave.has_boss()):
 		return false
-	theme = peek_theme(wave.stage)
-	_next_theme = null
-	var floor_number: int = 1
-	var state: Node = _spawner.get_node_or_null(^"/root/GameState")
-	if state != null:
-		floor_number = int(state.get(&"floor_number"))
-	_theme_budget_left = ThemeCatalog.budget_for(wave.stage, floor_number)
-	return true
+	theme = _boss_theme(wave)
+	if theme == null:
+		theme = peek_theme(wave.stage)
+		_next_theme = null
+	return theme != null
 
 
 ## The theme the next themed floor of `stage` will have (picked now if it was not yet).
-func peek_theme(stage: int) -> EnemyTheme:
+## `next_wave` is that floor when it is already known: its boss may decide the theme.
+func peek_theme(stage: int, next_wave: WaveData = null) -> EnemyTheme:
+	var of_boss: EnemyTheme = _boss_theme(next_wave)
+	if of_boss != null:
+		return of_boss
 	if _next_theme == null or _next_stage != stage:
 		_next_theme = ThemeCatalog.pick_theme(stage, _rng)
 		_next_stage = stage
 	return _next_theme
+
+
+func _boss_theme(wave: WaveData) -> EnemyTheme:
+	return ThemeCatalog.get_theme(wave.boss.theme) if wave != null and wave.has_boss() else null
 
 
 ## What one timeline drop brings: a squad of the line (or of the floor's theme),
@@ -59,17 +61,11 @@ func peek_theme(stage: int) -> EnemyTheme:
 ## the Test panel add: it raises the floor's squad chance first, and only what goes
 ## past 100 % becomes a chance of a second squad (see second_squad_chance).
 func roll_drop(spawn: WaveSpawn, wave: WaveData, extra_chance: float) -> SquadData:
-	var line_squad: SquadData = spawn.pick_squad(_rng)
-	var squad: SquadData = _themed(line_squad, wave)
-	var is_themed: bool = squad != line_squad
+	var squad: SquadData = fit_theme(spawn.pick_squad(_rng), wave)
 	var chance: float = wave.squad_chance + extra_chance
 	if not spawn.always_squad and chance < 1.0 and _rng.randf() >= chance:
-		squad = _loose_group(squad, wave)
-	else:
-		squad = size_squad(squad, wave)
-	if is_themed:
-		_theme_budget_left -= EnemyTheme.squad_threat(squad)
-	return squad
+		return _loose_group(squad, wave)
+	return size_squad(squad, wave)
 
 
 ## The squad with the ships it has on this floor (WaveData.squad_size and each
@@ -100,12 +96,53 @@ static func second_squad_chance(wave: WaveData, extra_chance: float) -> float:
 	return clampf(wave.squad_chance + extra_chance - 1.0, 0.0, maxf(0.0, extra_chance))
 
 
-## Sometimes swaps a timeline squad for one of the floor's theme, within budget.
-func _themed(squad: SquadData, wave: WaveData) -> SquadData:
-	if theme == null or _theme_budget_left <= 0 or _rng.randf() >= ThemeCatalog.THEME_CHANCE:
+## The squad this floor brings instead of `squad`: one of its theme with similar threat if
+## `squad` has enemies of another faction, and sometimes if it only has neutral ones.
+func fit_theme(squad: SquadData, wave: WaveData) -> SquadData:
+	if theme == null:
 		return squad
-	var picked: SquadData = ThemeCatalog.pick_squad(theme, _theme_budget_left, _rng, wave.max_theme_threat)
-	return picked if picked != null else squad
+	var has_strangers: bool = theme.has_strangers(squad)
+	if not has_strangers and _rng.randf() >= ThemeCatalog.THEME_CHANCE:
+		return squad
+	var picked: SquadData = _pick_match(squad, wave)
+	if picked != null or not has_strangers:
+		return picked if picked != null else squad
+	# Nothing of the theme is light enough (titans on early floors): a neutral squad of the floor.
+	var neutral: Array[SquadData] = []
+	for spawn: WaveSpawn in wave.spawns:
+		for option: SquadData in spawn.get_choices():
+			if not theme.has_strangers(option):
+				neutral.append(option)
+	return squad if neutral.is_empty() else neutral[_rng.randi() % neutral.size()]
+
+
+## A squad of the theme about as dangerous as `squad` on this floor, rather one that suits the
+## place. If none is in range, the closest one; null if all are too strong.
+func _pick_match(squad: SquadData, wave: WaveData) -> SquadData:
+	var target: float = float(EnemyTheme.squad_threat(size_squad(squad, wave)))
+	var in_range: Array[SquadData] = []
+	var weights: Array[float] = []
+	var total: float = 0.0
+	var closest: SquadData = null
+	var closest_gap: float = INF
+	for option: SquadData in theme.squads:
+		if wave.max_theme_threat > 0 and EnemyTheme.top_threat(option) > wave.max_theme_threat:
+			continue
+		var threat: float = float(EnemyTheme.squad_threat(size_squad(option, wave)))
+		if threat <= target * ThemeCatalog.MATCH_LIMIT and absf(threat - target) < closest_gap:
+			closest = option
+			closest_gap = absf(threat - target)
+		if threat >= target * ThemeCatalog.MATCH_MIN and threat <= target * ThemeCatalog.MATCH_MAX:
+			var weight: float = ThemeCatalog.FAVORED_WEIGHT if option.id in _spawner.favored_squads else 1.0
+			in_range.append(option)
+			weights.append(weight)
+			total += weight
+	var roll: float = _rng.randf() * total
+	for i: int in in_range.size():
+		roll -= weights[i]
+		if roll < 0.0:
+			return in_range[i]
+	return closest
 
 
 ## One ship (sometimes two) of a single type of the squad, avoiding the type of
@@ -115,7 +152,8 @@ func _loose_group(squad: SquadData, wave: WaveData) -> SquadData:
 	if members.is_empty():
 		for spawn: WaveSpawn in wave.spawns:
 			for option: SquadData in spawn.get_choices():
-				members.append_array(_other_members(option))
+				if theme == null or not theme.has_strangers(option):
+					members.append_array(_other_members(option))
 	if members.is_empty():
 		members = squad.members
 	var source: SquadMember = members[_rng.randi() % members.size()]

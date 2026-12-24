@@ -74,7 +74,7 @@ const TABLE: Array[Dictionary] = [
 ]
 
 ## Motion owners, strongest first, for bullets with more than one.
-const MOTION_PRIORITY: Array[StringName] = [&"boomerang", &"orbit", &"helix"]
+const MOTION_PRIORITY: Array[StringName] = [&"midnight", &"boomerang", &"orbit", &"helix"]
 
 ## Behaviours whose hooks run before the rest (a portal takes the bullet
 ## before a mine sticks it to the wall).
@@ -185,6 +185,15 @@ static var _rules: BulletSynergies
 @export var fire_max_embers: int = 300
 ## Embers of the ring left by a mine (mine_fire).
 @export var mine_fire_embers: int = 14
+
+
+@export_group("Midnight")
+## Seconds a new bullet flies before it hangs still in the air.
+@export var midnight_brake_time: float = 0.3
+## Waiting bullets at once; one more removes the oldest.
+@export var midnight_max_bullets: int = 90
+## Safety: seconds a bullet waits if no bell rings.
+@export var midnight_wait_limit: float = 5.0
 
 
 ## The balance resource, loaded once.
