@@ -88,6 +88,15 @@ func _on_phase_started(new_phase: int) -> void:
 				NeonFx.explosion(global_position, data.color, ring.radius)
 
 
+## Threat 5, "Fracturas": four beams tear space from the core, one at the ship.
+## Between beams there is always room to stand.
+func _threat_attack() -> void:
+	var aim: float = global_position.angle_to_point(get_target().global_position)
+	for i: int in 4:
+		var way: Vector2 = Vector2.from_angle(aim + TAU * float(i) / 4.0)
+		get_hazards().add_beam(global_position, global_position + way * 1600.0, 60.0, 1.3, 1, CORE_GLOW)
+
+
 func _on_defeated() -> void:
 	for part: BossPart in [_core, _outer, _inner]:
 		part.set_active(false)

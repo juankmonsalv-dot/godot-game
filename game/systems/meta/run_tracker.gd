@@ -51,6 +51,7 @@ var _last_hit_time: float = 0.0
 
 func _ready() -> void:
 	_profile = get_node_or_null(^"/root/Profile")
+	run_won.connect(_on_run_won)
 	_track_summary()
 	if _profile == null:
 		return
@@ -101,6 +102,7 @@ func finish_run(reason: RunSummary.Reason = RunSummary.Reason.DEATH) -> RunSumma
 	_finished = true
 	set_process(false)
 	summary.reason = reason
+	summary.threat_level = DifficultyModifiers.threat_level
 	summary.longest_streak = maxf(summary.longest_streak, summary.time - _last_hit_time)
 	if reason != RunSummary.Reason.DEATH:
 		summary.killer = &""
@@ -299,6 +301,24 @@ func record_true_win() -> bool:
 	_profile.add_stat(ProfileStats.TRUE_WINS)
 	_profile.save_if_dirty()
 	return is_first
+
+
+## Threat levels: extra Núcleos, and the ship's highest level won. Test mode
+## does not count.
+func _on_run_won() -> void:
+	var game: Node = get_node_or_null(^"/root/Game")
+	if summary.ship == null or (game != null and bool(game.get(&"is_test_mode"))):
+		return
+	var level: int = DifficultyModifiers.threat_level
+	var open_now: int = ThreatLevels.highest_open(_profile, summary.ship)
+	if level > 0:
+		_give_cores(rewards.per_threat_level * level if rewards != null else 0)
+		_profile.set_stat_max(ProfileStats.ship_threat(ship_id), level)
+	var open_after: int = ThreatLevels.highest_open(_profile, summary.ship)
+	# The ship's first win opens level 1 (it was counted just before this).
+	if open_after > open_now or int(_profile.get_stat(ProfileStats.ship_wins(ship_id))) == 1:
+		summary.threat_opened = open_after
+	_profile.save_if_dirty()
 
 
 ## Counts the win and ends the run.

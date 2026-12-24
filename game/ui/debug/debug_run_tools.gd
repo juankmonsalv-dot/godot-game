@@ -177,6 +177,9 @@ func unlock_all() -> String:
 			if keys.key_to_award(profile, key.boss_stage) != null:
 				keys.award(profile, key)
 				count += 1
+	if not profile.call(&"is_unlocked", ThreatLevels.ALL_OPEN):
+		profile.call(&"unlock", ThreatLevels.ALL_OPEN)
+		count += 1
 	profile.call(&"save_profile")
 	return "Desbloqueado todo (%d nuevos)" % count
 

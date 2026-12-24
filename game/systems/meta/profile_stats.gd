@@ -44,6 +44,11 @@ static func ship_wins(ship_id: StringName) -> StringName:
 	return StringName("ship_wins_%s" % ship_id)
 
 
+## Highest threat level won with one ship (ThreatLevels).
+static func ship_threat(ship_id: StringName) -> StringName:
+	return StringName("threat_%s" % ship_id)
+
+
 ## Bosses beaten without taking damage during the fight, with one ship.
 static func flawless_boss(ship_id: StringName) -> StringName:
 	return StringName("flawless_boss_%s" % ship_id)

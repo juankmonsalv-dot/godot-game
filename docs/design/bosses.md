@@ -87,3 +87,15 @@ Una copia de cristal de la nave que llevas, sea cual sea (`MirrorSkin`).
 ## Cómo probarlos
 - `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Forja Titán, 4 = Corsario Ancla, 5 = Oráculo del Vacío, 6 = Doble Espejo, K = quitar 10 % al jefe, H = reparar la nave.
 - En la partida (F5) son los pisos 7, 14 y 20.
+
+## Ataque extra en Amenaza 5
+Solo en la última fase, encima de sus ataques normales, siempre con aviso y 1 de daño por impacto.
+
+| Jefe | Ataque | Cómo se esquiva |
+|---|---|---|
+| Sanguijuela madre | Marea ácida: seis salpicaduras que dejan charcos 3,5 s | Salir entre los círculos |
+| Corsario Ancla | Campo minado: un muro de minas estalla en orden | Pasar por el hueco |
+| Fortaleza torreta | Cruz de láseres: cuatro rayos y luego cuatro más entre ellos | Cambiar de hueco entre las dos tandas |
+| Oráculo del Vacío | Eclipse: un círculo de orbes se cierra sobre ti | Salir por la abertura |
+| Doble Espejo | Corte de cristal: tres rayos por copia | Quedarse entre dos rayos |
+| Forja Titán | Martilleo: cuatro golpes seguidos te persiguen | No dejar de moverse |

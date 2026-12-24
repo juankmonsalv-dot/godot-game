@@ -15,6 +15,9 @@ func _ready() -> void:
 func _draw() -> void:
 	var palette: NeonPalette = NeonPalette.current()
 	MetaInk.text(self, Vector2(0.0, 24.0), "+%d Núcleos" % summary.cores, 30, palette.secondary)
+	if summary.threat_opened > 0:
+		MetaInk.text(self, Vector2(size.x - 172.0, 24.0), "¡Amenaza %d abierta!" % summary.threat_opened, 18,
+				ThreatLevels.color_of(summary.threat_opened))
 	var y: float = 48.0
 	if summary.milestones.is_empty():
 		MetaInk.text(self, Vector2(0.0, y), "Sin milestones esta vez", 18, palette.text_dim)

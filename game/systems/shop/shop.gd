@@ -139,7 +139,8 @@ func get_removal_price() -> int:
 
 ## Items can make the shop dearer or cheaper (Diezmo).
 func get_price_multiplier() -> float:
-	return inventory.shop_price_multiplier if inventory != null else 1.0
+	var from_items: float = inventory.shop_price_multiplier if inventory != null else 1.0
+	return from_items * ThreatLevels.price_multiplier()
 
 
 func _scaled(price: int) -> int:

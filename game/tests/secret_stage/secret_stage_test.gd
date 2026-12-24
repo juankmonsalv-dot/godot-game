@@ -156,12 +156,12 @@ func _test_relic() -> void:
 	_check(pool != null, "bullets exist outside a wave")
 	if pool != null:
 		for i: int in 2:
-			pool.fire(Vector2(150.0, 60.0 * i), Vector2.UP, 1.0, 9.0, 1, Color.RED)
+			pool.fire(Vector2(150.0, 60.0 * i), Vector2.UP, 1.0, 1, 9.0, Color.RED)
 		for i: int in 20:
 			await physics_frame
 		_check(pool.count_in_radius(player.global_position, 230.0) == 2, "two bullets do not set it off")
 		for i: int in 5:
-			pool.fire(Vector2(-150.0, 40.0 * i), Vector2.UP, 1.0, 9.0, 1, Color.RED)
+			pool.fire(Vector2(-150.0, 40.0 * i), Vector2.UP, 1.0, 1, 9.0, Color.RED)
 		for i: int in 20:
 			await physics_frame
 		_check(pool.count_in_radius(player.global_position, 230.0) == 0, "seven bullets are swallowed")

@@ -157,6 +157,8 @@ func _build_header(lost: bool) -> ReportRank:
 	_label(row, Vector2(8.0, -12.0), "FINAL VERDADERO" if _summary.true_ending else TITLES.get(_summary.reason, "FIN"), 60, color)
 	var place: String = "Piso %d · %s" % [_summary.floor_number,
 			"Etapa %d de 3" % _summary.stage if _summary.stage <= 3 else "Más allá de la grieta"]
+	if _summary.threat_level > 0:
+		place += " · Amenaza %d" % _summary.threat_level
 	var last_theme: EnemyTheme = null
 	if not _summary.floor_themes.is_empty():
 		last_theme = ThemeCatalog.get_theme(_summary.floor_themes[-1])

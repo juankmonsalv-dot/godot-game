@@ -29,6 +29,9 @@ var selected_ship: ShipData
 ## Stage the next run starts on (selection screen; only open stages, see
 ## StageKeyCatalog). 1 = from the first floor.
 var start_stage: int = 1
+## Threat level picked on the selection screen (0 = normal). The run plays it
+## only if the ship has it open and starts on stage 1 (ThreatLevels.playable).
+var threat_level: int = 0
 
 var _debug_panel: CanvasLayer
 ## Browser-only warm-up, run-start cover and adaptive resolution (null on a PC).
