@@ -1,10 +1,14 @@
 class_name SnowballBehavior
 extends BulletBehavior
 ## "Bola de nieve": the bullet grows and hits harder the longer it flies.
-## Synergy: snowball_mine (a grown bullet leaves a mine with a wider blast).
+## Synergies: snowball_mine (a grown bullet leaves a mine with a wider blast),
+## supernova (see BulletWell) and planet_meteor (see OrbitBehavior). A saw
+## (BoomerangBehavior) is already as big as it gets and does not grow.
 ## Numbers in BulletSynergies (Snowball group).
 
 const COLOR: Color = Color(0.8, 0.95, 1.0)
+## Ball radius when fully grown, before the bullet's own scale.
+const DRAW_RADIUS: float = 4.5
 
 
 func get_kind() -> StringName:
@@ -18,7 +22,7 @@ func on_fired(bullet: PlayerProjectile) -> void:
 
 func on_frame(bullet: PlayerProjectile, _delta: float) -> void:
 	var growth: float = get_growth(bullet)
-	if bullet.parked or bullet.memo.get(&"snow_growth", -1.0) == growth:
+	if bullet.parked or bullet.memo.has(&"saw_base_size") or bullet.memo.get(&"snow_growth", -1.0) == growth:
 		return
 	bullet.memo[&"snow_growth"] = growth
 	var rules: BulletSynergies = BulletSynergies.get_rules()
@@ -34,9 +38,9 @@ func on_frame(bullet: PlayerProjectile, _delta: float) -> void:
 
 func draw(bullet: PlayerProjectile) -> void:
 	var growth: float = bullet.memo.get(&"snow_growth", 0.0)
-	if bullet.parked or growth <= 0.05:
+	if bullet.parked or growth <= 0.05 or OrbitBehavior.is_planet(bullet):
 		return
-	var radius: float = 4.5 * growth
+	var radius: float = DRAW_RADIUS * growth
 	bullet.draw_circle(Vector2.ZERO, radius * 1.7, Color(COLOR, 0.2))
 	bullet.draw_circle(Vector2.ZERO, radius, Color(COLOR, 0.85))
 	# Ice facets that roll with the ball.

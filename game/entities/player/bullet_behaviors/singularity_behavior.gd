@@ -2,7 +2,8 @@ class_name SingularityBehavior
 extends BulletBehavior
 ## "Núcleo de singularidad": where the bullet first hits, or runs out of
 ## range, a small gravity well opens and drags enemies together (BulletWell).
-## Synergy: singularity_mine (the mine's blast opens the well instead).
+## Synergies: singularity_mine (the mine's blast opens the well instead),
+## supernova (the well blows up when it closes) and pulsar (spinning beams).
 ## Numbers in BulletSynergies (Singularity group).
 
 
@@ -24,4 +25,4 @@ func _open_once(bullet: PlayerProjectile, at: Vector2) -> void:
 	if bullet.memo.has(&"well_open"):
 		return
 	bullet.memo[&"well_open"] = true
-	BulletWell.open(bullet.get_parent(), at)
+	BulletWell.open(bullet.get_parent(), at, bullet.get_stats())
