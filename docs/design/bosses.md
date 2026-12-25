@@ -43,6 +43,7 @@ Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
 - **Núcleo expuesto:** sin torretas cae el escudo y el núcleo dispara solo: abanicos de 9 balas más anchos y una espiral de 5 brazos.
 - Las fases de la fortaleza están en 67 % y 34 % para que coincidan con «la mitad de las torretas destruidas» y «núcleo expuesto».
 - En el piso salen escuadrones al azar (perseguidores, bombarderos o parpadeadores) cada 10 s desde el segundo 8, para obligar a moverse.
+- La vida total es la suma de núcleo y torretas: lo que la aumente (Marca de cazador) debe aumentar cada pieza (`Boss.scale_max_health`), o el jefe queda con vida que nadie puede quitar.
 - **Fortaleza reforzada** (solo en el panel Test): núcleo 450 + 6 torretas de 225 = 1800 de vida, fases al 63 % y 26 % (alineadas con las torretas) y cada fase un 35 % más rápida.
 
 ## Corsario Ancla (`corsair.tres`, piso 7)
