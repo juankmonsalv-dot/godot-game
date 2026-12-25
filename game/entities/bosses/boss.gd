@@ -65,6 +65,15 @@ func start(spawn_position: Vector2) -> void:
 		_begin_fight()
 
 
+## Multiplies the total health and refills it (curses: Marca de cazador). Call it
+## right after the boss appears, before the fight. Bosses whose parts add up to
+## the total must scale the parts too, or the rest could never be removed.
+func scale_max_health(factor: float) -> void:
+	max_health = maxi(1, roundi(float(max_health) * factor))
+	health = max_health
+	health_changed.emit(health, max_health)
+
+
 ## Removes health and handles phases and defeat. Parts call this.
 func apply_damage(amount: int) -> void:
 	if not is_fighting or amount <= 0:

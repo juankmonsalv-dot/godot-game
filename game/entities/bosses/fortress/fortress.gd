@@ -49,6 +49,16 @@ func _get_max_health() -> int:
 	return stats.core_health + stats.turret_health * stats.turret_count
 
 
+## The station's health is the sum of its parts: each one grows, then they add up.
+func scale_max_health(factor: float) -> void:
+	max_health = 0
+	for part: FortressTurret in [_core] + _turrets:
+		part.health = maxi(1, roundi(float(part.health) * factor))
+		max_health += part.health
+	health = max_health
+	health_changed.emit(health, max_health)
+
+
 func _get_intro_radius() -> float:
 	var stats: FortressData = fortress_data()
 	return stats.turret_distance + stats.turret_radius
