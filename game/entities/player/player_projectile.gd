@@ -232,6 +232,8 @@ func _physics_process(delta: float) -> void:
 ## ring between their inner and outer radius.
 func _deflect(delta: float) -> void:
 	for enemy: Enemy in Enemy.deflectors:
+		if not enemy.is_deflecting():
+			continue
 		var data: EnemyData = enemy.data
 		var offset: Vector2 = enemy.global_position - global_position
 		var distance_squared: float = offset.length_squared()

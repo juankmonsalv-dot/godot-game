@@ -52,7 +52,7 @@ func add_item(item: ItemData) -> void:
 		push_error("ItemInventory: no player assigned")
 		return
 	items.append(item)
-	item.apply_to(player)
+	_apply_unbuffed(item)
 	for effect: ItemEffect in item.effects:
 		if effect != null:
 			effect.attach(self)
@@ -65,7 +65,7 @@ func duplicate_item(item: ItemData) -> void:
 	if item == null or player == null or not items.has(item) or doubled_ids.has(item.id):
 		return
 	doubled_ids.append(item.id)
-	item.apply_to(player)
+	_apply_unbuffed(item)
 	for effect: ItemEffect in item.effects:
 		if effect != null:
 			effect.attach(self)
@@ -115,3 +115,13 @@ func get_owned_ids() -> Array[StringName]:
 	for item: ItemData in items:
 		ids.append(item.id)
 	return ids
+
+
+## Card buffs step aside while the item applies, so its percent uses the real value.
+func _apply_unbuffed(item: ItemData) -> void:
+	var buffs: StatBuffs = card_hand.get_buffs() if card_hand != null else null
+	if buffs != null:
+		buffs.suspend()
+	item.apply_to(player)
+	if buffs != null:
+		buffs.resume()

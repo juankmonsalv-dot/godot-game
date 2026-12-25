@@ -380,6 +380,7 @@ func _move(delta: float) -> void:
 		move_and_slide()
 		velocity -= drift
 		if GravityField.is_swallowed(global_position):
+			HitSource.mark(HitSource.BLACK_HOLE)
 			kill()
 		return
 	move_and_slide()

@@ -24,6 +24,7 @@ func _run() -> void:
 	await _test_pickup_lifecycle()
 	await _test_offer_dismisses_others()
 	await _test_strip()
+	await _test_choice_texts_fit()
 	print("Item visuals: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -50,6 +51,29 @@ func _load_items() -> Array[ItemData]:
 			if item != null:
 				items.append(item)
 	return items
+
+
+## With three cards on screen every item's texts end above the "click" hint.
+func _test_choice_texts_fit() -> void:
+	var holder := Control.new()
+	holder.theme = NeonUi.hud_theme()
+	root.add_child(holder)
+	var over := PackedStringArray()
+	for screen: Vector2 in [Vector2(1600, 900), Vector2(1280, 720)]:
+		var cards: Array[ItemChoiceCard] = []
+		for item: ItemData in _load_items():
+			var card := ItemChoiceCard.new()
+			holder.add_child(card)
+			card.set_item(item, 0)
+			card.size = ItemChoiceScreen.get_card_rects(3, screen)[0].size
+			cards.append(card)
+		await _frames(2)
+		for card: ItemChoiceCard in cards:
+			if card.get_text_bottom() > card.size.y * ItemChoiceCard.TEXT_BOTTOM:
+				over.append("%s@%d" % [card.item.id, int(screen.y)])
+			card.free()
+	_check(over.is_empty(), "every item's texts fit its choice card %s" % ", ".join(over))
+	holder.free()
 
 
 func _test_every_item_has_icon() -> void:
