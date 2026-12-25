@@ -81,6 +81,21 @@ func clear() -> void:
 	buffs_changed.emit()
 
 
+## Takes the stat buffs off for a moment; resume() puts the same amounts back.
+func suspend() -> void:
+	_shift(-1.0)
+
+
+func resume() -> void:
+	_shift(1.0)
+
+
+func _shift(direction: float) -> void:
+	for buff: Buff in _buffs:
+		if buff.stat != &"" and is_instance_valid(buff.target):
+			buff.target.set(buff.stat, _add(buff.target.get(buff.stat), buff.delta * direction))
+
+
 func get_active_count() -> int:
 	return _buffs.size()
 

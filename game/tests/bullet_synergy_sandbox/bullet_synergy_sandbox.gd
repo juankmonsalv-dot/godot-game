@@ -1,6 +1,6 @@
 extends Node2D
 ## Manual test (F6): the bullet behaviour items (Anillo orbital, Escudo de
-## plomo, Bumerán, Minador) plus the items they combine with lie around the
+## plomo, Bumerán, Minador, Bola de nieve...) plus the items they combine with lie around the
 ## ship. Fly into them to stack them; the panel lists the synergies that are on
 ## (BulletSynergies.TABLE). Turrets on the right fire at the ship so the lead
 ## shield has something to erase. T toggles the turrets.

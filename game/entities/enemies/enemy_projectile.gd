@@ -11,15 +11,25 @@ const HIT_MASK: int = (1 << 0) | (1 << 4)
 const PLAYER_MASK: int = 1 << 0
 const RADIUS: float = 5.0
 ## How strongly gravity wells bend the bullet (drift added per second).
+## Length of the line that shows where a waiting needle will go.
+const HOLD_LINE: float = 150.0
 const GRAVITY_BEND: float = 2.0
 
 var is_active: bool = false
+## Bounces off walls and rocks it still has (jugglers).
+var bounces_left: int = 0
+## Seconds it still waits in the air, harmless, pointing where it will go (needles).
+var hold_left: float = 0.0
+## Share of its speed it flies at this frame (EnemyProjectilePool.drag_in_radius).
+var drag: float = 1.0
 
 var _velocity: Vector2 = Vector2.ZERO
 var _damage: int = 1
 ## Who fired it (HitSource id).
 var _source: StringName = &""
 var _lifetime: float = 0.0
+## Falls apart in static when its life ends.
+var _fizzles: bool = false
 var _color: Color = Color.WHITE
 var _query := PhysicsRayQueryParameters2D.new()
 
@@ -37,17 +47,29 @@ func _ready() -> void:
 func launch(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
 		pierces_rocks: bool = false, source: StringName = &"") -> void:
 	_source = source
+	bounces_left = 0
+	if hold_left > 0.0:
+		hold_left = 0.0
+		queue_redraw()
 	_query.collision_mask = PLAYER_MASK if pierces_rocks else HIT_MASK
 	global_position = start_position
 	rotation = direction.angle()
 	_velocity = direction.normalized() * speed
 	_damage = damage
 	_lifetime = lifetime
+	_fizzles = false
+	drag = 1.0
 	color = warm(color)
 	if _color != color:
 		_color = color
 		queue_redraw()
 	_set_active(true)
+
+
+## Stays where it is for `seconds`, harmless, and then flies as launched.
+func hold(seconds: float) -> void:
+	hold_left = seconds
+	queue_redraw()
 
 
 ## Sends the bullet straight away from `center`, at its speed times
@@ -65,6 +87,12 @@ func slow(speed_scale: float) -> void:
 	_velocity *= maxf(0.0, speed_scale)
 
 
+## Falls apart in `seconds` if it hits nothing before.
+func fizzle_after(seconds: float) -> void:
+	_lifetime = seconds
+	_fizzles = true
+
+
 ## Removes the bullet without hitting anything.
 func expire() -> void:
 	if not is_active:
@@ -74,13 +102,20 @@ func expire() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if hold_left > 0.0:
+		hold_left -= delta
+		if hold_left <= 0.0:
+			hold_left = 0.0
+			queue_redraw()
+		return
 	if GravityField.well_count > 0:
 		_velocity += GravityField.pull_at(global_position) * (GRAVITY_BEND * delta)
 		if GravityField.is_swallowed(global_position):
 			expire()
 			return
 	var from: Vector2 = global_position
-	var to: Vector2 = from + _velocity * delta
+	var to: Vector2 = from + _velocity * (delta * drag)
+	drag = 1.0
 	if not EnemyTactics.blockers.is_empty() and EnemyTactics.blocks(from, to):
 		NeonFx.hit(from, _color, _velocity)
 		expire()
@@ -93,11 +128,20 @@ func _physics_process(delta: float) -> void:
 		if target != null and target.has_method(&"take_damage"):
 			HitSource.mark(_source)
 			target.call(&"take_damage", _damage)
+		elif bounces_left > 0 and hit["normal"] != Vector2.ZERO:
+			bounces_left -= 1
+			_velocity = _velocity.bounce(hit["normal"])
+			rotation = _velocity.angle()
+			global_position = hit["position"] + hit["normal"] * 2.0
+			return
 		expire()
 		return
 	global_position = to
 	_lifetime -= delta
 	if _lifetime <= 0.0:
+		if _fizzles:
+			NeonFx.hit(global_position, Color(1.0, 0.17, 0.94))
+			Sfx.play_at(&"item_white_noise", global_position)
 		expire()
 
 
@@ -110,6 +154,13 @@ static func warm(color: Color) -> Color:
 
 
 func _draw() -> void:
+	if hold_left > 0.0:
+		# A needle in the air: its dashed line is the way it will go.
+		draw_dashed_line(Vector2(14.0, 0.0), Vector2(HOLD_LINE, 0.0), Color(_color, 0.45), 2.0, 9.0)
+		draw_line(Vector2(-13.0, 0.0), Vector2(13.0, 0.0), Color(0.16, 0.1, 0.04), 7.0)
+		draw_line(Vector2(-11.0, 0.0), Vector2(12.0, 0.0), _color, 3.5)
+		draw_circle(Vector2(-12.0, 0.0), 4.5, Color(0.73, 0.52, 0.16))
+		return
 	# Soft warm halo, then a pixel art orb (dark outline + bright ring) tinted above 1 so it blooms.
 	draw_circle(Vector2.ZERO, RADIUS * 2.4, Color(_color, 0.22))
 	var orb: Dictionary = PixelDesigns.enemy_orb(_color)

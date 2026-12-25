@@ -19,6 +19,8 @@ signal slot_jammed_changed(slot: int, jammed: bool)
 signal card_drawn(card: CardData, slot: int)
 ## The card was played and STAYS in the hand (uses left > 0). Sent before card_played.
 signal card_used(card: CardData, slot: int, uses_left: int)
+## The card was paid with hull instead of energy. Sent before card_used and card_played.
+signal card_paid_with_hull(card: CardData, slot: int)
 ## The card used its last use and left the hand for the discard pile.
 ## Sent after card_played and before the card_drawn of its replacement.
 signal card_discarded(card: CardData, slot: int)
@@ -50,8 +52,12 @@ const SLOT_ACTIONS: Array[StringName] = [&"card_1", &"card_2", &"card_3"]
 ## Seconds an emptied slot waits before drawing its next card (time for the
 ## discard/draw animation). 0 = draw at once.
 @export var draw_delay: float = 0.35
-## Items: every card costs this much less (never below 0). Pacto de sangre.
+## Items: every card costs this much less (never below 0).
 @export var cost_discount: int = 0
+## Items: hull paid to play a card when the energy is not enough (0 = off). Pacto de sangre.
+@export var hull_payment: int = 0
+## Items: extra times the effects of a card paid with hull are applied.
+@export var hull_payment_extra_plays: int = 0
 ## Items: each floor starts with full energy instead of starting_energy.
 @export var start_with_full_energy: bool = false
 ## Fixed seed for repeatable runs. 0 = random.
@@ -150,7 +156,8 @@ func end_floor() -> void:
 			_draw_into(slot)
 	# Keep processing: a card played between floors must still finish its cooldown.
 	_regen_active = false
-	_refresh_states()
+	# Also tells the UI: hull no longer pays for cards.
+	_set_energy(energy)
 
 
 ## The slot cannot be played for `seconds` (longest wins). Ends with the floor.
@@ -209,19 +216,27 @@ func play_slot(slot: int) -> bool:
 		return false
 	var card: CardData = hand[slot]
 	var cost: int = get_card_cost(card)
-	if energy < float(cost):
+	var pays_hull: bool = can_pay_with_hull(card)
+	if energy < float(cost) and not pays_hull:
 		card_rejected.emit(slot, &"no_energy")
 		return false
 	var target: Node = _get_target()
 	if target == null:
 		card_rejected.emit(slot, &"no_target")
 		return false
-	if free_plays > 0 and card.cost > cost_discount:
-		free_plays -= 1
-	_set_energy(energy - float(cost))
+	if pays_hull:
+		target.call(&"pay_hull", hull_payment)
+	else:
+		if free_plays > 0 and card.cost > cost_discount:
+			free_plays -= 1
+		_set_energy(energy - float(cost))
 	_buffs.duration_multiplier = maxf(0.1, float(target.get(&"card_duration_multiplier"))) \
 			if &"card_duration_multiplier" in target else 1.0
 	card.play(target, _buffs)
+	if pays_hull:
+		for i: int in hull_payment_extra_plays:
+			card.play(target, _buffs)
+		card_paid_with_hull.emit(card, slot)
 	_start_effect(card)
 	_uses_left[slot] -= 1
 	if _uses_left[slot] > 0:
@@ -273,6 +288,21 @@ func get_card_cost(card: CardData) -> int:
 	if card == null or free_plays > 0:
 		return 0
 	return maxi(0, card.cost - cost_discount)
+
+
+## True when the energy is not enough but the ship can pay with hull: only
+## during the floor, never the last point and never for cards that repair.
+func can_pay_with_hull(card: CardData) -> bool:
+	if card == null or hull_payment <= 0 or not _regen_active \
+			or energy >= float(get_card_cost(card)) or card.repairs_hull():
+		return false
+	var ship: Player = _get_target() as Player
+	return ship != null and not ship.is_dead and ship.hp > hull_payment
+
+
+## The card can be paid right now, with energy or with hull.
+func can_afford(card: CardData) -> bool:
+	return card != null and (energy >= float(get_card_cost(card)) or can_pay_with_hull(card))
 
 
 func get_buffs() -> StatBuffs:
@@ -432,7 +462,7 @@ func _compute_state(slot: int) -> SlotState:
 		return SlotState.DRAWING if _draw_left[slot] > 0.0 else SlotState.EMPTY
 	if _cooldown_left[slot] > 0.0:
 		return SlotState.COOLDOWN
-	if energy < float(get_card_cost(hand[slot])):
+	if not can_afford(hand[slot]):
 		return SlotState.NO_ENERGY
 	return SlotState.READY
 

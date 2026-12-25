@@ -29,6 +29,8 @@ signal zone_requested(source: Enemy, center: Vector2, angle: float)
 signal revive_requested(source: Enemy, wreck: Dictionary)
 ## Alarm buoys: the ship was seen, every enemy shoots.
 signal alarm_raised(source: Enemy)
+## Something EnemyTricks needs from the spawner: "rock", "charge", "scrap", "launch", "veil" or "echo".
+signal trick_requested(source: Enemy, kind: StringName, info: Dictionary)
 
 enum DashState { APPROACH, WINDUP, DASH, RECOVER }
 
@@ -52,6 +54,9 @@ const TRAIL_WIDTH: float = 6.0
 ## Ghosts flicker this long before turning solid again.
 const PHASE_WARN_TIME: float = 0.4
 const GUARD_FLASH_TIME: float = 0.15
+## Guard ring colours: when it breaks and when it comes back.
+const GUARD_BROKEN_COLOR := Color(1.0, 0.45, 0.2)
+const GUARD_COLOR := Color(0.5, 0.9, 1.0)
 ## White flash when hit: how long and how bright (above 1 = it glows).
 const HIT_FLASH_TIME: float = 0.07
 const HIT_FLASH_COLOR := Color(2.6, 2.6, 2.6)
@@ -152,6 +157,10 @@ var _phase_timer: float = 0.0
 var _is_ghost: bool = false
 var _guard_cos: float = 1.0
 var _guard_flash: float = 0.0
+## Damage the front guard has taken, and seconds until it is whole again.
+var _guard_damage: float = 0.0
+var _guard_wait: float = 0.0
+var _is_guard_broken: bool = false
 var _trace_timer: float = 0.0
 ## Trail pieces in global coordinates, oldest first, with the age they were laid.
 var _trail_points: PackedVector2Array = PackedVector2Array()
@@ -192,6 +201,7 @@ var _abilities: EnemyAbilities = EnemyAbilities.new(self)
 var _drawer: EnemyDrawer = EnemyDrawer.new(self)
 var _mounts: EnemyMounts = EnemyMounts.new(self)
 var _tactics: EnemyTactics = EnemyTactics.new(self)
+var _tricks: EnemyTricks = EnemyTricks.new(self)
 
 
 func _ready() -> void:
@@ -307,6 +317,9 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 	_is_ghost = false
 	_guard_cos = cos(deg_to_rad(data.guard_degrees))
 	_guard_flash = 0.0
+	_guard_damage = 0.0
+	_guard_wait = 0.0
+	_is_guard_broken = false
 	_trace_timer = data.trace_turn_interval
 	_trail_points.clear()
 	_trail_times.clear()
@@ -332,6 +345,7 @@ func activate(enemy_data: EnemyData, target: Node2D, spawn_position: Vector2,
 		deflectors.append(self)
 	_mounts.reset()
 	_tactics.reset()
+	_tricks.reset()
 	if data.has_mounts():
 		mounts_requested.emit(self)
 
@@ -360,7 +374,7 @@ func take_damage(raw_amount: float) -> void:
 	if data.has_guard() and _abilities.is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
 		queue_redraw()
-		Sfx.play_at(&"hit_guard", global_position)
+		_abilities.hit_guard(raw_amount)
 		return
 	if data.swallows():
 		_swallowed += 1
@@ -383,6 +397,8 @@ func take_damage(raw_amount: float) -> void:
 	damaged.emit(mini(amount, health))
 	health -= amount
 	_tactics.on_damaged()
+	if health <= 0 and _tricks.try_rewind():
+		return
 	if health <= 0:
 		_die(true)
 	elif _hit_flash <= 0.0:
@@ -403,6 +419,11 @@ func scale_health(factor: float) -> void:
 func set_speed_factor(factor: float) -> void:
 	_speed_factor = factor
 	_speed_scale = _base_speed_scale * _speed_factor * _ghost_speed
+
+
+## True while its front guard is down (it comes back on its own).
+func is_guard_broken() -> bool:
+	return _is_guard_broken
 
 
 ## True while it ignores bullets and contact (phasers between solid spells).
@@ -535,6 +556,21 @@ func _physics_process(delta: float) -> void:
 	_abilities.update(delta)
 	if is_active:
 		_tactics.update(delta)
+		_tricks.update(delta)
+
+
+## True while its field bends the ship's bullets (it may rest now and then).
+func is_deflecting() -> bool:
+	return data.deflects() and get_deflect_rest_left() <= 0.0
+
+
+## Seconds until a resting field comes back; 0 while it works.
+func get_deflect_rest_left() -> float:
+	if data.deflect_off_time <= 0.0:
+		return 0.0
+	var cycle: float = data.deflect_on_time + data.deflect_off_time
+	var at: float = fmod(_age, cycle)
+	return cycle - at if at >= data.deflect_on_time else 0.0
 
 
 ## `base` damage times the floor multiplier, rounded; never below 1 if `base` hurts.
@@ -568,14 +604,18 @@ func _die(killed_by_player: bool) -> void:
 				count += affix.kamikaze_burst_count
 		_weapons.release_burst(count)
 	EnemyTactics.on_enemy_down(self, killed_by_player)
+	EnemyTricks.on_enemy_down(self)
+	if killed_by_player and data.surprise_bomb_chance > 0.0 and not _tricks.is_bomb:
+		trick_requested.emit(self, &"scrap", {"position": global_position, "count": data.surprise_scrap})
 	if data.cloud_radius > 0.0:
 		Sfx.play_variant_at(&"enemy_skill", data.id, global_position)
 		zone_requested.emit(self, global_position, 0.0)
-	if data.blast_radius > 0.0:
+	if _tricks.is_armed():
 		_blow_up()
 	_set_active(false)
 	_mounts.on_died(killed_by_player)
-	died.emit(self, killed_by_player)
+	# What a relay brings back gives no reward the second time.
+	died.emit(self, killed_by_player and not _tricks.is_echo)
 
 
 ## Hurts the ship here and asks the spawner to hurt the enemies around.
@@ -605,6 +645,7 @@ func _set_active(value: bool) -> void:
 	_hit_flash = 0.0
 	modulate = Color.WHITE
 	_tactics.release()
+	_tricks.release()
 	if _partner != null:
 		_abilities.unlink()
 	_linkers.erase(self)

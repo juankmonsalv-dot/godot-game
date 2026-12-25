@@ -38,6 +38,7 @@ var _panels: Array[Control] = []
 func _init() -> void:
 	layer = 60
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_to_group(MilestoneNotice.MUTE_GROUP)  # the report lists the milestones itself
 
 
 func show_summary(summary: RunSummary) -> void:

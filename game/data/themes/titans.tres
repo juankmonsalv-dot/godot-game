@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://systems/waves/enemy_theme.gd" id="1_t"]
 [ext_resource type="Resource" path="res://data/squads/warden_wall.tres" id="q1"]
-[ext_resource type="Resource" path="res://data/squads/siege.tres" id="q2"]
-[ext_resource type="Resource" path="res://data/squads/magnet_trap.tres" id="q3"]
+[ext_resource type="Resource" path="res://data/squads/titan_battery.tres" id="q2"]
+[ext_resource type="Resource" path="res://data/squads/magnet_anchor.tres" id="q3"]
 [ext_resource type="Resource" path="res://data/squads/ironclad_charge.tres" id="q4"]
 [ext_resource type="Resource" path="res://data/squads/manta_wall.tres" id="q5"]
 [ext_resource type="Resource" path="res://data/squads/ark_breach.tres" id="q6"]

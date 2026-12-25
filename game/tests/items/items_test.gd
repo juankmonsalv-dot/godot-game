@@ -25,6 +25,7 @@ func _run() -> void:
 	_test_catalog()
 	_test_pool_skips_owned()
 	_test_inventory()
+	await _test_item_during_card_buff()
 	await _test_split_shot()
 	await _test_pierce()
 	await _test_wall_stops_pierce()
@@ -54,6 +55,33 @@ func _new_world() -> Node2D:
 func _frames(count: int) -> void:
 	for i: int in count:
 		await physics_frame
+
+
+## An item taken while a card boosts a stat costs the same as without the card.
+func _test_item_during_card_buff() -> void:
+	var finals: Array[float] = []
+	for boosted: bool in [false, true]:
+		var world: Node2D = _new_world()
+		var player: Player = PLAYER_SCENE.instantiate()
+		world.add_child(player)
+		var hand := CardHand.new()
+		hand.auto_start = false
+		world.add_child(hand)
+		var inventory := ItemInventory.new()
+		inventory.player = player
+		inventory.card_hand = hand
+		world.add_child(inventory)
+		await _frames(1)
+		player.attack_speed = 3.0
+		if boosted:
+			hand.get_buffs().add_buff(player, &"attack_speed", 0.0, 1.0, 5.0)
+		inventory.add_item(SPLIT_PRISM)
+		if boosted:
+			_check(is_equal_approx(player.attack_speed, finals[0] + 3.0), "the card boost stays while it lasts")
+			hand.get_buffs().clear()
+		finals.append(player.attack_speed)
+		world.free()
+	_check(finals[0] < 3.0 and is_equal_approx(finals[0], finals[1]), "split prism costs the same with a card boost (%.2f, %.2f)" % finals)
 
 
 ## A still enemy (no target) at `at`. Returns it with a hit counter in meta.

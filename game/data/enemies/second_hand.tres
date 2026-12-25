@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"second_hand"
+color = Color(1, 0.9412, 0.6902, 1)
+theme = &"clockmakers"
+behavior = 2
+look = 0
+max_health = 9
+speed = 110.0
+contact_damage = 1
+radius = 15.0
+threat = 2
+preferred_distance = 330.0
+distance_tolerance = 80.0
+strafe_speed = 80.0
+fire_range = 0.0
+projectile_speed = 430.0
+projectile_damage = 1
+projectile_lifetime = 2.4
+needle_interval = 0.9
+max_squad_size = 4

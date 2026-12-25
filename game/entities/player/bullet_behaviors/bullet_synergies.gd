@@ -71,10 +71,34 @@ const TABLE: Array[Dictionary] = [
 		"id": &"web_orbit", "needs": [&"laser_web", &"orbit"],
 		"text": "La red une las balas en órbita y se cierra en un anillo láser.",
 	},
+	{
+		"id": &"supernova", "needs": [&"snowball", &"singularity"],
+		"text": "Al cerrarse, el pozo revienta en una supernova que alcanza a todo lo que juntó.",
+	},
+	{
+		"id": &"pulsar", "needs": [&"laser_web", &"singularity"],
+		"text": "En el pozo nace un púlsar: rayos que giran y barren la arena.",
+	},
+	{
+		"id": &"fire_tornado", "needs": [&"helix", &"fire_trail"],
+		"text": "Los impactos levantan un tornado de fuego que camina de enemigo en enemigo.",
+	},
+	{
+		"id": &"storm", "needs": [&"mitosis", &"chain"],
+		"text": "Al dividirse la bala, o si impacta antes, caen rayos del cielo sobre los enemigos cercanos.",
+	},
+	{
+		"id": &"saw", "needs": [&"boomerang", &"fragments"],
+		"text": "El bumerán es una sierra gigante: atraviesa todo, corta sin parar y suelta metralla al dar la vuelta.",
+	},
+	{
+		"id": &"planet_meteor", "needs": [&"snowball", &"orbit"],
+		"text": "Las bolas en órbita son planetas; al acabar su órbita caen como meteoros.",
+	},
 ]
 
 ## Motion owners, strongest first, for bullets with more than one.
-const MOTION_PRIORITY: Array[StringName] = [&"boomerang", &"orbit", &"helix"]
+const MOTION_PRIORITY: Array[StringName] = [&"midnight", &"boomerang", &"orbit", &"helix"]
 
 ## Behaviours whose hooks run before the rest (a portal takes the bullet
 ## before a mine sticks it to the wall).
@@ -185,6 +209,75 @@ static var _rules: BulletSynergies
 @export var fire_max_embers: int = 300
 ## Embers of the ring left by a mine (mine_fire).
 @export var mine_fire_embers: int = 14
+
+
+@export_group("Midnight")
+## Seconds a new bullet flies before it hangs still in the air.
+@export var midnight_brake_time: float = 0.3
+## Waiting bullets at once; one more removes the oldest.
+@export var midnight_max_bullets: int = 90
+## Safety: seconds a bullet waits if no bell rings.
+@export var midnight_wait_limit: float = 5.0
+
+# Big synergies: damage ratios are relative to the bullet's damage, and ticks
+# are the seconds before the same enemy can be hurt again.
+@export_group("Supernova")
+@export var nova_radius: float = 200.0
+@export var nova_damage_ratio: float = 6.0
+
+@export_group("Pulsar")
+@export var pulsar_max: int = 2
+@export var pulsar_lifetime: float = 1.8
+@export var pulsar_beams: int = 4
+@export var pulsar_length: float = 280.0
+@export var pulsar_width: float = 16.0
+@export var pulsar_spin_degrees: float = 200.0
+@export var pulsar_damage_ratio: float = 1.2
+@export var pulsar_tick: float = 0.15
+
+@export_group("Fire tornado")
+@export var tornado_max: int = 3
+## Seconds between two tornadoes.
+@export var tornado_pause: float = 0.5
+@export var tornado_lifetime: float = 2.4
+@export var tornado_speed: float = 170.0
+@export var tornado_radius: float = 58.0
+@export var tornado_damage_ratio: float = 1.2
+@export var tornado_tick: float = 0.2
+
+@export_group("Storm")
+## Strikes alive at once, and seconds between two.
+@export var storm_max: int = 4
+@export var storm_pause: float = 0.2
+## Bolts per strike, and how far from the bullet they look for enemies.
+@export var storm_bolts: int = 3
+@export var storm_range: float = 380.0
+@export var storm_radius: float = 55.0
+@export var storm_damage_ratio: float = 3.0
+
+@export_group("Saw")
+## Saws at once; the rest are normal boomerangs.
+@export var saw_max: int = 6
+## Radius of the blade, in px.
+@export var saw_radius: float = 30.0
+@export var saw_rehit_time: float = 0.1
+## Damage of each cut relative to the bullet's damage.
+@export var saw_damage_ratio: float = 2.5
+## Shards per fragment point thrown when it turns around.
+@export var saw_shards_per_point: int = 4
+
+@export_group("Planet meteor")
+@export var meteor_max: int = 8
+@export var meteor_range: float = 700.0
+@export var meteor_speed: float = 850.0
+@export var meteor_radius: float = 110.0
+@export var meteor_damage_ratio: float = 4.0
+
+# The continuous laser fires no bullets: seconds between two saws, or two
+# planets, launched while it burns enemies (BeamSynergies).
+@export_group("Continuous laser")
+@export var beam_saw_pause: float = 0.5
+@export var beam_planet_pause: float = 0.5
 
 
 ## The balance resource, loaded once.

@@ -258,3 +258,9 @@ func _test_mirror_copies_ship() -> void:
 	var before: int = boss.health
 	boss._play_card(card)
 	_check(boss.health > before, "mirror: a defense card mends it")
+	for i: int in boss.mirror_data().max_card_heals:
+		boss._play_card(card)
+	before = boss.health
+	var bullets: int = spawner.get_projectile_count()
+	boss._play_card(card)
+	_check(boss.health == before and spawner.get_projectile_count() > bullets, "mirror: its heals run out, then it fires a ring")

@@ -10,6 +10,8 @@ signal collected(amount: int)
 ## Pieces picked up this frame, before value_multiplier (items count pieces).
 signal pieces_collected(count: int)
 
+## Enemies that drop extra pieces (balloons) find the field by this group.
+const GROUP: StringName = &"scrap_field"
 const COIN_SIZE: float = 5.0
 const SCATTER_SPEED: float = 160.0
 const FRICTION: float = 6.0
@@ -46,6 +48,7 @@ var _gathering: bool = false
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_chunk = PixelShipArt.get_custom("scrap_chunk", PixelDesigns.scrap_chunk(COLOR), 12.0, PixelArt.NEUTRAL_EDGE)
 	_rng.randomize()

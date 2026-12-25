@@ -103,6 +103,7 @@ func _check_deflect() -> void:
 	_check(Enemy.deflectors.has(ark), "ark registers as deflector")
 	var bullet: PlayerProjectile = load(PlayerProjectile.SCENE_PATH).instantiate()
 	world.add_child(bullet)
+	ark._age = 0.0  # The field starts its working time.
 	# Far bullet heading just above the ark: bends away (further up, -y).
 	bullet.global_position = Vector2(-200, -10)
 	bullet.velocity = Vector2(900, 0)
@@ -113,6 +114,13 @@ func _check_deflect() -> void:
 	bullet.velocity = Vector2(900, 0)
 	bullet._deflect(0.1)
 	_check(bullet.velocity.is_equal_approx(Vector2(900, 0)), "close shots are not bent")
+	# The field rests now and then: far shots go straight.
+	ark._age = ark_data.deflect_on_time + 0.1
+	bullet.global_position = Vector2(-200, -10)
+	bullet._deflect(0.1)
+	_check(not ark.is_deflecting() and bullet.velocity.is_equal_approx(Vector2(900, 0)), "a resting field bends nothing")
+	ark._age = ark_data.deflect_on_time + ark_data.deflect_off_time + 0.1
+	_check(ark.is_deflecting(), "and the field comes back")
 	ark.destroy()
 	_check(not Enemy.deflectors.has(ark), "dead ark stops deflecting")
 	world.free()

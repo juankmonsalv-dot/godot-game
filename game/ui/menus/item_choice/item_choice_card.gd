@@ -7,6 +7,11 @@ extends Button
 
 ## Highlight grows the card this much.
 const HOVER_SCALE: float = 1.03
+## Texts shrink in steps until they all fit above the hint, down to this share.
+const MIN_TEXT_SCALE: float = 0.5
+const TEXT_SCALE_STEP: float = 0.04
+## Share of the card's height where the texts must end (the hint starts at 0.935).
+const TEXT_BOTTOM: float = 0.925
 
 var item: ItemData
 ## 0-based position in the row; the key hint shows index + 1.
@@ -113,25 +118,61 @@ func _layout() -> void:
 	var pad: float = size.x * 0.08
 	var width: float = size.x - pad * 2.0
 	_place(_rarity_label, h * 0.035, h * 0.028, width, h * 0.04)
-	_place(_name_label, h * 0.54, h * 0.062, width, h * 0.1)
-	_place(_description_label, h * 0.65, h * 0.04, width, h * 0.18)
-	_place(_substat_label, h * 0.81, h * 0.032, width, h * 0.08)
-	_place(_curse_label, h * 0.81, h * 0.032, width, h * 0.12)
 	_place(_hint_label, h * 0.935, h * 0.028, width, h * 0.05)
-	_flow_curse.call_deferred()
+	_fit_texts.call_deferred()
+
+
+## Shrinks the texts until the last one ends above the hint.
+func _fit_texts() -> void:
+	var text_scale: float = 1.0
+	_place_texts(text_scale)
+	while get_text_bottom() > size.y * TEXT_BOTTOM and text_scale > MIN_TEXT_SCALE:
+		text_scale -= TEXT_SCALE_STEP
+		_place_texts(text_scale)
+
+
+func _place_texts(text_scale: float) -> void:
+	var h: float = size.y
+	var width: float = size.x * 0.84
+	_place(_name_label, h * 0.54, _name_font_size(h * 0.062 * text_scale, width), width, h * 0.1)
+	_place(_description_label, h * 0.65, h * 0.04 * text_scale, width, h * 0.18)
+	_place(_substat_label, h * 0.81, h * 0.032 * text_scale, width, h * 0.08)
+	_place(_curse_label, h * 0.81, h * 0.032 * text_scale, width, h * 0.12)
+	_flow_texts()
+
+
+## Small enough for the longest word of the name to stay in one piece.
+func _name_font_size(font_size: float, width: float) -> float:
+	var font: Font = _name_label.get_theme_font(&"font")
+	var widest: float = 0.0
+	for word: String in _name_label.text.split(" "):
+		widest = maxf(widest, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(font_size)).x)
+	return floorf(font_size * width / widest) if widest > width else font_size
+
+
+## Where the last visible text ends (local y).
+func get_text_bottom() -> float:
+	var last: Label = _description_label
+	if _curse_label.visible:
+		last = _curse_label
+	elif _substat_label.visible:
+		last = _substat_label
+	return last.position.y + _text_height(last)
+
+
+func _text_height(label: Label) -> float:
+	return float(maxi(1, label.get_line_count()) * label.get_line_height())
 
 
 ## Every text goes right under the one above, however many lines it takes: a
 ## long name pushes the description down, and that one the substats and curse.
-func _flow_curse() -> void:
+func _flow_texts() -> void:
 	_description_label.position.y = maxf(size.y * 0.65, _name_label.position.y
-			+ float(maxi(1, _name_label.get_line_count()) * _name_label.get_line_height()))
-	var lines: int = maxi(1, _description_label.get_line_count())
-	var y: float = _description_label.position.y + size.y * 0.015 \
-			+ float(lines * _description_label.get_line_height())
+			+ _text_height(_name_label))
+	var y: float = _description_label.position.y + size.y * 0.015 + _text_height(_description_label)
 	if _substat_label.visible:
 		_substat_label.position.y = y
-		y += size.y * 0.01 + float(maxi(1, _substat_label.get_line_count()) * _substat_label.get_line_height())
+		y += size.y * 0.01 + _text_height(_substat_label)
 	if _curse_label.visible:
 		_curse_label.position.y = y
 

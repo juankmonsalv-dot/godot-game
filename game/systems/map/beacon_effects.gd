@@ -86,6 +86,16 @@ static func _pick_guardian(spawner: WaveSpawner) -> EnemyData:
 				any.append(member.enemy)
 				if spawner.current_theme != null and member.enemy.theme == spawner.current_theme.id:
 					themed.append(member.enemy)
+	if themed.is_empty() and spawner.current_theme != null:
+		# The floor's lines have none of its faction: take them from the theme, as tough as the lines.
+		var top: int = 1
+		for enemy: EnemyData in any:
+			top = maxi(top, enemy.threat)
+		for squad: SquadData in spawner.current_theme.squads:
+			for member: SquadMember in squad.members:
+				if member.enemy.theme == spawner.current_theme.id and member.enemy.threat <= top \
+						and not member.enemy in themed:
+					themed.append(member.enemy)
 	var choices: Array[EnemyData] = themed if not themed.is_empty() else any
 	if choices.is_empty():
 		return null

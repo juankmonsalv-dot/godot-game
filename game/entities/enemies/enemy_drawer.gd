@@ -4,6 +4,11 @@ extends RefCounted
 ## warning lines and hazards (beams, fences, trails). Called from Enemy._draw,
 ## so every draw_* call goes to the enemy's canvas. State lives on the Enemy (`e`).
 
+## Pieces a worn front guard cracks into.
+const GUARD_PIECES: int = 6
+## A resting deflector field blinks this long before it works again.
+const DEFLECT_WARN_TIME: float = 0.6
+
 ## The enemy being drawn.
 var e: Enemy
 
@@ -19,6 +24,7 @@ func draw() -> void:
 	var r: float = e._radius
 	draw_hazards()
 	e._tactics.draw_under()
+	e._tricks.draw_under()
 	draw_warnings(r)
 	var alpha: float = 1.0
 	if data.lifetime > 0.0 and e._life_left <= Enemy.MINE_WARN_TIME:
@@ -34,23 +40,18 @@ func draw() -> void:
 	e._art.draw(e, alpha, core_color())
 	draw_new_looks(r)
 	e._tactics.draw_over()
+	e._tricks.draw_over()
 	if e.affix != null:
 		draw_affix(r)
 	match data.look:
-		EnemyData.Look.BULWARK:
-			var guard: float = deg_to_rad(data.guard_degrees)
-			var shield_color: Color = Color.WHITE if e._guard_flash > 0.0 else Color(0.5, 0.9, 1.0, 0.9)
-			e.draw_arc(Vector2.ZERO, r * 1.4, -guard, guard, 16, ShipArt.glow(shield_color, e, 0.75), 4.0 if e._guard_flash > 0.0 else 3.0)
 		EnemyData.Look.MAGNET:
 			var spin: float = e._age * 3.0
 			e.draw_arc(Vector2.ZERO, r * 1.6, spin, spin + PI * 0.6, 12, Color(e.accent_color, 0.6), 2.0)
 			e.draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(e.accent_color, 0.6), 2.0)
-	if data.deflects():  # The field that bends the ship's bullets: faint, turning dashes.
-		var turn: float = -e.rotation + e._age * 0.8
-		for i: int in 8:
-			var start: float = turn + TAU * float(i) / 8.0
-			e.draw_arc(Vector2.ZERO, data.deflect_radius, start, start + TAU / 16.0, 6, Color(e.accent_color, 0.3), 2.0)
-		e.draw_arc(Vector2.ZERO, data.deflect_inner_radius, 0.0, TAU, 32, Color(e.accent_color, 0.12), 1.0)
+	if data.guard_degrees > 0.0 and (not data.rock_guard or e._is_guard_broken):
+		draw_guard(r)
+	if data.deflects():
+		draw_deflect_field()
 	if e._is_charging:  # Any shooter glows while it charges a shot.
 		e.draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(e.shot_color, e), 2.0)
 	if e.is_marked:
@@ -59,6 +60,45 @@ func draw() -> void:
 	if e.shield > 0 and e.shield_cap > 0:
 		var fraction: float = clampf(float(e.shield) / float(e.shield_cap), 0.0, 1.0)
 		e.draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)
+
+
+## The field that bends the ship's bullets: faint, turning dashes. While it
+## rests only a trace is left; it blinks just before coming back.
+func draw_deflect_field() -> void:
+	var rest: float = e.get_deflect_rest_left()
+	var alpha: float = 0.3
+	if rest > DEFLECT_WARN_TIME:
+		alpha = 0.05
+	elif rest > 0.0:
+		alpha = 0.05 + 0.25 * absf(sin(e._age * 20.0))
+	var turn: float = -e.rotation + e._age * 0.8
+	for i: int in 8:
+		var start: float = turn + TAU * float(i) / 8.0
+		e.draw_arc(Vector2.ZERO, e.data.deflect_radius, start, start + TAU / 16.0, 6, Color(e.accent_color, alpha), 2.0)
+	e.draw_arc(Vector2.ZERO, e.data.deflect_inner_radius, 0.0, TAU, 32, Color(e.accent_color, alpha * 0.4), 1.0)
+
+
+## Front guard: whole = one arc; worn = it cracks into pieces and turns orange;
+## broken = a faint thin arc that grows until the guard is back.
+func draw_guard(r: float) -> void:
+	var guard: float = deg_to_rad(e.data.guard_degrees)
+	if e._is_guard_broken:
+		var grown: float = guard * (1.0 - clampf(e._guard_wait / e.data.guard_recharge_time, 0.0, 1.0))
+		e.draw_arc(Vector2.ZERO, r * 1.4, -grown, grown, 16, Color(Enemy.GUARD_COLOR, 0.3), 1.5)
+		return
+	var left: float = e._abilities.guard_fraction()
+	var flashing: bool = e._guard_flash > 0.0
+	var color: Color = Color.WHITE if flashing else Color(Enemy.GUARD_BROKEN_COLOR.lerp(Enemy.GUARD_COLOR, left), 0.9)
+	color = ShipArt.glow(color, e, 0.75)
+	var width: float = 4.0 if flashing else 3.0
+	if left >= 1.0:
+		e.draw_arc(Vector2.ZERO, r * 1.4, -guard, guard, 16, color, width)
+		return
+	var piece: float = guard * 2.0 / GUARD_PIECES
+	var gap: float = piece * (0.1 + 0.4 * (1.0 - left))
+	for i: int in GUARD_PIECES:
+		var start: float = -guard + piece * float(i)
+		e.draw_arc(Vector2.ZERO, r * 1.4, start + gap * 0.5, start + piece - gap * 0.5, 5, color, width)
 
 
 ## Ring arcs (ringed stars) and the swallowed glow (living holes).
@@ -163,6 +203,13 @@ func draw_warnings(r: float) -> void:
 		var warn: Color = e.accent_color
 		warn.a = 0.15 + 0.45 * fill
 		# Rotation is locked on the charge direction: forward is +x.
+		if data.rail_look:
+			for side: float in [-1.0, 1.0]:
+				e.draw_line(Vector2(r, r * 0.7 * side), Vector2(data.dash_distance, r * 0.7 * side), Color(warn, 0.9), 3.0)
+			for i: int in int(data.dash_distance * fill / 34.0):
+				var x: float = r + 34.0 * float(i)
+				e.draw_line(Vector2(x, -r), Vector2(x, r), Color(warn, 0.7), 4.0)
+			return
 		e.draw_line(Vector2(r, 0.0), Vector2(data.dash_distance, 0.0), warn, r * 1.6)
 	if data.aim_line and e._is_charging:
 		var line: Color = e.shot_color

@@ -3,6 +3,8 @@ extends BulletBehavior
 ## "Mitosis": halfway through its flight the bullet divides into several
 ## weaker ones. The copies keep every other behaviour (they orbit, come back,
 ## turn into mines...) but do not divide again.
+## Synergy: storm (lightning falls around the bullet when it divides, or
+## where it hits before that).
 ## Numbers in BulletSynergies (Mitosis group).
 
 const COLOR: Color = Color(0.7, 1.0, 0.35)
@@ -12,6 +14,12 @@ func get_kind() -> StringName:
 	return &"mitosis"
 
 
+func on_hit(bullet: PlayerProjectile, _collider: Object, contact: Vector2) -> void:
+	# Enemies closer than the point where it divides get the storm too.
+	if bullet.has_synergy(&"storm") and not bullet.memo.has(&"divided"):
+		StormBolt.open(bullet, contact, bullet.get_stats())
+
+
 func on_frame(bullet: PlayerProjectile, _delta: float) -> void:
 	if bullet.parked or bullet.memo.has(&"divided"):
 		return
@@ -19,6 +27,8 @@ func on_frame(bullet: PlayerProjectile, _delta: float) -> void:
 	if bullet.age < bullet.get_stats().lifetime * rules.mitosis_at_ratio:
 		return
 	bullet.memo[&"divided"] = true
+	if bullet.has_synergy(&"storm"):
+		StormBolt.open(bullet, bullet.global_position, bullet.get_stats())
 	bullet.get_stats().damage *= rules.mitosis_damage_ratio
 	var stats: ProjectileStats = bullet.get_stats().copy()
 	if bullet.memo.has(&"snow_damage"):
@@ -26,6 +36,10 @@ func on_frame(bullet: PlayerProjectile, _delta: float) -> void:
 		bullet.memo[&"snow_damage"] *= rules.mitosis_damage_ratio
 		stats.size = bullet.memo[&"snow_size"]
 		stats.damage = bullet.memo[&"snow_damage"]
+	# A saw that divides leaves normal boomerangs (or new saws), not big bolts.
+	if BoomerangBehavior.is_saw(bullet):
+		stats.size = bullet.memo[&"saw_base_size"]
+		stats.damage /= rules.saw_damage_ratio
 	stats.lifetime *= 1.0 - rules.mitosis_at_ratio
 	var others: Array[BulletBehavior] = []
 	for behavior: BulletBehavior in stats.behaviors:

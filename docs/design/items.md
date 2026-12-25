@@ -10,5 +10,7 @@ Issue #10. Objetos al estilo roguelike: una vez recogidos duran toda la run y ca
 - [items-route-shop.md](items-route-shop.md): objetos de ruta y tienda (issue #74), incluidos los malditos de ruta.
 - [items-batch-2.md](items-batch-2.md): lote 2, 24 objetos de chatarra, habilidad de la nave, tiempo y dinero.
 - [items-crit-shield-bullets.md](items-crit-shield-bullets.md): golpe crítico, escudo que se recarga y balas nuevas (issue #196).
+- [bullet-synergies.md](bullet-synergies.md): las seis sinergias grandes de balas (supernova, púlsar, tornado, tormenta, sierra y planetas).
+- [items-factions.md](items-factions.md): 23 objetos con la temática de las facciones nuevas (issue #243).
 
 Catálogo de economía más antiguo (chatarra, riesgo): `items-economy.md`. Rarezas: `item_rarity.md`.

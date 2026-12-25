@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"mirror_feed"
+color = Color(1, 0.1725, 0.9412, 1)
+theme = &"signal"
+behavior = 2
+look = 14
+max_health = 15
+speed = 420.0
+contact_damage = 1
+radius = 18.0
+threat = 3
+fire_range = 0.0
+fire_interval = 0.38
+projectile_speed = 360.0
+projectile_damage = 1
+projectile_lifetime = 3.0
+mirrors_target = true
+echo_seconds = 5.0
+max_squad_size = 1

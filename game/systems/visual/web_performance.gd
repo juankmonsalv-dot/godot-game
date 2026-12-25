@@ -57,8 +57,12 @@ func _ready() -> void:
 	_warm_up()
 
 
-## Game calls this on every screen change: a new screen restarts the FPS sample.
+## Game calls this on every screen change: a new screen restarts the FPS sample. A step down
+## still waiting for its verdict is undone, because the FPS of two screens cannot be compared.
+## Keeping it (issue #238) let a phone capped at 30 FPS lose one level per screen, for good.
 func on_screen_changed(_screen_name: String) -> void:
+	if _fps_before_step > 0.0:
+		_set_level(_level - 1)
 	_fps_before_step = 0.0
 	_slow_samples = 0
 	_restart_sample()

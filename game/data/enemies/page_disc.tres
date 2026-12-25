@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://entities/enemies/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"page_disc"
+color = Color(1, 1, 1, 1)
+theme = &"eclipse"
+behavior = 2
+look = 1
+max_health = 10
+speed = 115.0
+contact_damage = 1
+radius = 14.0
+threat = 2
+preferred_distance = 330.0
+distance_tolerance = 70.0
+strafe_speed = 75.0
+fire_range = 600.0
+fire_interval = 2.4
+fire_windup = 0.7
+projectile_speed = 330.0
+projectile_damage = 1
+projectile_lifetime = 2.4
+cloak_alpha = 0.06
+cloak_ring = true
+max_squad_size = 4

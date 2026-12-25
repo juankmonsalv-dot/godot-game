@@ -57,6 +57,8 @@ var phase: int = 0
 var memo: Dictionary = {}
 ## A parked bullet does not move or sweep (a mine); its behaviours still run.
 var parked: bool = false
+## Goes through every enemy and releases no fragments on hits (a saw).
+var _cuts_through: bool = false
 ## Made by create(): retire() keeps it. A bullet instantiated by hand is just freed.
 var _reusable: bool = false
 var _retired: bool = false
@@ -128,6 +130,7 @@ func _recycle() -> void:
 	phase = 0
 	memo = {}
 	parked = false
+	_cuts_through = false
 	modulate = Color.WHITE
 	_body.visible = true
 	_teleported = false
@@ -229,6 +232,8 @@ func _physics_process(delta: float) -> void:
 ## ring between their inner and outer radius.
 func _deflect(delta: float) -> void:
 	for enemy: Enemy in Enemy.deflectors:
+		if not enemy.is_deflecting():
+			continue
 		var data: EnemyData = enemy.data
 		var offset: Vector2 = enemy.global_position - global_position
 		var distance_squared: float = offset.length_squared()
@@ -313,6 +318,12 @@ func park() -> void:
 	velocity = Vector2.ZERO
 
 
+## From now on the bullet goes through every enemy, and its hits release no
+## fragments (a saw cuts many times per second).
+func cut_through() -> void:
+	_cuts_through = true
+
+
 ## Releases `count` fragments around `origin`, over `fan_degrees` centred on
 ## the bullet's heading (360 = all around).
 func spawn_fragments(origin: Vector2, count: int, fan_degrees: float) -> void:
@@ -337,6 +348,8 @@ func _travel(motion: Vector2) -> bool:
 		var collider: Object = hit["collider"]
 		if _is_wall(collider):
 			NeonFx.hit(contact, NeonPalette.current().primary, velocity)
+			if collider.has_method(&"take_bullet"):
+				collider.call(&"take_bullet", contact, _stats.damage)
 			if _bounces_left <= 0:
 				Sfx.play_at(&"hit_wall", contact)
 				for behavior: BulletBehavior in _behaviors:
@@ -363,10 +376,11 @@ func _travel(motion: Vector2) -> bool:
 		_hit_enemy(collider, hit["rid"], contact)
 		if is_retired():
 			return false
-		if _pierce_left <= 0:
-			retire()
-			return false
-		_pierce_left -= 1
+		if not _cuts_through:
+			if _pierce_left <= 0:
+				retire()
+				return false
+			_pierce_left -= 1
 		motion *= 1.0 - fractions[1]
 		from = contact
 	global_position = from + motion
@@ -413,7 +427,7 @@ func _hit_enemy(collider: Object, rid: RID, contact: Vector2) -> void:
 	NeonFx.hit(contact, NeonPalette.current().accent, velocity)
 	if _stats.chain_jumps > 0:
 		ChainLightning.strike(get_parent(), contact, rid, _stats)
-	if _stats.fragments > 0:
+	if _stats.fragments > 0 and not _cuts_through:
 		_spawn_fragments(contact, rid, _stats.fragments, FRAGMENT_FAN_DEGREES)
 	for behavior: BulletBehavior in _behaviors:
 		behavior.on_hit(self, collider, contact)

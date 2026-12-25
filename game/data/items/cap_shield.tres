@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://systems/items/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://systems/items/item_effect.gd" id="2_effect"]
+[ext_resource type="Script" path="res://systems/items/effects/cap_shield_effect.gd" id="3_script"]
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_script")
+
+[resource]
+script = ExtResource("1_item")
+id = &"cap_shield"
+display_name = "Sombrero escudo"
+description = "Una seta crece delante de tu nave y para 3 balas. Vuelve a crecer a los 8 s."
+rarity = 1
+color = Color(0.239, 1.0, 0.627, 1)
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_1")])

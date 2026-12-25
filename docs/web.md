@@ -33,6 +33,13 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 - En los menús (juego en pausa) se toca normal, como con el ratón.
 - Al primer toque pide pantalla completa y bloquea en horizontal (Android; en iPhone Safari no existe pantalla completa).
 
+## Botón de pantalla completa
+Un botón pequeño arriba, a la derecha (entre el logo y las misiones en el menú; entre los avisos y el minimapa en la partida), está siempre visible: carga, menús, partida, pausa y resumen.
+- Lo dibuja la página (`#fs-btn` en `html/head_include` de `game/export_presets.cfg`), no Godot: así recibe el toque sin pasar por los sticks ni disparar.
+- Si el navegador no permite pantalla completa (Safari en iPhone), no aparece.
+- En web se oculta el interruptor *Pantalla completa* de Opciones: Godot solo ve su propio canvas y no la página entera.
+- Una pantalla nueva debe dejar libre esa zona (74 % del ancho, primeros 30 px).
+
 ## Limitaciones conocidas
 - **Renderizador**: en web Godot usa *Compatibility* (WebGL 2), no Forward+. El brillo (glow) HDR se ve más suave o no aparece; el resto se ve igual.
 - **Descarga**: ~52 MB (35 MB del motor + 17 MB del juego). La primera carga en datos móviles tarda; luego queda en caché.
@@ -50,7 +57,7 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 ## Modo ligero solo en celular
 En celulares y tablets (Android, iPhone, iPad) la página activa un **modo ligero**; en PC no cambia nada.
 - **Resolución adaptativa**: el script de cabecera (`html/head_include` del preset) dibuja el canvas a **720 px en el lado corto** (nunca más que la densidad real de la pantalla) y lo estira a la pantalla. Antes se dibujaba al 75 % del tamaño CSS (~290 px de alto en un teléfono con densidad 3) y por eso se veía borroso.
-  `WebPerformance` (`game/systems/visual/web_performance.gd`) mide los FPS cada 2 s; si dos muestras seguidas quedan por debajo de 45 baja un escalón (720 → 540 → 400 → el 75 % de antes). Si bajar no sube los FPS al menos un 10 % (p. ej. un iPhone en ahorro de batería, limitado a 30), deshace el paso y se detiene. Tras 12 s fluidos (57 FPS o más) vuelve a subir un escalón; si no aguanta, baja otra vez y espera el doble antes de reintentar. La entrada táctil sigue cayendo en su sitio.
+  `WebPerformance` (`game/systems/visual/web_performance.gd`) mide los FPS cada 2 s; si dos muestras seguidas quedan por debajo de 45 baja un escalón (720 → 540 → 400 → el 75 % de antes). Si bajar no sube los FPS al menos un 10 % (p. ej. un iPhone en ahorro de batería, limitado a 30), deshace el paso y se detiene. Tras 12 s fluidos (57 FPS o más) vuelve a subir un escalón; si no aguanta, baja otra vez y espera el doble antes de reintentar. Si cambias de pantalla antes de saber si una bajada sirvió, la bajada se deshace (issue #238): antes se quedaba, y un celular limitado a 30 FPS perdía un escalón por pantalla hasta verse deformado (255 px de alto) sin recuperarse. La entrada táctil sigue cayendo en su sitio.
 - **Mitad de partículas**: `NeonFx` usa la mitad de emisores, partículas, anillos y destellos; las ilustraciones de decisión, la mitad de partículas. (Hasta este PR no se activaba: `JavaScriptBridge.eval` devuelve los booleanos como enteros y la comparación fallaba en silencio.)
 - **Glow**: ya estaba apagado en toda la web (WebGL 2 no tiene HDR 2D).
 - Todo pasa por `PerformanceProfile` (`game/systems/visual/performance_profile.gd`).

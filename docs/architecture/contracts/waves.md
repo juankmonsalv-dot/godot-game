@@ -9,6 +9,9 @@
 - `WaveData.stage` (1-3, sale en el cartel), `enemy_health_multiplier` y `enemy_speed_multiplier` (para enemigos normales, no jefes), `projectile_reserve` (balas creadas al empezar el piso).
 - `WaveSpawner.start_wave(wave: WaveData, target: Node2D)`, `stop_wave()`, `spawn_bounds: Rect2` (zona donde pueden aparecer).
 - `WaveSpawner.peek_theme(etapa) -> EnemyTheme`: temática que tendrá el próximo piso con temática de esa etapa, antes de empezarlo (null si están apagadas).
+- Temática del piso (`EnemyTheme`, `data/themes/`): solo salen sus enemigos, los neutrales (`EnemyData.theme` vacío) y los invitados de sus propios escuadrones (`is_home(enemigo)`, `has_strangers(escuadrón)`). `WaveRolls.fit_theme()` cambia los escuadrones con enemigos de otra facción, y el 65 % de los neutrales (`ThemeCatalog.THEME_CHANCE`), por uno de la temática con amenaza parecida. `WaveSpawner.fit_theme(escuadrón)` hace lo mismo para refuerzos. Un escuadrón de `data/themes/` no debe llevar enemigos de otra temática.
+- `BossData.theme`: temática del piso de ese jefe (vacía = la sorteada). `WaveSpawner.next_wave`: el piso que viene, para que `peek_theme` ya conozca su jefe (lo pone la partida). Los pisos de modo `LOOP` también tienen temática; los `NONE`, no.
+- `WaveSpawner.favored_squads`: ids de escuadrones de la temática que salen más (peso ×3); los pone `PixelBackdrop` con cada fondo (`PLACES` en `backdrop_picker.gd`). Temática nueva = su `.tres` + sus fondos y escuadrones en `PLACES`.
 - Señales: `wave_started(wave)`, `squad_spawned(squad, position)`, `enemy_died(enemy_data, position, killed_by_player)`, `wave_cleared(wave)`.
 - Enemigo (`Enemy`, `Area2D` capa 2, máscara 1): al tocar la nave llama su `take_damage(contact_damage)` y desaparece (`killed_by_player = false`). Mientras está en el pool su forma de colisión está desactivada.
 - Comportamientos de `EnemyData`: `CHASE`, `ORBIT`, `RANGED` (mantiene distancia y dispara), `DASH` (avisa y embiste), `BLINK` (avisa y se teletransporta), `TRACE` (líneas rectas con giros de 90°). `RANGED`, `DASH`, `BLINK` y `TRACE` no salen de `spawn_bounds`.
@@ -18,6 +21,10 @@
 - Habilidades que necesitan a otros enemigos van por señales que atiende el `WaveSpawner` (diferido, nunca en mitad de un paso de física): `spawn_requested(enemy_data, count, center)` (minas, perseguidores de la nodriza; cuentan en `alive_count`) y `heal_requested(source, center, radius, amount)` (cura a los enemigos activos del radio, menos a quien cura).
 - Estallido al morir (`death_burst_count`) y vida limitada (`lifetime`, muere con `killed_by_player = false`) los resuelve el propio `Enemy`.
 - División: si `EnemyData.splits()`, al morir por el jugador el spawner suelta `split_count` enemigos `split_into` en ese punto **antes** de emitir `enemy_died`; cuentan en `alive_count` y `wave_cleared` los espera.
+- `Enemy.trick_requested(source, kind, info)` (facciones del issue 242, `EnemyTricks`): una sola señal diferida que atiende `EnemyRequests`. `kind`: `rock` y `charge` (roca en la arena, daño de una carga), `scrap` (premio del globo), `launch` (acróbata), `veil` (oscuridad de Umbra), `echo` (nave que devuelve una Repetidora: `died` sale con `killed_by_player = false`, no da chatarra).
+- Reloj común de los Relojeros: `EnemyTricks.time_to_chime()`; toda aguja en espera (`EnemyProjectile.hold(seconds)`) sale en la misma campanada (`CHIME_PERIOD`) y con al menos `MIN_NEEDLE_WARNING` de aviso. `EnemyProjectile.bounces_left`: rebotes que le quedan a una bala.
+- Rocas: `AsteroidField.nearest_rock(punto, alcance)` y `rocks_near(punto, alcance)` devuelven `Vector3(x, y, radio)`; `add_rock(punto, radio, rng, máximo)`.
+- `EnemyTheme.roll_weight` (1 por defecto): cuánto sale una temática frente a las demás de su etapa. El Circo Errante lleva 0,12.
 - Balas enemigas: en pool dentro del `WaveSpawner` (`EnemyProjectilePool`); `get_projectile_count()` dice cuántas vuelan. Se borran al emitir `wave_cleared` y en `stop_wave()`.
 
 ## Jefes (`game/entities/bosses/`)

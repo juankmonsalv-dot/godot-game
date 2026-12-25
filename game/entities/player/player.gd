@@ -230,6 +230,11 @@ func _update_shield() -> void:
 	_shield.set_capacity(max_shield)
 
 
+## True right after a hit, while no other one can land.
+func is_invulnerable() -> bool:
+	return _invulnerable_left > 0.0 or _intangible_left > 0.0
+
+
 func is_intangible() -> bool:
 	return _intangible_left > 0.0
 
@@ -375,6 +380,7 @@ func _move(delta: float) -> void:
 		move_and_slide()
 		velocity -= drift
 		if GravityField.is_swallowed(global_position):
+			HitSource.mark(HitSource.BLACK_HOLE)
 			kill()
 		return
 	move_and_slide()

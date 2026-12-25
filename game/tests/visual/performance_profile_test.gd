@@ -59,6 +59,17 @@ func _test_governor() -> void:
 		web.judge(fps)
 	_check(web.get_level() == 0, "governor: undoes a step that did not help")
 	web.free()
+	web = WebPerformance.new()
+	for i: int in 6:  # hopping between menus with the phone capped at 30 FPS (power saving)
+		web.judge(30.0)
+		web.judge(30.0)
+		web.on_screen_changed("main_menu")
+	_check(web.get_level() == 0, "governor: changing screens never keeps an unproven step")
+	for fps: float in [30.0, 30.0, 40.0]:
+		web.judge(fps)
+	web.on_screen_changed("run")
+	_check(web.get_level() == 1, "governor: a proven step survives a screen change")
+	web.free()
 
 
 ## With the cache the nebula is painted once and slides; it repaints only past its margin.

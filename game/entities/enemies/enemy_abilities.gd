@@ -33,6 +33,8 @@ func update(delta: float) -> void:
 	if e._guard_flash > 0.0:
 		e._guard_flash -= delta
 		e.queue_redraw()
+	if e._guard_wait > 0.0:
+		update_guard(delta)
 	if data.shield_max > 0 and e.shield < data.shield_max:
 		e._shield_wait -= delta
 		if e._shield_wait <= 0.0:
@@ -84,7 +86,45 @@ func is_guarded() -> bool:
 	if e.data.ring_guard_degrees > 0.0:
 		var ring_cos: float = cos(deg_to_rad(e.data.ring_guard_degrees))
 		return absf(Vector2.from_angle(ring_angle()).dot(to_target)) >= ring_cos
-	return Vector2.from_angle(e.rotation).dot(to_target) >= e._guard_cos
+	return not e._is_guard_broken and Vector2.from_angle(e.rotation).dot(to_target) >= e._guard_cos
+
+
+## Wears the front guard down. The hit that breaks it is still fully blocked.
+## Ring guards never break: they already leave two gaps.
+func hit_guard(amount: float) -> void:
+	if e.data.guard_degrees > 0.0 and e.data.guard_strength > 0.0:
+		e._guard_damage += amount
+		e._guard_wait = e.data.guard_recharge_time
+		if guard_fraction() <= 0.0:
+			e._is_guard_broken = true
+			# Lower than the ship's own shield, so they are not confused.
+			Sfx.play_at(&"shield_break", e.global_position, -3.0, 0.75)
+			NeonFx.ring(e.global_position, Enemy.GUARD_BROKEN_COLOR, e._radius * 3.0)
+			return
+	Sfx.play_at(&"hit_guard", e.global_position)
+
+
+## How much of the front guard is left (1 = whole, 0 = broken). It follows max
+## health, so floors and Titans make it tougher too.
+func guard_fraction() -> float:
+	if e.data.guard_strength <= 0.0:
+		return 1.0
+	return clampf(1.0 - e._guard_damage / (float(e.max_health) * e.data.guard_strength), 0.0, 1.0)
+
+
+func update_guard(delta: float) -> void:
+	e._guard_wait -= delta
+	if e._is_guard_broken:
+		e.queue_redraw()  # The arc grows back.
+	if e._guard_wait > 0.0:
+		return
+	if e._is_guard_broken:
+		Sfx.play_at(&"shield_recharge", e.global_position, -3.0, 0.75)
+		NeonFx.ring(e.global_position, Enemy.GUARD_COLOR, e._radius * 2.0)
+		e._guard_flash = Enemy.GUARD_FLASH_TIME
+	e._is_guard_broken = false
+	e._guard_damage = 0.0
+	e.queue_redraw()
 
 
 ## Global angle of the ring's first arc (the second one is opposite).

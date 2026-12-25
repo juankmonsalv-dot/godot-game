@@ -151,6 +151,12 @@ enum Look {
 ## Damage is blocked while the ship is within this angle of its front
 ## (half angle in degrees; bulwarks). 0 = no guard.
 @export_range(0.0, 180.0) var guard_degrees: float = 0.0
+## Damage the front guard takes before it breaks, as a share of max health.
+## 0 = never breaks.
+@export_range(0.0, 10.0) var guard_strength: float = 1.0
+## Seconds a broken guard needs to come back. A damaged one that is not hit for
+## this long also goes back to full.
+@export_range(0.1, 60.0) var guard_recharge_time: float = 6.0
 
 @export_group("Trail")
 ## Seconds each piece of its neon trail stays and hurts the ship. 0 = no trail.
@@ -295,6 +301,10 @@ enum Look {
 @export_range(0.0, 2000.0) var deflect_turn_degrees: float = 0.0
 @export_range(0.0, 2000.0) var deflect_radius: float = 260.0
 @export_range(0.0, 2000.0) var deflect_inner_radius: float = 110.0
+## The field works for deflect_on_time seconds and rests for deflect_off_time.
+## Resting 0 = always on.
+@export_range(0.1, 60.0) var deflect_on_time: float = 3.0
+@export_range(0.0, 60.0) var deflect_off_time: float = 0.0
 
 @export_group("Mounts")
 ## Enemies of this type ride on it (dreadnought turrets): they move with it,
@@ -377,6 +387,79 @@ enum Look {
 @export_range(0.0, 10.0) var zone_warn: float = 1.2
 @export_range(0.0, 60.0) var zone_seconds: float = 5.0
 @export_range(0.0, 3000.0) var zone_range: float = 900.0
+
+
+
+@export_group("Rocks")
+## Drops a rock where it is every rock_interval seconds (rock haulers). 0 = never.
+@export_range(0.0, 60.0) var rock_interval: float = 0.0
+@export_range(8.0, 120.0) var rock_radius: float = 28.0
+## Its front guard is drawn as the rocks it pushes (excavators).
+@export var rock_guard: bool = false
+## DASH: the warning is a mine rail instead of a strip.
+@export var rail_look: bool = false
+
+@export_group("Charge")
+## Every charge_interval a charge sticks to the rock nearest to the ship (within charge_reach of
+## it), or to the floor under the ship, and blows up after charge_fuse. 0 = never.
+@export_range(0.0, 60.0) var charge_interval: float = 0.0
+@export_range(0.1, 10.0) var charge_fuse: float = 1.5
+@export_range(0.0, 2000.0) var charge_reach: float = 260.0
+@export_range(0, 32) var charge_shards: int = 8
+## Enemies within charge_radius take charge_enemy_damage (before the floor's multiplier).
+@export_range(0.0, 1000.0) var charge_radius: float = 95.0
+@export_range(0, 3000) var charge_enemy_damage: int = 12
+
+@export_group("Carnival")
+## Chance that it hides a bomb (its Blast group); otherwise it drops surprise_scrap. 0 = no surprise.
+@export_range(0.0, 1.0) var surprise_bomb_chance: float = 0.0
+@export_range(0, 20) var surprise_scrap: int = 2
+## Times its bullets bounce off walls and rocks.
+@export_range(0, 10) var projectile_bounces: int = 0
+## Balls it juggles: each shot throws one; without balls it waits juggle_reload. 0 = does not juggle.
+@export_range(0, 8) var juggle_balls: int = 0
+@export_range(0.0, 30.0) var juggle_reload: float = 2.0
+## Each shot launches one of these along the aim line instead of bullets.
+@export var launch_enemy: EnemyData
+## BOUNCE: after this many bounces it chases the target. 0 = keeps bouncing.
+@export_range(0, 20) var bounces_then_chase: int = 0
+
+@export_group("Clock")
+## Every needle_interval leaves a needle in the air, aimed at the target, that waits for the
+## chime shared by every clockmaker (EnemyTricks.CHIME_PERIOD). 0 = none.
+@export_range(0.0, 30.0) var needle_interval: float = 0.0
+## Every this many chimes, every enemy shoots and it releases burst_count bullets. 0 = never.
+@export_range(0, 12) var chime_volley: int = 0
+## Hangs from a pivot this far and swings swing_degrees to each side. 0 = no pendulum.
+@export_range(0.0, 1000.0) var swing_length: float = 0.0
+@export_range(0.0, 90.0) var swing_degrees: float = 55.0
+@export_range(0.2, 20.0) var swing_seconds: float = 3.2
+## The first time it is destroyed it goes back to where it was this long ago. 0 = never.
+@export_range(0.0, 10.0) var rewind_seconds: float = 0.0
+@export_range(0.05, 1.0) var rewind_health: float = 0.5
+
+@export_group("Eclipse")
+## A thin crown always shows, even cloaked.
+@export var cloak_ring: bool = false
+## Every flash_interval announces a flash for flash_windup seconds that burns the ship
+## (projectile_damage) unless a rock shades it. 0 = never.
+@export_range(0.0, 60.0) var flash_interval: float = 0.0
+@export_range(0.1, 10.0) var flash_windup: float = 3.0
+@export_range(0.0, 3000.0) var flash_range: float = 1000.0
+## Carries a dark circle of this radius. 0 = none.
+@export_range(0.0, 1000.0) var dark_radius: float = 0.0
+## DASH: appears this far from the target before marking its line. 0 = flies there.
+@export_range(0.0, 1000.0) var dash_blink_distance: float = 0.0
+
+@export_group("Signal")
+## Returns this long after it is destroyed while a relay lives. 0 = stays dead.
+@export_range(0.0, 30.0) var echo_seconds: float = 0.0
+@export var is_relay: bool = false
+## Moves only in hops of hop_distance. 0 = flies.
+@export_range(0.0, 30.0) var hop_interval: float = 0.0
+@export_range(0.0, 1000.0) var hop_distance: float = 120.0
+## Flies on the opposite side of the arena and shoots when the ship shoots (at most every fire_interval).
+@export var mirrors_target: bool = false
 
 
 func splits() -> bool:

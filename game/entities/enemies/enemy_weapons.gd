@@ -30,6 +30,7 @@ func update_fire(delta: float) -> void:
 	if e._fire_cooldown <= 0.0:
 		fire()
 		e._fire_cooldown += e._fire_interval
+		e._tricks.on_fired()
 		set_charging(false)
 
 
@@ -45,6 +46,10 @@ func fire() -> void:
 		e._boost_flash = Enemy.BOOST_FLASH_TIME
 		e.boost_requested.emit(e, e.global_position, data.boost_radius, data.boost_fire_rate, data.boost_seconds)
 		e.queue_redraw()
+		return
+	if data.launch_enemy != null:
+		Sfx.play_variant_at(&"enemy_skill", data.id, e.global_position)
+		e.trick_requested.emit(e, &"launch", {"aim": e._aim})
 		return
 	if data.has_beam():
 		e._beam_left = data.beam_duration
@@ -132,13 +137,17 @@ func place_rune() -> void:
 	e.queue_redraw()
 
 
-func shoot(direction: Vector2, speed: float, offset: Vector2 = Vector2.ZERO) -> void:
+## The bullet it fired, or null without a pool.
+func shoot(direction: Vector2, speed: float, offset: Vector2 = Vector2.ZERO) -> EnemyProjectile:
 	if e._projectiles == null:
-		return
+		return null
 	speed *= e._projectile_speed_scale
-	e._projectiles.fire(e.global_position + offset + direction * e._radius, direction, speed,
+	var bullet: EnemyProjectile = e._projectiles.fire(e.global_position + offset + direction * e._radius, direction, speed,
 			e.get_scaled_damage(e.data.projectile_damage), e.data.projectile_lifetime, e.shot_color,
 			e.data.projectile_pierces_rocks, e.data.id)
+	if bullet != null:  # Items can stop every enemy shot.
+		bullet.bounces_left = e.data.projectile_bounces
+	return bullet
 
 
 ## Sweepers: stand still while the laser turns, then go back to strafing.

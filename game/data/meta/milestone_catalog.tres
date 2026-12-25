@@ -29,7 +29,7 @@ id = &"first_boss"
 title = "Cazador de jefes"
 description = "Vence a tu primer jefe."
 condition = SubResource("c_first_boss")
-unlocks = PackedStringArray("item:boss_loot", "item:giant_slayer", "item:orbit_ring", "item:orbit_missiles", "item:star_forge", "item:salvage_drone", "item:reactive_shield", "item:fire_trail")
+unlocks = PackedStringArray("item:boss_loot", "item:giant_slayer", "item:orbit_ring", "item:orbit_missiles", "item:star_forge", "item:salvage_drone", "item:reactive_shield", "item:fire_trail", "item:fruiting_body")
 
 [sub_resource type="Resource" id="c_floor_5"]
 script = ExtResource("3_stat")
@@ -42,7 +42,7 @@ id = &"floor_5"
 title = "Rumbo profundo"
 description = "Llega al piso 5."
 condition = SubResource("c_floor_5")
-unlocks = PackedStringArray("item:merchant_compass", "item:elite_route", "item:merchant_partner", "item:elite_magnet", "item:double_wave", "item:decoy_projector", "item:wall_portal", "item:helix_barrel")
+unlocks = PackedStringArray("item:merchant_compass", "item:elite_route", "item:merchant_partner", "item:elite_magnet", "item:double_wave", "item:decoy_projector", "item:wall_portal", "item:helix_barrel", "item:own_shadow", "item:unknown_source")
 
 [sub_resource type="Resource" id="c_hundred_kills"]
 script = ExtResource("3_stat")
@@ -55,7 +55,7 @@ id = &"hundred_kills"
 title = "Cien bajas"
 description = "Destruye 100 enemigos."
 condition = SubResource("c_hundred_kills")
-unlocks = PackedStringArray("item:arc_coil", "item:discharge", "item:volatile_rounds", "item:beam_emitter", "item:hollow_charge", "item:short_fuse", "item:laser_guillotine", "item:scrap_compactor", "item:plasma_wake", "item:cold_streak", "item:mitosis")
+unlocks = PackedStringArray("item:arc_coil", "item:discharge", "item:volatile_rounds", "item:beam_emitter", "item:hollow_charge", "item:short_fuse", "item:laser_guillotine", "item:scrap_compactor", "item:plasma_wake", "item:cold_streak", "item:mitosis", "item:mother_lode", "item:root_network")
 
 [sub_resource type="Resource" id="c_collector"]
 script = ExtResource("3_stat")
@@ -68,7 +68,7 @@ id = &"collector"
 title = "Coleccionista"
 description = "Toma 30 objetos en total."
 condition = SubResource("c_collector")
-unlocks = PackedStringArray("item:overclocked_cell", "item:hot_start", "item:recycler", "item:boomerang", "item:lead_shield", "item:combat_ai", "item:twin_reactor", "item:mirror_shield", "item:crit_siphon")
+unlocks = PackedStringArray("item:overclocked_cell", "item:hot_start", "item:recycler", "item:boomerang", "item:lead_shield", "item:combat_ai", "item:twin_reactor", "item:mirror_shield", "item:crit_siphon", "item:borrowed_minute")
 
 [sub_resource type="Resource" id="c_thousand_kills"]
 script = ExtResource("3_stat")
@@ -81,7 +81,7 @@ id = &"thousand_kills"
 title = "Mil bajas"
 description = "Destruye 1000 enemigos."
 condition = SubResource("c_thousand_kills")
-unlocks = PackedStringArray("item:frenzy", "item:minelayer", "item:overcharge_core", "item:lead_storm", "item:shrapnel_core", "item:kinetic_ram", "item:pocket_hole", "item:spiked_bumper", "item:singularity_core", "item:crit_detonator")
+unlocks = PackedStringArray("item:frenzy", "item:minelayer", "item:overcharge_core", "item:lead_storm", "item:shrapnel_core", "item:kinetic_ram", "item:pocket_hole", "item:spiked_bumper", "item:singularity_core", "item:crit_detonator", "item:rubber_ball", "item:backup_copy")
 
 [sub_resource type="Resource" id="c_veteran"]
 script = ExtResource("3_stat")
@@ -94,7 +94,7 @@ id = &"veteran"
 title = "Veterano"
 description = "Termina 5 partidas."
 condition = SubResource("c_veteran")
-unlocks = PackedStringArray("item:glass_cannon", "item:echo", "item:duplicator", "item:titan_dna", "item:chronos_heart", "item:golden_hull", "item:chrono_brake", "item:bastion", "item:laser_web")
+unlocks = PackedStringArray("item:glass_cannon", "item:echo", "item:duplicator", "item:titan_dna", "item:chronos_heart", "item:golden_hull", "item:chrono_brake", "item:bastion", "item:laser_web", "item:ringmaster_hat", "item:midnight_bell", "item:total_eclipse")
 
 [sub_resource type="Resource" id="c_dark_pact"]
 script = ExtResource("3_stat")
@@ -107,7 +107,7 @@ id = &"dark_pact"
 title = "Pacto oscuro"
 description = "Vence al jefe de la etapa 2."
 condition = SubResource("c_dark_pact")
-unlocks = PackedStringArray("item:abyss_echoes", "item:broken_clock", "item:scrap_hunger", "item:inverted_gravity", "item:hunter_mark", "item:tyrant_crown", "item:void_eye", "item:dark_twin", "item:void_contract", "item:blood_pact", "item:radiation")
+unlocks = PackedStringArray("item:abyss_echoes", "item:broken_clock", "item:scrap_hunger", "item:inverted_gravity", "item:hunter_mark", "item:tyrant_crown", "item:void_eye", "item:dark_twin", "item:void_contract", "item:blood_pact", "item:radiation", "item:broken_crown")
 
 [sub_resource type="Resource" id="c_build_lightning"]
 script = ExtResource("4_build")

@@ -72,7 +72,7 @@ Una copia de cristal de la nave que llevas, sea cual sea (`MirrorSkin`).
 - Vida 1500 (3600 en el piso 20). Vuela por donde estaba la nave hace 1 s, sin acercarse a menos de 190 px.
 - **Tu arma:** ráfagas con tus cañones, abanico y disparo trasero (hasta 7 balas), al 55 % de tu cadencia.
 - **Esquirlas:** cada 9 % de vida perdida suelta 9 balas.
-- **Tu carta (fase 2):** enseña una carta de tu mano 1 s y la usa a su manera: defensa = se cura un 4 %, movimiento = salta al otro lado, el resto = anillo de 18 balas.
+- **Tu carta (fase 2):** enseña una carta de tu mano 1 s y la usa a su manera: defensa = se cura un 4 % (máximo 2 veces por pelea, `max_card_heals`; después, anillo de balas), movimiento = salta al otro lado, el resto = anillo de 18 balas.
 - **Dos copias (fase 3):** comparten la vida.
 
 ## Sprites y sonidos

@@ -169,6 +169,9 @@ func fire_broadside() -> void:
 
 ## BOUNCE: straight ahead, off the edges of the arena, a bit faster each time.
 func bounce(delta: float) -> void:
+	if e.data.bounces_then_chase > 0 and _bounces >= e.data.bounces_then_chase:
+		e._movement.chase(delta)
+		return
 	var factor: float = minf(pow(1.0 + e.data.bounce_speed_gain, float(_bounces)), e.data.bounce_max_speed)
 	var desired: Vector2 = e.global_position + e._heading * e.data.speed * factor * e._speed_scale * delta
 	var clamped: Vector2 = e._movement.clamp_to_bounds(desired)
@@ -454,7 +457,7 @@ static func blocks(from: Vector2, to: Vector2) -> bool:
 func draw_under() -> void:
 	var data: EnemyData = e.data
 	var r: float = e._radius
-	if data.blast_radius > 0.0:
+	if e._tricks.is_armed():
 		var pulse: float = 0.5 + 0.5 * sin(e._age * 5.0)
 		e.draw_circle(Vector2.ZERO, data.blast_radius, Color(e.accent_color, 0.05))
 		e.draw_arc(Vector2.ZERO, data.blast_radius, 0.0, TAU, 40, Color(e.accent_color, 0.25 + 0.15 * pulse), 1.5)
