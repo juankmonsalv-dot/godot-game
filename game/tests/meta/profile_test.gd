@@ -97,10 +97,30 @@ func _test_notice() -> void:
 		if child is MilestoneNotice:
 			notice = child
 	_check(notice != null and notice.get_pending_count() == 1, "reaching a milestone shows a notice")
-	for i: int in 5:
-		await process_frame
+	await _wait(0.6)
+	var view: Vector2 = root.get_visible_rect().size
+	var banner: Rect2 = notice.get_banner_rect()
+	_check(notice.is_banner_visible() and banner.position.x > view.x * 0.5 and banner.position.y > view.y * 0.5
+			and Rect2(Vector2.ZERO, view).encloses(banner), "the notice sits in the bottom right corner %s" % banner)
+	var screen := Node.new()
+	root.add_child(screen)
+	screen.add_to_group(MilestoneNotice.WAIT_GROUP)
+	await _wait(0.05)
+	_check(not notice.is_banner_visible() and notice.get_pending_count() == 1, "it waits while a choice is open")
+	screen.remove_from_group(MilestoneNotice.WAIT_GROUP)
+	await _wait(0.05)
+	_check(notice.is_banner_visible(), "and comes back after it")
+	screen.add_to_group(MilestoneNotice.MUTE_GROUP)
+	await _wait(0.05)
+	_check(not notice.is_banner_visible() and notice.get_pending_count() == 0, "the final report drops it")
+	screen.free()
 	profile.free()
 	_clean()
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+	await process_frame
 
 
 func _test_catalog() -> void:

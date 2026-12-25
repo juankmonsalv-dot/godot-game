@@ -301,6 +301,10 @@ enum Look {
 @export_range(0.0, 2000.0) var deflect_turn_degrees: float = 0.0
 @export_range(0.0, 2000.0) var deflect_radius: float = 260.0
 @export_range(0.0, 2000.0) var deflect_inner_radius: float = 110.0
+## The field works for deflect_on_time seconds and rests for deflect_off_time.
+## Resting 0 = always on.
+@export_range(0.1, 60.0) var deflect_on_time: float = 3.0
+@export_range(0.0, 60.0) var deflect_off_time: float = 0.0
 
 @export_group("Mounts")
 ## Enemies of this type ride on it (dreadnought turrets): they move with it,

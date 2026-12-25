@@ -559,6 +559,20 @@ func _physics_process(delta: float) -> void:
 		_tricks.update(delta)
 
 
+## True while its field bends the ship's bullets (it may rest now and then).
+func is_deflecting() -> bool:
+	return data.deflects() and get_deflect_rest_left() <= 0.0
+
+
+## Seconds until a resting field comes back; 0 while it works.
+func get_deflect_rest_left() -> float:
+	if data.deflect_off_time <= 0.0:
+		return 0.0
+	var cycle: float = data.deflect_on_time + data.deflect_off_time
+	var at: float = fmod(_age, cycle)
+	return cycle - at if at >= data.deflect_on_time else 0.0
+
+
 ## `base` damage times the floor multiplier, rounded; never below 1 if `base` hurts.
 func get_scaled_damage(base: int) -> int:
 	if base <= 0:
