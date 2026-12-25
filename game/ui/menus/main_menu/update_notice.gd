@@ -39,6 +39,9 @@ func _ready() -> void:
 	pressed.connect(_on_pressed)
 	set_process(false)
 	_http = HTTPRequest.new()
+	# By default it reads 64 KB per frame, which ties the download speed to the frame rate.
+	_http.use_threads = true
+	_http.download_chunk_size = 1048576
 	add_child(_http)
 	_http.request_completed.connect(_on_request_completed)
 	if OS.has_feature("android") or OS.has_feature("windows"):

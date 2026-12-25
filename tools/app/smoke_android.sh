@@ -59,15 +59,19 @@ adb shell pidof "$package" > /dev/null || { adb logcat -d | tail -60; echo "::er
 # The notice is centred, 54 of the 900 units of height above the bottom edge.
 read -r short long < <(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | tr x ' ')
 adb shell input tap $((long / 2)) $((short - short * 54 / 900))
-sleep 20
-capture installer
-adb shell uiautomator dump /sdcard/ui.xml > /dev/null
-spot=$(adb shell cat /sdcard/ui.xml | python3 -c '
+spot=""
+for _ in $(seq 12); do
+	sleep 5
+	adb shell "rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml" > /dev/null 2>&1 || true
+	spot=$(adb shell "cat /sdcard/ui.xml 2> /dev/null" | python3 -c '
 import re, sys
 found = re.search(r"text=\"(?:Update|Install)\"[^>]*?bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", sys.stdin.read())
 if found:
     a, b, c, d = map(int, found.groups())
     print((a + c) // 2, (b + d) // 2)')
+	[ -z "$spot" ] || break
+done
+capture installer
 [ -z "$spot" ] || adb shell input tap $spot
 sleep 20
 after=$(version)
