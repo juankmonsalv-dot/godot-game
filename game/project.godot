@@ -10,6 +10,8 @@ run/main_scene="res://ui/menus/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.3")
 config/quit_on_go_back=false
 config/icon="res://assets/icon/icon.png"
+config/build_number=0
+config/update_url="https://github.com/juankmonsalv-dot/godot-game/releases/download/app/"
 
 [autoload]
 

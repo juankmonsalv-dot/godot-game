@@ -11,6 +11,7 @@ on:
       - .github/workflows/app.yml
       - game/export_presets.cfg
       - game/project.godot
+      - game/ui/menus/main_menu/update_notice.gd
       - tools/app/**
   workflow_dispatch:
 
@@ -77,10 +78,21 @@ jobs:
           EOF
           # Android only installs over an older version when the code grows.
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"1.0.${GITHUB_RUN_NUMBER}\"/" game/export_presets.cfg
-          if [ "${{ github.event_name }}" = pull_request ]; then
-            sed -i 's/^architectures\/x86_64=false/architectures\/x86_64=true/' game/export_presets.cfg  # for the emulator
-          fi
+          sed -i "s/^config\/build_number=.*/config\/build_number=${GITHUB_RUN_NUMBER}/" game/project.godot
           ~/godot/godot --headless --path game --import > /dev/null 2>&1 || true
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            # For the emulator: its processor, and an "update" one build ahead served by the runner.
+            sed -i 's/^architectures\/x86_64=false/architectures\/x86_64=true/' game/export_presets.cfg
+            sed -i 's|^config/update_url=.*|config/update_url="http://10.0.2.2:8000/"|' game/project.godot
+            next=$((GITHUB_RUN_NUMBER + 1))
+            mkdir -p build/update
+            cp game/export_presets.cfg presets.bak
+            sed -i "s/^version\/code=.*/version\/code=$next/" game/export_presets.cfg
+            ~/godot/godot --headless --path game --export-release Android ../build/update/ProyectoOleada.apk > update.log 2>&1 || true
+            mv presets.bak game/export_presets.cfg
+            echo "{\"build\": $next}" > build/update/version.json
+            test -s build/update/ProyectoOleada.apk
+          fi
           for preset in Android Windows; do
             ~/godot/godot --headless --path game --export-release "$preset" > "$preset.log" 2>&1 || true
             grep -E "ERROR|rror:" "$preset.log" || true
@@ -90,14 +102,14 @@ jobs:
 
       - name: Open the app on an emulator
         if: github.event_name == 'pull_request'
-        run: tools/app/smoke_android.sh build/app/ProyectoOleada.apk
+        run: tools/app/smoke_android.sh build/app/ProyectoOleada.apk build/update
 
       - uses: actions/upload-artifact@v4
         if: always() && github.event_name == 'pull_request'
         with:
           name: android-smoke
           path: |
-            screenshot.png
+            *.png
             logcat.txt
           retention-days: 7
 
@@ -112,4 +124,7 @@ jobs:
           - **Windows**: descarga \`ProyectoOleada.exe\` y ábrelo."
           gh release view app > /dev/null 2>&1 || gh release create app --target "$GITHUB_SHA" --title "Proyecto Oleada" --notes "$notes"
           gh release upload app build/app/ProyectoOleada.apk build/app/ProyectoOleada.exe --clobber
+          # Last, so the app only announces a version that can already be downloaded.
+          echo "{\"build\": ${GITHUB_RUN_NUMBER}}" > version.json
+          gh release upload app version.json --clobber
           gh release edit app --title "Proyecto Oleada (1.0.${GITHUB_RUN_NUMBER})" --notes "$notes"
