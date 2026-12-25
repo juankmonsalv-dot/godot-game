@@ -54,6 +54,8 @@ func load_scene(path: String, ship: ShipData, change: Callable) -> void:
 	progress = 1.0
 	if packed != null:
 		change.call(packed)
+	await get_tree().process_frame  # the run is in the tree
+	NeonFx.warm_up()
 	for i: int in SETTLE_FRAMES:
 		await get_tree().process_frame
 	var tween: Tween = create_tween()

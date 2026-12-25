@@ -88,8 +88,13 @@ func _check_static() -> String:
 		return "sound bank missing or too small"
 	var ids: Dictionary = {}
 	for sound: SoundData in bank.sounds:
-		if sound.streams.is_empty():
+		if not sound.has_audio():
 			return "sound '%s' has no files" % sound.id
+		if (sound.bus == &"Music") != not sound.files.is_empty():
+			return "sound '%s': music goes in files, the rest in streams" % sound.id
+		for file: String in sound.files:
+			if not ResourceLoader.exists(file, "AudioStream"):
+				return "music '%s' lacks %s" % [sound.id, file]
 		for stream: AudioStream in sound.streams:
 			if stream == null:
 				return "sound '%s' has a missing file" % sound.id

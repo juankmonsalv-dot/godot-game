@@ -6,6 +6,9 @@ extends Resource
 @export var id: StringName = &""
 ## Variants: each play picks one at random.
 @export var streams: Array[AudioStream] = []
+## Music: paths instead of streams, so a song is only loaded when it is about to play
+## (the web version does not even download it before).
+@export_file("*.ogg") var files: PackedStringArray = PackedStringArray()
 ## "Music", "SFX" or "UI" (buses created by the Audio autoload).
 @export var bus: StringName = &"SFX"
 @export_range(-40.0, 12.0, 0.5) var volume_db: float = 0.0
@@ -27,3 +30,12 @@ func pick_stream() -> AudioStream:
 	if streams.size() == 1:
 		return streams[0]
 	return streams[randi() % streams.size()]
+
+
+func has_audio() -> bool:
+	return not streams.is_empty() or not files.is_empty()
+
+
+## One of `files` at random, or "" if this sound has streams instead.
+func pick_file() -> String:
+	return "" if files.is_empty() else files[randi() % files.size()]

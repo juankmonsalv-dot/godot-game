@@ -67,7 +67,7 @@ func _draw() -> void:
 	if is_instance_valid(_spawner.current_boss):
 		_draw_skull(_to_map(_spawner.current_boss.global_position, bounds), Color(1.0, 0.8, 0.2), 1.6)
 	if _player != null:
-		draw_circle(_to_map(_player.global_position, bounds), 3.0, Color.WHITE)
+		NeonFxTextures.draw_disc(self, _to_map(_player.global_position, bounds), 3.0, Color.WHITE)
 
 
 ## Special things: portal = square, signal = ring, item = star, others = triangle.
@@ -78,11 +78,11 @@ func _draw_poi(p: Vector2, color: Color, kind: String) -> void:
 			draw_rect(Rect2(p - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), color)
 		"Señal":
 			draw_arc(p, 4.0, 0.0, TAU, 12, color, 1.5)
-			draw_circle(p, 1.2, color)
+			NeonFxTextures.draw_disc(self, p, 1.2, color)
 		"Objeto":
 			draw_line(p + Vector2(-4.5, 0.0), p + Vector2(4.5, 0.0), color, 1.5)
 			draw_line(p + Vector2(0.0, -4.5), p + Vector2(0.0, 4.5), color, 1.5)
-			draw_circle(p, 2.0, color)
+			NeonFxTextures.draw_disc(self, p, 2.0, color)
 		_:
 			draw_colored_polygon(PackedVector2Array([
 				p + Vector2(0.0, -5.0), p + Vector2(4.5, 3.5), p + Vector2(-4.5, 3.5)]), color)
@@ -91,10 +91,10 @@ func _draw_poi(p: Vector2, color: Color, kind: String) -> void:
 ## Skull: round head, two dark eyes and a jaw.
 func _draw_skull(p: Vector2, color: Color, scale_factor: float = 1.0) -> void:
 	var s: float = scale_factor
-	draw_circle(p + Vector2(0.0, -1.0) * s, 3.5 * s, color)
+	NeonFxTextures.draw_disc(self, p + Vector2(0.0, -1.0) * s, 3.5 * s, color)
 	draw_rect(Rect2(p + Vector2(-2.0, 1.5) * s, Vector2(4.0, 3.0) * s), color)
-	draw_circle(p + Vector2(-1.4, -1.2) * s, 0.9 * s, Color.BLACK)
-	draw_circle(p + Vector2(1.4, -1.2) * s, 0.9 * s, Color.BLACK)
+	NeonFxTextures.draw_disc(self, p + Vector2(-1.4, -1.2) * s, 0.9 * s, Color.BLACK)
+	NeonFxTextures.draw_disc(self, p + Vector2(1.4, -1.2) * s, 0.9 * s, Color.BLACK)
 
 
 func _to_map(world: Vector2, bounds: Rect2) -> Vector2:

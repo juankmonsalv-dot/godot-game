@@ -5,6 +5,8 @@ extends SceneTree
 ## After changing a design: add `-- --write` to write the PNGs again, then import the project.
 ## Exits with code 1 if any check fails.
 
+const BackdropArt := preload("res://systems/visual/pixel_backdrop/pixel_backdrop_art.gd")
+
 var _failures: int = 0
 
 
@@ -50,7 +52,13 @@ func _draw_everything() -> void:
 	for id: StringName in ShipDesigns.PLAYER_IDS:
 		PixelShipArt.get_art(id, 14.0)  # flight map of the report
 		PixelShipArt.get_art(id, 34.0)  # ship selection
+		PixelShipArt.get_art(id, ReportHologram.SHIP_RADIUS)  # end-of-run report
 		MirrorSkin.get_art(id, 34.0, Color.WHITE)
+	for stage: int in [1, 2, 3]:
+		var look: Dictionary = BackdropArt.stage_look(stage)
+		if look.has("station"):
+			BackdropArt.station(look.station)
+	MetaInk.meteor_image()
 	await _draw_nodes()
 
 

@@ -1,4 +1,5 @@
 shader_type canvas_item;
+render_mode blend_disabled;  // covers the whole screen: nothing behind it to mix with
 // Shows the half-resolution backdrop (PixelBackdrop) on the HDR main screen.
 // Drawn on the HDR screen, the SubViewport picture gets one sRGB -> linear step too many and comes
 // out darker than the same sprite drawn directly (mode 4). This undoes that extra step.
