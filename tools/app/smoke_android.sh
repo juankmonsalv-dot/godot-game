@@ -50,12 +50,20 @@ adb install "$apk"
 before=$(version)
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell appops set "$package" REQUEST_INSTALL_PACKAGES allow
+# Just after booting, the system still changes its configuration and restarts the open activity.
+# Godot 4.3 crashes when that happens while it is loading, so let the system settle first.
+sleep 45
 adb logcat -c
 # Not "monkey": it gives up when any other app of the emulator image crashes while booting.
 adb shell am start -W -n "$package/com.godot.game.GodotApp"
 sleep 40
 capture menu
-adb shell pidof "$package" > /dev/null || { adb logcat -d | grep -E "oleada|godot|DEBUG|lmkd" | tail -60; echo "::error::The app is not running"; exit 1; }
+adb shell pidof "$package" > /dev/null || {
+	adb logcat -b events -d | grep -E "wm_relaunch|configuration_changed|am_crash|am_proc_died" | tail -20
+	adb logcat -d | grep -E "Fatal signal|Abort message|Cmdline|#[0-9][0-9] pc" | head -40
+	echo "::error::The app is not running"
+	exit 1
+}
 
 # The notice is centred, 54 of the 900 units of height above the bottom edge.
 read -r short long < <(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | tr x ' ')
