@@ -273,6 +273,12 @@ static var _rules: BulletSynergies
 @export var meteor_radius: float = 110.0
 @export var meteor_damage_ratio: float = 4.0
 
+# The continuous laser fires no bullets: seconds between two saws, or two
+# planets, launched while it burns enemies (BeamSynergies).
+@export_group("Continuous laser")
+@export var beam_saw_pause: float = 0.5
+@export var beam_planet_pause: float = 0.5
+
 
 ## The balance resource, loaded once.
 static func get_rules() -> BulletSynergies:
