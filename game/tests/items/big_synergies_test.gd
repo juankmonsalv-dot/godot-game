@@ -1,7 +1,7 @@
 extends SceneTree
 ## The six big bullet synergies: supernova, pulsar, fire tornado, storm, saw
 ## and planet meteor. Each one needs both items, hurts, stays capped and
-## leaves nothing behind.
+## leaves nothing behind. The continuous laser turns them on too.
 ## Run: godot --headless --path game -s res://tests/items/big_synergies_test.gd
 ## Exits with code 1 if any check fails.
 
@@ -31,6 +31,9 @@ func _initialize() -> void:
 func _run() -> void:
 	for id: StringName in PAIRS:
 		await _test_pair(id)
+	for id: StringName in PAIRS:
+		await _test_beam(id)
+	await _test_beam_caps()
 	await _test_saw()
 	await _test_everything_together()
 	print("Big synergies: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
@@ -109,6 +112,77 @@ func _test_pair(id: StringName) -> void:
 	_check(both > off * 1.5, "%s: one volley does %.0f damage, %.0f with the synergy off" % [id, both, off])
 	await _setup([pair[0]])
 	_check(not _player.get_projectile_stats().synergies.has(id), "and stays off with only one of them")
+
+
+## Damage of 5 s of continuous laser on a group of enemies. The beam alone
+## only reaches the enemies in line with the ship.
+func _measure_beam(ids: Array) -> float:
+	await _setup(["beam_emitter"] + ids)
+	var enemies: Array[Enemy] = []
+	for offset: Vector2 in [Vector2(250, 0), Vector2(290, 110), Vector2(290, -110), Vector2(340, 20)]:
+		enemies.append(_add_enemy(offset))
+	await _frames(2)
+	seed(7)
+	_player.aim_direction = Vector2.RIGHT
+	Input.action_press(Player.ACTION_SHOOT)
+	await _frames(300)
+	Input.action_release(Player.ACTION_SHOOT)
+	var total: float = 0.0
+	for enemy: Enemy in enemies:
+		total += FULL_HEALTH - enemy.health
+	return total
+
+
+func _test_beam(id: StringName) -> void:
+	var both: float = await _measure_beam(PAIRS[id])
+	var rules: BulletSynergies = BulletSynergies.get_rules()
+	rules.disabled_synergies = [id]
+	var off: float = await _measure_beam(PAIRS[id])
+	rules.disabled_synergies = []
+	_check(off > 0.0 and both > off * 1.5, "laser + %s: %.0f damage, %.0f with the synergy off" % [id, both, off])
+
+
+## The laser with every pair: bounded, silent without a target and clean.
+func _test_beam_caps() -> void:
+	var all: Array = ["beam_emitter"]
+	for pair: Array in PAIRS.values():
+		for item: String in pair:
+			if not all.has(item):
+				all.append(item)
+	await _setup(all)
+	_player.attack_speed = 30.0
+	_player.aim_direction = Vector2.RIGHT
+	Input.action_press(Player.ACTION_SHOOT)
+	await _frames(60)
+	_check(_count_effects() == 0, "the laser starts no synergy while it burns nobody")
+	for i: int in 12:
+		_add_enemy(Vector2.from_angle(TAU * i / 12.0) * 320.0)
+	var rules: BulletSynergies = BulletSynergies.get_rules()
+	var bounded: bool = true
+	var most: int = 0
+	for i: int in 240:
+		await _frames(1)
+		most = maxi(most, _count_effects())
+		bounded = bounded and SynergyArea.get_count(&"supernova") <= rules.well_max \
+				and SynergyArea.get_count(&"pulsar") <= rules.pulsar_max \
+				and SynergyArea.get_count(&"fire_tornado") <= rules.tornado_max \
+				and SynergyArea.get_count(&"storm") <= rules.storm_max \
+				and SynergyArea.get_count(&"planet_meteor") <= rules.meteor_max \
+				and BoomerangBehavior.get_saw_count() <= rules.saw_max \
+				and OrbitBehavior.orbiting_count <= rules.orbit_max_bullets
+	Input.action_release(Player.ACTION_SHOOT)
+	_check(bounded and most > 0, "a very fast laser with everything on stays under every cap (%d effects at most)" % most)
+	await _frames(2)
+	_world.free()
+	_world = null
+	_check(_count_effects() == 0, "and a freed world releases every counter")
+
+
+func _count_effects() -> int:
+	var count: int = BoomerangBehavior.get_saw_count() + BulletWell.get_count() + OrbitBehavior.orbiting_count
+	for kind: StringName in [&"supernova", &"pulsar", &"fire_tornado", &"storm", &"planet_meteor"]:
+		count += SynergyArea.get_count(kind)
+	return count
 
 
 func _test_saw() -> void:

@@ -16,6 +16,7 @@ Pedido de Juan (2026-12-24): sinergias entre objetos que se vean distintas y hag
 - Los golpes pasan por `ProjectileStats.deal_hit`: pueden ser críticos y activan los objetos de crítico. La metralla no.
 - La sierra no crece con Bola de nieve ni suelta metralla en cada corte. Con Minador, los planetas se quedan como minas (`orbit_mine`) en vez de caer.
 - Con Minador, la supernova y el púlsar salen del pozo que abre la mina.
+- **Láser continuo** (issue 263): el rayo también las activa cuando quema a un enemigo. Pozo, tornado y tormenta salen sobre el enemigo; la sierra y los planetas salen de la nave, uno cada 0,5 s (`beam_saw_pause`, `beam_planet_pause`). Rigen los mismos topes. Código: `synergies/beam_synergies.gd`. Los objetos sueltos, sin su pareja, siguen sin cambiar el rayo.
 - Código: `entities/player/bullet_behaviors/synergies/` (base `SynergyArea`); la sierra vive en `boomerang_behavior.gd`.
 - Usan sonidos que ya existían.
 

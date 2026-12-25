@@ -11,7 +11,8 @@ extends Node2D
 ## second (width_for_dps), and parallel barrels spread out to fit their width.
 ## Item synergies: with bounces (Rebote) a beam reflects off walls; with an
 ## electric item (chain_jumps) and two or more beams, arcs link the beam tips
-## and burn what crosses them with the chain damage.
+## and burn what crosses them with the chain damage. The big bullet synergies
+## (supernova, saw...) start where the beam burns an enemy (BeamSynergies).
 
 const ENEMY_MASK: int = 1 << 1
 const WORLD_MASK: int = 1 << 4
@@ -50,6 +51,7 @@ var _width: float = BASE_WIDTH
 var _ray := PhysicsRayQueryParameters2D.new()
 var _area := PhysicsShapeQueryParameters2D.new()
 var _rect := RectangleShape2D.new()
+var _synergies := BeamSynergies.new()
 
 
 func _ready() -> void:
@@ -131,7 +133,9 @@ func _physics_process(delta: float) -> void:
 			_beams.append(from)
 			_beams.append(end)
 			for i: int in ticks:
-				_burn(space, from, end, stats, stats.damage, true)
+				var contact: Vector2 = _burn(space, from, end, stats, stats.damage, true)
+				if contact.is_finite():
+					_synergies.on_burn(_player, contact, shot.x, stats)
 			if ticks > 0 and not hit.is_empty() and hit["collider"].has_method(&"take_bullet"):
 				hit["collider"].call(&"take_bullet", end, stats.damage * ticks)
 			left -= from.distance_to(end)
@@ -169,11 +173,12 @@ func _cast_to_wall(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vector2)
 
 ## One damage tick to every enemy touching the segment. `chain`: an electric
 ## arc jumps from the closest one (if the ship has an electric item).
+## Returns where the closest one is (Vector2.INF = nobody).
 func _burn(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vector2, stats: ProjectileStats,
-		damage: float, chain: bool) -> void:
+		damage: float, chain: bool) -> Vector2:
 	var length: float = from.distance_to(to)
 	if length <= 0.0:
-		return
+		return Vector2.INF
 	_rect.size.x = length
 	_area.transform = Transform2D((to - from).angle(), (from + to) * 0.5)
 	var closest: Node2D = null
@@ -194,8 +199,12 @@ func _burn(space: PhysicsDirectSpaceState2D, from: Vector2, to: Vector2, stats: 
 			closest_distance = distance
 			closest = target
 			closest_rid = hit["rid"]
-	if chain and closest != null and stats.chain_jumps > 0:
-		ChainLightning.strike(get_parent(), closest.global_position, closest_rid, stats)
+	if closest == null:
+		return Vector2.INF
+	var contact: Vector2 = closest.global_position
+	if chain and stats.chain_jumps > 0:
+		ChainLightning.strike(get_parent(), contact, closest_rid, stats)
+	return contact
 
 
 func _draw() -> void:
