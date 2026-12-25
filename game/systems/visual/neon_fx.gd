@@ -24,6 +24,9 @@ const FLASH_LIFE: float = 0.06
 ## Enemies at least this big (radius) get a short hit-stop when they die.
 const BIG_ENEMY_RADIUS: float = 26.0
 
+## Enough for the renderer not to skip it, too little to be seen.
+const WARM_UP_ALPHA: float = 0.01
+
 ## Gold of critical hits (numbers, sparks).
 const CRIT_COLOR: Color = Color(1.0, 0.8, 0.15)
 
@@ -121,6 +124,13 @@ static func shake(trauma: float) -> void:
 static func hit_stop(seconds: float) -> void:
 	if _instance != null and _instance.hit_stop_enabled:
 		_instance._start_hit_stop(seconds)
+
+
+## Shows every kind of effect once, almost transparent, so shaders are compiled and particle
+## buffers created now (behind the loading screen) and not on the first shot or kill.
+static func warm_up() -> void:
+	if _instance != null:
+		_instance._warm_up()
 
 
 static func get_instance() -> NeonFx:
@@ -232,6 +242,21 @@ func _make_trail(texture: Texture2D) -> GPUParticles2D:
 	trail.modulate = _palette.glow(_palette.primary, 2.2)
 	trail.emitting = false
 	return trail
+
+
+func _warm_up() -> void:
+	var at: Vector2 = get_viewport().get_canvas_transform().affine_inverse() * (get_viewport_rect().size * 0.5)
+	for emitter: GPUParticles2D in _explosions + _sparks:
+		emitter.global_position = at
+		emitter.modulate = Color(1.0, 1.0, 1.0, WARM_UP_ALPHA)
+		emitter.restart()
+	if _trail != null:
+		_trail.restart()
+	_add_ring(at, _palette.primary, 20.0)
+	_ring_age[-1] = RING_LIFE * 0.95
+	_add_flash(at, 4.0, _palette.primary)
+	_flash_age[-1] = FLASH_LIFE * 0.95
+	NeonGrid.ripple(at, 0.0)
 
 
 func _spawn_explosion(at: Vector2, color: Color, size: float) -> void:

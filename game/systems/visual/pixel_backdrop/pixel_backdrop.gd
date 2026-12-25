@@ -26,6 +26,10 @@ const SCENE_TINT := Color(0.88, 0.88, 0.92)
 ## Seconds of the change when a floor starts without a portal jump (first floor of a stage).
 const SWAP_TIME: float = 1.2
 
+## Light mode: the scenery is laid out as on a PC (this many rows) but painted with fewer,
+## whatever resolution WebPerformance picks: a phone cannot afford more backdrop than a PC.
+const LAYOUT_ROWS: float = 1080.0 / PixelArt.BACKDROP_PIXEL
+const LIGHT_ROWS: float = 360.0
 const STAR_TILE := Vector2i(512, 512)
 const ROCK_TILE := Vector2(1400.0, 900.0)
 const FAR_STARS: float = 0.04
@@ -72,18 +76,23 @@ var _nebula_dirty: bool = true
 var _nebula_wait: int = 0
 var _nebula_clock: float = 0.0
 var _nebula_material := ShaderMaterial.new()
-var _far_stars := Sprite2D.new()
+var _far_stars := MeshInstance2D.new()
 var _body := ColorRect.new()
 var _body_material := ShaderMaterial.new()
 var _station := Sprite2D.new()
 ## Layers of the painted scene, far to near (empty with the stage's built-in scenery).
 var _scene_layers := Node2D.new()
-var _near_stars := Sprite2D.new()
+var _near_stars := MeshInstance2D.new()
 var _rocks := Node2D.new()
-var _dust := Sprite2D.new()
+var _dust := MeshInstance2D.new()
+## Times the star tile is repeated on each axis.
+var _star_copies: Vector2i = Vector2i.ZERO
 var _rock_homes: Array[Vector2] = []
 var _stage: int = 0
-var _pixel: int = PixelArt.BACKDROP_PIXEL
+## Size the scenery is laid out for, in backdrop pixels.
+var _size: Vector2i = Vector2i.ONE
+## Screen pixels per backdrop pixel (whole on a PC).
+var _pixel: float = PixelArt.BACKDROP_PIXEL
 var _stretch: float = 1.0
 var _look: Dictionary = {}
 ## Sector of the stage (0 = its first arena; +1 per portal jump).
@@ -123,12 +132,6 @@ func _ready() -> void:
 	_nebula_sprite.centered = false
 	_nebula_sprite.texture = _nebula_sub.get_texture()
 	_sub.add_child(_nebula_sprite)
-	for stars: Sprite2D in [_far_stars, _near_stars, _dust]:
-		stars.centered = false
-		stars.region_enabled = true
-	_far_stars.texture = ImageTexture.create_from_image(Art.stars(STAR_TILE, 260, 11, false))
-	_near_stars.texture = ImageTexture.create_from_image(Art.stars(STAR_TILE, 70, 23, true))
-	_dust.texture = ImageTexture.create_from_image(Art.dust(STAR_TILE, 90, 31))
 	_sub.add_child(_far_stars)
 	_body_material.shader = BODY_SHADER
 	_body.material = _body_material
@@ -328,17 +331,48 @@ func _blend_nebula(weight: float, look: Dictionary) -> void:
 	_nebula_dirty = true
 
 
+## Star layers big enough for the screen plus the tile they slide over.
+func _build_stars() -> void:
+	var copies: Vector2i = Vector2i((Vector2(_size) / Vector2(STAR_TILE)).ceil()) + Vector2i.ONE
+	if copies == _star_copies:
+		return
+	_star_copies = copies
+	var texel: float = LAYOUT_ROWS / LIGHT_ROWS if PerformanceProfile.is_light() else 1.0
+	_far_stars.mesh = Art.texel_mesh(Art.stars(STAR_TILE, 260, 11, false), STAR_TILE, copies, texel)
+	_near_stars.mesh = Art.texel_mesh(Art.stars(STAR_TILE, 70, 23, true), STAR_TILE, copies, texel)
+	_dust.mesh = Art.texel_mesh(Art.dust(STAR_TILE, 90, 31), STAR_TILE, copies, texel)
+
+
+## Where a star layer goes so its tile shows from `scroll` at the screen's corner.
+static func _tile_position(scroll: Vector2) -> Vector2:
+	return -scroll.floor().posmodv(Vector2(STAR_TILE))
+
+
 func _layout() -> void:
 	var window: Vector2i = get_tree().root.size
-	_pixel = maxi(1, roundi(window.y / (1080.0 / PixelArt.BACKDROP_PIXEL)))
-	_sub.size = Vector2i(ceili(float(window.x) / _pixel), ceili(float(window.y) / _pixel))
+	_pixel = maxf(1.0, roundf(window.y / (1080.0 / PixelArt.BACKDROP_PIXEL)))
+	if PerformanceProfile.is_light():
+		_pixel = window.y / LAYOUT_ROWS
+	elif OS.has_feature("web"):
+		_pixel = maxf(_pixel, PixelArt.BACKDROP_PIXEL)  # a small browser window is not a reason to draw more
+	_size = Vector2i(ceili(float(window.x) / _pixel), ceili(float(window.y) / _pixel))
+	var shrink: float = LAYOUT_ROWS / LIGHT_ROWS if PerformanceProfile.is_light() else 1.0
+	_sub.size = Vector2i((Vector2(_size) / shrink).ceil())
+	_sub.size_2d_override = _size if shrink > 1.0 else Vector2i.ZERO
+	_sub.size_2d_override_stretch = shrink > 1.0
+	_sub.snap_2d_transforms_to_pixel = shrink == 1.0
+	if shrink > 1.0:
+		_sub.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR
 	_stretch = maxf(get_tree().root.get_final_transform().get_scale().x, 0.001)
 	_view.position = Vector2.ZERO
-	_view.size = Vector2(_sub.size * _pixel) / _stretch
-	_nebula_sub.size = _sub.size + Vector2i.ONE * 2 * _get_nebula_margin()
+	_view.size = Vector2(_size) * _pixel / _stretch
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if shrink == 1.0 \
+			else CanvasItem.TEXTURE_FILTER_LINEAR
+	_nebula_sub.size = _size + Vector2i.ONE * 2 * _get_nebula_margin()
 	_nebula.size = Vector2(_nebula_sub.size)
 	_nebula_dirty = true
 	_nebula_wait = 0
+	_build_stars()
 	_view_material.set_shader_parameter(&"aspect", float(window.x) / maxf(float(window.y), 1.0))
 
 
@@ -368,17 +402,17 @@ func _update_nebula(scroll: Vector2, delta: float) -> void:
 
 func _process(delta: float) -> void:
 	# Camera's top-left corner in backdrop pixels (world units × zoom × window stretch / pixel).
-	var base: Vector2 = -get_viewport().canvas_transform.origin * _stretch / float(_pixel)
+	var base: Vector2 = -get_viewport().canvas_transform.origin * _stretch / _pixel
 	if drift != Vector2.ZERO:
-		base += drift * get_viewport().canvas_transform.get_scale().x * _stretch / float(_pixel)
-	var size := Vector2(_sub.size)
+		base += drift * get_viewport().canvas_transform.get_scale().x * _stretch / _pixel
+	var size := Vector2(_size)
 	_update_nebula(base * NEBULA, delta)
-	_far_stars.region_rect = Rect2((base * FAR_STARS).floor(), size)
-	_near_stars.region_rect = Rect2((base * NEAR_STARS).floor(), size)
-	_dust.region_rect = Rect2((base * DUST).floor(), size)
+	_far_stars.position = _tile_position(base * FAR_STARS)
+	_near_stars.position = _tile_position(base * NEAR_STARS)
+	_dust.position = _tile_position(base * DUST)
 	# Big pieces sit at their anchor when the camera looks at the arena's middle (_origin).
 	var zoom: float = get_viewport().canvas_transform.get_scale().x
-	var center: Vector2 = base + size * 0.5 - _origin * zoom * _stretch / float(_pixel)
+	var center: Vector2 = base + size * 0.5 - _origin * zoom * _stretch / _pixel
 	var layers: Array = _look.get("layers", [])
 	for i: int in layers.size():
 		var sprite: Sprite2D = _scene_layers.get_child(i)

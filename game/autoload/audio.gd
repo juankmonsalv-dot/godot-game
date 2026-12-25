@@ -48,6 +48,8 @@ var _music_players: Array[AudioStreamPlayer] = []
 var _music_index: int = 0
 var _music_tween: Tween
 var _music_filter: AudioEffectLowPassFilter
+## Only on the web: the browser plays the music (see WebMusic).
+var _web_music: WebMusic
 
 
 func _ready() -> void:
@@ -55,6 +57,8 @@ func _ready() -> void:
 	_create_buses()
 	_load_bank()
 	_create_players()
+	if WebMusic.is_supported():
+		_web_music = WebMusic.new(PAUSED_MUSIC_CUTOFF)
 	var settings: Node = get_node_or_null(^"/root/Settings")
 	if settings != null and settings.has_method(&"apply_volumes"):
 		settings.call(&"apply_volumes")
@@ -64,6 +68,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _web_music != null:
+		_web_music.follow_buses()
 	if not _loops.is_empty():
 		for key: int in _loops.keys():
 			var entry: Dictionary = _loops[key]
@@ -222,14 +228,28 @@ func play_music(id: StringName, fade: float = DEFAULT_MUSIC_FADE) -> void:
 	if id == current_music:
 		return
 	var data: SoundData = _sounds.get(id)
-	if data == null or data.streams.is_empty():
+	if data == null or not data.has_audio():
 		push_warning("Audio: unknown music '%s'" % id)
+		return
+	current_music = id
+	play_counts[id] = int(play_counts.get(id, 0)) + 1
+	if _web_music != null and not data.files.is_empty():
+		_web_music.play(data.pick_file(), data.volume_db, fade)
+	else:
+		_start_music(data, fade)
+	music_changed.emit(id)
+
+
+func _start_music(data: SoundData, fade: float) -> void:
+	var stream: AudioStream = data.pick_stream() if data.files.is_empty() else load(data.pick_file()) as AudioStream
+	if stream == null:
+		push_warning("Audio: missing file for music '%s'" % data.id)
 		return
 	var old: AudioStreamPlayer = _music_players[_music_index]
 	_music_index = 1 - _music_index
 	var new: AudioStreamPlayer = _music_players[_music_index]
-	new.stream = data.pick_stream()
-	_set_looping(new.stream)
+	new.stream = stream
+	_set_looping(stream)
 	new.volume_db = data.volume_db - 40.0 if fade > 0.0 else data.volume_db
 	new.play()
 	if fade > 0.0:
@@ -241,15 +261,14 @@ func play_music(id: StringName, fade: float = DEFAULT_MUSIC_FADE) -> void:
 	else:
 		_kill_music_tween()
 		old.stop()
-	current_music = id
-	play_counts[id] = int(play_counts.get(id, 0)) + 1
-	music_changed.emit(id)
 
 
 func stop_music(fade: float = DEFAULT_MUSIC_FADE) -> void:
 	if current_music == &"":
 		return
 	current_music = &""
+	if _web_music != null:
+		_web_music.stop(fade)
 	_kill_music_tween()
 	if fade > 0.0:
 		_restart_music_tween()
@@ -270,6 +289,8 @@ func set_music_muffled(muffled: bool) -> void:
 	var bus: int = AudioServer.get_bus_index(BUS_MUSIC)
 	if bus >= 0 and AudioServer.get_bus_effect_count(bus) > 0:
 		AudioServer.set_bus_effect_enabled(bus, 0, muffled)
+	if _web_music != null:
+		_web_music.set_muffled(muffled)
 
 
 func is_music_playing() -> bool:
