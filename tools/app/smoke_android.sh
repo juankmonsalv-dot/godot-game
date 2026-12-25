@@ -86,7 +86,7 @@ sleep 20
 after=$(version)
 adb logcat -d > logcat.txt
 cat server.log
-grep -E "godot|AndroidRuntime" logcat.txt | grep -v "SceneShaderGLES3\|UNIFORM" | tail -40 || true
+grep -E "godot|AndroidRuntime|GodotIO|PackageInstaller|InstallStart" logcat.txt | grep -v "SceneShaderGLES3\|UNIFORM" | tail -40 || true
 if grep -E "SCRIPT ERROR|FATAL EXCEPTION" logcat.txt; then
 	echo "::error::The app logged errors"
 	exit 1
