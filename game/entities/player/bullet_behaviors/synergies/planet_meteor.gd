@@ -6,6 +6,7 @@ extends SynergyArea
 const ROCK: Color = Color(0.35, 0.95, 0.45)
 const RING: Color = Color(1.0, 0.55, 0.85)
 const TAIL_POINTS: int = 10
+## Also the radius of the planet in its sprite.
 const RADIUS: float = 17.0
 
 var _direction: Vector2 = Vector2.RIGHT
@@ -57,10 +58,4 @@ func _draw() -> void:
 ## A striped ball with a tilted ring; also drawn on orbiting bullets.
 static func draw_planet(canvas: CanvasItem, radius: float) -> void:
 	canvas.draw_circle(Vector2.ZERO, radius * 1.35, Color(ROCK, 0.18))
-	canvas.draw_circle(Vector2.ZERO, radius, ROCK.darkened(0.35))
-	canvas.draw_circle(Vector2(-0.22, -0.22) * radius, radius * 0.7, ROCK)
-	canvas.draw_circle(Vector2(-0.35, -0.35) * radius, radius * 0.28, ROCK.lightened(0.6))
-	var ring := PackedVector2Array()
-	for i: int in 25:
-		ring.append((Vector2.from_angle(TAU * i / 24.0) * Vector2(1.75, 0.45) * radius).rotated(-0.4))
-	canvas.draw_polyline(ring, RING, radius * 0.17)
+	PropSprites.get_art("item_props", &"planet").draw_at(canvas, Vector2.ZERO, 0.0, Color.WHITE, Vector2.ONE * radius / RADIUS)

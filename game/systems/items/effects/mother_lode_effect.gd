@@ -80,6 +80,8 @@ class LodeField:
 
 	signal rock_broken(at: Vector2)
 
+	const NUGGETS: int = 4
+
 	var rock_health: float = 24.0
 	var _health := PackedFloat32Array()
 	## Veins need their own node: the rock shader would paint them black.
@@ -87,6 +89,7 @@ class LodeField:
 
 	func _ready() -> void:
 		super()
+		_veins.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(_veins)
 		_veins.draw.connect(_draw_veins)
 
@@ -120,13 +123,12 @@ class LodeField:
 		super()
 		_veins.queue_redraw()
 
-	## Gold veins, so they read as loot and not as cover.
+	## Gold nuggets, so they read as loot and not as cover.
 	func _draw_veins() -> void:
-		var gold := Color(edge_color, 1.0)
+		var art: PixelShipArt = PropSprites.get_art("item_props", &"gold_nugget")
 		for i: int in _centers.size():
-			for k: int in 4:
-				var way: Vector2 = Vector2.from_angle(TAU * k / 4.0 + _radii[i])
-				var bend: Vector2 = _centers[i] + way.rotated(0.5) * _radii[i] * 0.45
-				_veins.draw_polyline([_centers[i] + way * 6.0, bend, _centers[i] + way * _radii[i] * 0.8], gold.darkened(0.25), 6.0)
-				_veins.draw_circle(bend, 8.0, gold)
-				_veins.draw_circle(bend - Vector2(2.0, 2.0), 3.5, Color(1.0, 0.96, 0.7))
+			for k: int in NUGGETS:
+				var angle: float = TAU * k / NUGGETS + _radii[i]
+				var reach: float = _radii[i] * (0.3 if k % 2 == 0 else 0.56)
+				art.draw_at(_veins, _centers[i] + Vector2.from_angle(angle) * reach, 0.0, Color.WHITE,
+						Vector2(1.0 if k % 2 == 0 else -1.0, 1.0))

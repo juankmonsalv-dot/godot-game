@@ -16,6 +16,7 @@ class Runtime:
 	extends ItemEffectNode
 
 	const IDLE_RADIUS: float = 60.0
+	const TURN_RATE: float = 10.0
 
 	var drone: Drone
 	## Pieces brought since the last repair.
@@ -28,7 +29,6 @@ class Runtime:
 			set_physics_process(false)
 			return
 		drone = Drone.new()
-		drone.color = (effect as SalvageDroneEffect).color
 		player.get_parent().add_child.call_deferred(drone)
 		drone.position = player.position
 
@@ -44,6 +44,8 @@ class Runtime:
 		var goal: Vector2 = inventory.scrap_field.get_nearest_piece(drone.global_position)
 		if goal == Vector2.INF:
 			goal = player.global_position + Vector2.from_angle(_angle) * IDLE_RADIUS
+		if drone.global_position.distance_squared_to(goal) > 1.0:
+			drone.rotation = lerp_angle(drone.rotation, drone.global_position.angle_to_point(goal), minf(1.0, TURN_RATE * delta))
 		drone.global_position = drone.global_position.move_toward(goal, data.speed * delta)
 		var picked: int = inventory.scrap_field.collect_near(drone.global_position, data.pickup_radius)
 		if picked <= 0:
@@ -65,10 +67,9 @@ class Runtime:
 	class Drone:
 		extends Node2D
 
-		var color: Color
-
 		func _init() -> void:
 			z_index = 4
+			texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 		func _draw() -> void:
-			ItemIcon.get_icon(&"salvage_drone", 16.0).draw(self, Vector2.ZERO, color)
+			PropSprites.get_art("item_props", &"salvage_drone").draw(self)

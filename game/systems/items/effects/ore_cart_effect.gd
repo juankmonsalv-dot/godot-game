@@ -61,4 +61,4 @@ class Runtime:
 			return
 		var data: OreCartEffect = effect as OreCartEffect
 		canvas.draw_rect(get_arena(), Color(data.color, 0.16), false, 3.0)
-		ItemIcon.get_icon(&"ore_cart", 32.0).draw(canvas, at, data.color)
+		PropSprites.get_art("item_props", &"ore_cart").draw_at(canvas, at, 0.0)

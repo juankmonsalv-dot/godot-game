@@ -39,6 +39,17 @@ En la arena, el HUD y la pausa siguen con su icono de pixel art.
 
 Debajo, un rombo por nivel (1-4).
 
+## En la nave y la arena
+
+Juan eligió (2026-12-26) que lo que un objeto pone en la nave o en la arena use **el mismo pixel art de las naves**.
+
+- Los sprites salen de `tools/item_sprites/export_item_sprites.py`, con el mismo motor que las naves y los enemigos:
+  volumen, contorno oscuro y anillo cian del jugador. Van en `assets/textures/item_props/`, 1 texel = 0,5 unidades.
+- Se dibujan con `PropSprites.get_art("item_props", &"<nombre>").draw_at(...)`.
+- Son objetos sólidos: sombrero escudo, setas, dron chatarrero, vagoneta, antena, carga adhesiva, pelota de goma,
+  misiles orbitales, pepitas de la veta madre, mina, bola de nieve y las sinergias de sierra y planeta.
+- La energía (escudos, rayos, anillos, halos) sigue siendo luz neón encima, igual que los motores de las naves.
+
 ## Recogible en la arena
 
 El objeto es un **holograma** que flota sobre un pequeño proyector, con su nombre, rareza y efecto debajo.

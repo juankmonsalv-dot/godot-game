@@ -10,8 +10,8 @@ extends BulletBehavior
 const PHASE_OUT: int = 0
 const PHASE_BACK: int = 1
 const SAW_COLOR: Color = Color(1.0, 0.16, 0.24)
-const SAW_STEEL: Color = Color(0.86, 0.9, 1.0)
-const SAW_TEETH: int = 10
+## Saw radius the sprite was drawn for.
+const SAW_SPRITE_RADIUS: float = 30.0
 
 ## Saws flying right now (shared by every ship).
 static var _saw_count: int = 0
@@ -52,20 +52,9 @@ func draw(bullet: PlayerProjectile) -> void:
 	# The bullet is scaled by its size: draw in world pixels.
 	var unit: float = 1.0 / maxf(bullet.scale.x, 0.01)
 	var radius: float = BulletSynergies.get_rules().saw_radius * unit
-	var spin: float = bullet.age * 26.0
-	var blade := PackedVector2Array()
-	for i: int in SAW_TEETH:
-		var angle: float = spin + TAU * i / SAW_TEETH
-		blade.append(Vector2.from_angle(angle) * radius * 0.74)
-		blade.append(Vector2.from_angle(angle + 0.42) * radius * 1.12)
 	bullet.draw_circle(Vector2.ZERO, radius * 1.3, Color(SAW_COLOR, 0.2))
-	bullet.draw_colored_polygon(blade, SAW_COLOR)
-	bullet.draw_circle(Vector2.ZERO, radius * 0.68, SAW_STEEL.darkened(0.45))
-	bullet.draw_arc(Vector2.ZERO, radius * 0.68, 0.0, TAU, 28, SAW_STEEL, 2.5 * unit)
-	for i: int in 3:
-		var hole: Vector2 = Vector2.from_angle(spin + TAU * i / 3.0) * radius * 0.4
-		bullet.draw_circle(hole, radius * 0.13, Color(0.05, 0.02, 0.06))
-	bullet.draw_circle(Vector2.ZERO, radius * 0.17, SAW_COLOR.lightened(0.5))
+	PropSprites.get_art("item_props", &"saw").draw_at(bullet, Vector2.ZERO, bullet.age * 26.0, Color.WHITE,
+			Vector2.ONE * radius / SAW_SPRITE_RADIUS)
 
 
 static func is_saw(bullet: PlayerProjectile) -> bool:
