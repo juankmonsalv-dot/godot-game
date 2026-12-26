@@ -89,5 +89,6 @@ class Runtime:
 			var to: Vector2 = mushrooms[pair.y]
 			canvas.draw_line(from, to, Color(data.color, 0.14 + 0.08 * pulse), data.thread_width * 2.0)
 			canvas.draw_line(from, to, Color(data.color.lightened(0.3), 0.85), 3.0)
+		var art: PixelShipArt = PropSprites.get_art("item_props", &"fruiting_body")
 		for at: Vector2 in mushrooms:
-			ItemIcon.get_icon(&"fruiting_body", 20.0).draw(canvas, at, data.color)
+			art.draw_at(canvas, at, 0.0)

@@ -9,6 +9,8 @@ extends BulletBehavior
 const COLOR: Color = Color(0.8, 0.95, 1.0)
 ## Ball radius when fully grown, before the bullet's own scale.
 const DRAW_RADIUS: float = 4.5
+## Ball radius in the sprite, in world units.
+const SPRITE_RADIUS: float = 22.5
 
 
 func get_kind() -> StringName:
@@ -42,11 +44,8 @@ func draw(bullet: PlayerProjectile) -> void:
 		return
 	var radius: float = DRAW_RADIUS * growth
 	bullet.draw_circle(Vector2.ZERO, radius * 1.7, Color(COLOR, 0.2))
-	bullet.draw_circle(Vector2.ZERO, radius, Color(COLOR, 0.85))
-	# Ice facets that roll with the ball.
-	for i: int in 3:
-		var angle: float = bullet.age * 9.0 + TAU * i / 3.0
-		bullet.draw_line(Vector2.ZERO, Vector2.from_angle(angle) * radius, Color(0.35, 0.65, 1.0, 0.8), 0.8)
+	PropSprites.get_art("item_props", &"snowball").draw_at(bullet, Vector2.ZERO, bullet.age * 9.0, Color.WHITE,
+			Vector2.ONE * radius / SPRITE_RADIUS)
 
 
 ## 0 when fired, 1 when fully grown.

@@ -17,6 +17,17 @@ Issue #56. Juan quiere que **cartas y objetos no se confundan nunca**:
 - Añadir un objeto nuevo: una rama en `ItemIconDesigns._build` con su `id` (o poner `ItemData.icon` para reutilizar otro dibujo).
   La prueba `tests/items/item_visuals_test.gd` falla si un objeto no tiene icono propio.
 
+## Holograma de la carta
+
+Juan eligió (2026-12-26) que **todos los objetos se vean como holograma en su carta**: al elegir objeto y en la tienda.
+En la arena, el HUD y la pausa siguen con su icono de pixel art.
+
+- `ItemHologram` dibuja `assets/textures/items/<id>.png` (96×96, un solo color de luz) y le añade el halo y el parpadeo.
+- Las imágenes salen de `tools/item_holograms/`. `models.py` tiene los modelos 3D hechos a mano; el resto sale solo del
+  icono vectorial del objeto (`relief.py`), con volumen y visto de lado.
+- Añadir un objeto: tras dibujar su icono, seguir los pasos de `tools/item_holograms/README.md`. Mientras no tenga
+  holograma, la carta muestra su icono. La prueba `item_visuals_test.gd` avisa.
+
 ## Marco por rareza (`ItemFrame`)
 
 | Rareza | Marco |
@@ -27,6 +38,17 @@ Issue #56. Juan quiere que **cartas y objetos no se confundan nunca**:
 | 4 Legendario (dorado) | doble anillo, rayos de luz que giran y esquinas |
 
 Debajo, un rombo por nivel (1-4).
+
+## En la nave y la arena
+
+Juan eligió (2026-12-26) que lo que un objeto pone en la nave o en la arena use **el mismo pixel art de las naves**.
+
+- Los sprites salen de `tools/item_sprites/export_item_sprites.py`, con el mismo motor que las naves y los enemigos:
+  volumen, contorno oscuro y anillo cian del jugador. Van en `assets/textures/item_props/`, 1 texel = 0,5 unidades.
+- Se dibujan con `PropSprites.get_art("item_props", &"<nombre>").draw_at(...)`.
+- Son objetos sólidos: sombrero escudo, setas, dron chatarrero, vagoneta, antena, carga adhesiva, pelota de goma,
+  misiles orbitales, pepitas de la veta madre, mina, bola de nieve y las sinergias de sierra y planeta.
+- La energía (escudos, rayos, anillos, halos) sigue siendo luz neón encima, igual que los motores de las naves.
 
 ## Recogible en la arena
 

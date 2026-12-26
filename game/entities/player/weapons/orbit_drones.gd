@@ -107,7 +107,7 @@ func _fire(from: Vector2, direction: Vector2) -> void:
 
 
 func _draw() -> void:
+	var art: PixelShipArt = PropSprites.get_art("item_props", &"orbit_drone")
 	for i: int in drone_count:
 		var local: Vector2 = get_drone_position(i) - global_position
-		draw_circle(local, 13.0, Color(DRONE_COLOR, 0.25))
-		draw_circle(local, 7.0, DRONE_COLOR)
+		art.draw_at(self, local, _player.global_rotation - global_rotation)

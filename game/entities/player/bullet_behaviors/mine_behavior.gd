@@ -69,7 +69,8 @@ func draw(bullet: PlayerProjectile) -> void:
 	var unit: float = 1.0 / maxf(bullet.scale.x, 0.01)
 	var color := Color(COLOR, 0.25 + 0.35 * pulse)
 	bullet.draw_arc(Vector2.ZERO, rules.mine_trigger_radius * unit, 0.0, TAU, 32, color, 1.5 * unit)
-	bullet.draw_circle(Vector2.ZERO, (5.0 + 2.0 * pulse) * unit, Color(COLOR, 0.9))
+	PropSprites.get_art("item_props", &"mine").draw_at(bullet, Vector2.ZERO, 0.0, Color.WHITE, Vector2.ONE * unit)
+	bullet.draw_circle(Vector2.ZERO, (2.0 + 2.5 * pulse) * unit, Color(COLOR.lightened(0.3), 0.4 + 0.5 * pulse))
 
 
 ## Drops a mine where `source` is (boomerang_mine). It copies the bullet but

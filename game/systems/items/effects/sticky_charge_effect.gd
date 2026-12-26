@@ -82,7 +82,7 @@ class Runtime:
 	func _paint(canvas: CanvasItem) -> void:
 		var data: StickyChargeEffect = effect as StickyChargeEffect
 		for charge: Charge in charges:
-			ItemIcon.get_icon(&"sticky_charge", 13.0).draw(canvas, charge.at, data.color)
+			PropSprites.get_art("item_props", &"sticky_charge").draw_at(canvas, charge.at, 0.0)
 			# The blink speeds up as the fuse burns.
 			var pulse: float = 0.5 + 0.5 * sin(40.0 / (charge.time_left + 0.35))
 			canvas.draw_arc(charge.at, 18.0, 0.0, TAU * charge.time_left / data.fuse, 24, Color(data.color, 0.4 + 0.6 * pulse), 3.0)

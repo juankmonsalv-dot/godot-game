@@ -73,6 +73,7 @@ class Ball:
 
 	func _init() -> void:
 		z_index = 3
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		_ray.collision_mask = WORLD_MASK
 
 	func _physics_process(delta: float) -> void:
@@ -119,11 +120,5 @@ class Ball:
 		Sfx.play_at(&"ricochet", global_position)
 
 	func _draw() -> void:
-		var paper := Color(0.96, 0.9, 0.77)
 		draw_circle(Vector2.ZERO, data.radius * 1.3, Color(data.color, 0.2))
-		draw_circle(Vector2.ZERO, data.radius, data.color)
-		for k: int in 3:
-			var from: float = TAU * k / 3.0
-			draw_colored_polygon([Vector2.ZERO, Vector2.from_angle(from) * data.radius,
-					Vector2.from_angle(from + 0.35) * data.radius, Vector2.from_angle(from + 0.7) * data.radius], paper)
-		draw_circle(Vector2.ZERO, data.radius * 0.3, Color(1.0, 0.78, 0.3))
+		PropSprites.get_art("item_props", &"rubber_ball").draw(self)

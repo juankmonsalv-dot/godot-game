@@ -17,6 +17,12 @@ func create_node() -> ItemEffectNode:
 class Runtime:
 	extends ItemEffectNode
 
+	## Where the sprite has its dark spots; the middle one goes out last.
+	const SPOTS: Array[Vector2] = [Vector2(7.0, 0.0), Vector2(7.0, -15.0), Vector2(7.0, 15.0)]
+
+	## Above 1: it glows.
+	const LIT := Color(1.3, 1.5, 1.35)
+
 	var hits_left: int = 0
 	var _regrow_left: float = 0.0
 	## 0-1, only for the drawing.
@@ -57,16 +63,11 @@ class Runtime:
 		if player.is_dead or hits_left <= 0:
 			return
 		var data: CapShieldEffect = effect as CapShieldEffect
+		var art: PixelShipArt = PropSprites.get_art("item_props", &"cap_shield")
 		canvas.draw_set_transform(get_cap_position(), player.global_rotation, Vector2.ONE * _grown)
-		var cap := PackedVector2Array()
-		for i: int in 13:
-			var angle: float = lerpf(-PI * 0.5, PI * 0.5, i / 12.0)
-			cap.append(Vector2(cos(angle) * data.radius * 0.6, sin(angle) * data.radius))
-		canvas.draw_rect(Rect2(-14.0, -5.0, 16.0, 10.0), Color(0.86, 0.78, 0.68))
-		canvas.draw_colored_polygon(cap, Color(0.6, 0.5, 0.42))
-		cap.append(cap[0])
-		canvas.draw_polyline(cap, data.color, 2.5)
-		# One glowing spot per bullet it can still stop.
-		for i: int in hits_left:
-			canvas.draw_circle(Vector2(7.0, (i - (hits_left - 1) * 0.5) * 15.0), 4.5, data.color.lightened(0.4))
+		art.draw(canvas)
+		# One of its spots glows per bullet it can still stop.
+		for i: int in mini(hits_left, SPOTS.size()):
+			canvas.draw_circle(SPOTS[i], 6.0, Color(data.color.lightened(0.5), 0.5))
+			canvas.draw_circle(SPOTS[i], 4.4, LIT)
 		canvas.draw_set_transform(Vector2.ZERO)

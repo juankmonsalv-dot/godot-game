@@ -69,7 +69,7 @@ func _draw() -> void:
 	var center := Vector2(ICON_AREA * 0.5 + 4.0, size.y * 0.5)
 	var alpha: float = 0.35 if _sold else 1.0
 	ItemFrame.draw_slot(self, center, ICON_SIZE * 1.35, item.rarity, _time, alpha, 1.0, true)
-	ItemIcon.draw_item(self, item, center, ICON_SIZE, alpha)
+	ItemHologram.draw_item(self, item, center, ICON_SIZE * 1.25, _time, alpha)
 	if _sold:
 		var palette: NeonPalette = NeonPalette.current()
 		draw_line(Vector2(10.0, size.y - 10.0), Vector2(size.x - 10.0, 10.0), Color(palette.text_dim, 0.6), 2.0, true)

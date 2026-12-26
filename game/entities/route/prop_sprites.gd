@@ -1,7 +1,8 @@
 class_name PropSprites
 extends RefCounted
-## Hand-picked sprites of the special beacons and the harvest orbs: PNGs with their outline
-## already on, made by tools/beacon_orb_sprites/export_sprites.py. 1 pixel = PixelArt.TEXEL.
+## Hand-made sprites of the special beacons, the harvest orbs and what items put on the ship or
+## in the arena ("item_props"): PNGs with their outline already on, made by
+## tools/beacon_orb_sprites/ and tools/item_sprites/. 1 pixel = PixelArt.TEXEL.
 ##     var art: PixelShipArt = PropSprites.get_art("beacons", &"drifter")
 
 static var _cache: Dictionary = {}

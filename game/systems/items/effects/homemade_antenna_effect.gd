@@ -64,4 +64,4 @@ class Runtime:
 		canvas.draw_circle(at, data.radius, Color(data.color, 0.1 if is_inside else 0.04))
 		canvas.draw_arc(at, data.radius, 0.0, TAU, 64, Color(data.color, 0.8 if is_inside else 0.35), 3.0)
 		canvas.draw_arc(at, data.radius * wave, 0.0, TAU, 48, Color(data.color, 0.35 * (1.0 - wave)), 2.0)
-		ItemIcon.get_icon(&"homemade_antenna", 32.0).draw(canvas, at, data.color)
+		PropSprites.get_art("item_props", &"homemade_antenna").draw_at(canvas, at, 0.0)
