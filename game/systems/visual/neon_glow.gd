@@ -16,8 +16,8 @@ extends WorldEnvironment
 
 func _ready() -> void:
 	var palette: NeonPalette = NeonPalette.current()
-	if OS.has_feature("web"):
-		# Web (WebGL 2, Compatibility): no HDR 2D, and glow passes are the
+	if OS.has_feature("web") or OS.has_feature("mobile"):
+		# Web and phones (Compatibility renderer): no HDR 2D, and glow passes are the
 		# heaviest cost on phones. Keep only the background colour.
 		RenderingServer.set_default_clear_color(palette.background)
 		return

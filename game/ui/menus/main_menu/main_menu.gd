@@ -51,6 +51,7 @@ func _ready() -> void:
 			var frame := MenuFrame.new(panel, Color(1.0, 0.76, 0.3) if panel != missions else MissionPanel.CYAN)
 			add_child(frame)
 			move_child(frame, panel.get_index())
+	add_child(UpdateNotice.new())
 	_play_button.grab_focus()
 	var labels: Array[Control] = []
 	labels.assign(buttons)
