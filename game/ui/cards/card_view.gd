@@ -45,10 +45,10 @@ func _ready() -> void:
 	var none := StyleBoxEmpty.new()
 	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus", &"hover_pressed"]:
 		add_theme_stylebox_override(state, none)
-	mouse_entered.connect(_set_hovered.bind(true))
-	mouse_exited.connect(_set_hovered.bind(false))
-	focus_entered.connect(_set_hovered.bind(true))
-	focus_exited.connect(_set_hovered.bind(false))
+	mouse_entered.connect(set_highlighted.bind(true))
+	mouse_exited.connect(set_highlighted.bind(false))
+	focus_entered.connect(set_highlighted.bind(true))
+	focus_exited.connect(set_highlighted.bind(false))
 	var palette: NeonPalette = NeonPalette.current()
 	_cost_label.add_theme_color_override(&"font_color", palette.accent)
 
@@ -263,5 +263,6 @@ func _kill_body() -> void:
 		_fx.scan = -1.0
 
 
-func _set_hovered(value: bool) -> void:
+## Pointer, focus or finger on the card.
+func set_highlighted(value: bool) -> void:
 	_face.hovered = value and not disabled

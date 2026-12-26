@@ -13,6 +13,8 @@ extends HBoxContainer
 ## A card was rejected (for example no_energy), after its view shook.
 signal card_rejected(slot: int, reason: StringName)
 
+## TouchControls looks for the hand here.
+const GROUP: StringName = &"card_hand_views"
 const KEY_HINTS: Array[String] = ["Q", "E", "R"]
 const CARD_VIEW_SCENE: PackedScene = preload("res://ui/cards/card_view.tscn")
 const GHOST_TIME: float = 0.45
@@ -35,6 +37,7 @@ var _has_uses_query: bool = false
 
 func bind(card_hand: CardHand) -> void:
 	_card_hand = card_hand
+	add_to_group(GROUP)
 	_views.clear()
 	for child: Node in get_children():
 		if child is CardView and not (child as CardView).top_level:
@@ -76,12 +79,39 @@ func get_view(slot: int) -> CardView:
 	return _views[slot] if slot >= 0 and slot < _views.size() else null
 
 
+## Slot of the card under a point of the viewport, or -1 (empty slots don't count).
+func get_slot_at(viewport_position: Vector2) -> int:
+	if not is_visible_in_tree():
+		return -1
+	for slot: int in _views.size():
+		var view: CardView = _views[slot]
+		var local: Vector2 = view.get_global_transform_with_canvas().affine_inverse() * viewport_position
+		if view.card != null and Rect2(Vector2.ZERO, view.size).has_point(local):
+			return slot
+	return -1
+
+
+## Lights the card while a finger is on it.
+func set_slot_held(slot: int, held: bool) -> void:
+	var view: CardView = get_view(slot)
+	if view != null:
+		view.set_highlighted(held)
+
+
+## Phones have no keys: the corner stays clean there.
+func _key_hint(slot: int) -> String:
+	if slot >= KEY_HINTS.size() or OS.has_feature("mobile") \
+			or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		return ""
+	return KEY_HINTS[slot]
+
+
 func _on_hand_changed(hand: Array[CardData]) -> void:
 	var inserted: int = 0
 	for slot: int in _views.size():
 		var card: CardData = hand[slot] if slot < hand.size() else null
 		var view: CardView = _views[slot]
-		view.set_card(card, KEY_HINTS[slot] if slot < KEY_HINTS.size() else "",
+		view.set_card(card, _key_hint(slot),
 				_card_hand.get_card_cost(card))
 		if card != _shown[slot]:
 			_shown[slot] = card
@@ -102,7 +132,7 @@ func _on_card_drawn(card: CardData, slot: int) -> void:
 	if view == null or _shown[slot] == card:
 		return
 	_shown[slot] = card
-	view.set_card(card, KEY_HINTS[slot], _card_hand.get_card_cost(card))
+	view.set_card(card, _key_hint(slot), _card_hand.get_card_cost(card))
 	_refresh_uses(slot)
 	view.play_insert()
 	_refresh_deck()
@@ -123,7 +153,7 @@ func _on_card_discarded(card: CardData, slot: int) -> void:
 		return
 	_spawn_ghost(card, view)
 	_shown[slot] = null
-	view.set_card(null, KEY_HINTS[slot])
+	view.set_card(null, _key_hint(slot))
 	view.set_cooldown(0.0, 0.0)
 	_refresh_deck()
 
