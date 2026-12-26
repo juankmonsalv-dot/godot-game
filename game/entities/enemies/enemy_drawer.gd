@@ -6,6 +6,8 @@ extends RefCounted
 
 ## Pieces a worn front guard cracks into.
 const GUARD_PIECES: int = 6
+## A resting deflector field blinks this long before it works again.
+const DEFLECT_WARN_TIME: float = 0.6
 
 ## The enemy being drawn.
 var e: Enemy
@@ -48,12 +50,8 @@ func draw() -> void:
 			e.draw_arc(Vector2.ZERO, r * 1.6, spin + PI, spin + PI * 1.6, 12, Color(e.accent_color, 0.6), 2.0)
 	if data.guard_degrees > 0.0 and (not data.rock_guard or e._is_guard_broken):
 		draw_guard(r)
-	if data.deflects():  # The field that bends the ship's bullets: faint, turning dashes.
-		var turn: float = -e.rotation + e._age * 0.8
-		for i: int in 8:
-			var start: float = turn + TAU * float(i) / 8.0
-			e.draw_arc(Vector2.ZERO, data.deflect_radius, start, start + TAU / 16.0, 6, Color(e.accent_color, 0.3), 2.0)
-		e.draw_arc(Vector2.ZERO, data.deflect_inner_radius, 0.0, TAU, 32, Color(e.accent_color, 0.12), 1.0)
+	if data.deflects():
+		draw_deflect_field()
 	if e._is_charging:  # Any shooter glows while it charges a shot.
 		e.draw_arc(Vector2.ZERO, r * 1.35, 0.0, TAU, 24, ShipArt.glow(e.shot_color, e), 2.0)
 	if e.is_marked:
@@ -62,6 +60,22 @@ func draw() -> void:
 	if e.shield > 0 and e.shield_cap > 0:
 		var fraction: float = clampf(float(e.shield) / float(e.shield_cap), 0.0, 1.0)
 		e.draw_arc(Vector2.ZERO, r * 1.45, 0.0, TAU, 28, Color(0.5, 0.85, 1.0, 0.35 + 0.55 * fraction), 1.5 + 3.0 * fraction)
+
+
+## The field that bends the ship's bullets: faint, turning dashes. While it
+## rests only a trace is left; it blinks just before coming back.
+func draw_deflect_field() -> void:
+	var rest: float = e.get_deflect_rest_left()
+	var alpha: float = 0.3
+	if rest > DEFLECT_WARN_TIME:
+		alpha = 0.05
+	elif rest > 0.0:
+		alpha = 0.05 + 0.25 * absf(sin(e._age * 20.0))
+	var turn: float = -e.rotation + e._age * 0.8
+	for i: int in 8:
+		var start: float = turn + TAU * float(i) / 8.0
+		e.draw_arc(Vector2.ZERO, e.data.deflect_radius, start, start + TAU / 16.0, 6, Color(e.accent_color, alpha), 2.0)
+	e.draw_arc(Vector2.ZERO, e.data.deflect_inner_radius, 0.0, TAU, 32, Color(e.accent_color, alpha * 0.4), 1.0)
 
 
 ## Front guard: whole = one arc; worn = it cracks into pieces and turns orange;

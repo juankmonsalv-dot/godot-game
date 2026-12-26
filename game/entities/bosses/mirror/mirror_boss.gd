@@ -26,6 +26,7 @@ var _fire_left: float = 0.0
 var _card_left: float = 0.0
 var _card_windup_left: float = 0.0
 var _shard_health: int = 0
+var _heals_used: int = 0
 var _ghosts: Array[Dictionary] = []
 var _art: PixelShipArt
 
@@ -209,11 +210,13 @@ func _pick_card() -> CardData:
 
 
 ## Its own version of the card: defense mends the glass, movement jumps to the
-## other side of the ship and everything else bursts into bullets.
+## other side of the ship and everything else (also defense, once its heals run
+## out) bursts into bullets.
 func _play_card(card: CardData) -> void:
 	NeonFx.ring(global_position, data.color, 110.0)
 	match card.card_type:
-		CardData.CardType.DEFENSE:
+		CardData.CardType.DEFENSE when _heals_used < mirror_data().max_card_heals:
+			_heals_used += 1
 			health = mini(max_health, health + roundi(float(max_health) * mirror_data().card_heal))
 			health_changed.emit(health, max_health)
 		CardData.CardType.MOVEMENT:

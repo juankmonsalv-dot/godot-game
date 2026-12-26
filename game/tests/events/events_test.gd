@@ -364,9 +364,13 @@ func _test_black_hole() -> void:
 	_check(not is_instance_valid(bullet) or bullet.global_position.y > hole.center.y - 117.0, "bullets bend toward it")
 	var died: Array[bool] = [false]
 	player.died.connect(func() -> void: died[0] = true)
+	var blamed: Array[StringName] = [&""]
+	player.hp_changed.connect(func(_hp: int, _max_hp: int) -> void: blamed[0] = HitSource.current())
 	player.global_position = hole.center + Vector2(10.0, 0.0)
 	await _frames(3)
 	_check(died[0] and player.is_dead, "the ship dies if it falls in")
+	_check(blamed[0] == HitSource.BLACK_HOLE, "and the report blames the black hole")
+	_check(MetaInk.threat_name(HitSource.BLACK_HOLE) == "Agujero negro" and MetaInk.threat_art(HitSource.BLACK_HOLE) != null, "which has a name and a picture")
 	director.stop()
 	_check(GravityField.well_count == 0, "stopping the event removes the pull")
 	await _end_run(run)

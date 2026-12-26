@@ -28,6 +28,9 @@ extends BossData
 @export_range(0.2, 5.0) var card_windup: float = 1.0
 ## Defense cards heal this part of its health; the rest fire a ring of bullets.
 @export_range(0.0, 0.5) var card_heal: float = 0.04
+## Heals per fight; after that a defense card is a ring too. Without a limit a
+## hand of defense cards could outheal a weak build.
+@export_range(0, 20) var max_card_heals: int = 2
 @export_range(1, 60) var card_ring: int = 18
 
 @export_group("Shards")

@@ -108,6 +108,7 @@ const HAZARDS: Dictionary = {
 	&"meteor": ["Roca de una lluvia de meteoritos.", "Se parte al dispararle. Rompe las grandes de lejos."],
 	&"cargo_train": ["Un tren de carga que cruza la arena sin frenar.", "Sal de la vía cuando parpadee y dispara a los vagones, no a la locomotora."],
 	&"frigate_assault": ["La fragata del evento, con cañones que giran hacia ti.", "Destruye sus cañones uno a uno y no te quedes quieto delante."],
+	&"black_hole": ["Un agujero negro que atrae naves y balas. Quien cae dentro no sale.", "No cruces el anillo rojo: ahí tira más fuerte que tus motores."],
 }
 const THREAT_NAMES: Array[String] = ["Ninguna", "Baja", "Media", "Alta", "Extrema"]
 
@@ -184,7 +185,8 @@ static func _special(e: EnemyData) -> Array:
 	if e.swallow_interval > 0.0:
 		return ["Boca de gravedad", "Traga tus balas y las suelta cada %s s." % _num(e.swallow_interval), spot]
 	if e.deflect_turn_degrees > 0.0:
-		return ["Campo magnético", "Desvía tus balas, salvo a menos de %d." % int(e.deflect_inner_radius), spot]
+		var pause: String = " Descansa %s s cada %s s." % [_num(e.deflect_off_time), _num(e.deflect_on_time)] if e.deflect_off_time > 0.0 else ""
+		return ["Campo magnético", "Desvía tus balas, salvo a menos de %d.%s" % [int(e.deflect_inner_radius), pause], spot]
 	if e.pull_strength > 0.0:
 		return ["Imán", "Atrae tu nave hacia él.", spot]
 	if e.jam_interval > 0.0:

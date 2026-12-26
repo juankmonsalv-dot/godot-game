@@ -3685,6 +3685,8 @@ def write_bank(entries) -> None:
     ext.append('[ext_resource type="Script" path="res://systems/audio/sound_data.gd" id="data_script"]')
     for e in entries:
         for p in e[1]:
+            if "/music/" in p:
+                continue  # songs are kept as paths and loaded when they play
             rid = "s%d" % len(ext_ids)
             ext_ids[p] = rid
             kind = "AudioStreamOggVorbis" if p.endswith(".ogg") else "AudioStreamWAV"
@@ -3693,12 +3695,15 @@ def write_bank(entries) -> None:
     for i, (sid, paths, bus, vol, jitter, voices, interval, positional, loop) in enumerate(entries):
         sub_id = "d%d" % i
         sub_ids.append(sub_id)
-        streams = ", ".join('ExtResource("%s")' % ext_ids[p] for p in paths)
+        if all("/music/" in p for p in paths):
+            audio = 'files = PackedStringArray(%s)' % ", ".join('"%s"' % p for p in paths)
+        else:
+            audio = 'streams = Array[AudioStream]([%s])' % ", ".join('ExtResource("%s")' % ext_ids[p] for p in paths)
         subs.append("\n".join([
             '[sub_resource type="Resource" id="%s"]' % sub_id,
             'script = ExtResource("data_script")',
             'id = &"%s"' % sid,
-            'streams = Array[AudioStream]([%s])' % streams,
+            audio,
             'bus = &"%s"' % bus,
             'volume_db = %s' % repr(float(vol)),
             'pitch_jitter = %s' % repr(float(jitter)),

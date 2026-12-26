@@ -453,7 +453,7 @@ func _on_boss_spawned(boss: Boss) -> void:
 		multiplier *= condition.boss_health_multiplier
 	if multiplier == 1.0 or boss == null:
 		return
-	boss.scale_health(multiplier)
+	boss.scale_max_health(multiplier)
 
 
 func _on_boss_defeated(_boss_data: BossData, _position: Vector2) -> void:

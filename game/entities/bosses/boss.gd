@@ -70,9 +70,11 @@ func start(spawn_position: Vector2) -> void:
 		_begin_fight()
 
 
-## More (or less) health for a boss that just appeared: items and curses.
-func scale_health(multiplier: float) -> void:
-	max_health = maxi(1, _scale_parts(multiplier))
+## Multiplies the total health and refills it (curses: Marca de cazador). Call it
+## right after the boss appears, before the fight. Bosses whose parts add up to
+## the total scale them in _scale_parts(), or the rest could never be removed.
+func scale_max_health(factor: float) -> void:
+	max_health = maxi(1, _scale_parts(factor))
 	health = max_health
 	health_changed.emit(health, max_health)
 

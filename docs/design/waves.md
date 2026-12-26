@@ -42,6 +42,7 @@ Cada piso es una oleada. Todo son datos (`.tres`): crear enemigos, escuadrones o
 - **Chatarra** (`scrap_radius`, `scrap_max`): cada enemigo que cae cerca le da un cañón más.
 - **Foco de alarma** (`search_*`): un foco que gira; si te ve, los demás enemigos disparan enseguida.
 - **Formación** (`formation_size`, `formation_spacing`): vuelan juntos y disparan a la vez.
+- **Campo magnético** (`deflect_*`, Arca imán): desvía tus balas entre dos radios. Trabaja `deflect_on_time` s y descansa `deflect_off_time` s (Arca: 3 y 2); al descansar casi no se ve y parpadea justo antes de volver.
 - **Zona** (`zone_*`): marca una zona y, tras `zone_warn` s, la convierte en suelo ardiente (`BURN`) o en un muro de luz (`WALL`).
 
 ## Variantes (`game/data/enemies/affixes/`, tipo `EnemyAffix`)

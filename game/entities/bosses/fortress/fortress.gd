@@ -52,6 +52,7 @@ func _get_max_health() -> int:
 	return stats.core_health + stats.turret_health * stats.turret_count
 
 
+## The station's health is the sum of its parts: each one grows, then they add up.
 func _scale_parts(multiplier: float) -> int:
 	var total: int = 0
 	for part: FortressTurret in [_core] + _turrets:

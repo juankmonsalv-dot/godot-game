@@ -79,6 +79,7 @@ func open(items: Array[ItemData], title: String = "Elige un objeto") -> void:
 	_generation += 1
 	_armed_at = Time.get_ticks_msec() + roundi(ARM_DELAY * 1000.0)
 	visible = true
+	add_to_group(MilestoneNotice.WAIT_GROUP)
 	_layout()
 	var animated: Array[Control] = []
 	for card: ItemChoiceCard in _cards:
@@ -94,6 +95,8 @@ func close() -> void:
 	_generation += 1
 	_clear_cards()
 	visible = false
+	if is_in_group(MilestoneNotice.WAIT_GROUP):
+		remove_from_group(MilestoneNotice.WAIT_GROUP)
 
 
 func get_cards() -> Array[ItemChoiceCard]:

@@ -47,5 +47,5 @@
 - `WaveData.partner_boss`: segundo jefe que llega junto a `boss`. El piso acaba cuando caen los dos; `boss_defeated` se emite por cada uno.
 - `WaveSpawner.get_bosses()`: jefes en pie. `current_boss` es el primero que quede. Lo que dañe o siga a los jefes debe recorrer `get_bosses()`.
 - `WaveSpawner.forced_theme`: temática fija para los pisos siguientes (null = sorteo).
-- Vida: `BossData.with_health(total)` da una copia con esa vida y `Boss.scale_health(x)` cambia la de un jefe recién aparecido. Un jefe cuya vida vive en sus partes (Fortaleza, Sanguijuela) debe implementar `_scale_parts`; si no, sus partes se acaban antes que su barra y no se puede vencer.
+- Vida: `BossData.with_health(total)` da una copia con esa vida y `Boss.scale_max_health(x)` cambia la de un jefe recién aparecido. Un jefe cuya vida vive en sus partes (Fortaleza, Sanguijuela) debe implementar `_scale_parts`; si no, sus partes se acaban antes que su barra y no se puede vencer.
 - `WaveData.own_curve`: balas, cadencia y puntería del piso valen siempre, no solo con `use_floor_curve`.

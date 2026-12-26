@@ -191,7 +191,7 @@ func _test_scaled_bosses() -> void:
 		spawner.start_wave(wave, target)
 		var boss: Boss = spawner.current_boss
 		_check(absi(boss.max_health - 6000) <= 5, "%s takes the health it is given" % data.id)
-		boss.scale_health(1.35)
+		boss.scale_max_health(1.35)
 		_check(absi(boss.max_health - 8100) <= 12, "%s can be scaled after it appears" % data.id)
 		await _until(func() -> bool: return boss.is_fighting, 5.0)
 		var limit: int = Time.get_ticks_msec() + 6000

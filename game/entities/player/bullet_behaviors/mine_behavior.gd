@@ -136,7 +136,7 @@ func _explode(bullet: PlayerProjectile) -> void:
 	if bullet.has_synergy(&"mine_fragments"):
 		bullet.spawn_fragments(center, stats.fragments * rules.mine_fragments_per_point, 360.0)
 	if bullet.has_synergy(&"singularity_mine"):
-		BulletWell.open(bullet.get_parent(), center)
+		BulletWell.open(bullet.get_parent(), center, stats)
 	if bullet.has_synergy(&"mine_fire"):
 		for i: int in rules.mine_fire_embers:
 			var angle: float = TAU * i / rules.mine_fire_embers

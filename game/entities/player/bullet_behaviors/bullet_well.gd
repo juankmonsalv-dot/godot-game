@@ -8,18 +8,21 @@ const COLOR: Color = Color(0.7, 0.4, 1.0)
 const ARMS: int = 3
 const ARM_POINTS: int = 14
 
-## Wells open right now, and when the last one opened (ms).
+## Wells open right now, and when the last one opened (physics frame).
 static var _count: int = 0
 static var _last_open: int = -100000
 
 var _age: float = 0.0
+## Set when the well ends in a supernova (synergy).
+var _nova_stats: ProjectileStats
 
 
-## Opens a well unless there are too many or one just opened.
-static func open(parent: Node, at: Vector2) -> void:
+## Opens a well unless there are too many or one just opened. With `stats` it
+## also starts the synergies of that bullet (supernova, pulsar).
+static func open(parent: Node, at: Vector2, stats: ProjectileStats = null) -> void:
 	var rules: BulletSynergies = BulletSynergies.get_rules()
-	var now: int = Time.get_ticks_msec()
-	if parent == null or _count >= rules.well_max or now - _last_open < int(rules.well_cooldown * 1000.0):
+	var now: int = Engine.get_physics_frames()
+	if parent == null or _count >= rules.well_max or now - _last_open < int(rules.well_cooldown * Engine.physics_ticks_per_second):
 		return
 	_last_open = now
 	_count += 1
@@ -29,6 +32,12 @@ static func open(parent: Node, at: Vector2) -> void:
 	# Deferred: bullets hit in the middle of a physics query.
 	parent.add_child.call_deferred(well)
 	Sfx.play_at(&"bullet_well", at)
+	if stats == null:
+		return
+	if stats.synergies.has(&"supernova"):
+		well._nova_stats = stats.copy()
+	if stats.synergies.has(&"pulsar"):
+		Pulsar.open(parent, at, stats)
 
 
 static func get_count() -> int:
@@ -45,6 +54,8 @@ func _physics_process(delta: float) -> void:
 	var rules: BulletSynergies = BulletSynergies.get_rules()
 	if _age >= rules.well_lifetime:
 		NeonFx.ring(global_position, COLOR, rules.well_radius * 0.5)
+		if _nova_stats != null:
+			Supernova.open(get_parent(), position, _nova_stats)
 		queue_free()
 		return
 	for target: Node2D in BulletArea.in_circle(self, global_position, rules.well_radius):

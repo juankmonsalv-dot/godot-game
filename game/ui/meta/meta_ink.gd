@@ -12,6 +12,7 @@ const STAR_COUNT: int = 380
 ## Threats that are not in the codex (HitSource): their name and sprite.
 const HAZARD_NAMES: Dictionary = {
 	HitSource.METEOR: "Meteorito", HitSource.CARGO_TRAIN: "Tren de carga", HitSource.FRIGATE: "Fragata",
+	HitSource.BLACK_HOLE: "Agujero negro",
 }
 const HAZARD_SPRITES: Dictionary = {
 	HitSource.CARGO_TRAIN: preload("res://assets/textures/events/locomotive.png"),
@@ -137,7 +138,11 @@ static func threat_name(id: StringName) -> String:
 static func threat_art(id: StringName) -> PixelShipArt:
 	if id == HitSource.METEOR:
 		if not _textures.has(id):
-			_textures[id] = PixelShipArt.from_image(BackdropArt.rock(BackdropArt.ROCK_EMBER, 64, 5))
+			_textures[id] = PixelShipArt.from_image(meteor_image())
+		return _textures[id]
+	if id == HitSource.BLACK_HOLE:
+		if not _textures.has(id):
+			_textures[id] = PixelShipArt.from_image(_black_hole_image())
 		return _textures[id]
 	if HAZARD_SPRITES.has(id):
 		if not _textures.has(id):
@@ -145,6 +150,31 @@ static func threat_art(id: StringName) -> PixelShipArt:
 		return _textures[id]
 	var entry: Dictionary = CodexCatalog.find(id)
 	return CodexIcon.get_ship_art(entry) if not entry.is_empty() else null
+
+
+## The big burning rock of the report (from its PNG: baking it takes 0.1 s).
+static func meteor_image() -> Image:
+	return BakedSprites.get_image("report_meteor", 64, BackdropArt.rock.bind(BackdropArt.ROCK_EMBER, 64, 5))
+
+
+## A black disc in a violet ring, with a tilted band of light across it.
+static func _black_hole_image() -> Image:
+	const SIZE: int = 64
+	var image := Image.create(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	for y: int in SIZE:
+		for x: int in SIZE:
+			var at := Vector2(float(x) + 0.5, float(y) + 0.5) - Vector2(SIZE, SIZE) * 0.5
+			var distance: float = at.length()
+			var tilted: Vector2 = at.rotated(0.35)
+			var disc: float = Vector2(tilted.x, tilted.y * 4.0).length()
+			var in_front: bool = tilted.y > 0.0
+			if disc > 18.0 and disc < 31.0 and (in_front or distance > 17.0):
+				image.set_pixel(x, y, Color("#fff0ff") if disc < 23.0 else (Color("#d987ff") if disc < 27.0 else Color("#7a2fc0")))
+			elif distance < 14.0:
+				image.set_pixel(x, y, Color("#05020a"))
+			elif distance < 17.0:
+				image.set_pixel(x, y, Color("#f0c8ff") if distance < 15.5 else Color("#a24be8"))
+	return image
 
 
 static func threat_color(id: StringName) -> Color:
