@@ -42,7 +42,7 @@ Un botón pequeño arriba, a la derecha (entre el logo y las misiones en el men�
 
 ## Limitaciones conocidas
 - **Renderizador**: en web Godot usa *Compatibility* (WebGL 2), no Forward+. El brillo (glow) HDR se ve más suave o no aparece; el resto se ve igual.
-- **Descarga**: ~52 MB (35 MB del motor + 17 MB del juego). La primera carga en datos móviles tarda; luego queda en caché.
+- **Descarga**: ~47 MB (35 MB del motor + 12 MB del juego); cada canción (~0,7 MB) se baja aparte la primera vez que suena. La primera carga en datos móviles tarda; luego queda en caché.
 - **Audio**: los sonidos son WAV pregenerados, funcionan. Se importan comprimidos (`compress/mode=2`, QOA, en su `.import`): un sonido nuevo debe llevar lo mismo. El navegador solo deja sonar después del primer toque o clic.
 - **Buses de audio** (issue #220): se crean con `AudioServer.bus_count`, nunca con `add_bus()`. En la web de Godot 4.3, `add_bus()` sin posición coloca el bus antes de Master en la lista del navegador, el enrutado queda en ciclo y todo el juego se queda mudo, aunque los sonidos figuren como reproducidos. Para comprobar audio en la web hay que medir la señal de salida (un `AnalyserNode` antes de `destination`), no contar reproducciones. Los efectos de bus (limitador, filtro de la pausa) no actúan en la web.
 - **Texto pequeño en celular**: la interfaz está pensada para 1600×900; en un teléfono horizontal se lee pero es chica.
@@ -75,6 +75,15 @@ Al medir con el piloto automático, no ocultar `RouteDirector`: tapa justo este 
 La nebulosa (`nebula.gdshader`) calcula 15 octavas de ruido por píxel y se pintaba entera en cada cuadro. En web y en modo ligero, `PixelBackdrop` la pinta una vez en una textura con 128 px de margen y la desliza con la cámara; solo se repinta al salir del margen o al cambiar de colores (salto por portal). En PC nativo sigue igual.
 Medido en Chromium por software (sin GPU), oleada cargada a 1600×720: de unos 175 a unos 110 ms por cuadro. En un celular real las cifras serán otras: comprobar con `?fps=1`.
 Para dibujar muchos círculos pequeños usar `NeonFxTextures.draw_disc`, que los agrupa en una sola llamada; `draw_circle` hace una por círculo.
+
+### Ciclo de optimización del 25 de diciembre (issue #269)
+Medido en Chromium por software, oleada cargada con 28 objetos en modo ligero a 1600×720: de unos 100 a unos 65 ms por cuadro, y de unas 600 a unas 140 llamadas de dibujo. En un celular real las cifras serán otras.
+- **Fondo en modo ligero**: se compone con el encuadre de PC (540 filas) pero se pinta con 360, sea cual sea la resolución del canvas. Antes el celular lo pintaba entero y la PC a la mitad.
+- **Tira de objetos** (`ItemStrip`): cada icono son ~17 llamadas de dibujo. En web y en modo ligero la tira terminada se guarda como imagen y solo se repinta al cambiar.
+- **Música** (`WebMusic`, `game/systems/audio/web_music.gd`): las canciones no van en el `.pck`; `web.yml` las publica en `music/` y el navegador las baja, las descomprime en su propio hilo y las reproduce. Con Godot, cada canción congelaba el juego 0,1-0,2 s en PC. Al exportar a mano hay que copiar `game/assets/audio/music/*.ogg` a `music/` junto al `index.html`; si faltan, no hay música y el juego sigue.
+- **Primer disparo y primera muerte**: `NeonFx.warm_up()` enseña todos los efectos una vez, casi transparentes, detrás de la pantalla de carga.
+- **Pruebas fuera del paquete**: `exclude_filter` del preset Web lista las carpetas de `tests/` menos `test_launch` (la usa el botón Test). Una carpeta de pruebas nueva se añade ahí.
+- **Sin arreglo desde el juego**: en web, Godot 4.3 no libera lo que crea en cada sonido (~6 KB; el nodo se queda en `AudioServer.playback_list` porque `stop_playback_stream` sale antes de borrarlo). Una partida larga puede dejar unos 40 MB.
 
 ### Medir antes y después
 Añadir parámetros a la URL del juego:

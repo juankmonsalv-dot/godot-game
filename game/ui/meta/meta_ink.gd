@@ -138,7 +138,7 @@ static func threat_name(id: StringName) -> String:
 static func threat_art(id: StringName) -> PixelShipArt:
 	if id == HitSource.METEOR:
 		if not _textures.has(id):
-			_textures[id] = PixelShipArt.from_image(BackdropArt.rock(BackdropArt.ROCK_EMBER, 64, 5))
+			_textures[id] = PixelShipArt.from_image(meteor_image())
 		return _textures[id]
 	if id == HitSource.BLACK_HOLE:
 		if not _textures.has(id):
@@ -150,6 +150,11 @@ static func threat_art(id: StringName) -> PixelShipArt:
 		return _textures[id]
 	var entry: Dictionary = CodexCatalog.find(id)
 	return CodexIcon.get_ship_art(entry) if not entry.is_empty() else null
+
+
+## The big burning rock of the report (from its PNG: baking it takes 0.1 s).
+static func meteor_image() -> Image:
+	return BakedSprites.get_image("report_meteor", 64, BackdropArt.rock.bind(BackdropArt.ROCK_EMBER, 64, 5))
 
 
 ## A black disc in a violet ring, with a tilted band of light across it.

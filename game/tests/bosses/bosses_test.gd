@@ -26,6 +26,7 @@ func _run() -> void:
 	await _test_mother_leech_splits()
 	await _test_mother_leech_attacks()
 	await _test_fortress_shield_and_phases()
+	await _test_fortress_scaled_health_can_die()
 	await _test_fortress_attacks_are_telegraphed()
 	await _test_boss_ends_floor()
 	await _test_stop_wave_removes_boss()
@@ -219,6 +220,24 @@ func _test_fortress_shield_and_phases() -> void:
 	_check(boss.global_position == start_position, "the fortress never moves")
 	await _seconds(4.0)
 	_check(spawner.get_projectile_count() > 0, "the lone core keeps shooting (%d bullets)" % spawner.get_projectile_count())
+
+
+## Marca de cazador (+50 % health): breaking every part must still defeat it.
+func _test_fortress_scaled_health_can_die() -> void:
+	var stats: FortressData = _quick(FORTRESS)
+	var spawner: WaveSpawner = _start_boss(stats)
+	var boss: Fortress = spawner.current_boss as Fortress
+	var base: int = boss.max_health
+	boss.scale_max_health(1.5)
+	await _seconds(0.3)
+	_check(absi(boss.max_health - roundi(base * 1.5)) <= stats.turret_count + 1 and boss.health == boss.max_health,
+			"scaled fortress has +50 %% health (%d of %d)" % [boss.max_health, base])
+	for turret: FortressTurret in boss.get_alive_turrets():
+		turret.take_damage(turret.health)
+	await _frames(2)
+	_check(boss.is_core_exposed() and boss.health == boss.get_core().health, "only the scaled core is left")
+	boss.get_core().take_damage(boss.get_core().health)
+	_check(boss.is_defeated, "breaking every part of a scaled fortress defeats it")
 
 
 func _test_fortress_attacks_are_telegraphed() -> void:

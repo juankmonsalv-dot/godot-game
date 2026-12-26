@@ -446,9 +446,7 @@ func _on_boss_spawned(boss: Boss) -> void:
 		multiplier *= condition.boss_health_multiplier
 	if multiplier == 1.0 or boss == null:
 		return
-	boss.max_health = maxi(1, roundi(float(boss.max_health) * multiplier))
-	boss.health = boss.max_health
-	boss.health_changed.emit(boss.health, boss.max_health)
+	boss.scale_max_health(multiplier)
 
 
 func _on_boss_defeated(_boss_data: BossData, _position: Vector2) -> void:

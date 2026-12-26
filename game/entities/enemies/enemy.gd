@@ -629,6 +629,13 @@ func _blow_up() -> void:
 	blast_requested.emit(data, global_position)
 
 
+## The run closed with this enemy in play (pause menu): nothing may keep pointing at it. The
+## shared lists outlive the scene, and a freed enemy in them breaks, or closes, the next run.
+func _exit_tree() -> void:
+	if is_active:
+		_leave_play()
+
+
 func _set_active(value: bool) -> void:
 	is_active = value
 	_knockback = Vector2.ZERO
@@ -644,6 +651,13 @@ func _set_active(value: bool) -> void:
 	_shield_source = null
 	_hit_flash = 0.0
 	modulate = Color.WHITE
+	_leave_play()
+	_runes.clear()
+	_rune_times.clear()
+
+
+## Takes the enemy out of every list and link shared with the others.
+func _leave_play() -> void:
 	_tactics.release()
 	_tricks.release()
 	if _partner != null:
@@ -653,8 +667,6 @@ func _set_active(value: bool) -> void:
 	if _well_id >= 0:
 		GravityField.remove_well(_well_id)
 		_well_id = -1
-	_runes.clear()
-	_rune_times.clear()
 
 
 ## Player damage can be decimal (1.25): health stays whole and the fraction

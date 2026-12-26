@@ -104,7 +104,7 @@ func _draw() -> void:
 	var tick_color := Color(edge, 0.22)
 	var x: float = CUT + 6.0
 	while x < size.x - 6.0:
-		draw_line(Vector2(x, 3.0), Vector2(x, 6.0), tick_color, 1.0)
+		draw_rect(Rect2(x - 0.5, 3.0, 1.0, 3.0), tick_color)  # rectangles are drawn together, lines are not
 		x += HOLE_STEP
 	_draw_strip(edge)
 	_draw_uses(palette, edge)

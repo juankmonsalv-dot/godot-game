@@ -143,9 +143,9 @@ static func _shift_hue(color: Color, amount: float) -> Color:
 	return shifted
 
 
-## A tile of stars (transparent background), meant to repeat.
-static func stars(size: Vector2i, count: int, seed_value: int, bright: bool) -> Image:
-	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+## The stars of a repeating tile: texel -> colour.
+static func stars(size: Vector2i, count: int, seed_value: int, bright: bool) -> Dictionary:
+	var texels: Dictionary = {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var tints: Array[Color] = [Color("#ffffff"), Color("#bcc8ff"), Color("#ffc8f0"), Color("#9cfbff")]
@@ -153,27 +153,53 @@ static func stars(size: Vector2i, count: int, seed_value: int, bright: bool) -> 
 		var at := Vector2i(rng.randi_range(2, size.x - 3), rng.randi_range(2, size.y - 3))
 		var tint: Color = tints[rng.randi_range(0, tints.size() - 1)]
 		if not bright:
-			image.set_pixelv(at, tint.darkened(rng.randf_range(0.35, 0.7)))
+			texels[at] = tint.darkened(rng.randf_range(0.35, 0.7))
 			continue
-		image.set_pixelv(at, tint)
+		texels[at] = tint
 		if rng.randf() < 0.25:  # small cross-shaped star
 			var dim := tint.darkened(0.55)
 			for d: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				image.set_pixelv(at + d, dim)
-	return image
+				texels[at + d] = dim
+	return texels
 
 
 ## Specks of dust close to the camera (white; the stage tints them with modulate).
-static func dust(size: Vector2i, count: int, seed_value: int) -> Image:
-	var image := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
+static func dust(size: Vector2i, count: int, seed_value: int) -> Dictionary:
+	var texels: Dictionary = {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	for i: int in count:
 		var at := Vector2i(rng.randi_range(1, size.x - 3), rng.randi_range(1, size.y - 3))
-		image.set_pixelv(at, Color(1.0, 1.0, 1.0, rng.randf_range(0.4, 0.9)))
+		texels[at] = Color(1.0, 1.0, 1.0, rng.randf_range(0.4, 0.9))
 		if rng.randf() < 0.3:
-			image.set_pixelv(at + Vector2i.RIGHT, Color(1.0, 1.0, 1.0, 0.35))
-	return image
+			texels[at + Vector2i.RIGHT] = Color(1.0, 1.0, 1.0, 0.35)
+	return texels
+
+
+## A star tile as a mesh of one square per texel, repeated `copies` times. A full-screen picture
+## of stars is nearly all transparent and still costs every pixel of the screen; the squares
+## only cost the texels that show. `texel_size` keeps them a whole pixel when painted smaller.
+static func texel_mesh(texels: Dictionary, tile: Vector2i, copies: Vector2i, texel_size: float = 1.0) -> ArrayMesh:
+	var vertices := PackedVector2Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	for x: int in copies.x:
+		for y: int in copies.y:
+			for texel: Vector2i in texels:
+				var at := Vector2(texel + tile * Vector2i(x, y))
+				var first: int = vertices.size()
+				vertices.append_array([at, at + Vector2(texel_size, 0.0), at + Vector2.ONE * texel_size, at + Vector2(0.0, texel_size)])
+				var color: Color = texels[texel]
+				colors.append_array([color, color, color, color])
+				indices.append_array([first, first + 1, first + 2, first, first + 2, first + 3])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	return mesh
 
 
 ## A lumpy rock, `size` pixels across.
@@ -228,7 +254,7 @@ static func station(size: int) -> Image:
 		"rim": Color("#ff8fe6"),
 		"contrast": 0.8,
 	}
-	return PixelBaker.bake(design, size, -PI * 0.5)
+	return BakedSprites.get_image("backdrop_station", size, PixelBaker.bake.bind(design, size, -PI * 0.5))
 
 
 static func _rect(x0: float, y0: float, x1: float, y1: float) -> PackedVector2Array:

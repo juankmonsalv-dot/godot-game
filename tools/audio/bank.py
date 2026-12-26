@@ -16,17 +16,22 @@ def append(entries) -> int:
     for e in entries:
         if f'id = &"{e["id"]}"' in text:
             continue
-        streams = []
+        streams, files = [], []
         for stream in e["streams"]:
             path = "res://assets/audio/" + stream
+            if stream.startswith("music/"):
+                files.append(f'"{path}"')  # songs are kept as paths and loaded when they play
+                continue
             known = re.search(r'path="%s" id="([^"]+)"' % re.escape(path), text + "".join(ext))
             key = known[1] if known else "s_" + os.path.splitext(os.path.basename(stream))[0]
             if not known:
                 kind = "AudioStreamOggVorbis" if stream.endswith(".ogg") else "AudioStreamWAV"
                 ext.append(f'[ext_resource type="{kind}" path="{path}" id="{key}"]\n')
             streams.append(f'ExtResource("{key}")')
+        audio = (f'files = PackedStringArray({", ".join(files)})' if files
+                 else f'streams = Array[AudioStream]([{", ".join(streams)}])')
         sub.append(f'[sub_resource type="Resource" id="d_{e["id"]}"]\nscript = ExtResource("data_script")\nid = &"{e["id"]}"\n'
-                   f'streams = Array[AudioStream]([{", ".join(streams)}])\nbus = &"{e.get("bus", "SFX")}"\nvolume_db = {float(e["volume_db"])}\n'
+                   f'{audio}\nbus = &"{e.get("bus", "SFX")}"\nvolume_db = {float(e["volume_db"])}\n'
                    f'pitch_jitter = {float(e["pitch_jitter"])}\nmax_voices = {e["max_voices"]}\nmin_interval = {float(e["min_interval"])}\n'
                    f'positional = {"true" if e.get("positional", True) else "false"}\n' + ("loop = true\n" if e.get("loop") else "") + "\n")
         refs.append(f', SubResource("d_{e["id"]}")')
