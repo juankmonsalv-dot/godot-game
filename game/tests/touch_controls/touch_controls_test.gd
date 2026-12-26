@@ -47,6 +47,39 @@ func _run() -> void:
 	await process_frame
 	_check(catcher.seen.has(&"card_1"), "Q button sends card_1 (%s)" % [catcher.seen])
 
+	# Ability button: absent without an ability, then fires it and shows the cooldown.
+	var ability_center: Vector2 = controls.call(&"get_ability_center")
+	_check(not controls.call(&"has_ability_button"), "no ability button without an ability")
+	var ability_player: Node = load("res://entities/player/player.tscn").instantiate()
+	ability_player.set(&"projectile_parent", root)
+	root.add_child(ability_player)
+	var controller: Node = load("res://systems/ships/ship_ability_controller.gd").new()
+	controller.set(&"ability", load("res://data/ships/fighter.tres").get(&"ability"))
+	ability_player.add_child(controller)
+	await process_frame
+	_check(controls.call(&"has_ability_button"), "ability button appears with the ability")
+	_touch(controls, 1, Vector2(size.x * 0.6, 400), true)
+	_drag(controls, 1, Vector2(size.x * 0.6, 520))
+	_touch(controls, 0, Vector2(300, 500), true)
+	_drag(controls, 0, Vector2(300, 400))
+	_touch(controls, 3, ability_center, true)
+	await process_frame
+	await process_frame
+	_check(ability_player.velocity.y < -400.0, "the dash follows the move stick (%s)" % ability_player.velocity)
+	_check(not controller.call(&"is_ready"), "ability button uses the ability")
+	_check(Input.is_action_pressed(&"shoot"), "the aim stick keeps firing meanwhile")
+	_check(Input.is_action_pressed(&"move_up"), "the move stick keeps moving meanwhile")
+	_touch(controls, 0, Vector2(300, 400), false)
+	_touch(controls, 3, ability_center, false)
+	_touch(controls, 1, Vector2(size.x * 0.6, 520), false)
+	for i: int in 4:
+		_check(ability_center.distance_to(controls.call(&"get_button_center", i)) > 116.0,
+				"ability button clear of round button %d" % i)
+	ability_player.queue_free()
+	await process_frame
+	await process_frame
+	_check(not controls.call(&"has_ability_button"), "ability button leaves with the ship")
+
 	# Paused tree: controls hide and give taps back to the menus.
 	paused = true
 	await process_frame

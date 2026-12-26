@@ -30,6 +30,7 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 - Mitad izquierda: stick flotante para moverse.
 - Mitad derecha: stick flotante para apuntar; dispara mientras lo mantienes.
 - Botones a la derecha: `Q`, `E`, `R` (cartas) y `II` (pausa).
+- Botón grande abajo a la derecha, junto a los de cartas: habilidad de la nave (en teclado, Espacio). Muestra el nombre cuando está lista y los segundos mientras recarga; no aparece si la nave no tiene habilidad.
 - En los menús (juego en pausa) se toca normal, como con el ratón.
 - Al primer toque pide pantalla completa y bloquea en horizontal (Android; en iPhone Safari no existe pantalla completa).
 
