@@ -10,7 +10,7 @@ const SHOW_TIME: float = 3.6
 const SLIDE_TIME: float = 0.3
 const MARGIN: float = 24.0
 ## Extra room on touch screens, whose buttons fill that edge (TouchControls).
-const TOUCH_MARGIN: float = 280.0
+const TOUCH_MARGIN: float = 150.0
 const WAIT_GROUP: StringName = &"milestone_notice_wait"
 const MUTE_GROUP: StringName = &"milestone_notice_mute"
 const SOUND: StringName = &"reward_claim"

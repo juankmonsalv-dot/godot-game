@@ -38,14 +38,15 @@ func _run() -> void:
 	_touch(controls, 1, Vector2(size.x * 0.6, 520), false)
 	_check(not Input.is_action_pressed(&"shoot"), "releasing the aim stick stops firing")
 
-	# Card button sends the card action.
-	var center: Vector2 = controls.call(&"get_button_center", 2)
+	# The pause button acts like its key.
 	var catcher := _ActionCatcher.new()
 	root.add_child(catcher)
+	var center: Vector2 = controls.call(&"get_button_center", 0)
 	_touch(controls, 2, center, true)
 	_touch(controls, 2, center, false)
 	await process_frame
-	_check(catcher.seen.has(&"card_1"), "Q button sends card_1 (%s)" % [catcher.seen])
+	_check(catcher.seen == [&"ui_cancel"], "II button sends ui_cancel (%s)" % [catcher.seen])
+	await _check_cards(controls, catcher)
 
 	# Ability button: absent without an ability, then fires it and shows the cooldown.
 	var ability_center: Vector2 = controls.call(&"get_ability_center")
@@ -72,7 +73,7 @@ func _run() -> void:
 	_touch(controls, 0, Vector2(300, 400), false)
 	_touch(controls, 3, ability_center, false)
 	_touch(controls, 1, Vector2(size.x * 0.6, 520), false)
-	for i: int in 4:
+	for i: int in TouchControls.BUTTONS.size():
 		_check(ability_center.distance_to(controls.call(&"get_button_center", i)) > 116.0,
 				"ability button clear of round button %d" % i)
 	ability_player.queue_free()
@@ -103,6 +104,61 @@ func _run() -> void:
 	quit(1 if _failures > 0 else 0)
 
 
+## Tapping a card plays it; sliding from it steers and keeps the card.
+func _check_cards(controls: Node, catcher: _ActionCatcher) -> void:
+	var hand: Node = load("res://systems/cards/card_hand.gd").new()
+	root.add_child(hand)
+	var hud := CanvasLayer.new()
+	root.add_child(hud)
+	var view: Control = load("res://ui/cards/card_hand_view.gd").new()
+	for i: int in 3:
+		view.add_child(load("res://ui/cards/card_view.tscn").instantiate())
+	hud.add_child(view)
+	view.position = Vector2(24, 700)
+	view.call(&"bind", hand)
+	var card: Resource = load("res://data/cards/thrusters.tres")
+	for slot: int in [0, 2]:
+		view.call(&"get_view", slot).call(&"set_card", card)
+	await process_frame
+	var points: Array[Vector2] = []
+	for slot: int in 3:
+		points.append((view.call(&"get_view", slot) as Control).get_global_rect().get_center())
+
+	for slot: int in [0, 2]:
+		catcher.seen.clear()
+		_touch(controls, 3, points[slot], true)
+		_drag(controls, 3, points[slot] + Vector2(8, 5))
+		await process_frame
+		_check(catcher.seen.is_empty(), "a card waits for the finger to lift")
+		_touch(controls, 3, points[slot], false)
+		await process_frame
+		var action: StringName = [&"card_1", &"card_2", &"card_3"][slot]
+		_check(catcher.seen == [action], "tapping card %d plays it once (%s)" % [slot + 1, catcher.seen])
+
+	# A second finger can tap a card while the first one steers.
+	catcher.seen.clear()
+	_touch(controls, 0, Vector2(300, 400), true)
+	_drag(controls, 0, Vector2(400, 400))
+	_touch(controls, 3, points[0], true)
+	_touch(controls, 3, points[0], false)
+	await process_frame
+	_check(catcher.seen == [&"card_1"] and Input.is_action_pressed(&"move_right"), "cards work while steering (%s, %s)" % [catcher.seen, controls.call(&"get_move_vector")])
+	_touch(controls, 0, Vector2(400, 400), false)
+
+	catcher.seen.clear()
+	_touch(controls, 3, points[0], true)
+	_drag(controls, 3, points[0] + Vector2(100, 0))
+	_check(Input.is_action_pressed(&"move_right"), "sliding from a card steers")
+	_touch(controls, 3, points[0] + Vector2(100, 0), false)
+	_touch(controls, 3, points[1], true)
+	_touch(controls, 3, points[1], false)
+	await process_frame
+	_check(catcher.seen.is_empty(), "a slide or an empty slot plays nothing (%s)" % [catcher.seen])
+	_check(not Input.is_action_pressed(&"move_right"), "lifting the finger stops the ship")
+	hud.free()
+	hand.free()
+
+
 func _touch(controls: Node, index: int, position: Vector2, pressed: bool) -> void:
 	var event := InputEventScreenTouch.new()
 	event.index = index
@@ -128,6 +184,6 @@ class _ActionCatcher extends Node:
 	var seen: Array[StringName] = []
 
 	func _input(event: InputEvent) -> void:
-		for action: StringName in [&"card_1", &"card_2", &"card_3"]:
+		for action: StringName in [&"card_1", &"card_2", &"card_3", &"ui_cancel"]:
 			if event.is_action_pressed(action):
 				seen.append(action)

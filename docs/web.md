@@ -29,8 +29,9 @@ El preset está en `game/export_presets.cfg` (sin hilos, así no necesita cabece
 `game/ui/touch_controls/` aparece solo en pantallas táctiles, dentro de la partida:
 - Mitad izquierda: stick flotante para moverse.
 - Mitad derecha: stick flotante para apuntar; dispara mientras lo mantienes.
-- Botones a la derecha: `Q`, `E`, `R` (cartas) y `II` (pausa).
-- Botón grande abajo a la derecha, junto a los de cartas: habilidad de la nave (en teclado, Espacio). Muestra el nombre cuando está lista y los segundos mientras recarga; no aparece si la nave no tiene habilidad.
+- Cartas: se tocan directamente para usarlas (al soltar el dedo). Si el dedo cae en una carta y se desliza, cuenta como stick y la carta no se gasta. En celular no se muestra la tecla (Q, E, R) en la carta.
+- Botón a la derecha: `II` (pausa).
+- Botón grande abajo a la derecha: habilidad de la nave (en teclado, Espacio). Muestra el nombre cuando está lista y los segundos mientras recarga; no aparece si la nave no tiene habilidad.
 - En los menús (juego en pausa) se toca normal, como con el ratón.
 - Al primer toque pide pantalla completa y bloquea en horizontal (Android; en iPhone Safari no existe pantalla completa).
 
