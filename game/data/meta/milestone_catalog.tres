@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=91 format=3]
+[gd_resource type="Resource" script_class="MilestoneCatalog" load_steps=93 format=3]
 
 [ext_resource type="Script" path="res://systems/meta/milestone_catalog.gd" id="1_catalog"]
 [ext_resource type="Script" path="res://systems/meta/milestone_data.gd" id="2_milestone"]
@@ -599,6 +599,21 @@ condition = SubResource("c_master_cultist")
 cores = 15
 color = Color(1, 0.55, 0.9, 1)
 
+[sub_resource type="Resource" id="c_signal_origin"]
+script = ExtResource("3_stat")
+stat = &"true_wins"
+target = 1
+
+[sub_resource type="Resource" id="m_signal_origin"]
+script = ExtResource("2_milestone")
+id = &"signal_origin"
+title = "El origen de la señal"
+description = "Encuentra los tres fragmentos de señal y vence al Núcleo Singular."
+condition = SubResource("c_signal_origin")
+cores = 25
+unlocks = PackedStringArray("item:event_horizon")
+color = Color(1, 0.48, 0.85, 1)
+
 [resource]
 script = ExtResource("1_catalog")
-milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_ship_tank"), SubResource("m_ship_laser"), SubResource("m_ship_crystal"), SubResource("m_laser_ace"), SubResource("m_crystal_ace"), SubResource("m_explorer"), SubResource("m_long_haul"), SubResource("m_build_lightning"), SubResource("m_build_lead"), SubResource("m_build_smart"), SubResource("m_build_cursed"), SubResource("m_build_tycoon"), SubResource("m_flawless_fighter"), SubResource("m_master_fighter"), SubResource("m_flawless_tank"), SubResource("m_master_tank"), SubResource("m_flawless_laser"), SubResource("m_master_laser"), SubResource("m_flawless_crystal"), SubResource("m_master_crystal"), SubResource("m_ship_drill"), SubResource("m_ship_ghost"), SubResource("m_ghost_ace"), SubResource("m_flawless_swarm"), SubResource("m_master_swarm"), SubResource("m_flawless_drill"), SubResource("m_master_drill"), SubResource("m_flawless_ghost"), SubResource("m_master_ghost"), SubResource("m_ship_cultist"), SubResource("m_cultist_ace"), SubResource("m_flawless_reactor"), SubResource("m_master_reactor"), SubResource("m_flawless_cultist"), SubResource("m_master_cultist")])
+milestones = Array[ExtResource("2_milestone")]([SubResource("m_first_run"), SubResource("m_first_boss"), SubResource("m_floor_5"), SubResource("m_hundred_kills"), SubResource("m_collector"), SubResource("m_thousand_kills"), SubResource("m_veteran"), SubResource("m_dark_pact"), SubResource("m_ship_tank"), SubResource("m_ship_laser"), SubResource("m_ship_crystal"), SubResource("m_laser_ace"), SubResource("m_crystal_ace"), SubResource("m_explorer"), SubResource("m_long_haul"), SubResource("m_build_lightning"), SubResource("m_build_lead"), SubResource("m_build_smart"), SubResource("m_build_cursed"), SubResource("m_build_tycoon"), SubResource("m_flawless_fighter"), SubResource("m_master_fighter"), SubResource("m_flawless_tank"), SubResource("m_master_tank"), SubResource("m_flawless_laser"), SubResource("m_master_laser"), SubResource("m_flawless_crystal"), SubResource("m_master_crystal"), SubResource("m_ship_drill"), SubResource("m_ship_ghost"), SubResource("m_ghost_ace"), SubResource("m_flawless_swarm"), SubResource("m_master_swarm"), SubResource("m_flawless_drill"), SubResource("m_master_drill"), SubResource("m_flawless_ghost"), SubResource("m_master_ghost"), SubResource("m_ship_cultist"), SubResource("m_cultist_ace"), SubResource("m_flawless_reactor"), SubResource("m_master_reactor"), SubResource("m_flawless_cultist"), SubResource("m_master_cultist"), SubResource("m_signal_origin")])

@@ -37,6 +37,8 @@ extends Resource
 @export_range(0, 5) var min_elites: int = 1
 ## Workshops placed first on the row right before the boss.
 @export_range(0, 5) var min_workshops: int = 1
+## False = items cannot add a shop or a workshop either (secret stage).
+@export var allow_services: bool = true
 
 ## Types that never repeat on two consecutive nodes of a path.
 const NO_REPEAT: Array[MapNode.Type] = [MapNode.Type.ELITE, MapNode.Type.SHOP, MapNode.Type.DECISION,

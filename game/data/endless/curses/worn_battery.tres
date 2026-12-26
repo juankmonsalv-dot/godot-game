@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RunCondition" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="1"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="2"]
+
+[sub_resource type="Resource" id="m"]
+script = ExtResource("2")
+stat = &"seconds_per_energy"
+flat = 0.0
+percent = 0.2
+
+[resource]
+script = ExtResource("1")
+id = &"endless_worn_battery"
+display_name = "Batería gastada"
+description = "Tu energía tarda un 20 % más en recargarse."
+is_curse = true
+floors = 0
+hand_modifiers = Array[ExtResource("2")]([SubResource("m")])

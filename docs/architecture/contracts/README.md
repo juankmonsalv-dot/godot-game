@@ -17,6 +17,7 @@ Acuerdos entre piezas: señales, autoloads, grupos y métodos públicos que otra
 | [visual.md](visual.md) | Visual neón (`game/systems/visual/`) |
 | [audio.md](audio.md) | Autoload `Audio` |
 | [meta.md](meta.md) | Autoload `Profile` (progreso permanente), milestones y `RunTracker` |
+| [secret_stage.md](secret_stage.md) | Etapa 4 secreta: fragmentos, grieta, mapa y fondo propios |
 | [debug.md](debug.md) | Panel de depuración (`game/ui/debug/`) |
 
 Sin contrato escrito todavía: mapa de ruta, tienda, misiones, decisiones narrativas, pixel art. Quien los toque, que los describa en un archivo nuevo aquí (lo revisa Arquitectura) y añada una fila a esta tabla.

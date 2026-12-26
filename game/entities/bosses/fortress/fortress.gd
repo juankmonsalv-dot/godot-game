@@ -10,6 +10,9 @@ enum Attack { PAUSE, FAN_WINDUP, SPIRAL_WINDUP, SPIRAL }
 
 const FAN_WARNING_LENGTH: float = 520.0
 const SPOKE_WIDTH: float = 6.0
+const CROSS_BEAMS: int = 4
+const CROSS_LENGTH: float = 1700.0
+const CROSS_WIDTH: float = 64.0
 
 var attack: Attack = Attack.PAUSE
 
@@ -50,13 +53,12 @@ func _get_max_health() -> int:
 
 
 ## The station's health is the sum of its parts: each one grows, then they add up.
-func scale_max_health(factor: float) -> void:
-	max_health = 0
+func _scale_parts(multiplier: float) -> int:
+	var total: int = 0
 	for part: FortressTurret in [_core] + _turrets:
-		part.health = maxi(1, roundi(float(part.health) * factor))
-		max_health += part.health
-	health = max_health
-	health_changed.emit(health, max_health)
+		part.health = maxi(1, roundi(float(part.health) * multiplier))
+		total += part.health
+	return total
 
 
 func _get_intro_radius() -> float:
@@ -212,6 +214,17 @@ func _on_part_hit(part: BossPart, amount: int) -> void:
 func _expose_core() -> void:
 	_core.shielded = false
 	get_telegraph().warn_circle(global_position, _core.radius * 3.0, 0.4, Color.WHITE)
+
+
+## Threat 5, "Cruz de láseres": four beams from the core, one of them at the
+## ship, and then four more through the gaps.
+func _threat_attack() -> void:
+	var aim: float = (get_target().global_position - global_position).angle()
+	for beam: int in CROSS_BEAMS * 2:
+		var second: bool = beam >= CROSS_BEAMS
+		var angle: float = aim + TAU * (float(beam % CROSS_BEAMS) + (0.5 if second else 0.0)) / float(CROSS_BEAMS)
+		get_hazards().add_beam(global_position, global_position + Vector2.from_angle(angle) * CROSS_LENGTH,
+				CROSS_WIDTH, 1.9 if second else 1.1, 1, data.projectile_color)
 
 
 func _on_defeated() -> void:

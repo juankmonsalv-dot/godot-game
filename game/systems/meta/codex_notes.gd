@@ -101,6 +101,8 @@ const ENEMIES: Dictionary = {
 	&"wallbreaker": ["Embiste, y al chocar suelta un anillo de balas.", "No pelees junto al borde de la arena."],
 	&"warden": ["Tiene un escudo que se recarga solo.", "No dejes de dispararle hasta que caiga."],
 	&"wraith": ["Salta cerca de ti y dispara tres veces en abanico.", "Aléjate de la marca y dispárale al aparecer."],
+	&"singular": ["No se mueve: te arrastra hacia él. Sus anillos paran tus balas y suelta espirales.", "Dispara por los huecos cuando los anillos se alinean contigo y aléjate cuando el círculo se cierre."],
+	&"ship_echo": ["La nave con la que ganaste otra partida, con sus objetos y su habilidad.", "Recuerda cómo disparaba esa nave. Ataca cuando recargue y, si gana escudo, rómpelo primero."],
 }
 const HAZARDS: Dictionary = {
 	&"meteor": ["Roca de una lluvia de meteoritos.", "Se parte al dispararle. Rompe las grandes de lejos."],

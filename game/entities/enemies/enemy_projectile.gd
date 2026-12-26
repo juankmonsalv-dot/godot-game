@@ -16,6 +16,15 @@ const HOLD_LINE: float = 150.0
 const GRAVITY_BEND: float = 2.0
 
 var is_active: bool = false
+## Special flight (the Echo's bullets). Null = straight line; cleared on every launch.
+var behavior: EnemyShotBehavior
+## Pixels per second; turning it turns the bullet.
+var velocity: Vector2:
+	get:
+		return _velocity
+	set(value):
+		_velocity = value
+		rotation = value.angle()
 ## Bounces off walls and rocks it still has (jugglers).
 var bounces_left: int = 0
 ## Seconds it still waits in the air, harmless, pointing where it will go (needles).
@@ -47,6 +56,7 @@ func _ready() -> void:
 func launch(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
 		pierces_rocks: bool = false, source: StringName = &"") -> void:
 	_source = source
+	behavior = null
 	bounces_left = 0
 	if hold_left > 0.0:
 		hold_left = 0.0
@@ -98,6 +108,7 @@ func expire() -> void:
 	if not is_active:
 		return
 	_set_active(false)
+	behavior = null
 	expired.emit(self)
 
 
@@ -112,6 +123,10 @@ func _physics_process(delta: float) -> void:
 		_velocity += GravityField.pull_at(global_position) * (GRAVITY_BEND * delta)
 		if GravityField.is_swallowed(global_position):
 			expire()
+			return
+	if behavior != null:
+		behavior.on_frame(self, delta)
+		if not is_active:
 			return
 	var from: Vector2 = global_position
 	var to: Vector2 = from + _velocity * (delta * drag)
@@ -139,6 +154,8 @@ func _physics_process(delta: float) -> void:
 	global_position = to
 	_lifetime -= delta
 	if _lifetime <= 0.0:
+		if behavior != null:
+			behavior.on_end(self)
 		if _fizzles:
 			NeonFx.hit(global_position, Color(1.0, 0.17, 0.94))
 			Sfx.play_at(&"item_white_noise", global_position)

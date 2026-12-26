@@ -13,6 +13,8 @@ const ITEMS_TAKEN: StringName = &"items_taken"
 const BEST_FLOOR: StringName = &"best_floor"
 ## Runs that beat the last stage's boss.
 const RUNS_WON: StringName = &"runs_won"
+## Runs that beat the boss of the secret stage.
+const TRUE_WINS: StringName = &"true_wins"
 ## Núcleos earned in runs (floors, bosses, wins), all time.
 const CORES_EARNED: StringName = &"cores_earned"
 
@@ -40,6 +42,11 @@ static func ship_runs(ship_id: StringName) -> StringName:
 ## Runs won with one ship.
 static func ship_wins(ship_id: StringName) -> StringName:
 	return StringName("ship_wins_%s" % ship_id)
+
+
+## Highest threat level won with one ship (ThreatLevels).
+static func ship_threat(ship_id: StringName) -> StringName:
+	return StringName("threat_%s" % ship_id)
 
 
 ## Bosses beaten without taking damage during the fight, with one ship.

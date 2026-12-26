@@ -177,6 +177,9 @@ func unlock_all() -> String:
 			if keys.key_to_award(profile, key.boss_stage) != null:
 				keys.award(profile, key)
 				count += 1
+	if not profile.call(&"is_unlocked", ThreatLevels.ALL_OPEN):
+		profile.call(&"unlock", ThreatLevels.ALL_OPEN)
+		count += 1
 	profile.call(&"save_profile")
 	return "Desbloqueado todo (%d nuevos)" % count
 
@@ -331,6 +334,20 @@ func go_to_floor(floor_number: int) -> String:
 	game_state.emit_signal(&"floor_changed", floor_number)
 	run.call(&"_start_floor")
 	return "Piso %d" % floor_number
+
+
+## Straight to the last boss with the three signal fragments: beating it opens
+## the secret stage.
+func open_rift() -> String:
+	var secret: SecretSignal = find_piece(&"SecretSignal") as SecretSignal
+	if secret == null:
+		return "La grieta solo existe en la partida (run.tscn)"
+	if secret.is_rift_open:
+		return "La grieta ya está abierta"
+	while not secret.is_complete():
+		secret.add_fragment()
+	go_to_floor(get_run_floors().size())
+	return "Señal completa: vence a este jefe y se abre la grieta"
 
 
 func get_floor_number() -> int:

@@ -92,6 +92,7 @@ func _register_actions() -> void:
 	add_action("Destruir nave", KEY_NONE, tools.kill_player)
 	add_action("+100 Núcleos", KEY_NONE, tools.add_cores.bind(100))
 	add_action("Desbloquear todo", KEY_NONE, tools.unlock_all)
+	add_action("Abrir la grieta (etapa 4)", KEY_NONE, tools.open_rift)
 	add_action("Menú principal", KEY_F10, _back_to_menu)
 
 

@@ -7,6 +7,9 @@ extends Node
 ## Lives in run.tscn; the profile part does nothing if Profile is missing.
 ## Contract: docs/architecture/contracts/meta.md
 
+## The last stage's boss fell (once per run). The run may go on afterwards.
+signal run_won()
+
 @export var spawner: WaveSpawner
 @export var player: Player
 @export var inventory: ItemInventory
@@ -44,10 +47,13 @@ var _last_money: int = 0
 var _last_minerals: int = 0
 ## summary.time when the hull was last hit.
 var _last_hit_time: float = 0.0
+## This ship's best depth before this run.
+var _depth_before: int = 0
 
 
 func _ready() -> void:
 	_profile = get_node_or_null(^"/root/Profile")
+	run_won.connect(_on_run_won)
 	_track_summary()
 	if _profile == null:
 		return
@@ -97,13 +103,17 @@ func finish_run(reason: RunSummary.Reason = RunSummary.Reason.DEATH) -> RunSumma
 		return summary
 	_finished = true
 	set_process(false)
-	summary.reason = reason
-	summary.longest_streak = maxf(summary.longest_streak, summary.time - _last_hit_time)
-	if reason != RunSummary.Reason.DEATH:
+	if won and reason == RunSummary.Reason.DEATH:
+		reason = RunSummary.Reason.VICTORY  # lost past the win: still a win, but keeps its killer
+	elif reason != RunSummary.Reason.DEATH:
 		summary.killer = &""
+	summary.reason = reason
+	summary.threat_level = DifficultyModifiers.threat_level
+	summary.longest_streak = maxf(summary.longest_streak, summary.time - _last_hit_time)
 	if _state != null:
 		summary.floor_number = int(_state.get(&"floor_number"))
-	summary.stage = start_stage + bosses_this_run - (0 if reason == RunSummary.Reason.DEATH else 1)
+	if summary.win_floor == 0:
+		summary.stage = start_stage + bosses_this_run - (0 if reason == RunSummary.Reason.DEATH else 1)
 	if inventory != null:
 		summary.items = inventory.items.duplicate()
 	if card_hand != null:
@@ -168,12 +178,15 @@ func _check_records() -> void:
 		RunSummary.BEST_HIT: summary.best_hit,
 		RunSummary.STREAK: int(summary.longest_streak),
 		RunSummary.SCORE: summary.score(),
+		RunSummary.DEPTH: summary.depth,
 	}
 	for stat: StringName in values:
 		var id: StringName = ProfileStats.ship_best(summary.ship.id, stat)
 		var value: int = values[stat]
-		summary.previous_best[stat] = _profile.get_stat(id)
-		if value > 0 and value > _profile.get_stat(id):
+		# The depth is saved floor by floor: compare with what it was before.
+		var best: int = _depth_before if stat == RunSummary.DEPTH else _profile.get_stat(id)
+		summary.previous_best[stat] = best
+		if value > 0 and value > best:
 			summary.records.append(stat)
 			_profile.set_stat_max(id, value)
 
@@ -271,15 +284,68 @@ func _on_milestone_reached(milestone: MilestoneData) -> void:
 		summary.milestones.append(milestone)
 
 
-## The last stage's boss fell: the run is won (+Núcleos, win stats) and ends.
-func win_run() -> void:
-	if _finished or _profile == null:
+## The last stage's boss fell: counts the win (+Núcleos, win stats) and saves
+## it without ending the run. Only the first call counts.
+func record_win() -> void:
+	if _finished or won or _profile == null:
 		return
 	won = true
 	_profile.add_stat(ProfileStats.RUNS_WON)
 	if ship_id != &"":
 		_profile.add_stat(ProfileStats.ship_wins(ship_id))
 	_give_cores(rewards.per_win if rewards != null else 0)
+	_profile.check_milestones(snapshot())
+	_profile.save_if_dirty()
+	run_won.emit()
+
+
+## The ship keeps jumping after winning on `win_floor`: from here on the run
+## counts depth, and its bosses close no stage.
+func start_endless(win_floor: int) -> void:
+	summary.stage = start_stage + bosses_this_run - 1
+	summary.win_floor = win_floor
+	if _profile != null and ship_id != &"":
+		_depth_before = _profile.get_stat(ProfileStats.ship_best(ship_id, RunSummary.DEPTH))
+
+
+## The boss of the secret stage fell. True the first time ever on this profile
+## (and always in test mode, which shows the prize but does not count).
+func record_true_win() -> bool:
+	if _finished or summary.true_ending:
+		return false
+	summary.true_ending = true
+	if _profile == null:
+		return false
+	var game: Node = get_node_or_null(^"/root/Game")
+	if game != null and bool(game.get(&"is_test_mode")):
+		return true
+	var is_first: bool = _profile.get_stat(ProfileStats.TRUE_WINS) == 0
+	_profile.add_stat(ProfileStats.TRUE_WINS)
+	_profile.save_if_dirty()
+	return is_first
+
+
+## Threat levels: extra Núcleos, and the ship's highest level won. Test mode
+## does not count.
+func _on_run_won() -> void:
+	var game: Node = get_node_or_null(^"/root/Game")
+	if summary.ship == null or (game != null and bool(game.get(&"is_test_mode"))):
+		return
+	var level: int = DifficultyModifiers.threat_level
+	var open_now: int = ThreatLevels.highest_open(_profile, summary.ship)
+	if level > 0:
+		_give_cores(rewards.per_threat_level * level if rewards != null else 0)
+		_profile.set_stat_max(ProfileStats.ship_threat(ship_id), level)
+	var open_after: int = ThreatLevels.highest_open(_profile, summary.ship)
+	# The ship's first win opens level 1 (it was counted just before this).
+	if open_after > open_now or int(_profile.get_stat(ProfileStats.ship_wins(ship_id))) == 1:
+		summary.threat_opened = open_after
+	_profile.save_if_dirty()
+
+
+## Counts the win and ends the run.
+func win_run() -> void:
+	record_win()
 	finish_run(RunSummary.Reason.VICTORY)
 
 
@@ -321,7 +387,8 @@ func _on_boss_defeated(boss: BossData, _position: Vector2) -> void:
 	_profile.add_stat(ProfileStats.BOSSES_KILLED)
 	if boss != null:
 		_profile.add_stat(ProfileStats.boss(boss.id))
-	_profile.add_stat(ProfileStats.stage_boss(stage))
+	if summary.win_floor == 0:
+		_profile.add_stat(ProfileStats.stage_boss(stage))
 	if _boss_fight and not _hit_in_boss:
 		flawless_bosses += 1
 		if ship_id != &"":
@@ -343,6 +410,11 @@ func _on_wave_cleared(_wave: WaveData) -> void:
 
 func _on_floor_changed(floor_number: int) -> void:
 	_profile.set_stat_max(ProfileStats.BEST_FLOOR, floor_number)
+	if summary.win_floor > 0 and not _finished:
+		summary.depth = floor_number - summary.win_floor
+		if ship_id != &"":
+			_profile.set_stat_max(ProfileStats.ship_best(ship_id, RunSummary.DEPTH), summary.depth)
+		_profile.save_if_dirty()
 
 
 func _on_item_added(item: ItemData) -> void:
@@ -356,7 +428,7 @@ func _on_item_added(item: ItemData) -> void:
 
 func _on_items_offered(items: Array[ItemData]) -> void:
 	for item: ItemData in items:
-		if item != null:
+		if item != null and not SecretSignal.is_fragment(item):
 			_see(CodexCatalog.ITEM, item.id)
 
 

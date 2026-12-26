@@ -4,7 +4,7 @@ extends RefCounted
 ## there. Rows go from the stage's first floor (row 0) to its boss (last row).
 ## `next` are the nodes of the following row reachable from this one.
 
-enum Type { COMBAT, ELITE, EVENT, DECISION, SHOP, BOSS, WORKSHOP, TREASURE }
+enum Type { COMBAT, ELITE, EVENT, DECISION, SHOP, BOSS, WORKSHOP, TREASURE, HOME, ENDLESS }
 
 const NAMES: Dictionary = {
 	Type.COMBAT: "Oleada",
@@ -15,6 +15,8 @@ const NAMES: Dictionary = {
 	Type.BOSS: "Jefe",
 	Type.WORKSHOP: "Taller",
 	Type.TREASURE: "Tesoro",
+	Type.HOME: "Volver a casa",
+	Type.ENDLESS: "Seguir saltando",
 }
 const DESCRIPTIONS: Dictionary = {
 	Type.COMBAT: "Enemigos del piso. Recompensa: carta, dinero y un objeto.",
@@ -25,6 +27,8 @@ const DESCRIPTIONS: Dictionary = {
 	Type.BOSS: "El jefe de la etapa. Todos los caminos llevan aquí.",
 	Type.WORKSHOP: "Sin combate: repara el casco o mejora una carta de tu mazo.",
 	Type.TREASURE: "Sin combate: un objeto gratis te espera.",
+	Type.HOME: "Termina la partida y cobra la victoria.",
+	Type.ENDLESS: "Pisos sin fin, con la victoria ya guardada.",
 }
 
 var type: Type = Type.COMBAT

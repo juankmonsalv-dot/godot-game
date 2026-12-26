@@ -71,6 +71,9 @@ func _ready() -> void:
 			func(v: float) -> void: DifficultyModifiers.enemy_damage = v)
 	_add_slider("Más escuadrones", 0.0, 1.0, 0.05, 0.0, _percent,
 			func(v: float) -> void: DifficultyModifiers.extra_squad_chance = v)
+	_add_slider("Nivel de Amenaza", 0.0, float(ThreatLevels.max_level()), 1.0, 0.0,
+			func(v: float) -> String: return str(roundi(v)),
+			func(v: float) -> void: DifficultyModifiers.threat_level = roundi(v))
 	_add_title("Nave y arena")
 	_add_slider("Velocidad de la nave", 0.5, 1.5, 0.05, 1.0, _times, _set_ship_speed)
 	_arena_slider = _add_slider("Tamaño de la arena", 0.0, 3600.0, 100.0, 0.0, _arena_text, _set_arena_size)

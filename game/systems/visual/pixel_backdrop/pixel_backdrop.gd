@@ -23,6 +23,9 @@ const Picker := preload("res://systems/visual/pixel_backdrop/backdrop_picker.gd"
 const SCENE_TEXTURES: String = "res://assets/textures/backdrops/%s.png"
 ## Painted scenes are a bit dimmer than anything you can hit.
 const SCENE_TINT := Color(0.88, 0.88, 0.92)
+## Stages with one fixed painted scene, whatever the floor's theme.
+const STAGE_SCENES := {4: &"signal_origin"}
+const LAST_STAGE: int = 4
 ## Seconds of the change when a floor starts without a portal jump (first floor of a stage).
 const SWAP_TIME: float = 1.2
 
@@ -161,14 +164,20 @@ func _ready() -> void:
 		_open_scene.call_deferred()  # after the run turns the themes on
 
 
-## Switches the scenery to a stage (1-3), at its first sector.
+## Switches the scenery to a stage (1-4), at its first sector.
 func set_stage(stage: int) -> void:
-	stage = clampi(stage, 1, 3)
+	stage = clampi(stage, 1, LAST_STAGE)
 	if stage == _stage:
 		return
 	_stage = stage
 	_sector = 0
-	_apply_look(Art.sector_look(_stage, _sector))
+	_apply_look(_get_look())
+
+
+## The next portal jump arrives at `stage` (the rift): the scenery changes in the tunnel.
+func set_next_stage(stage: int) -> void:
+	_stage = clampi(stage, 1, LAST_STAGE)
+	_sector = 0
 
 
 ## Shows a painted scene right away (Picker.CLASSIC = the stage's built-in scenery).
@@ -198,6 +207,13 @@ func _open_scene() -> void:
 
 ## Floors reached through a portal already show their scene (travel); the others change here.
 func _on_wave_started(wave: WaveData) -> void:
+	var stage: int = clampi(wave.stage, 1, LAST_STAGE)
+	if STAGE_SCENES.has(stage):
+		if stage != _stage or _scene != STAGE_SCENES[stage]:
+			_stage = stage
+			_scene = STAGE_SCENES[stage]
+			_change_look(_origin, SWAP_TIME)
+		return
 	var theme: EnemyTheme = spawner.current_theme
 	if theme == null:
 		if wave.stage != _stage:
@@ -205,10 +221,10 @@ func _on_wave_started(wave: WaveData) -> void:
 			_theme_id = &""
 		set_stage(wave.stage)
 		return
-	if clampi(wave.stage, 1, 3) == _stage and theme.id == _theme_id:
+	if stage == _stage and theme.id == _theme_id:
 		return
-	if clampi(wave.stage, 1, 3) != _stage:
-		_stage = clampi(wave.stage, 1, 3)
+	if stage != _stage:
+		_stage = stage
 		_sector = 0
 	_pick_scene(theme)
 	_change_look(_origin, SWAP_TIME)
@@ -220,7 +236,9 @@ func _on_wave_started(wave: WaveData) -> void:
 func travel(origin: Vector2, duration: float) -> void:
 	_sector += 1
 	var theme: EnemyTheme = spawner.peek_theme(maxi(_stage, 1)) if spawner != null else null
-	if theme != null:
+	if STAGE_SCENES.has(_stage):
+		_scene = STAGE_SCENES[_stage]
+	elif theme != null:
 		_pick_scene(theme)
 	_change_look(origin, duration)
 

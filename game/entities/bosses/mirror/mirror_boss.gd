@@ -7,6 +7,8 @@ extends Boss
 const TRAIL_STEP: float = 0.05
 const CARD_SIZE := Vector2(34.0, 46.0)
 const GHOSTS: int = 3
+const CUT_SPREAD_DEGREES: float = 28.0
+const CUT_LENGTH: float = 1500.0
 
 enum Weapon { PAUSE, WINDUP, BURST }
 
@@ -242,6 +244,17 @@ func _on_phase_started(new_phase: int) -> void:
 	_angles[1] = _angles[0]
 	_bodies[1].set_active(true)
 	NeonFx.explosion(global_position, data.color, 50.0)
+
+
+## Threat 5, "Corte de cristal": each copy throws three beams, the middle one at
+## the ship; with two copies they cross.
+func _threat_attack() -> void:
+	for body: BossPart in get_active_bodies():
+		var from: Vector2 = body.global_position
+		var aim: Vector2 = from.direction_to(get_target().global_position)
+		for i: int in 3:
+			var direction: Vector2 = aim.rotated(deg_to_rad(CUT_SPREAD_DEGREES) * float(i - 1))
+			get_hazards().add_beam(from, from + direction * CUT_LENGTH, 44.0, 1.0, 1, data.projectile_color)
 
 
 func _on_defeated() -> void:

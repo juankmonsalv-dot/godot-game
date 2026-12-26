@@ -5,7 +5,9 @@ extends Control
 ## Picking a ship projects it; picking it again (or DESPEGAR) stores it in Game.selected_ship
 ## and starts the run. Esc / Volver goes back to the main menu.
 ## At the top, the stages: locked ones show a padlock and the boss key that opens them;
-## picking an open one sets Game.start_stage. "Árbol de talentos" opens the ship's
+## picking an open one sets Game.start_stage. Under them, the projected ship's threat
+## levels (ThreatPicker, Game.threat_level): only from stage 1, so picking a later stage
+## goes back to level 0 and picking a level goes back to stage 1. "Árbol de talentos" opens the ship's
 ## TalentTreeScreen; the stats shown include the nodes bought.
 
 const ShipHologram := preload("res://ui/menus/ship_select/ship_hologram.gd")
@@ -42,6 +44,7 @@ var _stats := VBoxContainer.new()
 var _systems := VBoxContainer.new()
 var _frames: Array[Control] = []
 var _launching: bool = false
+var _threat: ThreatPicker
 
 @onready var _bridge: Sprite2D = $Bridge
 @onready var _back_button: Button = %BackButton
@@ -55,6 +58,11 @@ func _ready() -> void:
 	_back_button.pressed.connect(_go_back)
 	_launch_button.pressed.connect(_launch)
 	_add_stage_row()
+	_threat = ThreatPicker.new()
+	_threat.name = "Threat"
+	_threat.wanted = Game.threat_level
+	add_child(_threat)
+	_threat.level_picked.connect(_on_threat_picked)
 	ShipTalents.refund_legacy(get_node_or_null(^"/root/Profile"))
 	_hologram = ShipHologram.new()
 	_hologram.name = "Hologram"
@@ -95,6 +103,11 @@ func get_tree_buttons() -> Array[Button]:
 	return _tree_buttons
 
 
+## The projected ship's threat levels.
+func get_threat_picker() -> ThreatPicker:
+	return _threat
+
+
 ## The ship projected on the table.
 func get_projected_ship() -> ShipData:
 	return _ships[_selected] if _selected >= 0 else null
@@ -127,6 +140,14 @@ func pick_stage(stage: int) -> void:
 	Game.start_stage = stage
 	for i: int in _stage_buttons.size():
 		_stage_buttons[i].set_pressed_no_signal(i + 1 == stage)
+	if stage > 1 and _threat != null:
+		_threat.pick(0)
+
+
+func _on_threat_picked(level: int) -> void:
+	Game.threat_level = level
+	if level > 0 and Game.start_stage > 1:
+		pick_stage(1)
 
 
 func pick(ship: ShipData) -> void:
@@ -200,6 +221,13 @@ func _add_picks() -> void:
 			lock.position = Vector2(PICK_SIZE.x * 0.5 - 22.0, 16.0)
 			button.add_child(lock)
 		_locks.append(lock)
+		var won: int = ThreatLevels.highest_won(profile, ship)
+		if won > 0 and not button.disabled:
+			var emblem := ThreatEmblem.new()
+			emblem.name = "Emblem"
+			emblem.level = won
+			emblem.size = Vector2(38.0, 38.0)
+			button.add_child(emblem)
 
 
 func _on_pick_pressed(index: int) -> void:
@@ -233,6 +261,7 @@ func _project(index: int, with_sound: bool = true) -> void:
 		_picks[i].selected = i == index
 	_hologram.project(_ships[index], _buttons[index].disabled)
 	_launch_button.visible = not _buttons[index].disabled
+	_threat.show_ship(_ships[index], _buttons[index].disabled)
 	_fill_consoles()
 
 
@@ -256,6 +285,10 @@ func _layout() -> void:
 		_picks[i].position.x = _buttons[i].size.x * 0.5
 		if _locks[i] != null:
 			_locks[i].position.x = _buttons[i].size.x * 0.5 - 22.0
+		var emblem: Control = _buttons[i].get_node_or_null(^"Emblem") as Control
+		if emblem != null:
+			emblem.position = Vector2(_buttons[i].size.x * 0.5 + 22.0, 0.0)
+	_threat.position = Vector2((size.x - ThreatPicker.WIDTH) * 0.5, 186.0)
 	_stats.position = Vector2(48.0, 188.0)
 	_systems.position = Vector2(size.x - PANEL_WIDTH - 48.0, 188.0)
 
@@ -288,6 +321,9 @@ func _fill_consoles() -> void:
 	_add_bar(_stats, "Daño/s", dps / BAR_MAX_DPS, str(roundi(dps)), tint)
 	_add_label(_stats, "+ " + ship.advantage, 18, Color(0.5, 1.0, 0.6))
 	_add_label(_stats, "- " + ship.disadvantage, 18, Color(1.0, 0.55, 0.5))
+	var depth: int = profile.get_stat(ProfileStats.ship_best(ship.id, RunSummary.DEPTH)) if profile != null else 0
+	if depth > 0:
+		_add_label(_stats, "Récord sin fin: profundidad %d" % depth, 20, Color(0.85, 0.55, 1.0))
 
 	if locked:
 		_add_label(_systems, "NAVE BLOQUEADA", 24, Color(1, 0.8, 0.3))

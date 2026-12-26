@@ -226,7 +226,7 @@ Objetos, decisiones y eventos la empeoran con `extra_squad_chance` (Apuesta +50 
 | 2 | ×1,42 → ×1,78 / ×1,35 → ×1,65 / ×1,06 | 8 Mira láser (francotiradores) · 9 Campo minado (minadores) · 10 Reparadores · 11 Nodriza · 12 Espiral (torretas espiral) · 13 Tormenta (mezcla) · **14 Jefe: Fortaleza torreta** |
 | 3 | ×1,84 → ×2,14 / ×1,7 → ×1,95 / ×1,12 | 15 Vanguardia · 16 Hangar · 17 Remolino · 18 Fuego total · 19 Última línea · **20 Jefe: Fortaleza reforzada** (6 torretas, 1800 de vida, fases más rápidas) |
 
-El detalle de cada línea está en su `.tres`. En los pisos de jefe, vencerlo termina el piso aunque falten escuadrones. Reglas de jefes: `docs/design/bosses.md`. Tras el piso 20 la lista vuelve a empezar.
+El detalle de cada línea está en su `.tres`. En los pisos de jefe, vencerlo termina el piso aunque falten escuadrones. Reglas de jefes: `docs/design/bosses.md`. Tras el piso 20 la lista vuelve a empezar, salvo que se abra la etapa secreta (pisos 21 a 24, `docs/design/secret-stage.md`).
 
 ## Cómo aparecen
 - Cada escuadrón elige un punto al azar en un anillo alrededor de la nave (entre `spawn_radius_min` y `spawn_radius_max` del piso, 450–600 px por defecto) y dentro de la arena.

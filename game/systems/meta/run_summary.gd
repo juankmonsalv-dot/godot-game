@@ -14,6 +14,8 @@ const BEST_HIT: StringName = &"best_hit"
 ## Longest time without losing hull, in whole seconds.
 const STREAK: StringName = &"streak"
 const SCORE: StringName = &"score"
+## Endless floors reached after a win.
+const DEPTH: StringName = &"depth"
 
 ## Score needed for each rank, best first.
 const RANKS: Array = [["S", 60000], ["A", 35000], ["B", 18000], ["C", 7000], ["D", 0]]
@@ -23,6 +25,15 @@ var ship: ShipData
 var start_stage: int = 1
 var stage: int = 1
 var floor_number: int = 0
+## Floor whose boss won the run, if the ship kept jumping (0 = it did not), and
+## how many floors past it the run got.
+var win_floor: int = 0
+var depth: int = 0
+## The boss of the secret stage fell.
+var true_ending: bool = false
+## Threat level played (0 = normal) and the one this run opened (0 = none).
+var threat_level: int = 0
+var threat_opened: int = 0
 ## Seconds of play (pauses and menus do not count).
 var time: float = 0.0
 var kills: int = 0
@@ -84,6 +95,11 @@ func is_record(stat: StringName) -> bool:
 ## The ship's best for `stat` before this run (0 if none).
 func best_before(stat: StringName) -> int:
 	return int(previous_best.get(stat, 0))
+
+
+## The i-th floor played was one of the endless ones.
+func is_endless_floor(index: int) -> bool:
+	return win_floor > 0 and floor_numbers[index] > win_floor
 
 
 ## Starts the telemetry entry of a new floor (one entry per floor number).

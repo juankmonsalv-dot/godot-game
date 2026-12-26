@@ -46,6 +46,8 @@ func peek_theme(stage: int, next_wave: WaveData = null) -> EnemyTheme:
 	var of_boss: EnemyTheme = _boss_theme(next_wave)
 	if of_boss != null:
 		return of_boss
+	if _spawner.forced_theme != null:
+		return _spawner.forced_theme
 	if _next_theme == null or _next_stage != stage:
 		_next_theme = ThemeCatalog.pick_theme(stage, _rng)
 		_next_stage = stage

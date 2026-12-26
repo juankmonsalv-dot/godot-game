@@ -48,6 +48,13 @@ func get_phase_for(health: int, total: int) -> int:
 	return phase
 
 
+## A copy whose boss has `total` health.
+func with_health(total: int) -> BossData:
+	var copy: BossData = duplicate() as BossData
+	copy.max_health = maxi(1, total)
+	return copy
+
+
 func get_phase_count() -> int:
 	return phase_thresholds.size() + 1
 

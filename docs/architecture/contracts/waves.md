@@ -36,7 +36,16 @@
   - Todas sus piezas se crean al aparecer (nada se crea en mitad de la pelea). Tras `defeated` se libera sola después de su explosión (`Boss.DEATH_TIME`).
 - `BossPart` (`Area2D`, capa 2, máscara 1): lo que las balas golpean y la nave choca. `take_damage(amount)` → `signal hit(part, amount)`; el jefe decide qué hace el daño. Con `shielded` las balas se paran en ella sin hacer daño. Mientras la nave la toca, le hace `contact_damage` (la invulnerabilidad de la nave marca el ritmo).
 - `BossHazards` (`boss.get_hazards()`): `add_blast(center, radius, delay, damage, color, done)` y `add_pool(center, radius, seconds, damage, color)`. Todo daño que no sea bala ni choque pasa por `Boss.hurt_target(amount)`.
+- **El Eco** (`game/entities/bosses/echo/`): `EchoBossData.build: EchoBuild` es la build con la que pelea (null = copia la nave que tiene delante: panel Test y sandbox). Se crea con `EchoVault.make_boss()` / `roll_boss()` (ver [meta.md](meta.md)), nunca con el `.tres` a mano. Efectos permitidos en `EchoShot`; topes (balas por ráfaga y por segundo, daño máximo, rayos, escudo) en `EchoBossData`.
+- Balas enemigas con vuelo propio: `EnemyProjectilePool.fire(...)` devuelve la bala; `bala.behavior = EnemyShotBehavior` (`on_frame`, `on_end`) y `bala.velocity`. Se borra solo al salir de juego.
 - `BossSprites.get_art(id, edge)`: PNG de `assets/textures/bosses/` con su anillo.
 - `AttackTelegraph`: avisos en coordenadas globales `warn_line`, `warn_cone`, `warn_circle` (duración = tiempo hasta el golpe).
 - `WaveSpawner` con jefe: `current_boss`, señales `boss_spawned(boss)` y `boss_defeated(boss_data, position)`. El jefe cuenta como 1 en `alive_count`; sus esbirros (`minions_requested`) también cuentan. Al vencerlo se quitan los enemigos vivos y los escuadrones pendientes, y se emite `wave_cleared`. `stop_wave()` libera al jefe. Reserva `BossData.projectile_reserve` balas enemigas al empezar el piso (`EnemyProjectilePool.reserve()`).
 - Barra (`game/ui/hud/boss_bar.tscn`, `BossBar`): `show_boss(boss)`; se esconde sola al vencerlo o si el jefe desaparece. El `RunHud` la conecta a `boss_spawned`.
+
+## Dos jefes a la vez
+- `WaveData.partner_boss`: segundo jefe que llega junto a `boss`. El piso acaba cuando caen los dos; `boss_defeated` se emite por cada uno.
+- `WaveSpawner.get_bosses()`: jefes en pie. `current_boss` es el primero que quede. Lo que dañe o siga a los jefes debe recorrer `get_bosses()`.
+- `WaveSpawner.forced_theme`: temática fija para los pisos siguientes (null = sorteo).
+- Vida: `BossData.with_health(total)` da una copia con esa vida y `Boss.scale_max_health(x)` cambia la de un jefe recién aparecido. Un jefe cuya vida vive en sus partes (Fortaleza, Sanguijuela) debe implementar `_scale_parts`; si no, sus partes se acaban antes que su barra y no se puede vencer.
+- `WaveData.own_curve`: balas, cadencia y puntería del piso valen siempre, no solo con `use_floor_curve`.

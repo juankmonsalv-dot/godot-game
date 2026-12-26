@@ -126,11 +126,18 @@ func _offer_items() -> bool:
 	choices.append_array(item_pool.pick_random(maxi(0, count), _rng, owned, ItemData.Rarity.FILLER,
 			stage, _legendaries_left(choices)))
 	_event_reward = null
+	if _beat_boss and _secret != null:
+		choices = _secret.add_to_boss_offer(choices, _get_beaten_stage())
 	if choices.is_empty():
 		return false
 	_item_offer.offer(choices, _player.global_position,
 			"Jefe derrotado: elige un objeto" if _beat_boss else "Oleada superada: elige un objeto")
 	return true
+
+
+## Stage of the floor just cleared (the floor number already advanced).
+func _get_beaten_stage() -> int:
+	return floors[(GameState.floor_number - 2 + floors.size()) % floors.size()].stage
 
 
 ## At most one legendary per item offer: 1 if `choices` has none yet, else 0.
@@ -167,6 +174,9 @@ func _on_enemy_died(_enemy_data: EnemyData, death_position: Vector2, killed_by_p
 
 
 func _on_item_chosen(item: ItemData) -> void:
+	if _secret != null and _secret.take_choice(item):
+		_start_floor()
+		return
 	if _choosing_duplicate:
 		_choosing_duplicate = false
 		_inventory.duplicate_item(item)
@@ -221,17 +231,108 @@ func _on_key_screen_closed() -> void:
 	_reward_floor()
 
 
-## The last stage's boss fell: the run is won and the pilot goes home.
+## The last stage's boss fell: the win is saved and the pilot picks a portal,
+## home or endless floors (without portals, straight home).
 func _try_finish_with_victory(stage: int) -> bool:
+	if _endless != null:
+		return false  # already won: endless bosses open no rift and end nothing
+	if _try_open_rift(stage):
+		return false
+	if _try_show_origin_ending(stage):
+		return true
 	if not end_on_final_boss or _is_game_over or stage < _last_stage():
 		return false
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker != null:
+		tracker.record_win()
+	if _route == null or RunMap.auto_pick:
+		_finish_with_victory()
+	else:
+		_offer_way_home()
+	return true
+
+
+func _offer_way_home() -> void:
+	var plan := EndlessRun.new(GameState.floor_number, _rng)
+	var profile: Node = get_node_or_null(^"/root/Profile")
+	plan.guest_boss = func() -> BossData: return EchoVault.roll_boss(profile, _rng, plan.config.guest_boss_health)
+	floors = floors.duplicate()  # the scene's own list stays as it is
+	plan.extend(floors, GameState.floor_number + 1)
+	_spawner.forced_theme = plan.get_theme(GameState.floor_number + 1)  # the jump shows its place
+	var next_stage: int = floors[GameState.floor_number].stage
+	var backdrop: PixelBackdrop = get_node_or_null(^"Background") as PixelBackdrop
+	if backdrop != null and next_stage != _get_floor_wave().stage:
+		backdrop.set_next_stage(next_stage)  # back from the secret stage
+	var home := MapNode.new(MapNode.Type.HOME)
+	var onward := MapNode.new(MapNode.Type.ENDLESS)
+	home.revealed = true
+	onward.revealed = true
+	var ways: Array[MapNode] = [home, onward]
+	var chosen: MapNode = await _route.choose_portal(ways, "¡Victoria guardada! ¿Volver a casa o seguir saltando?")
+	if _is_game_over or not is_inside_tree():
+		return
+	if chosen != onward:
+		_finish_with_victory()
+		return
+	_endless = plan
+	if _secret != null:
+		_secret.close()
+	if _map != null and plan.config.map_generator != null:
+		_map.generator = plan.config.map_generator
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker != null:
+		tracker.start_endless(GameState.floor_number)
+	_reward_floor()
+
+
+func _finish_with_victory() -> void:
 	_stop_run()
 	_hud.hide_banner()
 	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
 	if tracker != null:
 		tracker.win_run()
 	_show_summary(RunSummary.Reason.VICTORY)
+
+
+## With the three signal fragments the last boss is not the end: the win is
+## counted, the secret stage goes after the last floor and the run goes on.
+func _try_open_rift(stage: int) -> bool:
+	if _secret == null or _is_game_over or not _secret.is_complete() or _secret.is_rift_open \
+			or stage < _last_stage():
+		return false
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	if tracker != null:
+		tracker.record_win()
+	floors = _secret.open_rift(floors)
+	var backdrop: PixelBackdrop = get_node_or_null(^"Background") as PixelBackdrop
+	if backdrop != null:
+		backdrop.set_next_stage(_secret.get_stage())
 	return true
+
+
+## The true boss fell: its own ending first, then the normal victory.
+func _try_show_origin_ending(stage: int) -> bool:
+	if _secret == null or _is_game_over or not _secret.is_rift_open or stage != _secret.get_stage() \
+			or _origin_ending != null:
+		return false
+	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker
+	var is_first: bool = tracker != null and tracker.record_true_win()
+	_hud.hide_banner()
+	get_tree().paused = true
+	_pause_menu.enabled = false
+	_origin_ending = OriginEnding.new()
+	add_child(_origin_ending)
+	_origin_ending.closed.connect(_on_origin_ending_closed.bind(stage))
+	_origin_ending.play(Game.selected_ship, is_first)
+	return true
+
+
+func _on_origin_ending_closed(stage: int) -> void:
+	_origin_ending.hide()
+	get_tree().paused = false
+	_pause_menu.enabled = true
+	if not _is_game_over and not _try_finish_with_victory(stage):
+		_reward_floor()
 
 
 func _last_stage() -> int:

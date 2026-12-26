@@ -5,7 +5,7 @@ extends SceneTree
 ## Exits with code 1 if any check fails.
 
 const ARENA_BOUNDS: Rect2 = Rect2(-1150.0, -1150.0, 2300.0, 2300.0)
-const IDS: Array[StringName] = [&"corsair", &"oracle", &"forge", &"mirror"]
+const IDS: Array[StringName] = [&"corsair", &"oracle", &"forge", &"mirror", &"singular"]
 
 ## Stands in for the ship: takes hits without dying.
 class Dummy:
@@ -34,6 +34,9 @@ func _run() -> void:
 	await _test_forge_furnace_and_belts()
 	await _test_forge_slag()
 	await _test_mirror_copies_ship()
+	await _test_singular_rings()
+	await _test_singular_pull()
+	await _test_singular_threat_attack()
 	print("New bosses: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -264,3 +267,62 @@ func _test_mirror_copies_ship() -> void:
 	var bullets: int = spawner.get_projectile_count()
 	boss._play_card(card)
 	_check(boss.health == before and spawner.get_projectile_count() > bullets, "mirror: its heals run out, then it fires a ring")
+
+
+## The rings stop shots; the gaps let them reach the core.
+func _test_singular_rings() -> void:
+	var spawner: WaveSpawner = await _fighting(_load(&"singular"))
+	var boss: Singular = spawner.current_boss as Singular
+	await _frames(2)
+	_check(boss.get_outer_ring().is_active and not boss.get_inner_ring().is_active, "singular: starts with one ring")
+	var ring: RingPart = boss.get_outer_ring()
+	boss.set_physics_process(false)
+	ring.rotation = 0.0
+	await _frames(2)
+	_check(_first_hit(boss, 0.0) == boss.get_core(), "singular: a shot through the gap reaches the core")
+	_check(_first_hit(boss, PI / 3.0) == ring, "singular: the ring stops the rest")
+	boss.set_physics_process(true)
+	await _hurt_to(boss, 0.6)
+	await _frames(2)
+	_check(boss.get_inner_ring().is_active, "singular: the second ring closes in phase 2")
+	await _hurt_to(boss, 0.3)
+	await _frames(2)
+	_check(not ring.is_active and not boss.get_inner_ring().is_active, "singular: the rings break in phase 3")
+	_check(_first_hit(boss, PI / 3.0) == boss.get_core(), "singular: the core is open from every side")
+
+
+func _first_hit(boss: Boss, angle: float) -> Object:
+	var from: Vector2 = boss.global_position + Vector2.from_angle(angle) * 400.0
+	var query := PhysicsRayQueryParameters2D.create(from, boss.global_position, 2)
+	query.collide_with_areas = true
+	return boss.get_world_2d().direct_space_state.intersect_ray(query).get("collider")
+
+
+func _test_singular_pull() -> void:
+	var spawner: WaveSpawner = await _fighting(_load(&"singular"))
+	var boss: Singular = spawner.current_boss as Singular
+	_target.global_position = boss.global_position + Vector2(400.0, 0.0)
+	await _frames(60)
+	_check(_target.global_position.distance_to(boss.global_position) < 390.0, "singular: drags the ship in")
+	_check(await _until(func() -> bool: return boss.attack == Singular.Attack.COLLAPSE, 15.0), "singular: collapses")
+	var strongest: float = 0.0
+	for distance: int in range(40, 1200, 20):
+		strongest = maxf(strongest, boss.get_pull_speed(float(distance)))
+	_check(strongest > 60.0 and strongest < 200.0, "singular: the slowest ship can fly out (%d px/s)" % strongest)
+	_target.global_position = boss.global_position + Vector2(150.0, 0.0)
+	var before: int = _target.damage_taken
+	await _until(func() -> bool: return boss.attack == Singular.Attack.EJECT, 5.0)
+	_check(_target.damage_taken > before, "singular: staying close hurts")
+
+
+func _test_singular_threat_attack() -> void:
+	var spawner: WaveSpawner = await _fighting(_load(&"singular"))
+	var boss: Singular = spawner.current_boss as Singular
+	_target.global_position = boss.global_position + Vector2(500.0, 0.0)
+	var before: int = _target.damage_taken
+	boss.call(&"_threat_attack")
+	await _frames(20)
+	_check(_target.damage_taken == before, "singular: the beams of threat 5 warn first")
+	boss.set_physics_process(false)
+	await _frames(100)
+	_check(_target.damage_taken > before, "singular: and one goes through the ship")

@@ -476,6 +476,18 @@ static func _build(id: StringName) -> ItemIconShape:
 			s.dot(-0.66, 0.45, 0.08).dot(-0.12, 0.05, 0.08).dot(0.18, 0.38, 0.08)
 			s.star(0.58, -0.36, 0.26, 0.11)
 			s.dot(-0.6, -0.5, 0.04).dot(0.05, -0.45, 0.04).dot(0.72, 0.55, 0.04)
+		&"signal_fragment":
+			# Shard of a crystal still sending: broken edge and two waves.
+			s.solid([-0.28, -0.9, 0.18, -0.35, 0.3, 0.3, -0.05, 0.92, -0.5, 0.3, -0.42, -0.3])
+			s.detail([-0.28, -0.9, -0.12, -0.05, -0.05, 0.92]).detail([-0.42, -0.3, -0.12, -0.05, 0.18, -0.35])
+			s.arc(0.0, 0.0, 0.62, -42.0, 42.0).arc(0.0, 0.0, 0.92, -38.0, 38.0)
+			s.dot(-0.12, -0.05, 0.1)
+		&"event_horizon":
+			# Dark core with its ring of light, bullets falling in.
+			s.disc(0.0, 0.0, 0.42, 28)
+			s.arc(0.0, 0.0, 0.62, 200.0, 340.0).arc(0.0, 0.0, 0.62, 20.0, 160.0)
+			s.line([-0.98, 0.26, -0.5, 0.14, 0.5, -0.14, 0.98, -0.26])
+			s.dot(-0.62, -0.68, 0.1).dot(0.66, 0.66, 0.1).dot(0.3, -0.88, 0.08).dot(-0.34, 0.86, 0.08)
 		# --- route and shop (issue #74) ------------------------------------------
 		&"tuned_beacon":
 			# Route beacon mast with a tuning dial and signal arcs.

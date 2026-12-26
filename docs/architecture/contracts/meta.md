@@ -38,6 +38,13 @@ Escucha `WaveSpawner` (`enemy_died` del jugador, `boss_defeated`, `wave_cleared`
 - UI: `KeyIcon` (baliza dibujada, `locked` con candado); el menú principal muestra las claves arriba a la izquierda (`KeyShelf`); la selección de nave, la fila de etapas (`get_stage_buttons()`, `pick_stage(n)`).
 - Prueba: `tests/meta/stage_keys_test.gd`. Pruebas que juegan un jefe en `run.tscn` y quieren seguir: `run.stage_keys = null`.
 
+## El Eco (`game/systems/echo/`)
+- `EchoBuild` (recurso, valores planos): nave, objetos y forma de disparar. `EchoBuild.capture(ship, player, ids)`, `to_dict()` / `from_dict()` (null si la nave ya no existe), `get_power()` (1 = nave inicial), `get_strength()` (0-1), `get_level()` (1-5), `get_items()` (los más raros primero).
+- `EchoVault` (estático; `profile` = autoload `Profile`): `has_echo(profile) -> bool`, `roll_boss(profile, rng, health_multiplier = 1.0) -> EchoBossData` (null si no hay), `make_boss(build, health_multiplier)`, `get_echoes`, `save_echo` (uno por nave: el más fuerte), `remove_echo`.
+- `EchoDirector` (lo crea `run.gd`): al emitirse `RunTracker.run_won` guarda la build; mete un Eco guardado en el sorteo de jefe del piso 14 (`FLOORS`, peso `roll_weight`); al vencer a cualquier Eco (también en pisos de otros sistemas) lo borra del perfil y la siguiente oferta de objetos son los suyos.
+- `Profile.get_echoes()` / `set_echoes()` guardan la lista (`echoes` en `profile.json`); `Profile.announce(notice)` muestra un aviso sin dar nada. `ItemOffer.replace_next(pick, title)` cambia los objetos de la próxima oferta.
+- Prueba: `tests/echo/echo_test.gd`; capturas: `tests/echo/echo_capture.gd`.
+
 ## Codex (`CodexCatalog`, `CodexScreen`)
 - `CodexCatalog` (`game/systems/meta/codex_catalog.gd`, estático): tipos `ENEMY`, `BOSS`, `ITEM`, `CARD`, `SHIP`. `get_entries(tipo)` → diccionarios `{kind, id, name, resource, design}`; `find(id)` (enemigo o jefe), `color_of(entry)`, `uses(profile, entry)`, `mastery(tipo, n)` (0-3, metas en `MASTERY`). Enemigos y jefes salen de `ShipDesigns.ENEMY_IDS / BOSS_IDS`; objetos y cartas, de `res://data/items` y `res://data/cards`; naves, de `ship_catalog.tres`. `mark_seen` desbloquea `codex:<tipo>:<id>`; `is_new` / `mark_viewed` usan `viewed:<tipo>:<id>` (ficha aún sin abrir).
 - Visto: `RunTracker` marca enemigos al aparecer, jefes, objetos ofrecidos o tomados y cartas robadas (`CardHand.card_drawn`). Stats: `kills_<id>`, `item_<id>`, `card_<id>` (veces jugada), `killed_by_<id>`.
@@ -53,8 +60,8 @@ Escucha `WaveSpawner` (`enemy_died` del jugador, `boss_defeated`, `wave_cleared`
 - Prueba: `tests/meta/content_unlocks_test.gd`.
 
 ## Núcleos, retos y misiones diarias (`game/systems/meta/`)
-- **Economía** (`CoreRewards`, `game/data/meta/core_rewards.tres`): `per_floor` (1 por piso limpio), `per_boss` (3/5/8 por el jefe de la etapa 1/2/3; `for_boss(n)`), `per_win` (10). Los paga `RunTracker` directo al perfil (`_give_cores`): ningún objeto los multiplica. `RunTracker.cores_earned` y `RunSummary.cores` = Núcleos de la run; estadística `cores_earned` (solo partidas, no misiones).
-- **Victoria:** vencer al jefe de la última etapa de `floors` (`run_state.end_on_final_boss`, por defecto sí) → `RunTracker.win_run()` (`runs_won`, `ship_wins_<nave>`, +`per_win`) y resumen con `RunSummary.Reason.VICTORY`.
+- **Economía** (`CoreRewards`, `game/data/meta/core_rewards.tres`): `per_floor` (1 por piso limpio), `per_boss` (3/5/8 por el jefe de la etapa 1/2/3; `for_boss(n)`), `per_win` (10, más `per_threat_level` × nivel de Amenaza). Los paga `RunTracker` directo al perfil (`_give_cores`): ningún objeto los multiplica. `RunTracker.cores_earned` y `RunSummary.cores` = Núcleos de la run; estadística `cores_earned` (solo partidas, no misiones).
+- **Victoria:** vencer al jefe de la última etapa de `floors` (`run_state.end_on_final_boss`, por defecto sí) → `RunTracker.win_run()` (`runs_won`, `ship_wins_<nave>`, +`per_win`) y resumen con `RunSummary.Reason.VICTORY`. `win_run()` = `record_win()` (cuenta y guarda la victoria una sola vez, sin cerrar la run, y emite `run_won`) + `finish_run(VICTORY)`; quien quiera seguir jugando tras ganar llama solo `record_win()`.
 - **Jefe sin daño:** si el casco no baja entre `boss_spawned` y `boss_defeated` → `flawless_boss_<nave>` y `RunTracker.flawless_bosses`.
 - **Retos de build** (`BuildCondition extends MilestoneCondition`): `items` + `min_items`, `ship`, `require_win`. Solo se cumplen con la foto de la run: `Profile.check_milestones(run)` pone `stats["_run"] = RunTracker.snapshot()` (`ship`, `won`, `items`, `flawless_bosses`, `bosses`); `RunTracker` lo llama tras cada jefe y en `finish_run()`. Con cambios de estadística normales nunca se cumplen.
 - **Catálogo de retos** (en `milestone_catalog.tres`): 5 de build (`build_lightning`, `build_lead`, `build_smart`, `build_cursed`, `build_tycoon`) y por nave `flawless_<nave>` ("Intocable") y `master_<nave>` ("Maestría", ganar). Dan solo Núcleos (5-15).
@@ -63,6 +70,15 @@ Escucha `WaveSpawner` (`enemy_died` del jugador, `boss_defeated`, `wave_cleared`
 - **Depuración:** pestaña General: "+100 Núcleos" (`DebugRunTools.add_cores`) y "Desbloquear todo" (`unlock_all`: abre todo lo que dan los milestones y todas las claves/etapas, sin dar los milestones).
 - Prueba: `tests/meta/cores_test.gd`.
 
+## Niveles de Amenaza (`ThreatLevels`, `game/systems/threat/`)
+- Cada nivel suma una regla y conserva las anteriores: 1 balas y cadencia según el piso (nunca por debajo de lo normal), 2 más variantes y desde el piso 2 (no en jefes), 3 puntería predictiva según el piso, 4 tienda y sus reparaciones +25 %, 5 ataque extra de cada jefe en su última fase. Un nivel nuevo = una entrada en `RULES` y en `COLORS` y su regla con `ThreatLevels.is_active(nivel)`.
+- `Game.threat_level` = nivel elegido (0 = normal). `DifficultyModifiers.threat_level` = nivel que se está jugando: lo pone `run.gd` con `ThreatLevels.playable(...)` y lo limpia al salir. En modo Test lo pone la pestaña Modificadores.
+- **Progreso por nave:** la estadística `threat_<nave>` (`ProfileStats.ship_threat`) es el nivel más alto ganado. `highest_open` = 0 sin victorias; con una victoria se abre el 1, y ganar en N abre N+1. Solo cuentan partidas desde la etapa 1 y fuera del modo Test. Lo anota `RunTracker` al emitirse `run_won`, y paga `CoreRewards.per_threat_level` (5) × nivel. `RunSummary.threat_level` y `threat_opened` lo muestran en el resumen.
+- **Jefes:** `Boss._threat_attack()` se llama en la última fase, a los 2 s y luego cada 7 s. **Un jefe nuevo debe sobrescribirlo** (por defecto, un rayo hacia la nave) y avisar antes con `get_hazards()`. `BossHazards.add_beam(desde, hasta, ancho, aviso, daño, color)` es un rayo con carril de aviso.
+- UI (`game/ui/meta/threat/`): `ThreatPicker` en la selección de nave (`get_threat_picker()`) y `ThreatEmblem`. Elegir un nivel vuelve a la etapa 1; elegir otra etapa vuelve al nivel 0.
+- Depuración: "Desbloquear todo" abre todos los niveles (`threat:all`).
+- Prueba: `tests/threat/threat_test.gd`. Capturas: `tests/threat/threat_capture.gd`.
+
 ## Árbol de talentos por nave (`TalentNode`, `ShipTalents` en `game/systems/ships/`)
 - `ShipData.talents: Array[TalentNode]`: 3 ramas (`Branch.HULL`, `ARSENAL`, `LOGISTICS`) × `tier` (fila) 1-5, `column` 0-2 (solo dibujo), `max_rank` 1-5. Datos en `game/data/ships/talents/` (filas 1-4 comunes, fila 5 = dos remates propios de cada nave, `<nave>_<rama>_3` y `_4`). El `id` del nodo se guarda: no renombrar.
 - `TalentNode`: `cost` en `cores` POR RANGO; efectos por rango: `max_hp_add`, `invulnerability_add` (a `ShipData.invulnerability_time`), `move_speed_multiplier`, `acceleration_multiplier`, `damage_multiplier`, `attack_speed_multiplier`, `energy_regen_multiplier`, `start_money`, `projectile_modifier`, `ability_cooldown_multiplier`, `ability_property` (+ `_add`/`_multiplier`, busca la propiedad en la habilidad o en sus `CardEffect`), `attachment_property` (+ `_add`/`_multiplier`, en las escenas de `ShipData.attachments`: `drone_count`, `lock_seconds`…; `ShipLoadout` lo aplica con `ShipTalents.tweak_attachment` antes de añadirlas), `stat_modifiers` (`StatModifier` sobre el `Player`) y `effects` (`ItemEffect`, los mismos de los objetos). `choice`: los nodos con el mismo valor se excluyen (remates). `icon`: `assets/textures/talents/<icon>.png`.
@@ -70,3 +86,7 @@ Escucha `WaveSpawner` (`enemy_died` del jugador, `boss_defeated`, `wave_cleared`
 - Al empezar la run, `run.gd` llama `ShipTalents.apply_to_ship(ship, get_owned(...))` (devuelve una COPIA de la nave y de su habilidad; el `.tres` no cambia) antes de `ShipLoadout.apply`, suma `get_start_money` con `GameState.add_loot` y, tras `ShipLoadout.apply`, llama `ShipTalents.attach_effects` (los efectos cuelgan de `ItemInventory` sin contar como objetos).
 - Pantalla: `TalentTreeScreen` (`game/ui/meta/talent_tree/`), se abre desde el botón "Árbol de talentos" de la consola derecha de `ship_select`, el de la nave proyectada (`open_tree(ship)` → `signal closed()`). Posiciones en `TalentTreeLayout`, fondo y cables en `TalentTreeLinks`, cada talento es un `TalentNodeButton`. Sonidos `talent_rank/full/row/capstone/refund/reset/denied`.
 - Balance: `game/tests/meta/talent_balance_sim.gd` (lento, minutos) juega runs con un bot sin árbol y con una build de 80 Núcleos; falla si la media de pisos sube más de 1.
+
+## Profundidad (pisos sin fin)
+- `RunTracker.start_endless(piso_de_victoria)`: desde ahí `RunSummary.win_floor` y `depth` cuentan, los jefes no suman `stage_boss_<n>` y el récord `best_depth_<nave>` (`RunSummary.DEPTH`) se guarda en cada piso.
+- Si la nave cae después de ganar, `finish_run()` deja `reason = VICTORY` y conserva `killer`. La selección de nave muestra el récord.

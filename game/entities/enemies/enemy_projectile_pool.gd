@@ -53,7 +53,7 @@ func reserve(count: int) -> void:
 
 ## `pierces_rocks`: flies through rocks and walls, only the ship stops it (lancers).
 ## `source`: id of who fires it (HitSource), for the end-of-run report.
-## Returns the bullet; null if nothing was fired.
+## Returns the bullet, to give it an EnemyShotBehavior; null if nothing was fired.
 func fire(start_position: Vector2, direction: Vector2, speed: float, damage: int, lifetime: float, color: Color,
 		pierces_rocks: bool = false, source: StringName = &"") -> EnemyProjectile:
 	if fire_locks > 0:
@@ -89,6 +89,17 @@ func clear_in_radius(center: Vector2, radius: float) -> int:
 			projectile.expire()
 			removed += 1
 	return removed
+
+
+## Bullets in flight within `radius` of `center` (global).
+func count_in_radius(center: Vector2, radius: float) -> int:
+	var count: int = 0
+	for child: Node in get_children():
+		var projectile: EnemyProjectile = child as EnemyProjectile
+		if projectile != null and projectile.is_active \
+				and projectile.global_position.distance_squared_to(center) <= radius * radius:
+			count += 1
+	return count
 
 
 ## Pushes the bullets in flight within `radius` of `center` (global) straight

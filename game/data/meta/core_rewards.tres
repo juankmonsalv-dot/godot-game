@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_rewards")
 per_floor = 1
-per_boss = PackedInt32Array(3, 5, 8)
+per_boss = PackedInt32Array(3, 5, 8, 12)
 per_win = 10

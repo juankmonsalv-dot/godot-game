@@ -64,8 +64,8 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([
 				p + Vector2(0.0, -3.5), p + Vector2(3.5, 0.0), p + Vector2(0.0, 3.5), p + Vector2(-3.5, 0.0),
 			]), c)
-	if is_instance_valid(_spawner.current_boss):
-		_draw_skull(_to_map(_spawner.current_boss.global_position, bounds), Color(1.0, 0.8, 0.2), 1.6)
+	for boss: Boss in _spawner.get_bosses():
+		_draw_skull(_to_map(boss.global_position, bounds), Color(1.0, 0.8, 0.2), 1.6)
 	if _player != null:
 		NeonFxTextures.draw_disc(self, _to_map(_player.global_position, bounds), 3.0, Color.WHITE)
 

@@ -22,6 +22,7 @@ SKIES = {
     "star_gate": ["#04080e", "#0a1826", "#12283a", "#1c3c50"],
     "eclipse": ["#060308", "#12081a", "#200e2c", "#321644"],
     "menhirs": ["#05060a", "#0e1018", "#1a1a2a", "#2a263e"],
+    "signal_origin": ["#04020c", "#0c0620", "#1a0c38", "#2c1450"],
     "void_rift": ["#040308", "#0c0816", "#160e26", "#241638"],
     "crumbling_world": ["#080406", "#180a14", "#2a1022", "#401a34"],
     "circuit_world": ["#040807", "#0a1614", "#122622", "#1c3a34"],
@@ -562,7 +563,28 @@ def imperial_route(new): grand_route(new, TEAL)
 def imperial_route_violet(new): grand_route(new, VIOLET)
 
 
-SCENES = [hive_planet, ocean_world, split_moon, far_belt, raided_planet, ship_graveyard, broken_station, dead_city, dyson_sphere, volcanic_world, ring_world, pulsar, spiral_galaxy,
+def signal_origin(new):
+    """Secret stage: a huge singularity calling from the middle of nowhere; its signal opens in broken arcs."""
+    cx, cy = 690, 215; d = dist(cx, cy); th = np.arctan2(YY - cy, XX - cx)
+    im = new("signal", .05)
+    for i, r in enumerate(range(170, 760, 58)):  # the call, fainter with distance
+        gap = np.cos(th * (3 + i % 3) + i * 1.7) > -.35
+        add(im, np.clip(1 - np.abs(d - r) / 1.7, 0, 1) * gap * .62 * math.exp(-i / 5), "#b45cff" if i % 2 else "#ff6ad0", 8)
+    im = new("glow", .08); add(im, np.exp(-np.maximum(d - 70, 0) / 60) * .5, "#7a2cc8", 16)
+    im = new("hole", .09); tilt = -.32; c, s = math.cos(tilt), math.sin(tilt); u, v = (XX - cx) * c + (YY - cy) * s, -(XX - cx) * s + (YY - cy) * c
+    grain = fbm(26, 31, 3.); halo = np.clip(1 - np.abs(d - 84) / 15, 0, 1) * (.65 + .6 * grain); add(im, halo, "#ff8a5c", 9); put(im, d < 71, hx("#010003")); add(im, np.clip(1 - np.abs(d - 73) / 2.6, 0, 1), "#fff0d8", 5)
+    e = np.hypot(u, v * 7.5); disc = np.clip((e - 80) / 26, 0, 1) * np.clip((232 - e) / 120, 0, 1) * (.45 + 1.1 * fbm(18, 32, 5.)); front = (d > 71) | (v > 0)
+    hot = np.clip((190 - e) / 100, 0, 1)[..., None]; col = hx("#c03ca0") * (1 - hot) + hx("#ffd0a0") * hot; a = np.round(np.clip(disc * front, 0, 1) * 9)[..., None] / 9; im[:] = im * (1 - a) + col * a
+    im = new("beacons", .14)  # dead relays that once answered
+    for x, y, k, lean in ((215, 395, .75, -.2), (395, 120, .45, .35), (120, 165, .32, -.5), (840, 440, .55, .3)):
+        q = lambda *pts: [(x + (px * math.cos(lean) - py * math.sin(lean)) * k, y + (px * math.sin(lean) + py * math.cos(lean)) * k) for px, py in pts]
+        put(im, np.asarray(mask(lambda D: D.polygon(q((-3, -14), (3, -14), (5, 44), (-5, 44)), fill=255))) > 127, hx("#241a3c"))
+        put(im, np.asarray(mask(lambda D: D.polygon(q((-26, -30), (-15, -15), (0, -9), (15, -15), (26, -30), (13, -21), (0, -18), (-13, -21)), fill=255))) > 127, hx("#4c3a70"))
+        put(im, np.asarray(mask(lambda D: D.polygon(q((-20, 14), (-5, 12), (-5, 20), (-20, 22)), fill=255))) > 127, hx("#33264e")); put(im, np.asarray(mask(lambda D: D.polygon(q((5, 12), (20, 14), (20, 22), (5, 20)), fill=255))) > 127, hx("#33264e"))
+        lights(im, q((0, -34)), "#ff7ad8", 1)
+
+
+SCENES = [signal_origin, hive_planet, ocean_world, split_moon, far_belt, raided_planet, ship_graveyard, broken_station, dead_city, dyson_sphere, volcanic_world, ring_world, pulsar, spiral_galaxy,
           star_gate, eclipse, menhirs, void_rift, crumbling_world, circuit_world, assembly_cube, solar_swarm,
           order_fleet, shielded_world, imperial_route, imperial_route_violet,
           *faction_scenes.SCENES]

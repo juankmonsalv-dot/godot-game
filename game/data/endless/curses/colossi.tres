@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RunCondition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://systems/decisions/run_condition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"endless_colossi"
+display_name = "Colosos"
+description = "Los jefes tienen un 35 % más de vida."
+is_curse = true
+floors = 0
+boss_health_multiplier = 1.35

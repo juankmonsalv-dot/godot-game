@@ -1660,6 +1660,47 @@ def sfx_shot_mirror() -> np.ndarray:
     return bitcrush(np.interp(np.arange(0, x.size, 0.62), np.arange(x.size), x), 5, 3)
 
 
+# --- El Eco: your own ship, heard again. Everything repeats, later and duller each time.
+
+def repeats(x: np.ndarray, gap: float, times: int, total: int) -> np.ndarray:
+    out = np.zeros(total)
+    for i in range(times):
+        out += at(lowpass(x, 7000 / (1 + i)) * 0.6 ** i, gap * i, total)
+    return out
+
+
+def sfx_roar_echo() -> np.ndarray:
+    """A victory fanfare played backwards, then forwards, chased by its echoes."""
+    total = int(2.8 * SR)
+    fanfare = chime([midi_hz(m) for m in (57, 64, 69, 73)], 0.7, 0.11, saw, 0.4)
+    fanfare = lowpass(fanfare, 2600)
+    out = at(fanfare[::-1] * 0.7, 0, total)
+    out += at(repeats(fanfare, 0.32, 4, int(1.9 * SR)), 0.9, total)
+    n = int(1.2 * SR)
+    out += at(saw(exp_sweep(160, 50, n)) * env_exp(n, 0.6) * 0.5, 0.9, total)
+    return out + reverb(out, 1.4, 4500) * 0.35
+
+
+def sfx_phase_echo() -> np.ndarray:
+    total = int(1.4 * SR)
+    call = chime([midi_hz(m) for m in (69, 73, 81)], 0.3, 0.07, square, 0.2) * 0.6
+    return repeats(call, 0.22, 4, total) + at(zap(1400, 260, 0.4, square) * 0.4, 0, total)
+
+
+def sfx_death_echo() -> np.ndarray:
+    """The blast repeats, fading, and the fanfare finally ends on its low note."""
+    total = int(3.4 * SR)
+    out = repeats(explosion(1.0, 5000, 90, 50, 0.4), 0.42, 5, total)
+    out += at(chime([midi_hz(m) for m in (81, 73, 69, 57)], 1.0, 0.16, sine, 0.6), 0.5, total) * 0.8
+    return out + reverb(out, 1.8, 5000) * 0.4
+
+
+def sfx_shot_echo() -> np.ndarray:
+    x = sfx_shot()
+    x = np.interp(np.arange(0, x.size, 0.8), np.arange(x.size), x)
+    return repeats(x, 0.055, 3, x.size + int(0.13 * SR))
+
+
 # ---------------------------------------------------------------- cards
 
 def card_whoosh(dur: float = 0.25) -> np.ndarray:
@@ -2268,6 +2309,10 @@ EXTRA_SOUNDS = [
     ("boss_phase_mirror", sfx_phase_mirror, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
     ("boss_death_mirror", sfx_death_mirror, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
     ("boss_shot_mirror", sfx_shot_mirror, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
+    ("boss_roar_ship_echo", sfx_roar_echo, "sfx", "SFX", -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_ship_echo", sfx_phase_echo, "sfx", "SFX", -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_ship_echo", sfx_death_echo, "sfx", "SFX", -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_ship_echo", sfx_shot_echo, "sfx", "SFX", -15.0, 0.08, 3, 0.07, True),
     ("corsair_anchor", sfx_corsair_anchor, "sfx", "SFX", -6.0, 0.03, 1, 0.2, True),
     ("oracle_reflect", sfx_oracle_reflect, "sfx", "SFX", -12.0, 0.08, 3, 0.06, True),
     ("forge_hammer", sfx_forge_hammer, "sfx", "SFX", -4.0, 0.04, 2, 0.1, True),
@@ -3433,6 +3478,130 @@ NEW_ENEMY_SOUNDS += [(sound_id, _seeded(sound_id, fn), "sfx", "SFX", vol, 0.05, 
     ("enemy_shot_patroller", sfx_skill_patroller, -14.0), ("enemy_skill_inquisitor", sfx_skill_inquisitor, -12.0),
     ("enemy_skill_custodian", sfx_skill_custodian, -12.0))]
 SOUNDS += NEW_ENEMY_SOUNDS
+
+
+# ---------------------------------------------------------------- secret stage (issue #249)
+
+def _transmission(freqs: list[float], step: float, dur: float) -> np.ndarray:
+    """A call from far away: pure tones in order, each ringing over the next."""
+    total = int(dur * SR)
+    out = np.zeros(total)
+    for i, f in enumerate(freqs):
+        n = int(0.9 * SR)
+        out += at((sine(f, n) + sine(f * 2.01, n) * 0.35) * env_exp(n, 0.35), i * step, total) * 0.5
+    return out + reverb(out, 1.4, 4500) * 0.5
+
+
+def sfx_signal_fragment() -> np.ndarray:
+    call = _transmission([587, 880, 784, 1175], 0.16, 1.9)
+    n = int(0.5 * SR)
+    static = bandpass(noise(n), 1500, 5000) * env_adsr(n, 0.02, 0.1, 0.4, 0.3) * 0.25
+    return call + at(static, 0.0, len(call))
+
+
+def sfx_rift_open() -> np.ndarray:
+    total = int(3.4 * SR)
+    n = int(1.6 * SR)
+    tear = lowpass_sweep(noise(n), exp_sweep(120, 6500, n)) * np.linspace(0, 1, n) ** 2
+    out = at(tear, 0.0, total) * 0.9 + at(sine(exp_sweep(38, 150, n)) * np.linspace(0, 1, n), 0.0, total)
+    out += at(explosion(1.7, 2400, 34, 50, crackle=0.4), 1.55, total) * 1.1
+    out += at(_transmission([294, 440, 587, 880], 0.18, 1.8), 1.6, total) * 0.8
+    return drive(out, 1.2) + reverb(out, 1.9, 3000) * 0.4
+
+
+def sfx_roar_singular() -> np.ndarray:
+    """Space bending: a backwards bell, a falling choir and one very low pulse."""
+    total = int(3.4 * SR)
+    n = int(1.5 * SR)
+    bell = sum(sine(f, n) * env_exp(n, d) * g for f, d, g in ((196, 0.9, 0.6), (311, 0.7, 0.5), (466, 0.5, 0.4), (739, 0.4, 0.3)))
+    m = int(2.0 * SR)
+    choir = sum(lowpass(saw(exp_sweep(f, f * 0.42, m)), 900) for f in (233, 247, 349)) * env_adsr(m, 0.05, 0.4, 0.7, 0.9)
+    low = sine(exp_sweep(90, 26, m)) * env_exp(m, 0.9)
+    out = at(bell[::-1], 0.0, total) + at(choir, 1.45, total) * 0.35 + at(low, 1.45, total) * 1.2
+    return drive(out, 1.4) + reverb(out, 2.0, 2600) * 0.45
+
+
+def sfx_phase_singular() -> np.ndarray:
+    total = int(1.9 * SR)
+    n = int(0.7 * SR)
+    pull = lowpass_sweep(noise(n), exp_sweep(3500, 160, n)) * np.linspace(0.1, 1, n)
+    m = int(1.0 * SR)
+    crack = sum(sine(f, m) * env_exp(m, 0.3) for f in (523, 831, 1244)) * 0.35
+    out = at(pull, 0.0, total) * 0.8 + at(crack, 0.7, total) + at(explosion(1.1, 1800, 42, 48), 0.7, total)
+    return out + reverb(out, 1.5, 3000) * 0.35
+
+
+def sfx_death_singular() -> np.ndarray:
+    """It swallows itself, holds its breath and lets everything go."""
+    total = int(5.0 * SR)
+    n = int(2.0 * SR)
+    swallow = lowpass_sweep(noise(n), exp_sweep(6000, 90, n)) * np.linspace(0.15, 1, n) + sine(exp_sweep(700, 28, n)) * np.linspace(0.2, 0.9, n)
+    out = at(fade_out(swallow, 0.02), 0.0, total) * 0.8
+    out += at(explosion(2.6, 4200, 30, 55, crackle=0.7), 2.3, total) * 1.5
+    out += at(_transmission([294, 440, 587, 880, 1175], 0.22, 2.4), 2.5, total) * 0.8
+    return drive(out, 1.3) + reverb(out, 2.2, 3000) * 0.4
+
+
+def sfx_shot_singular() -> np.ndarray:
+    n = int(0.28 * SR)
+    return sine(exp_sweep(520, 190, n)) * env_exp(n, 0.12) + sine(exp_sweep(1040, 390, n)) * env_exp(n, 0.07) * 0.4
+
+
+def sfx_singular_collapse() -> np.ndarray:
+    n = int(1.3 * SR)
+    ramp = np.linspace(0.05, 1, n) ** 1.6
+    wobble = 1 + 0.35 * np.sin(2 * np.pi * np.cumsum(np.linspace(4, 18, n)) / SR)
+    return fade_out((sine(exp_sweep(55, 240, n)) + lowpass_sweep(noise(n), exp_sweep(200, 3000, n)) * 0.5) * ramp * wobble, 0.03)
+
+
+def sfx_singular_eject() -> np.ndarray:
+    total = int(1.5 * SR)
+    out = at(explosion(1.2, 3000, 40, 60, crackle=0.3), 0.0, total) + at(zap(1400, 160, 0.4, square) * 0.35, 0.0, total)
+    return out + reverb(out, 1.3, 3500) * 0.35
+
+
+def sfx_item_event_horizon() -> np.ndarray:
+    total = int(1.1 * SR)
+    n = int(0.35 * SR)
+    suck = lowpass_sweep(noise(n), exp_sweep(400, 4500, n)) * np.linspace(0, 1, n) ** 2 * 0.5
+    m = int(0.7 * SR)
+    burst = sine(exp_sweep(260, 50, m)) * env_exp(m, 0.3) + bandpass(noise(m), 400, 3000) * env_exp(m, 0.12) * 0.5
+    return at(suck, 0.0, total) + at(burst, 0.35, total)
+
+
+SECRET_SOUNDS = [(sound_id, _seeded(sound_id, fn), "sfx", "SFX", vol, jitter, voices, interval, positional)
+                 for sound_id, fn, vol, jitter, voices, interval, positional in (
+    ("signal_fragment", sfx_signal_fragment, -5.0, 0.0, 1, 0.1, False),
+    ("rift_open", sfx_rift_open, -3.0, 0.0, 1, 0.5, False),
+    ("boss_roar_singular", sfx_roar_singular, -3.0, 0.0, 1, 0.5, False),
+    ("boss_phase_singular", sfx_phase_singular, -4.0, 0.0, 1, 0.5, False),
+    ("boss_death_singular", sfx_death_singular, -2.0, 0.0, 1, 1.0, False),
+    ("boss_shot_singular", sfx_shot_singular, -17.0, 0.08, 3, 0.07, True),
+    ("singular_collapse", sfx_singular_collapse, -6.0, 0.0, 1, 0.3, True),
+    ("singular_eject", sfx_singular_eject, -4.0, 0.03, 2, 0.1, True),
+    ("item_event_horizon", sfx_item_event_horizon, -8.0, 0.03, 1, 0.3, True))]
+SOUNDS += SECRET_SOUNDS
+
+SECRET_MUSIC = {
+    "music_stage4": dict(seed=91, bpm=96, bars=16, intensity=2, bars_per_chord=2, kick_punch=1.0,
+                         chords=[(38, True), (46, False), (43, True), (45, False)],
+                         four_on_floor=False, snare_beats=(2,), drums_from=0.25,
+                         arp_steps=12, arp_order="updown", arp_octave=12, arp_bright=3800,
+                         bass_steps=8, bass_pattern="r..rr.of", bass_cutoff=800, bass_grit=0.5,
+                         pad_cutoff=1100, melody_from=0.0,
+                         melody=[[(0, 1, 12), (1, 1, 19), (2, 2, 17)], [(0, 4, 24)],
+                                 [(0, 1, 12), (1, 1, 15), (2, 2, 14)], [(0, 4, 7)]],
+                         gains=dict(pad=0.75, bass=0.85, arp=0.35, lead=0.35)),
+    "music_boss_singular": dict(seed=101, bpm=144, bars=16, intensity=3, kick_punch=1.3,
+                                chords=[(38, True), (39, False), (38, True), (46, False)],
+                                arp_steps=16, arp_order="updown", arp_octave=12, bass_steps=16,
+                                bass_pattern="rrorrrorrrorrofo", bass_cutoff=1700, bass_grit=1.0, toms=True,
+                                pad_cutoff=1300, arp_bright=6000, melody_from=0.0,
+                                melody=[[(0, 1, 12), (1, 1, 19), (2, 2, 17)], [(0, 2, 13), (2, 2, 12)],
+                                        [(0, 1, 12), (1, 1, 15), (2, 1, 14), (3, 1, 10)], [(0, 4, 7)]],
+                                drum_gain=1.15, gains=dict(pad=0.45, bass=1.0, arp=0.35, lead=0.42)),
+}
+MUSIC.update(SECRET_MUSIC)
 
 
 def write_wav(path: str, x: np.ndarray) -> None:

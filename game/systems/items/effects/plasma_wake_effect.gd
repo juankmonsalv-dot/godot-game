@@ -68,10 +68,9 @@ class Runtime:
 		for enemy: Enemy in spawner.get_active_enemies():
 			if _trail.touches(enemy.global_position, data.radius + enemy.data.radius):
 				enemy.take_damage(data.damage_per_tick)
-		var boss: Boss = spawner.current_boss
-		if is_instance_valid(boss) and boss.is_fighting \
-				and _trail.touches(boss.global_position, data.radius + Shockwave.BOSS_REACH):
-			boss.apply_damage(data.damage_per_tick)
+		for boss: Boss in spawner.get_bosses():
+			if boss.is_fighting and _trail.touches(boss.global_position, data.radius + Shockwave.BOSS_REACH):
+				boss.apply_damage(data.damage_per_tick)
 
 
 	func _stop() -> void:

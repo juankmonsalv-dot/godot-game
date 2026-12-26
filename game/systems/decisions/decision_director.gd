@@ -107,6 +107,14 @@ func run_before_floor(floor_number: int, always: bool = false) -> bool:
 	if event == null or screen == null:
 		return false
 	seen_ids.append(event.id)
+	await run_event(event)
+	return true
+
+
+## Shows one event, whatever the floor, and waits until the player closes it.
+func run_event(event: DecisionEventData) -> void:
+	if event == null or screen == null:
+		return
 	decision_started.emit(event)
 	var tree: SceneTree = get_tree()
 	var was_paused: bool = tree.paused
@@ -116,7 +124,6 @@ func run_before_floor(floor_number: int, always: bool = false) -> bool:
 	screen.show_result(resolve(event, index))
 	await screen.closed
 	tree.paused = was_paused
-	return true
 
 
 func choose_event(floor_number: int, always: bool = false) -> DecisionEventData:
