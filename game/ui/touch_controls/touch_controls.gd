@@ -2,8 +2,9 @@ class_name TouchControls
 extends CanvasLayer
 ## On-screen controls for phones and tablets (mainly the web build).
 ## Left half: floating stick that moves the ship. Right half: floating stick
-## that aims and fires while held. Round buttons on the right edge play the
-## three cards and pause. Only shows on touch screens (or with force_visible);
+## that aims and fires while held. Tapping a card of the hand plays it (a thumb
+## that lands on a card and slides becomes a stick instead). A round button on
+## the right edge pauses. Only shows on touch screens (or with force_visible);
 ## keyboard and mouse keep working as before.
 ## While the run is live, mouse-from-touch is off so the thumbs don't aim the
 ## ship; when the tree pauses (menus, rewards, shop) or the run turns the
@@ -20,10 +21,10 @@ const MOVE_RIGHT: StringName = &"move_right"
 const MOVE_UP: StringName = &"move_up"
 const MOVE_DOWN: StringName = &"move_down"
 const SHOOT: StringName = &"shoot"
-## [action, label] of each round button, from the bottom up.
-const BUTTONS: Array = [
-	[&"card_3", "R"], [&"card_2", "E"], [&"card_1", "Q"], [&"ui_cancel", "II"],
-]
+## A finger on a card that moves further than this is steering, not tapping.
+const TAP_SLOP: float = 30.0
+## [action, label, place] of each round button; places count from the bottom up.
+const BUTTONS: Array = [[&"ui_cancel", "II", 3]]
 const COLOR_RING: Color = Color(0.45, 0.85, 1.0, 0.35)
 const COLOR_KNOB: Color = Color(0.45, 0.85, 1.0, 0.55)
 const COLOR_AIM: Color = Color(1.0, 0.45, 0.75, 0.55)
@@ -47,6 +48,8 @@ var _aim_origin: Vector2 = Vector2.ZERO
 var _aim_vector: Vector2 = Vector2.ZERO
 ## Touch index -> button index, so a held button lights up.
 var _held_buttons: Dictionary = {}
+## Touch index -> [CardHandView, slot, where it landed]: fingers resting on a card.
+var _held_cards: Dictionary = {}
 var _canvas: Control
 
 
@@ -102,26 +105,25 @@ func get_move_vector() -> Vector2:
 func get_button_center(index: int) -> Vector2:
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var step: float = BUTTON_RADIUS * 2.0 + 22.0
-	return Vector2(size.x - BUTTON_MARGIN, size.y - BUTTON_MARGIN - step * index)
+	return Vector2(size.x - BUTTON_MARGIN, size.y - BUTTON_MARGIN - step * int(BUTTONS[index][2]))
 
 
 func _on_touch(touch: InputEventScreenTouch) -> void:
-	var half: float = get_viewport().get_visible_rect().size.x * 0.5
 	if touch.pressed:
 		var button: int = _button_at(touch.position)
 		if button >= 0:
 			_held_buttons[touch.index] = button
 			_send_action(BUTTONS[button][0])
-		elif touch.position.x < half and _move_touch < 0:
-			_move_touch = touch.index
-			_move_origin = touch.position
-			_set_move(Vector2.ZERO)
-		elif touch.position.x >= half and _aim_touch < 0:
-			_aim_touch = touch.index
-			_aim_origin = touch.position
-			_aim_vector = Vector2.ZERO
+		elif not _hold_card(touch):
+			_start_stick(touch.index, touch.position)
 		return
 	_held_buttons.erase(touch.index)
+	if _held_cards.has(touch.index):
+		var slot: int = _held_cards[touch.index][1]
+		_drop_card(touch.index)
+		if not touch.canceled:
+			_send_action(CardHand.SLOT_ACTIONS[slot])
+		return
 	if touch.index == _move_touch:
 		_move_touch = -1
 		_set_move(Vector2.ZERO)
@@ -131,7 +133,45 @@ func _on_touch(touch: InputEventScreenTouch) -> void:
 		Input.action_release(SHOOT)
 
 
+## Free stick of the half where the finger landed, if any.
+func _start_stick(index: int, origin: Vector2) -> void:
+	var half: float = get_viewport().get_visible_rect().size.x * 0.5
+	if origin.x < half and _move_touch < 0:
+		_move_touch = index
+		_move_origin = origin
+		_set_move(Vector2.ZERO)
+	elif origin.x >= half and _aim_touch < 0:
+		_aim_touch = index
+		_aim_origin = origin
+		_aim_vector = Vector2.ZERO
+
+
+## The card is played on release, so a thumb can still land there to steer.
+func _hold_card(touch: InputEventScreenTouch) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(CardHandView.GROUP):
+		var hand := node as CardHandView
+		var slot: int = hand.get_slot_at(touch.position)
+		if slot >= 0:
+			_held_cards[touch.index] = [hand, slot, touch.position]
+			hand.set_slot_held(slot, true)
+			return true
+	return false
+
+
+func _drop_card(index: int) -> void:
+	var held: Array = _held_cards[index]
+	_held_cards.erase(index)
+	if is_instance_valid(held[0]):
+		(held[0] as CardHandView).set_slot_held(held[1], false)
+
+
 func _on_drag(drag: InputEventScreenDrag) -> void:
+	if _held_cards.has(drag.index):
+		var origin: Vector2 = _held_cards[drag.index][2]
+		if origin.distance_to(drag.position) <= TAP_SLOP:
+			return
+		_drop_card(drag.index)
+		_start_stick(drag.index, origin)
 	if drag.index == _move_touch:
 		_set_move(_stick_value(_move_origin, drag.position))
 	elif drag.index == _aim_touch:
@@ -171,13 +211,15 @@ func _set_aim(direction: Vector2) -> void:
 			node.set(&"aim_direction", direction.normalized())
 
 
-## A tap on a button acts like the key: pressed then released.
+## A tap acts like the key: pressed then released. It goes straight to the
+## viewport because Input.parse_input_event() with an action releases every
+## other held action (Godot 4.3): the ship would stop and cease fire.
 func _send_action(action: StringName) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventAction.new()
 		event.action = action
 		event.pressed = pressed
-		Input.parse_input_event(event)
+		get_viewport().push_input.call_deferred(event)
 
 
 func _button_at(position: Vector2) -> int:
@@ -192,6 +234,8 @@ func _release_all() -> void:
 	_aim_touch = -1
 	_aim_vector = Vector2.ZERO
 	_held_buttons.clear()
+	for index: int in _held_cards.keys():
+		_drop_card(index)
 	_set_move(Vector2.ZERO)
 	Input.action_release(SHOOT)
 
