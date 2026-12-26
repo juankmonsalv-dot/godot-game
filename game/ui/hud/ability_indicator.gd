@@ -6,6 +6,8 @@ extends Control
 const SIZE: Vector2 = Vector2(210.0, 64.0)
 const ICON_RADIUS: float = 26.0
 const KEY_TEXT: String = "ESPACIO"
+## On touch screens the button of TouchControls uses it, not a key.
+const TOUCH_TEXT: String = "LISTA"
 
 var _controller: ShipAbilityController
 var _flash: float = 0.0
@@ -75,7 +77,8 @@ func _draw() -> void:
 	if _controller.max_charges > 1:
 		draw_string(font, center + Vector2(-ICON_RADIUS, 8.0), "×%d" % _controller.get_charges(),
 				HORIZONTAL_ALIGNMENT_CENTER, ICON_RADIUS * 2.0, 22, Color.WHITE if ratio <= 0.0 else Color.TRANSPARENT)
-	var sub: String = KEY_TEXT if ratio <= 0.0 else "%.1f s" % _controller.get_cooldown_left()
+	var ready_text: String = TOUCH_TEXT if DisplayServer.is_touchscreen_available() else KEY_TEXT
+	var sub: String = ready_text if ratio <= 0.0 else "%.1f s" % _controller.get_cooldown_left()
 	draw_string(font, Vector2(text_x, 48.0), sub, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 14,
 			Color(color, 0.9))
 	if ratio > 0.0:
