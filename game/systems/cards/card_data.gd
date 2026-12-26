@@ -19,6 +19,9 @@ const DURATION_REST_OF_FLOOR: float = -1.0
 @export_range(1, 9) var uses: int = 1
 ## Seconds the slot waits between two uses of the same card (only while uses are left).
 @export_range(0.0, 60.0, 0.1) var cooldown: float = 0.0
+## After its last use this copy leaves the deck until the next floor, so a
+## floor-long effect cannot be drawn and stacked again by the same copy.
+@export var once_per_floor: bool = false
 
 
 ## How long one play keeps the card "active": 0 = instant,

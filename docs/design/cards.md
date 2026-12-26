@@ -10,6 +10,7 @@ Issues #3, #55 y #71. Las cartas se juegan en tiempo real durante el piso con **
 - Al empezar un piso, la mano es nueva y cada carta trae todos sus usos. Las recargas y los efectos se cortan al terminar el piso.
 - Energía de 0 a 3; empiezas cada piso con 1 y recargas 1 punto cada 3 s.
 - Cuando el mazo se vacía, el descarte se baraja y vuelve a ser el mazo.
+- **Una vez por piso** (`once_per_floor`): tras su último uso, esa copia no va al descarte y no vuelve hasta el piso siguiente. Hoy solo la tiene Lastre.
 - Las mejoras con duración caducan solas; las de «resto del piso» se quitan al terminar el piso.
 - Los porcentajes se suman, no se multiplican: dos «+75 %» dan +150 % sobre el valor sin cartas.
 
@@ -49,7 +50,7 @@ Además, una carta está **activa** mientras dura su efecto (p. ej. los 5 s de F
 | Núcleo de plasma | `plasma_core` | 3 | 1 | — | Poder | Rara | +1 de daño y +40 % velocidad de bala, resto del piso |
 | Sobremarcha | `overdrive` | 3 | 2 | 15 s | Poder | Rara | +60 % velocidad de ataque y +1 de daño, 6 s |
 | Maniobra | `maneuver` | 0 | 3 | 5 s | Movimiento | Común | +60 % aceleración y +20 % velocidad de movimiento, 4 s |
-| Lastre | `ballast` | 0 | 1 | — | Poder | Común | +1 de daño y −20 % velocidad de movimiento, resto del piso |
+| Lastre | `ballast` | 0 | 1 | — | Poder | Común | +3 de daño y −20 % velocidad de movimiento, resto del piso. Cada copia, una vez por piso |
 | Bala gruesa | `heavy_slug` | 1 | 2 | 8 s | Ataque | Común | Balas el doble de grandes (dibujo y radio de impacto), 6 s |
 | Fase | `phase_shift` | 1 | 2 | 4 s | Defensa | Poco común | Intangible 1,2 s: las balas y enemigos te atraviesan, nada te daña |
 | Bobina de riel | `rail_coil` | 2 | 1 | — | Poder | Poco común | +50 % velocidad de bala y +40 % alcance (duración de la bala), resto del piso |

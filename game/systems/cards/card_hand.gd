@@ -21,7 +21,8 @@ signal card_drawn(card: CardData, slot: int)
 signal card_used(card: CardData, slot: int, uses_left: int)
 ## The card was paid with hull instead of energy. Sent before card_used and card_played.
 signal card_paid_with_hull(card: CardData, slot: int)
-## The card used its last use and left the hand for the discard pile.
+## The card used its last use and left the hand for the discard pile (or, with
+## CardData.once_per_floor, for the rest of the floor).
 ## Sent after card_played and before the card_drawn of its replacement.
 signal card_discarded(card: CardData, slot: int)
 ## The slot must wait `seconds` before its card can be played again.
@@ -247,7 +248,9 @@ func play_slot(slot: int) -> bool:
 			_cooldown_total[slot] = card.cooldown
 			slot_cooldown_started.emit(slot, card.cooldown)
 	else:
-		deck.discard(card)
+		# once_per_floor: out of both piles until start_floor() rebuilds the deck.
+		if not card.once_per_floor:
+			deck.discard(card)
 		hand[slot] = null
 		card_played.emit(card, slot)
 		card_discarded.emit(card, slot)

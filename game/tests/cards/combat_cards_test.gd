@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_catalog()
 	_test_maneuver()
 	_test_rail_coil_and_ballast()
+	_test_ballast_once_per_floor()
 	_test_heavy_slug()
 	await _test_phase_shift()
 	_test_prism_burst()
@@ -134,6 +135,42 @@ func _test_rail_coil_and_ballast() -> void:
 	_hand.end_floor()
 	_check(is_equal_approx(_player.damage, damage) and is_equal_approx(_player.move_speed, speed),
 			"Lastre ends with the floor")
+
+
+## One copy of Lastre counts once per floor, however many times the deck is reshuffled.
+func _test_ballast_once_per_floor() -> void:
+	var ballast: CardData = _load(&"ballast")
+	var filler: CardData = _load(&"emergency_boost")
+	_setup(filler)
+	_hand.collection = [ballast, filler, filler, filler, filler]
+	_hand.start_floor()
+	var damage: float = _player.damage
+	var plays: Array[int] = [0]
+	_hand.card_played.connect(func(card: CardData, _slot: int) -> void:
+		if card == ballast:
+			plays[0] += 1)
+	_play_everything(10)
+	_check(plays[0] == 1, "one Lastre is played once per floor (got %d)" % plays[0])
+	_check(is_equal_approx(_player.damage, damage + 3.0), "its +3 damage does not stack with itself")
+	_check(not _hand.deck.draw_pile.has(ballast) and not _hand.deck.discard_pile.has(ballast)
+			and _hand.collection.count(ballast) == 1, "it leaves the piles but stays in the collection")
+	_check(not _hand.hand.has(null), "the other cards keep filling the hand")
+	_hand.end_floor()
+	_hand.start_floor()
+	_play_everything(10)
+	_check(plays[0] == 2, "it is back on the next floor")
+	_hand.end_floor()
+	_hand.collection.append(ballast)
+	_hand.start_floor()
+	plays[0] = 0
+	_play_everything(10)
+	_check(plays[0] == 2, "two copies in the deck still count twice")
+
+
+func _play_everything(rounds: int) -> void:
+	for i: int in rounds:
+		for slot: int in _hand.hand_size:
+			_hand.play_slot(slot)
 
 
 func _test_heavy_slug() -> void:
