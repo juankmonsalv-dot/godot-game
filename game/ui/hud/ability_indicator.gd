@@ -47,16 +47,6 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta * 3.0)
 
 
-## Dark wedge = time left (`ratio` of the cooldown). Also the touch button's.
-static func draw_cooldown(canvas: CanvasItem, center: Vector2, radius: float, ratio: float) -> void:
-	var points := PackedVector2Array([center])
-	var steps: int = 24
-	for i: int in steps + 1:
-		var angle: float = -PI * 0.5 + TAU * ratio * float(i) / steps
-		points.append(center + Vector2.from_angle(angle) * radius)
-	canvas.draw_colored_polygon(points, Color(0.0, 0.0, 0.0, 0.55))
-
-
 func _on_ready(_ability: ShipAbility) -> void:
 	_flash = 1.0
 
@@ -71,7 +61,13 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, SIZE), Color(0.02, 0.03, 0.08, 0.75))
 	draw_circle(center, ICON_RADIUS, Color(color, 0.18 if ratio > 0.0 else 0.45))
 	if ratio > 0.0:
-		draw_cooldown(self, center, ICON_RADIUS, ratio)
+		# Dark wedge = time left.
+		var points := PackedVector2Array([center])
+		var steps: int = 24
+		for i: int in steps + 1:
+			var angle: float = -PI * 0.5 + TAU * ratio * float(i) / steps
+			points.append(center + Vector2.from_angle(angle) * ICON_RADIUS)
+		draw_colored_polygon(points, Color(0.0, 0.0, 0.0, 0.55))
 	var ring: Color = color.lerp(Color.WHITE, _flash) if ratio <= 0.0 else Color(color, 0.5)
 	draw_arc(center, ICON_RADIUS, 0.0, TAU, 40, ring, 3.0)
 	var font: Font = ThemeDB.fallback_font

@@ -5,7 +5,7 @@ extends CanvasLayer
 ## that aims and fires while held. Tapping a card of the hand plays it (a thumb
 ## that lands on a card and slides becomes a stick instead). A round button on
 ## the right edge pauses, and a bigger one in the corner uses the ship's ability
-## (it shows the cooldown, and hides when the ship has none).
+## (AbilityButton: it shows the cooldown, and hides when the ship has none).
 ## Only shows on touch screens (or with force_visible);
 ## keyboard and mouse keep working as before.
 ## While the run is live, mouse-from-touch is off so the thumbs don't aim the
@@ -18,9 +18,8 @@ const KNOB_RADIUS: float = 46.0
 const DEAD_ZONE: float = 0.18
 const BUTTON_RADIUS: float = 50.0
 const BUTTON_MARGIN: float = 74.0
-const ABILITY_RADIUS: float = 66.0
 ## Centre of the ability button, from the bottom right corner.
-const ABILITY_OFFSET: Vector2 = Vector2(92.0, 92.0)
+const ABILITY_OFFSET: Vector2 = Vector2(96.0, 96.0)
 const MOVE_LEFT: StringName = &"move_left"
 const MOVE_RIGHT: StringName = &"move_right"
 const MOVE_UP: StringName = &"move_up"
@@ -57,7 +56,7 @@ var _held_buttons: Dictionary = {}
 var _held_cards: Dictionary = {}
 ## Finger on the ability button (-1 = none).
 var _ability_touch: int = -1
-var _ability: ShipAbilityController
+var _ability_button: AbilityButton
 var _canvas: Control
 
 
@@ -70,6 +69,8 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.draw.connect(_draw_controls)
 	add_child(_canvas)
+	_ability_button = AbilityButton.new()
+	_canvas.add_child(_ability_button)
 	_canvas.visible = false
 	set_process(_enabled)
 	set_process_input(_enabled)
@@ -90,8 +91,7 @@ func _process(_delta: float) -> void:
 		if not live:
 			_release_all()
 	if live:
-		if not is_instance_valid(_ability):
-			_ability = get_tree().get_first_node_in_group(ShipAbilityController.GROUP) as ShipAbilityController
+		_ability_button.place(get_ability_center(), _ability_touch >= 0)
 		_canvas.queue_redraw()
 
 
@@ -125,7 +125,7 @@ func get_ability_center() -> Vector2:
 
 ## False when the ship has no ability of its own (or it was destroyed).
 func has_ability_button() -> bool:
-	return is_instance_valid(_ability) and _ability.ability != null
+	return _ability_button.has_ability()
 
 
 func _on_touch(touch: InputEventScreenTouch) -> void:
@@ -255,7 +255,7 @@ func _button_at(position: Vector2) -> int:
 
 
 func _is_on_ability(position: Vector2) -> bool:
-	return has_ability_button() and position.distance_to(get_ability_center()) <= ABILITY_RADIUS * 1.1
+	return has_ability_button() and position.distance_to(get_ability_center()) <= AbilityButton.RADIUS
 
 
 func _release_all() -> void:
@@ -282,37 +282,10 @@ func _draw_controls() -> void:
 		var text_size: Vector2 = font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
 		_canvas.draw_string(font, center + Vector2(-text_size.x * 0.5, font_size * 0.35), label,
 				HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, Color.WHITE)
-	if has_ability_button():
-		_draw_ability(font)
 	if _move_touch >= 0:
 		_draw_stick(_move_origin, _move_vector, COLOR_KNOB)
 	if _aim_touch >= 0:
 		_draw_stick(_aim_origin, _aim_vector, COLOR_AIM)
-
-
-## Ability button: lit in the ability's colour when ready; dark wedge and
-## seconds while it recharges.
-func _draw_ability(font: Font) -> void:
-	var center: Vector2 = get_ability_center()
-	var color: Color = _ability.ability.color
-	var ratio: float = _ability.get_cooldown_ratio()
-	var ready: bool = ratio <= 0.0
-	_canvas.draw_circle(center, ABILITY_RADIUS, COLOR_BUTTON)
-	_canvas.draw_circle(center, ABILITY_RADIUS,
-			Color(color, 0.7 if _ability_touch >= 0 else (0.35 if ready else 0.12)))
-	if not ready:
-		AbilityIndicator.draw_cooldown(_canvas, center, ABILITY_RADIUS, ratio)
-	_canvas.draw_arc(center, ABILITY_RADIUS, 0.0, TAU, 48, Color(color, 0.95 if ready else 0.4), 4.0)
-	# Two words go on two lines, so long names stay readable on a phone.
-	var label: String = _ability.ability.display_name if ready else str(ceili(_ability.get_cooldown_left()))
-	var width: float = ABILITY_RADIUS * 2.0 - 10.0
-	var font_size: int = 22 if ready else 40
-	var height: float = font.get_multiline_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, width, font_size).y
-	_canvas.draw_multiline_string(font, center + Vector2(-width * 0.5, font.get_ascent(font_size) - height * 0.5),
-			label, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, -1, Color.WHITE)
-	if _ability.max_charges > 1:
-		_canvas.draw_string(font, center + Vector2(-width * 0.5, ABILITY_RADIUS * 0.7),
-				"×%d" % _ability.get_charges(), HORIZONTAL_ALIGNMENT_CENTER, width, 20, Color.WHITE)
 
 
 func _draw_stick(origin: Vector2, value: Vector2, knob: Color) -> void:

@@ -76,6 +76,9 @@ func _run() -> void:
 	for i: int in TouchControls.BUTTONS.size():
 		_check(ability_center.distance_to(controls.call(&"get_button_center", i)) > 116.0,
 				"ability button clear of round button %d" % i)
+	for entry: Variant in load("res://data/ships/ship_catalog.tres").ships:
+		var path: String = AbilityButton.get_art_path(entry.ability)
+		_check(ResourceLoader.exists(path), "every ship has its button (%s)" % path)
 	ability_player.queue_free()
 	await process_frame
 	await process_frame
