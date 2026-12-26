@@ -4,15 +4,15 @@ Cada nave tiene ventaja, desventaja, arma inicial, habilidad propia (Espacio o c
 
 | Nave | Casco | Vel. | Daño × disparos/s | Arma | Habilidad (recarga) | Mazo inicial |
 |---|---|---|---|---|---|---|
-| Caza | 4 | 340 | 2 × 5,5 (balas delgadas) | Ametralladora ligera | Impulso: dash + intangible 0,25 s (2,5 s) | 2 Fuego rápido, Cinta de munición, Propulsores, Maniobra, Impulso de emergencia, Repulsor, Pulso EMP |
+| Caza | 4 | 340 | 3 × 5,5 (balas delgadas) | Ametralladora ligera | Impulso: dash + intangible 0,25 s (2,5 s) | 2 Fuego rápido, Cinta de munición, Propulsores, Maniobra, Impulso de emergencia, Repulsor, Pulso EMP |
 | Tanque | 8 | 200 | 4,5 × 1,5 × 2 cañones (balas grandes) | Cañón doble pesado | Onda de choque: 12 de daño en 230 px y borra balas (8 s) | 2 Munición pesada, Bala gruesa, Lastre, Parche de casco, 2 Repulsor, Pulso EMP |
-| Láser | 5 | 250 | 3 × 3,2 ticks (atraviesa) | Láser continuo (objeto inicial) | Sobrecarga: doble daño 3 s (10 s) | 2 Munición pesada, Lente de enfoque, Cinta de munición, 2 Propulsores, Repulsor, Pulso EMP |
-| Cristal | 2 | 260 | 7,5 × 3,5 | Cañón de cristal | Refracción: intangible 1,5 s (8 s) | Munición pesada, Bala gruesa, 2 Propulsores, Maniobra, Fase, Repulsor, Pulso EMP |
-| Enjambre | 4 | 240 | 2 × 2,5 + 3 drones (1,5 × 1,5 cada uno) | Cañón ligero y 3 drones que disparan solos (su cadencia sigue a la de la nave) | Al ataque: los drones embisten 3 s lo que apuntas, el daño de la nave cada 0,25 s (8 s) | 2 Fuego rápido, Cinta de munición, Enjambre, Propulsores, Maniobra, Repulsor, Pulso EMP |
-| Taladro | 6 | 230 | 1,5 × 5 esquirlas × 1,8 (alcance 260 px) | Perdigonada de esquirlas | Embestida: 0,45 s en línea recta, 15 de daño, rompe asteroides, nada la hiere; cada baja recorta 1,5 s (6 s) | Munición pesada, 2 Propulsores, Lastre, Parche de casco, 2 Repulsor, Pulso EMP |
+| Láser | 5 | 250 | 4 × 3,2 ticks (atraviesa) | Láser continuo (objeto inicial) | Sobrecarga: doble daño 3 s (10 s) | 2 Munición pesada, Lente de enfoque, Cinta de munición, 2 Propulsores, Repulsor, Pulso EMP |
+| Cristal | 2 | 260 | 6 × 3,5 | Cañón de cristal | Refracción: intangible 1,5 s (8 s) | Munición pesada, Bala gruesa, 2 Propulsores, Maniobra, Fase, Repulsor, Pulso EMP |
+| Enjambre | 4 | 240 | 3 × 2,5 + 3 drones (3 × 1,5 cada uno) | Cañón ligero y 3 drones que disparan solos (su cadencia sigue a la de la nave) | Al ataque: los drones embisten 3 s lo que apuntas, el daño de la nave cada 0,25 s (8 s) | 2 Fuego rápido, Cinta de munición, Enjambre, Propulsores, Maniobra, Repulsor, Pulso EMP |
+| Taladro | 6 | 230 | 2 × 5 esquirlas × 1,8 (alcance 260 px) | Perdigonada de esquirlas | Embestida: 0,45 s en línea recta, 15 de daño, rompe asteroides, nada la hiere; cada baja recorta 1,5 s (6 s) | Munición pesada, 2 Propulsores, Lastre, Parche de casco, 2 Repulsor, Pulso EMP |
 | Fantasma | 3 | 280 | 4 × 3 | Hojas espectrales | Salto y señuelo: teletransporte de 320 px; la copia atrae a los enemigos 2 s y explota: 9 de daño en 130 px (5 s) | Munición pesada, Fuego rápido, 2 Propulsores, Maniobra, Fase, Repulsor, Pulso EMP |
-| Reactor | 4 | 250 | 2,5 × 3 en frío, × 8 al máximo de calor | Cañón térmico: disparar calienta (5 s hasta el tope), más calor = más cadencia; al tope se bloquea 1,5 s | Purga: explosión de 3 a 24 de daño y 110 a 230 px según el calor; también desbloquea el arma (3 s) | 2 Fuego rápido, Cinta de munición, Munición pesada, Propulsores, Maniobra, Repulsor, Pulso EMP |
-| Cultista | 6 | 250 | 3 × 3,2; +15 % por cada punto de casco que falta (máx. 6) | Lanza ritual | Pacto de sangre: paga 1 de casco (nunca el último), 5 s de doble daño y cada 8 bajas cura 1 (12 s) | 2 Munición pesada, Bala gruesa, Parche de casco, Propulsores, Maniobra, Repulsor, Pulso EMP |
+| Reactor | 4 | 250 | 3,5 × 3 en frío, × 8 al máximo de calor | Cañón térmico: disparar calienta (5 s hasta el tope), más calor = más cadencia; al tope se bloquea 1,5 s | Purga: explosión de 3 a 24 de daño y 110 a 230 px según el calor; también desbloquea el arma (3 s) | 2 Fuego rápido, Cinta de munición, Munición pesada, Propulsores, Maniobra, Repulsor, Pulso EMP |
+| Cultista | 6 | 250 | 4 × 3,2; +15 % por cada punto de casco que falta (máx. 6) | Lanza ritual | Pacto de sangre: paga 1 de casco (nunca el último), 5 s de doble daño y cada 8 bajas cura 1 (12 s) | 2 Munición pesada, Bala gruesa, Parche de casco, Propulsores, Maniobra, Repulsor, Pulso EMP |
 
 El Láser recarga la energía de cartas un 25 % más lento (`energy_regen_multiplier = 0.75`).
 
