@@ -31,9 +31,9 @@ Una sanguijuela enorme que se divide al perder vida.
 | 3 | 33–0 % | Cada cuerpo se parte otra vez: hasta 4 |
 
 - La vida es compartida: cada cuerpo guarda su parte y al dividirse la reparte a la mitad. La barra es la suma.
-- **Embestida:** cada cuerpo, cada ~4,5 s, fija una dirección, marca una franja de neón durante 0,9 s y carga por ella a 720 px/s.
+- **Embestida:** cada cuerpo, cada ~4,5 s, fija una dirección, marca una franja de neón durante 1,4 s (1,25 s en la fase 2 y 1,14 s en la 3) y carga por ella a 720 px/s.
 - **Crías:** cada 8 s uno de los cuerpos brilla 1 s (anillo del color de las crías) y suelta 3 crías de sanguijuela (`leechling`), que cuentan para el piso.
-- Vida total 480. Además, desde el segundo 20 llega una pareja de sanguijuelas cada 20 s.
+- Vida total 1035. Además, desde el segundo 20 llega una pareja de sanguijuelas cada 20 s.
 
 ## Fortaleza torreta (`fortress.tres`, piso 14, fin de la etapa 2; `fortress_elite.tres` solo en el panel Test)
 Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
