@@ -29,3 +29,4 @@ rarity = 0
 effects = Array[ExtResource("eff")]([SubResource("Resource_ballast_0"), SubResource("Resource_ballast_1")])
 uses = 1
 cooldown = 0.0
+once_per_floor = true

@@ -250,7 +250,8 @@ func _spawn_ghost(card: CardData, view: CardView) -> void:
 	ghost.pivot_offset = ghost.size * 0.5
 	ghost.play_read()
 	var target: Vector2 = ghost.global_position + Vector2(0.0, -140.0)
-	if deck_pile != null and deck_pile.is_visible_in_tree():
+	# A once_per_floor card does not go to the tray: it just floats away.
+	if not card.once_per_floor and deck_pile != null and deck_pile.is_visible_in_tree():
 		target = deck_pile.get_discard_point() - ghost.size * 0.5
 	var tween: Tween = ghost.create_tween().set_parallel()
 	tween.tween_property(ghost, "global_position:y", ghost.global_position.y - 30.0, 0.18) \
