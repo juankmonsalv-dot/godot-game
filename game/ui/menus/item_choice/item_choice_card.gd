@@ -98,7 +98,7 @@ func _draw() -> void:
 	if item.is_cursed():
 		ItemFrame.draw_curse(self, center, radius, _time, 1.0)
 	var bob: float = sin(_time * 2.2) * radius * 0.04
-	ItemIcon.draw_item(self, item, center + Vector2(0.0, bob), radius / 1.3)
+	ItemHologram.draw_item(self, item, center + Vector2(0.0, bob), radius * 0.95, _time)
 	ItemFrame.draw_pips(self, Vector2(size.x * 0.5, size.y * 0.09), item.rarity, 1.0, size.y * 0.008)
 
 

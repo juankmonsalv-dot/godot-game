@@ -84,6 +84,11 @@ func _test_every_item_has_icon() -> void:
 			missing.append(String(item.id))
 	_check(items.size() >= 67, "the catalog has the 67 items (%d)" % items.size())
 	_check(missing.is_empty(), "every item has its own icon design %s" % [missing])
+	var flat: PackedStringArray = PackedStringArray()
+	for item: ItemData in items:
+		if ItemHologram.get_hologram(ItemIcon.design_of(item)) == null:
+			flat.append(String(item.id))
+	_check(flat.is_empty(), "every item has the hologram of its card %s" % [flat])
 
 
 func _test_icons_bake() -> void:
