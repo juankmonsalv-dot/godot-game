@@ -45,7 +45,7 @@ Un botón pequeño arriba, a la derecha (entre el logo y las misiones en el men�
 ## Limitaciones conocidas
 - **Renderizador**: en web Godot usa *Compatibility* (WebGL 2), no Forward+. El brillo (glow) HDR se ve más suave o no aparece; el resto se ve igual.
 - **Descarga**: ~47 MB (35 MB del motor + 12 MB del juego); cada canción (~0,7 MB) se baja aparte la primera vez que suena. La primera carga en datos móviles tarda; luego queda en caché.
-- **Audio**: los sonidos son WAV pregenerados, funcionan. Se importan comprimidos (`compress/mode=2`, QOA, en su `.import`): un sonido nuevo debe llevar lo mismo. El navegador solo deja sonar después del primer toque o clic.
+- **Audio**: los sonidos son WAV pregenerados. En la web los toca el navegador (`WebSfx`), que solo entiende QOA (`compress/mode=2` en su `.import`) y WAV de 16 bits: un sonido nuevo debe llevar QOA. El navegador solo deja sonar después del primer toque o clic.
 - **Buses de audio** (issue #220): se crean con `AudioServer.bus_count`, nunca con `add_bus()`. En la web de Godot 4.3, `add_bus()` sin posición coloca el bus antes de Master en la lista del navegador, el enrutado queda en ciclo y todo el juego se queda mudo, aunque los sonidos figuren como reproducidos. Para comprobar audio en la web hay que medir la señal de salida (un `AnalyserNode` antes de `destination`), no contar reproducciones. Los efectos de bus (limitador, filtro de la pausa) no actúan en la web.
 - **Texto pequeño en celular**: la interfaz está pensada para 1600×900; en un teléfono horizontal se lee pero es chica.
 - **Rendimiento**: en celulares de gama baja puede bajar de 60 FPS en pisos con muchas balas. Si pasa, la primera palanca es reducir partículas/glow cuando `OS.has_feature("web")`.
@@ -85,7 +85,10 @@ Medido en Chromium por software, oleada cargada con 28 objetos en modo ligero a 
 - **Música** (`WebMusic`, `game/systems/audio/web_music.gd`): las canciones no van en el `.pck`; `web.yml` las publica en `music/` y el navegador las baja, las descomprime en su propio hilo y las reproduce. Con Godot, cada canción congelaba el juego 0,1-0,2 s en PC. Al exportar a mano hay que copiar `game/assets/audio/music/*.ogg` a `music/` junto al `index.html`; si faltan, no hay música y el juego sigue.
 - **Primer disparo y primera muerte**: `NeonFx.warm_up()` enseña todos los efectos una vez, casi transparentes, detrás de la pantalla de carga.
 - **Pruebas fuera del paquete**: `exclude_filter` del preset Web lista las carpetas de `tests/` menos `test_launch` (la usa el botón Test). Una carpeta de pruebas nueva se añade ahí.
-- **Sin arreglo desde el juego**: en web, Godot 4.3 no libera lo que crea en cada sonido (~6 KB; el nodo se queda en `AudioServer.playback_list` porque `stop_playback_stream` sale antes de borrarlo). Una partida larga puede dejar unos 40 MB.
+- **Efectos de sonido** (`WebSfx`, `game/systems/audio/web_sfx.gd`, issue #284): los toca el navegador. En web, Godot 4.3 no libera lo que crea en cada sonido (~11 KB: el nodo se queda en `AudioServer.playback_list` con su búfer QOA). Medido con dos partidas automáticas en Chromium: a los 7 minutos el juego ocupaba 173 MB sin el arreglo (7.900 sonidos) y 100 MB con él (8.400), partiendo ambas de 76 MB. Una partida de 35 pisos con el Enjambre pide unos 14.000 sonidos.
+  - Godot 4.4.1 y 4.8 ya no tienen la fuga (medido): al subir de versión se pueden quitar `WebSfx` y su rama en `Audio._create_*_voice()`.
+  - Los bucles (`start_loop`) siguen en Godot: pierden ~4 KB por arranque y son decenas por partida.
+  - Trampa al medir: Chromium necesita `--autoplay-policy=no-user-gesture-required`; con el audio dormido todo parece tener fuga.
 
 ### Medir antes y después
 Añadir parámetros a la URL del juego:
