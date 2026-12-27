@@ -28,6 +28,7 @@ func _run() -> void:
 		await _test_ship(ship)
 	await _test_drill_kill()
 	await _test_decoy()
+	await _test_jump_stays_inside()
 	await _test_select_screen()
 	if _failures == 0:
 		print("ships_test: OK")
@@ -176,6 +177,27 @@ func _test_decoy() -> void:
 	_check(enemy.get_target() == fight.player, "ghost: and back to the ship")
 	_check(enemy.health < 100, "ghost: the decoy blast hurts")
 	fight.world.free()
+
+
+## In the hyperspace tunnel (310 px across) and against any wall the jump lands inside.
+func _test_jump_stays_inside() -> void:
+	var fight: Dictionary = await _fight_world(&"ghost", Vector2(560.0, 560.0))
+	var walls := Rect2(110.0, 345.0, 780.0, 310.0)
+	fight.spawner.spawn_bounds = walls.grow(-48.0)
+	for from: Vector2 in [Vector2(500.0, 500.0), Vector2(500.0, 359.0), Vector2(876.0, 641.0)]:
+		for i: int in 8:
+			fight.player.global_position = from
+			fight.player.aim_direction = Vector2.from_angle(TAU * i / 8.0)
+			var landing: Vector2 = fight.controller.ability.find_landing(fight.player, fight.spawner)
+			if not walls.has_point(landing):
+				_check(false, "ghost: jump from %s leaves the arena (%s)" % [from, landing])
+	fight.player.global_position = Vector2(500.0, 359.0)
+	fight.player.aim_direction = Vector2.UP
+	_check(not fight.controller.try_activate(), "ghost: no jump into the wall it touches")
+	fight.player.aim_direction = Vector2.DOWN
+	_check(fight.controller.try_activate(), "ghost: jump away from the wall")
+	fight.world.queue_free()
+	await process_frame
 
 
 func _test_select_screen() -> void:

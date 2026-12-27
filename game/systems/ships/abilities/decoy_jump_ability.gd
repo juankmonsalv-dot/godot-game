@@ -7,6 +7,8 @@ extends ShipAbility
 const STEP: float = 16.0
 ## Free space around the ship where it lands.
 const CLEARANCE: float = 20.0
+## How far inside the arena walls the run keeps spawn_bounds (run_state.gd SPAWN_MARGIN).
+const WALL_MARGIN: float = 48.0
 
 @export var max_distance: float = 320.0
 @export var decoy_seconds: float = 2.0
@@ -40,9 +42,12 @@ func find_landing(player: Player, spawner: WaveSpawner) -> Vector2:
 	if offset == Vector2.ZERO:
 		offset = player.get_global_mouse_position() - from
 	var target: Vector2 = from + offset.limit_length(max_distance)
-	if spawner != null and spawner.spawn_bounds.has_point(from):
-		var room: Rect2 = spawner.spawn_bounds.grow(-CLEARANCE)
-		target = target.clamp(room.position, room.end)
+	if spawner != null:
+		# Wall to wall: next to a wall the ship is out of spawn_bounds, and must not jump through it.
+		var walls: Rect2 = spawner.spawn_bounds.grow(WALL_MARGIN)
+		if walls.has_point(from):
+			var room: Rect2 = walls.grow(-CLEARANCE)
+			target = target.clamp(room.position, room.end)
 	var circle := CircleShape2D.new()
 	circle.radius = CLEARANCE
 	var query := PhysicsShapeQueryParameters2D.new()

@@ -148,6 +148,13 @@ func _layout() -> void:
 		_cards[i].size = rects[i].size
 
 
+## No pause menu while the chosen card is on show: it would remember this screen's
+## pause and put it back when closed, with nothing left to end it.
+func _input(event: InputEvent) -> void:
+	if _picking and event.is_action(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open or _picking:
 		return

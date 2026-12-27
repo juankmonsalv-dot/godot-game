@@ -65,7 +65,8 @@ func _draw() -> void:
 		var points := PackedVector2Array([center])
 		var steps: int = 24
 		for i: int in steps + 1:
-			var angle: float = -PI * 0.5 + TAU * ratio * float(i) / steps
+			# Never a full turn: the ends would meet and the polygon could not be drawn.
+			var angle: float = -PI * 0.5 + TAU * minf(ratio, 0.999) * float(i) / steps
 			points.append(center + Vector2.from_angle(angle) * ICON_RADIUS)
 		draw_colored_polygon(points, Color(0.0, 0.0, 0.0, 0.55))
 	var ring: Color = color.lerp(Color.WHITE, _flash) if ratio <= 0.0 else Color(color, 0.5)
