@@ -192,6 +192,8 @@ var _retaliate_left: float = 0.0
 var _fire_boost: float = 1.0
 var _fire_boost_left: float = 0.0
 var _boost_flash: float = 0.0
+## Inside _die(): nothing can hurt it or kill it again.
+var _is_dying: bool = false
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
@@ -369,7 +371,7 @@ func push(velocity: Vector2) -> void:
 
 
 func take_damage(raw_amount: float) -> void:
-	if not is_active or raw_amount <= 0.0 or _is_ghost:
+	if not is_active or _is_dying or raw_amount <= 0.0 or _is_ghost:
 		return
 	if data.has_guard() and _abilities.is_guarded():
 		_guard_flash = GUARD_FLASH_TIME
@@ -590,12 +592,20 @@ func _on_contact(other: Node2D) -> void:
 	if other.has_method(&"take_damage"):
 		HitSource.mark(data.id)
 		other.call(&"take_damage", get_scaled_damage(_contact_damage))
+	if not is_active:
+		return  # The ship's answer to the hit (Onda de rechazo) killed it already.
 	if affix != null and affix.kamikaze:
 		_weapons.release_burst(affix.kamikaze_burst_count)  # Explodes on impact.
 	_die(false)
 
 
 func _die(killed_by_player: bool) -> void:
+	# Its own death can hurt it again (it rams or blasts the ship and the ship's Onda de
+	# rechazo answers): dying twice would put it twice in the spawner's pool, and a later
+	# wave would count an enemy that is not there and never end.
+	if _is_dying or not is_active:
+		return
+	_is_dying = true
 	if killed_by_player:
 		var count: int = data.death_burst_count
 		if affix != null:
@@ -613,6 +623,7 @@ func _die(killed_by_player: bool) -> void:
 	if _tricks.is_armed():
 		_blow_up()
 	_set_active(false)
+	_is_dying = false
 	_mounts.on_died(killed_by_player)
 	# What a relay brings back gives no reward the second time.
 	died.emit(self, killed_by_player and not _tricks.is_echo)
