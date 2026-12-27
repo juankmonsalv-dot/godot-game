@@ -9,6 +9,8 @@ extends CanvasLayer
 const ITEM_TOAST_TIME: float = 3.0
 const BOSS_BAR_SCENE: PackedScene = preload("res://ui/hud/boss_bar.tscn")
 const PARTNER_BAR_GAP: float = 62.0
+## Height of the item toast's icon, over its text, with a margin.
+const TOAST_ICON_ROOM: float = 92.0
 
 var _player: Player
 var _card_hand: CardHand
@@ -30,6 +32,9 @@ var _event_panel := EventPanel.new()
 @onready var _hand_view: CardHandView = %Hand
 @onready var _energy_bar: EnergyCells = %EnergyBar
 @onready var _boss_bar: BossBar = %BossBar
+@onready var _help_label: Label = %HelpLabel
+## Where the scene puts the item toast.
+@onready var _toast_top: float = _item_toast.position.y
 var _minimap := Minimap.new()
 ## Second bar, for the partner of a boss (created then).
 var _partner_bar: BossBar
@@ -108,12 +113,30 @@ func show_item_toast(item: ItemData, doubled: bool = false) -> void:
 	_item_toast.modulate = Color.WHITE
 	_item_toast.show()
 	_item_toast_icon.show_item(item)
+	_place_item_toast()
 	if _toast_tween != null:
 		_toast_tween.kill()
 	_toast_tween = create_tween()
 	_toast_tween.tween_interval(ITEM_TOAST_TIME)
 	_toast_tween.tween_property(_item_toast, "modulate:a", 0.0, 0.5)
 	_toast_tween.tween_callback(_item_toast.hide)
+
+
+## The toast goes under the banner and the boss bars when they are on screen.
+func _place_item_toast() -> void:
+	var top: float = _toast_top
+	if _banner_label.visible:
+		top = maxf(top, _banner_label.position.y + _banner_label.get_combined_minimum_size().y + TOAST_ICON_ROOM)
+	for bar: BossBar in [_boss_bar, _partner_bar]:
+		if bar != null and bar.visible:
+			top = maxf(top, bar.position.y + bar.size.y + TOAST_ICON_ROOM)
+	_item_toast.position.y = top
+
+
+## The badge of the ship's ability, under the texts and the item rows of the top left corner.
+func add_ability_indicator(indicator: AbilityIndicator) -> void:
+	indicator.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_help_label.add_sibling(indicator)
 
 
 ## Radar of the top right corner (enemies, portals, ship).
@@ -171,6 +194,8 @@ func show_banner(text: String) -> void:
 	_banner_label.text = text
 	_banner_label.show()
 	NeonUi.pop_in(_banner_label)
+	if _item_toast.visible:
+		_place_item_toast()
 
 
 func hide_banner() -> void:

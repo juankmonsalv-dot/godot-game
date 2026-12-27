@@ -268,8 +268,6 @@ func _wait_for_portal(hint: String) -> MapNode:
 	if hud != null and hud.has_method(&"show_banner"):
 		hud.call(&"show_banner", hint)
 	var chosen: MapNode = await portal_entered
-	if hud != null and hud.has_method(&"hide_banner"):
-		hud.call(&"hide_banner")
 	is_choosing = false
 	return chosen
 
@@ -371,6 +369,8 @@ func _on_portal_entered(portal: RoutePortal, travel: bool = true) -> void:
 	var inward: Vector2 = portal.inward
 	var color_revealed: bool = portal.revealed
 	Sfx.play(&"ui_click")
+	if hud != null and hud.has_method(&"hide_banner"):
+		hud.call(&"hide_banner")  # the hint is not for the trip
 	var hole: WormholePortal = portal as WormholePortal
 	if hole != null:
 		portals.erase(hole)  # it stays for the trip
