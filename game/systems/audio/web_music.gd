@@ -7,15 +7,13 @@ extends RefCounted
 ## If a song cannot be downloaded or read there is silence, and the next play tries again.
 
 const FOLDER: String = "music/"
-const MUTE_DB: float = -80.0
 ## Songs kept ready to play; each is ~15 MB of memory once unpacked.
 const KEPT_SONGS: int = 3
 
 const SCRIPT_SOURCE: String = """
 (function (cutoff, kept) {
-	const Context = window.AudioContext || window.webkitAudioContext;
-	if (!Context) return;
-	const ctx = new Context();
+	const ctx = window.gameAudioContext;
+	if (!ctx) return;
 	const filter = ctx.createBiquadFilter();
 	filter.type = 'lowpass';
 	filter.frequency.value = 20000;
@@ -25,9 +23,6 @@ const SCRIPT_SOURCE: String = """
 	const songs = new Map();
 	let current = null;
 	let request = 0;
-	// Browsers keep a page silent until it is touched.
-	const wake = function () { if (ctx.state !== 'running') ctx.resume(); };
-	for (const name of ['pointerdown', 'pointerup', 'touchend', 'keydown']) window.addEventListener(name, wake, true);
 	const load = function (url) {
 		let song = songs.get(url);
 		songs.delete(url);
@@ -90,11 +85,8 @@ var _player: JavaScriptObject
 var _bus_volume: float = -1.0
 
 
-static func is_supported() -> bool:
-	return OS.has_feature("web")
-
-
 func _init(muffled_cutoff: float) -> void:
+	WebAudio.open()
 	JavaScriptBridge.eval(SCRIPT_SOURCE % [muffled_cutoff, KEPT_SONGS], true)
 	_player = JavaScriptBridge.get_interface("gameMusic")
 	follow_buses()
@@ -118,10 +110,7 @@ func set_muffled(muffled: bool) -> void:
 
 ## The Music and Master volumes, which Settings writes on Godot's buses.
 func follow_buses() -> void:
-	var volume_db: float = 0.0
-	for bus: int in [0, AudioServer.get_bus_index(&"Music")]:
-		volume_db += MUTE_DB if AudioServer.is_bus_mute(bus) else AudioServer.get_bus_volume_db(bus)
-	var volume: float = 0.0 if volume_db <= MUTE_DB else db_to_linear(volume_db)
+	var volume: float = WebAudio.get_bus_volume(&"Music")
 	if _player != null and not is_equal_approx(volume, _bus_volume):
 		_bus_volume = volume
 		_player.setVolume(volume)

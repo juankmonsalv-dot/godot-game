@@ -20,6 +20,8 @@ const FLAT_VOICES: int = 16
 const DEFAULT_MUSIC_FADE: float = 1.2
 ## Positional sounds fade out over this distance from the camera (px).
 const HEARING_DISTANCE: float = 2400.0
+const HEARING_ATTENUATION: float = 1.2
+const PANNING_STRENGTH: float = 0.8
 ## Music bus low-pass while the pause menu is open (Hz).
 const PAUSED_MUSIC_CUTOFF: float = 900.0
 
@@ -36,10 +38,12 @@ var _sounds: Dictionary = {}
 ## id -> Time.get_ticks_usec() of its last play.
 var _last_played: Dictionary = {}
 var _variant_cache: Dictionary = {}
-var _world: Array[AudioStreamPlayer2D] = []
+## The voices are AudioStreamPlayer2D (world) and AudioStreamPlayer (flat), or
+## WebSfx.Voice on the web: untyped because they only share the members used here.
+var _world: Array = []
 var _world_ids: Array[StringName] = []
 var _world_started: PackedInt64Array = PackedInt64Array()
-var _flat: Array[AudioStreamPlayer] = []
+var _flat: Array = []
 var _flat_ids: Array[StringName] = []
 var _flat_started: PackedInt64Array = PackedInt64Array()
 ## owner instance id -> {player, owner, id}
@@ -50,15 +54,18 @@ var _music_tween: Tween
 var _music_filter: AudioEffectLowPassFilter
 ## Only on the web: the browser plays the music (see WebMusic).
 var _web_music: WebMusic
+## Only on the web: the browser plays the effects (see WebSfx). Loops stay in Godot.
+var _web_sfx: WebSfx
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_create_buses()
 	_load_bank()
-	_create_players()
-	if WebMusic.is_supported():
+	if WebAudio.is_supported():
+		_web_sfx = WebSfx.new([BUS_SFX, BUS_UI])
 		_web_music = WebMusic.new(PAUSED_MUSIC_CUTOFF)
+	_create_players()
 	var settings: Node = get_node_or_null(^"/root/Settings")
 	if settings != null and settings.has_method(&"apply_volumes"):
 		settings.call(&"apply_volumes")
@@ -70,6 +77,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _web_music != null:
 		_web_music.follow_buses()
+		_web_sfx.follow_buses()
 	if not _loops.is_empty():
 		for key: int in _loops.keys():
 			var entry: Dictionary = _loops[key]
@@ -97,7 +105,7 @@ func play_at(id: StringName, position: Vector2, volume_offset_db: float = 0.0, p
 		_play_flat(data, volume_offset_db, pitch_scale)
 		return
 	var index: int = _pick_voice(_world, _world_ids, _world_started, data)
-	var player: AudioStreamPlayer2D = _world[index]
+	var player: Variant = _world[index]
 	player.stream = data.pick_stream()
 	player.bus = data.bus
 	player.volume_db = data.volume_db + volume_offset_db
@@ -136,10 +144,10 @@ func resolve(id: StringName, variant: StringName) -> StringName:
 ## Voices sounding now (both pools).
 func get_active_voice_count() -> int:
 	var count: int = 0
-	for player: AudioStreamPlayer2D in _world:
+	for player: Variant in _world:
 		if player.playing:
 			count += 1
-	for player: AudioStreamPlayer in _flat:
+	for player: Variant in _flat:
 		if player.playing:
 			count += 1
 	return count
@@ -152,9 +160,9 @@ func get_voice_capacity() -> int:
 ## Stops every effect and loop (not the music). Used when the ship dies or
 ## the screen changes.
 func stop_effects() -> void:
-	for player: AudioStreamPlayer2D in _world:
+	for player: Variant in _world:
 		player.stop()
-	for player: AudioStreamPlayer in _flat:
+	for player: Variant in _flat:
 		player.stop()
 	for key: int in _loops.keys():
 		_stop_loop_entry(key, 0.05)
@@ -318,7 +326,7 @@ func _accept(id: StringName) -> SoundData:
 
 func _play_flat(data: SoundData, volume_offset_db: float, pitch_scale: float) -> void:
 	var index: int = _pick_voice(_flat, _flat_ids, _flat_started, data)
-	var player: AudioStreamPlayer = _flat[index]
+	var player: Variant = _flat[index]
 	player.stream = data.pick_stream()
 	player.bus = data.bus
 	player.volume_db = data.volume_db + volume_offset_db
@@ -438,18 +446,11 @@ func _load_bank() -> void:
 
 func _create_players() -> void:
 	for i: int in WORLD_VOICES:
-		var player := AudioStreamPlayer2D.new()
-		player.max_distance = HEARING_DISTANCE
-		player.attenuation = 1.2
-		player.panning_strength = 0.8
-		add_child(player)
-		_world.append(player)
+		_world.append(_create_world_voice())
 		_world_ids.append(&"")
 	_world_started.resize(WORLD_VOICES)
 	for i: int in FLAT_VOICES:
-		var player := AudioStreamPlayer.new()
-		add_child(player)
-		_flat.append(player)
+		_flat.append(_create_flat_voice())
 		_flat_ids.append(&"")
 	_flat_started.resize(FLAT_VOICES)
 	for i: int in 2:
@@ -457,3 +458,22 @@ func _create_players() -> void:
 		player.bus = BUS_MUSIC
 		add_child(player)
 		_music_players.append(player)
+
+
+func _create_world_voice() -> Variant:
+	if _web_sfx != null:
+		return _web_sfx.create_world_voice(get_viewport(), HEARING_DISTANCE, HEARING_ATTENUATION, PANNING_STRENGTH)
+	var player := AudioStreamPlayer2D.new()
+	player.max_distance = HEARING_DISTANCE
+	player.attenuation = HEARING_ATTENUATION
+	player.panning_strength = PANNING_STRENGTH
+	add_child(player)
+	return player
+
+
+func _create_flat_voice() -> Variant:
+	if _web_sfx != null:
+		return _web_sfx.create_flat_voice()
+	var player := AudioStreamPlayer.new()
+	add_child(player)
+	return player
