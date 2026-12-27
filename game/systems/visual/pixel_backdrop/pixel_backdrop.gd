@@ -103,6 +103,8 @@ var _sector: int = 0
 ## World point the big pieces are laid out around (the current arena's middle).
 var _origin: Vector2 = Vector2.ZERO
 var _picker := Picker.new()
+## The scene of the next arena is already picked (make_next_preview): travel() keeps it.
+var _next_picked: bool = false
 ## Painted scene on show (Picker.CLASSIC = the stage's built-in scenery) and its theme.
 var _scene: StringName = Picker.CLASSIC
 var _theme_id: StringName = &""
@@ -190,6 +192,25 @@ func get_scene_name() -> StringName:
 	return _scene
 
 
+## A picture of the scenery the next travel() arrives at, in `stage` (the wormhole after a boss).
+## From here on that scene is decided; the arena on show does not change until travel().
+func make_next_preview(stage: int) -> BackdropPreview:
+	set_next_stage(stage)
+	_pick_next_scene()
+	_next_picked = true
+	var preview := BackdropPreview.new()
+	preview.setup(_get_look(), SCENE_TEXTURES, SCENE_TINT)
+	return preview
+
+
+func _pick_next_scene() -> void:
+	var theme: EnemyTheme = spawner.peek_theme(maxi(_stage, 1)) if spawner != null else null
+	if STAGE_SCENES.has(_stage):
+		_scene = STAGE_SCENES[_stage]
+	elif theme != null:
+		_pick_scene(theme)
+
+
 ## A scene of the theme; its squads will come more often on that floor.
 func _pick_scene(theme: EnemyTheme) -> void:
 	_theme_id = theme.id
@@ -235,11 +256,9 @@ func _on_wave_started(wave: WaveData) -> void:
 ## nebula blends into the new sector's tint.
 func travel(origin: Vector2, duration: float) -> void:
 	_sector += 1
-	var theme: EnemyTheme = spawner.peek_theme(maxi(_stage, 1)) if spawner != null else null
-	if STAGE_SCENES.has(_stage):
-		_scene = STAGE_SCENES[_stage]
-	elif theme != null:
-		_pick_scene(theme)
+	if not _next_picked:
+		_pick_next_scene()
+	_next_picked = false
 	_change_look(origin, duration)
 
 

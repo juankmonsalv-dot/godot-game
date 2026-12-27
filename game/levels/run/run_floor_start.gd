@@ -54,6 +54,8 @@ func _start_floor() -> void:
 			return
 	if type == MapNode.Type.EVENT and event == null:
 		type = MapNode.Type.COMBAT  # Nothing fits this floor: a plain wave.
+	if _route != null:
+		_route.leave_tunnel()  # a wave after all: it needs an arena
 	# Shops have no enemies: conditions (harder next floor, more loot) wait for a real wave.
 	if type != MapNode.Type.SHOP:
 		if _map != null:
