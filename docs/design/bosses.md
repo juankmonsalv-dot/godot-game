@@ -33,7 +33,7 @@ Una sanguijuela enorme que se divide al perder vida.
 - La vida es compartida: cada cuerpo guarda su parte y al dividirse la reparte a la mitad. La barra es la suma.
 - **Embestida:** cada cuerpo, cada ~4,5 s, fija una dirección, marca una franja de neón durante 1,4 s (1,25 s en la fase 2 y 1,14 s en la 3) y carga por ella a 720 px/s.
 - **Crías:** cada 8 s uno de los cuerpos brilla 1 s (anillo del color de las crías) y suelta 3 crías de sanguijuela (`leechling`), que cuentan para el piso.
-- Vida total 1035. Además, desde el segundo 20 llega una pareja de sanguijuelas cada 20 s.
+- Vida total 400. Además, desde el segundo 20 llega una pareja de sanguijuelas cada 20 s.
 
 ## Fortaleza torreta (`fortress.tres`, piso 14, fin de la etapa 2; `fortress_elite.tres` solo en el panel Test)
 Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
@@ -49,7 +49,7 @@ Una estación fija: un núcleo con escudo y 4 torretas que giran a su alrededor.
 
 ## Corsario Ancla (`corsair.tres`, piso 7)
 Un galeón que pelea de costado. Delante y detrás no llega la andanada.
-- Vida 1150. Tiene 8 cañones; cada uno es una pieza con 45 de vida (que también cuenta para el jefe). Los rotos vuelven en la siguiente fase.
+- Vida 400. Tiene 8 cañones; cada uno es una pieza con 16 de vida (que también cuenta para el jefe). Los rotos vuelven en la siguiente fase.
 - **Andanada:** marca una franja por cañón 0,9 s y dispara 4 balas por cada uno. Fase 1: solo el lado que mira a la nave; después, los dos.
 - **Minas de abordaje:** 3 anillos dorados alrededor de la nave que explotan y sueltan 6 balas.
 - **Ancla (fase 2):** una línea roja sigue a la nave 0,8 s, se congela 0,4 s y sale el ancla. Si toca, quita 1 y arrastra la nave hacia él. Con la nave intangible no engancha.
