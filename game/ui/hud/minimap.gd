@@ -65,7 +65,8 @@ func _draw() -> void:
 				p + Vector2(0.0, -3.5), p + Vector2(3.5, 0.0), p + Vector2(0.0, 3.5), p + Vector2(-3.5, 0.0),
 			]), c)
 	for boss: Boss in _spawner.get_bosses():
-		_draw_skull(_to_map(boss.global_position, bounds), Color(1.0, 0.8, 0.2), 1.6)
+		for point: Vector2 in boss.get_map_positions():
+			_draw_skull(_to_map(point, bounds), Color(1.0, 0.8, 0.2), 1.6)
 	if _player != null:
 		NeonFxTextures.draw_disc(self, _to_map(_player.global_position, bounds), 3.0, Color.WHITE)
 
