@@ -277,6 +277,8 @@ func _offer_way_home() -> void:
 	_endless = plan
 	if _secret != null:
 		_secret.close()
+	if _map != null:
+		_map.skip_wormhole = true  # this portal was already the way there
 	if _map != null and plan.config.map_generator != null:
 		_map.generator = plan.config.map_generator
 	var tracker: RunTracker = get_node_or_null(^"RunTracker") as RunTracker

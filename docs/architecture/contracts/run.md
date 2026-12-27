@@ -8,6 +8,12 @@ Pausa: `PauseMenu` (`game/ui/menus/pause/pause_menu.tscn`, nodo `PauseMenu` en `
 Dinero por piso: 10 + 5 × piso; minerales: 2 + piso.
 Pisos de jefe (`WaveData.boss`): el cartel dice «Piso N / Jefe: nombre»; al vencerlo, dinero y minerales ×2 (`boss_loot_multiplier`) y la oferta trae 3 objetos, uno raro si queda alguno.
 
+## Ruta al acabar un piso (`game/systems/map/route_director.gd`)
+- `choose_portal(nodos, titulo) -> MapNode`: portales al frente (`heading`, dirección del último salto) y a los lados. `choose_wormhole(nodo, etapa) -> MapNode`: `WormholePortal` tras un jefe; `RunMap.choose_next` decide cuál toca (`RunMap.skip_wormhole` lo salta una vez).
+- `stops_in_tunnel(nodo)`: decisión, mercader y taller. La nave se queda en `tunnel` (`TunnelRoom`; la arena se oculta y solo pone paredes) hasta el siguiente `choose_portal`. `leave_tunnel()` abre la arena completa ahí mismo si al final toca una oleada.
+- `PixelBackdrop.make_next_preview(etapa) -> BackdropPreview`: decide y pinta el fondo del siguiente `travel()`.
+- Prueba: `tests/map/portal_travel_test.gd`.
+
 ## Pisos sin fin (`game/systems/endless/`, datos `game/data/endless/`)
 - Al vencer al jefe final con portales, `_try_finish_with_victory` llama `RunTracker.record_win()` y abre dos portales (`RouteDirector.choose_portal(nodos, titulo)`) con `MapNode.Type.HOME` y `ENDLESS`. HOME → resumen de victoria. ENDLESS → botín del jefe y la run sigue. Sin portales (`RunMap.auto_pick` o escena sin `RouteDirector`) va directo al resumen.
 - `EndlessRun` (`run_state._endless`, null hasta seguir): `extend(floors, n)` añade tramos enteros a la lista de pisos, `get_depth(n)` (1 = primer piso tras ganar), `get_theme(n)` (flota de dos facciones, va a `WaveSpawner.forced_theme`), `is_leg_start(n)`, `make_curse_event(n, casco)`. `guest_boss: Callable` da un jefe creado en la partida o null (la run pone `EchoVault.roll_boss`): sale con `guest_boss_chance`.

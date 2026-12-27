@@ -230,7 +230,7 @@ func _test_run_flow() -> void:
 		var near_east: bool = absf(bounds.end.x - p.x - route.portal_inset) < 1.0
 		var near_north: bool = absf(p.y - bounds.position.y - route.portal_inset) < 1.0
 		on_edges = on_edges and (near_west or near_east or near_north)
-	_check(on_edges, "portals open on the west, north or east edge")
+	_check(on_edges, "portals open on the west, north or east edge (the first jump goes up)")
 	var portal_position: Vector2 = route.portals[0].global_position
 	var first_target: MapNode = route.portals[0].node
 	first_target.type = MapNode.Type.DECISION
@@ -296,6 +296,9 @@ func _test_run_flow() -> void:
 	route.choose(map.map.get_boss())
 	await _wait_for(func() -> bool: return spawner.is_running, 4.0)
 	await _finish_wave(run)
+	await _wait_for(func() -> bool: return not route.portals.is_empty(), 5.0)
+	_check(route.portals.size() == 1 and route.portals[0] is WormholePortal, "after the boss a wormhole opens")
+	route.choose(route.portals[0].node)
 	await _wait_for(func() -> bool: return spawner.is_running, 5.0)
 	_check(map.map.first_floor == 8 and map.map.stage == 2 and map.map.get_current().row == 0,
 			"after the boss the stage 2 starts on its own")

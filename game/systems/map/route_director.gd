@@ -9,10 +9,10 @@ extends Node2D
 ##                         returns the place the ship flew into.
 ## RunMap calls choose_portal; the run calls the beacon pair. Children live in
 ## world coordinates and follow the arena when it moves.
-## Portals open ON the arena's walls, like doors to another map: west, north
-## and east (a place to the left of the current one goes west, straight on
-## north, to the right east). A portal never pulls the ship in: it must leave
-## the gate once after it opens (RoutePortal.is_clear).
+## Portals open ON the arena's walls, like doors to another map. The ship always
+## moves on (Juan, 2026-12-27): one portal is ahead, in the direction of the last
+## jump (`heading`), the others on the side walls; never on the wall it came in by.
+## The ship must leave a gate once after it opens (RoutePortal.is_clear).
 ## Beacons appear anywhere in the arena (Juan, 2026-12-15).
 ## Jumping through a portal is a trip, not a cut (Juan, 2026-12-15): the ship
 ## dives into the gate, flies through a tunnel the way the gate faced (west =
@@ -20,8 +20,13 @@ extends Node2D
 ## out of a gate on its far wall (left jump = enters from the right). The
 ## backdrop moves to another sector of the stage meanwhile. choose_portal
 ## returns once the ship is in; the run then shows the floor banner.
+## Decision, merchant and workshop happen inside the tunnel (Juan, 2026-12-27):
+## the ship stays in a TunnelRoom, and the next choose_portal opens its mouths at
+## the far end, so it is one trip with a stop instead of two jumps.
+## After a boss, choose_wormhole opens one huge WormholePortal to the next stage.
 
-enum Edge { WEST, NORTH, EAST }
+## Clockwise: the next one is a right turn.
+enum Edge { WEST, NORTH, EAST, SOUTH }
 
 signal beacon_captured(node: MapNode)
 signal portal_entered(node: MapNode)
@@ -68,12 +73,30 @@ const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd"
 @export var arrive_depth: float = 360.0
 ## Trip screen over the tunnel (TravelOverlay): floor ahead, destination and a tip.
 @export var travel_screen: bool = true
-## Places without a wave (decision, shop, workshop, treasure) open in a small
+## Places without a wave outside the tunnel (treasure) open in a small
 ## dock, so the next portals are close: the pilot already made the choice.
 ## Zero keeps the full arena.
 @export var quiet_arena_size: Vector2 = Vector2(1200.0, 1200.0)
 
+@export_group("Tunnel stop")
+## Decision, merchant and workshop inside the tunnel (false = in the dock).
+@export var tunnel_stops: bool = true
+## Free space along and across the tunnel, flying sideways and flying up or down
+## (the screen is wider than tall). The mouths must be in sight from the start.
+@export var tunnel_size_sideways: Vector2 = Vector2(620.0, 440.0)
+@export var tunnel_size_upright: Vector2 = Vector2(310.0, 780.0)
+@export var tunnel_enter_time: float = 0.5
+@export var tunnel_mouth_radius: float = 46.0
+
+@export_group("Wormhole")
+@export var swallow_time: float = 0.9
+@export var dissolve_time: float = 0.6
+
 var rng := RandomNumberGenerator.new()
+## Where the last jump went: the portals ahead open on that side.
+var heading: Vector2 = Vector2.UP
+## The tunnel the ship is stopped in, or null.
+var tunnel: TunnelRoom
 var beacons: Array[RouteBeacon] = []
 var portals: Array[RoutePortal] = []
 ## Kinds of the next beacons, in order, instead of rolling them (tests, debug).
@@ -110,8 +133,14 @@ func get_arena_size_for(node: MapNode) -> Vector2:
 	return full
 
 
+## True for the places visited inside the tunnel. A treasure needs room to pick from.
+func stops_in_tunnel(node: MapNode) -> bool:
+	return tunnel_stops and is_quiet(node) and node.type != MapNode.Type.TREASURE
+
+
 ## Back to the full arena (a wave starts). Growing never traps the ship.
 func restore_arena() -> void:
+	leave_tunnel()
 	if arena != null and _full_arena_size != Vector2.ZERO and arena.size != _full_arena_size:
 		arena.set_size(_full_arena_size)
 
@@ -175,6 +204,13 @@ func choose_portal(nodes: Array[MapNode], title: String = "") -> MapNode:
 		var point: Vector2 = get_edge_point(sides[i], portal_inset, counts.get(sides[i], 0), 260.0)
 		counts[sides[i]] = counts.get(sides[i], 0) + 1
 		var portal: RoutePortal = PORTAL_SCRIPT.new() as RoutePortal
+		if tunnel != null:
+			# Every mouth at the far end, left to right as the ship flies.
+			sides[i] = _get_edge(0)
+			portal.radius = tunnel_mouth_radius
+			var across: float = _get_tunnel_size().y / nodes.size() * (i - 0.5 * (nodes.size() - 1))
+			point = arena.get_bounds().get_center() + heading * _get_tunnel_size().x * 0.5 \
+					+ heading.rotated(PI * 0.5) * across
 		portal.node = nodes[i]
 		portal.target = player
 		portal.revealed = run_map != null and run_map.is_revealed(nodes[i])
@@ -185,14 +221,52 @@ func choose_portal(nodes: Array[MapNode], title: String = "") -> MapNode:
 		portal.entered.connect(_on_portal_entered)
 		portals.append(portal)
 		_add_indicator(portal, portal.get_color(), "Portal")
+	var hint: String = "Salta por un portal" if nodes.size() == 1 else "Elige un portal"
+	if tunnel != null:
+		hint = "Sigue por el túnel" if nodes.size() == 1 else "El túnel se divide: elige tu destino"
+	if title != "":
+		hint = title
+	if tunnel == null:
+		hint += "\nMantén Shift para volar rápido"
+	return await _wait_for_portal(hint)
+
+
+## After a boss: opens the wormhole to `stage` in the middle of the arena and
+## waits until the ship is in the next one. Returns `node`.
+func choose_wormhole(node: MapNode, stage: int) -> MapNode:
+	clear_portals()
+	leave_tunnel()
+	var portal := WormholePortal.new()
+	portal.node = node
+	portal.target = player
+	portal.revealed = true
+	portal.caption = "Etapa %d" % stage
+	if backdrop != null:
+		portal.preview = backdrop.make_next_preview(stage)
+	portal.global_position = _wormhole_spot(portal.radius)
+	portal.name = "Wormhole"
+	add_child(portal)
+	portal.entered.connect(_on_portal_entered)
+	portals.append(portal)
+	_add_indicator(portal, portal.get_color(), "Portal")
+	Sfx.play(&"event_start_unstable_portal")
+	return await _wait_for_portal("Un agujero de gusano se abre\nMantén Shift para volar rápido")
+
+
+## The middle of the arena, or beside the ship when it is there already.
+func _wormhole_spot(hole: float) -> Vector2:
+	var center: Vector2 = arena.get_bounds().get_center() if arena != null else Vector2.ZERO
+	if player == null or player.global_position.distance_to(center) > hole * 2.0:
+		return center
+	return player.global_position + heading * hole * 2.2
+
+
+func _wait_for_portal(hint: String) -> MapNode:
 	is_choosing = true
 	if player != null and &"cruise_enabled" in player:
 		player.set(&"cruise_enabled", true)
 	if hud != null and hud.has_method(&"show_banner"):
-		var hint: String = "Salta por un portal" if nodes.size() == 1 else "Elige un portal"
-		if title != "":
-			hint = title
-		hud.call(&"show_banner", hint + "\nMantén Shift para volar rápido")
+		hud.call(&"show_banner", hint)
 	var chosen: MapNode = await portal_entered
 	if hud != null and hud.has_method(&"hide_banner"):
 		hud.call(&"hide_banner")
@@ -222,6 +296,7 @@ func clear_portals() -> void:
 func clear() -> void:
 	stop_beacons()
 	clear_portals()
+	leave_tunnel()
 	is_choosing = false
 
 
@@ -296,11 +371,22 @@ func _on_portal_entered(portal: RoutePortal, travel: bool = true) -> void:
 	var inward: Vector2 = portal.inward
 	var color_revealed: bool = portal.revealed
 	Sfx.play(&"ui_click")
+	var hole: WormholePortal = portal as WormholePortal
+	if hole != null:
+		portals.erase(hole)  # it stays for the trip
 	clear_portals()
 	if travel and travel_enabled and is_instance_valid(player) and arena != null:
-		await _travel(gate, inward, node, color_revealed)
+		if hole != null:
+			await _travel_wormhole(hole)
+		else:
+			await _travel(gate, inward, node, color_revealed)
 		if not is_inside_tree():
 			return
+	else:
+		if hole != null:
+			hole.queue_free()
+		if not stops_in_tunnel(node):
+			leave_tunnel()
 	portal_entered.emit(node)
 
 
@@ -309,6 +395,7 @@ func _on_portal_entered(portal: RoutePortal, travel: bool = true) -> void:
 func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> void:
 	is_traveling = true
 	var out: Vector2 = -inward
+	heading = out
 	var body: CharacterBody2D = player as CharacterBody2D
 	if body != null:
 		body.velocity = Vector2.ZERO
@@ -323,6 +410,11 @@ func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> v
 	dive.parallel().tween_property(player, ^"scale", ship_scale * 0.15, dive_time)
 	await dive.finished
 	player.visible = false
+	if stops_in_tunnel(node):
+		await _enter_tunnel(entry, ship_scale)
+		return
+	var old_tunnel: TunnelRoom = tunnel
+	tunnel = null
 	if travel_screen:
 		_show_travel_screen(out, node, revealed)
 	# The next arena opens past the gap, the way the gate faced.
@@ -355,6 +447,8 @@ func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> v
 		arena.set_center(center)
 		if arena.size != next_size:
 			arena.set_size(next_size)
+		if old_tunnel != null:
+			_close_tunnel(old_tunnel)
 		if is_instance_valid(entry):
 			entry.queue_free()).set_delay(tunnel_time * 0.5)
 	tunnel.parallel().tween_callback(func() -> void:
@@ -376,6 +470,116 @@ func _travel(gate: Vector2, inward: Vector2, node: MapNode, revealed: bool) -> v
 	var close: Tween = exit_gate.create_tween()
 	close.tween_property(exit_gate, ^"modulate:a", 0.0, 0.6)
 	close.tween_callback(exit_gate.queue_free)
+	travel_finished.emit()
+
+
+## The jump stops inside the tunnel: the arena is only its invisible walls there.
+func _enter_tunnel(entry: RoutePortal, ship_scale: Vector2) -> void:
+	if _full_arena_size == Vector2.ZERO:
+		_full_arena_size = arena.size
+	var room: TunnelRoom = tunnel
+	if room == null:
+		room = TunnelRoom.new()
+		room.modulate.a = 0.0
+		add_child(room)
+		tunnel = room
+	var size: Vector2 = _get_tunnel_size()
+	var center: Vector2 = player.global_position + heading * size.x
+	center = (center / arena.grid_step).round() * arena.grid_step
+	room.direction = heading
+	room.width = size.y
+	room.global_position = center
+	var start: Vector2 = center - heading * size.x * 0.2
+	var enter: Tween = create_tween()
+	enter.tween_property(room, ^"modulate:a", 1.0, tunnel_enter_time * 0.5)
+	enter.parallel().tween_property(player, ^"global_position", start, tunnel_enter_time) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await enter.finished
+	if is_instance_valid(entry):
+		entry.queue_free()
+	arena.visible = false
+	arena.set_size(size.abs() if absf(heading.x) > 0.5 else Vector2(size.y, size.x))
+	arena.set_center(center)
+	player.visible = true
+	if &"cruise_held" in player:
+		player.set(&"cruise_held", true)
+	var arrive: Tween = create_tween()
+	arrive.tween_property(player, ^"scale", ship_scale, arrive_time * 0.6)
+	await arrive.finished
+	player.set_physics_process(true)
+	is_traveling = false
+	travel_finished.emit()
+
+
+## Out of the tunnel without a jump (its place turned into a wave, or the run
+## ends): the full arena opens around the ship.
+func leave_tunnel() -> void:
+	if tunnel == null:
+		return
+	_close_tunnel(tunnel)
+	tunnel = null
+	if _full_arena_size != Vector2.ZERO:
+		arena.set_size(_full_arena_size)
+	if backdrop != null:
+		backdrop.travel(arena.global_position, arrive_time)
+
+
+func _close_tunnel(room: TunnelRoom) -> void:
+	arena.visible = true
+	if is_instance_valid(player) and &"cruise_held" in player:
+		player.set(&"cruise_held", false)
+	var fade: Tween = room.create_tween()
+	fade.tween_property(room, ^"modulate:a", 0.0, 0.25)
+	fade.tween_callback(room.queue_free)
+
+
+## Along and across the tunnel.
+func _get_tunnel_size() -> Vector2:
+	return tunnel_size_sideways if absf(heading.x) > 0.5 else tunnel_size_upright
+
+
+## The ship spirals into the wormhole, its inside grows until it covers the
+## screen, and when it dissolves the ship is in the next stage's arena.
+func _travel_wormhole(hole: WormholePortal) -> void:
+	is_traveling = true
+	var body: CharacterBody2D = player as CharacterBody2D
+	if body != null:
+		body.velocity = Vector2.ZERO
+	player.set_physics_process(false)
+	var ship_scale: Vector2 = player.scale
+	var offset: Vector2 = player.global_position - hole.global_position
+	var fall: Tween = create_tween()
+	fall.tween_method(func(k: float) -> void:
+		player.global_position = hole.global_position + offset.rotated(k * TAU * 0.8) * (1.0 - k)
+		player.rotation = offset.angle() + k * TAU * 0.8 + PI * 0.75
+		player.scale = ship_scale * (1.0 - 0.9 * k), 0.0, 1.0, swallow_time) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.parallel().tween_property(hole, ^"expand", 1.0, swallow_time * 0.7).set_delay(swallow_time * 0.5)
+	await fall.finished
+	# Behind the wormhole everything moves to the new arena.
+	if _full_arena_size != Vector2.ZERO and arena.size != _full_arena_size:
+		arena.set_size(_full_arena_size)
+	var center: Vector2 = arena.get_bounds().get_center() + heading * (arena.size.x + travel_gap)
+	arena.set_center(center)
+	center = arena.global_position
+	player.global_position = center
+	player.rotation = heading.angle()
+	hole.global_position = center
+	var camera: Camera2D = get_viewport().get_camera_2d()
+	if camera != null and camera.has_method(&"snap_to_target"):
+		camera.call(&"snap_to_target")
+	if backdrop != null:
+		backdrop.travel(center, 0.05)
+	var arrive: Tween = create_tween()
+	arrive.tween_interval(0.1)
+	arrive.tween_property(hole, ^"modulate:a", 0.0, dissolve_time)
+	arrive.parallel().tween_property(player, ^"scale", ship_scale, dissolve_time) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await arrive.finished
+	hole.queue_free()
+	player.scale = ship_scale
+	player.set_physics_process(true)
+	is_traveling = false
 	travel_finished.emit()
 
 
@@ -427,33 +631,36 @@ func _clear_indicators() -> void:
 	_indicators.clear()
 
 
-## Edge of each node's portal: by its column against the current place
-## (left = west, same = north, right = east). When two would share an edge
-## (a whole row offered, debug jumps) they go west, north, east by column.
+## Edge of each node's portal. One is always ahead (`heading`); with two, the
+## other goes to the side its column says; three take ahead and both sides.
+## Never the wall behind the ship, whatever the nodes.
 func get_sides(nodes: Array[MapNode]) -> Array[Edge]:
-	var sides: Array[Edge] = []
-	var current: MapNode = run_map.map.get_current() if run_map != null and run_map.map != null else null
-	var used: Dictionary = {}
-	for node: MapNode in nodes:
-		var side: Edge = Edge.NORTH
-		if current != null and current.row == node.row - 1:
-			side = (clampi(node.column - current.column, -1, 1) + 1) as Edge
-		if used.has(side):
-			sides.clear()
-			break
-		used[side] = true
-		sides.append(side)
-	if sides.size() == nodes.size():
-		return sides
-	sides.clear()
-	var order: Array[Edge] = [Edge.WEST, Edge.NORTH, Edge.EAST]
+	var turns: Array[int] = [-1, 0, 1]
 	if nodes.size() == 1:
-		order = [Edge.NORTH]
+		turns = [0]
 	elif nodes.size() == 2:
-		order = [Edge.WEST, Edge.EAST]
+		turns = [-1, 0]
+		var current: MapNode = run_map.map.get_current() if run_map != null and run_map.map != null else null
+		if current != null and current.row == nodes[0].row - 1:
+			var left: int = nodes[0].column - current.column
+			var right: int = nodes[1].column - current.column
+			# Left and right without a middle: either of the two is the one ahead.
+			if left >= 0 or (right > 0 and rng.randf() < 0.5):
+				turns = [0, 1]
+	var sides: Array[Edge] = []
 	for i: int in nodes.size():
-		sides.append(order[i % order.size()])
+		sides.append(_get_edge(turns[i % turns.size()]))
 	return sides
+
+
+## The edge `turn` quarter turns to the right of the ship's heading (0 = ahead).
+func _get_edge(turn: int) -> Edge:
+	var ahead: Edge = Edge.NORTH
+	if absf(heading.x) > 0.5:
+		ahead = Edge.EAST if heading.x > 0.0 else Edge.WEST
+	elif heading.y > 0.0:
+		ahead = Edge.SOUTH
+	return posmod(ahead + turn, 4) as Edge
 
 
 ## Direction from the wall `side` into the arena.
@@ -463,6 +670,8 @@ static func get_inward(side: Edge) -> Vector2:
 			return Vector2.RIGHT
 		Edge.EAST:
 			return Vector2.LEFT
+		Edge.SOUTH:
+			return Vector2.UP
 	return Vector2.DOWN
 
 
@@ -478,4 +687,6 @@ func get_edge_point(side: Edge, inset: float, slot: int = 0, gap: float = 220.0,
 			return Vector2(bounds.position.x + inset, center.y + along)
 		Edge.EAST:
 			return Vector2(bounds.end.x - inset, center.y + along)
+		Edge.SOUTH:
+			return Vector2(center.x + along, bounds.end.y - inset)
 	return Vector2(center.x + along, bounds.position.y + inset)

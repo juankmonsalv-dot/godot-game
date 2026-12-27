@@ -34,6 +34,8 @@ var stage_generators: Dictionary = {}
 ## Not empty = the next stage starts through one portal with this caption (the
 ## rift) instead of silently. Used once.
 var entry_text: String = ""
+## The stage about to start was already reached through a portal (endless floors): no wormhole.
+var skip_wormhole: bool = false
 
 ## True = every RunMap picks the first reachable node without showing the
 ## screen and plays it as a plain wave (the boss stays the boss): the old
@@ -73,6 +75,8 @@ var rng := RandomNumberGenerator.new()
 var is_choosing: bool = false
 
 var _viewing: bool = false
+## A place of this run was already played (the run's first floor has no way in).
+var _has_played: bool = false
 
 
 func _ready() -> void:
@@ -111,7 +115,8 @@ func prepare(floors: Array[WaveData], floor_number: int) -> RunMapData:
 
 
 ## The node for `floor_number`. At the start of a stage the first floor is
-## picked at random (they are all plain waves). After that the route opens
+## picked at random (they are all plain waves); after a boss the way there is
+## a wormhole (RouteDirector.choose_wormhole). After that the route opens
 ## portals in the arena (RouteDirector) and waits for the ship to fly into one.
 ## Without portals it falls back to the map screen (sandbox), and without
 ## either it takes the first reachable node.
@@ -128,13 +133,18 @@ func choose_next(floors: Array[WaveData], floor_number: int) -> MapNode:
 			node.type = MapNode.Type.COMBAT
 	elif stage_start:
 		node = available[rng.randi_range(0, available.size() - 1)]
-		if entry_text != "" and portals != null:
-			node.quest_tag = ENTRY_TAG
-			node.quest_text = entry_text
+		var is_rift: bool = entry_text != ""
+		var after_boss: bool = _has_played and not skip_wormhole and _follows_boss(floors, floor_number)
+		skip_wormhole = false
+		if (is_rift or after_boss) and portals != null:
+			if is_rift:
+				node.quest_tag = ENTRY_TAG
+				node.quest_text = entry_text
 			node.revealed = true
 			entry_text = ""
 			is_choosing = true
-			node = await portals.call(&"choose_portal", [node] as Array[MapNode])
+			var wave: WaveData = get_wave(floors, floor_number)
+			node = await portals.call(&"choose_wormhole", node, wave.stage if wave != null else 1)
 			is_choosing = false
 			if node == null or not is_inside_tree():
 				return node
@@ -158,6 +168,13 @@ func choose_next(floors: Array[WaveData], floor_number: int) -> MapNode:
 		tree.paused = false
 	visit(node)
 	return node
+
+
+func _follows_boss(floors: Array[WaveData], floor_number: int) -> bool:
+	if floor_number < 2:
+		return false
+	var before: WaveData = get_wave(floors, floor_number - 1)
+	return before != null and before.has_boss()
 
 
 ## The map rules of `stage`.
@@ -204,6 +221,7 @@ func visit(node: MapNode) -> void:
 	if node == null:
 		return
 	map.visit(node)
+	_has_played = true
 	if node.echo and node.type == MapNode.Type.DECISION and is_inside_tree():
 		get_tree().call_group(&"decision_director", &"require_curse_option")
 	ensure_service()
