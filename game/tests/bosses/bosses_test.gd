@@ -24,6 +24,7 @@ func _run() -> void:
 	_test_data()
 	_test_rare_items()
 	await _test_mother_leech_splits()
+	await _test_mother_leech_on_minimap()
 	await _test_mother_leech_attacks()
 	await _test_fortress_shield_and_phases()
 	await _test_fortress_scaled_health_can_die()
@@ -165,6 +166,24 @@ func _test_mother_leech_splits() -> void:
 	for body: LeechBody in bodies:
 		inside = inside and ARENA_BOUNDS.has_point(body.global_position)
 	_check(inside, "split bodies stay inside the arena")
+
+
+## The minimap follows the bodies, not the point where the boss appeared.
+func _test_mother_leech_on_minimap() -> void:
+	var spawner: WaveSpawner = _start_boss(_quick(MOTHER_LEECH))
+	await _frames(2)
+	var boss: MotherLeech = spawner.current_boss as MotherLeech
+	var start: Vector2 = boss.global_position
+	_check(boss.get_map_positions() == PackedVector2Array([start]), "minimap: during the intro it shows where the leech appears")
+	await _seconds(1.5)
+	var points: PackedVector2Array = boss.get_map_positions()
+	_check(points.size() == 1 and points[0].distance_to(start) > 40.0, "minimap: the icon moves with the leech before it splits")
+	boss.get_active_bodies()[0].take_damage(roundi(boss.max_health * 0.4))
+	await _seconds(0.5)
+	points = boss.get_map_positions()
+	var bodies: Array[LeechBody] = boss.get_active_bodies()
+	_check(points.size() == 2 and points[0] == bodies[0].global_position and points[1] == bodies[1].global_position,
+			"minimap: one icon on each half after the split")
 
 
 func _test_mother_leech_attacks() -> void:

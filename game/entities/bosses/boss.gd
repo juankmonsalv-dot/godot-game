@@ -133,6 +133,12 @@ func hurt_target_near(center: Vector2, radius: float, amount: int) -> bool:
 	return true
 
 
+## Where the minimap draws the boss: one icon per point. Bosses whose bodies
+## move apart from this node return the bodies instead.
+func get_map_positions() -> PackedVector2Array:
+	return PackedVector2Array([global_position])
+
+
 ## Every hit on the target that is not a bullet or a bump goes through here.
 func hurt_target(amount: int) -> void:
 	var target: Node2D = get_target()

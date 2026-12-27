@@ -27,6 +27,14 @@ func get_active_bodies() -> Array[LeechBody]:
 	return result
 
 
+## This node stays where the boss appeared; the bodies are what moves.
+func get_map_positions() -> PackedVector2Array:
+	var positions := PackedVector2Array()
+	for body: LeechBody in get_active_bodies():
+		positions.append(body.global_position)
+	return positions if not positions.is_empty() else super()
+
+
 func _get_intro_radius() -> float:
 	return leech_data().body_radius * 1.4
 
