@@ -168,7 +168,7 @@ func _apply_ship(ship: ShipData) -> void:
 	ShipTalents.attach_effects(talents, _inventory)
 	if controller != null:
 		var indicator := AbilityIndicator.new()
-		_hud.add_child(indicator)
+		_hud.add_ability_indicator(indicator)
 		indicator.bind(controller)
 
 
