@@ -295,7 +295,7 @@ func _veil() -> void:
 
 
 func _duel() -> void:
-	var duelist: Enemy = _spawn(&"duelist", Vector2(650, 0))
+	var duelist: Enemy = _spawn(&"duelist", Vector2(500, 0))
 	await _until(func() -> bool: return duelist.global_position.length() < 300.0, 60)
 	_check(duelist.global_position.length() < 300.0, "duelist: does not appear near the ship")
 	_check(int(_ship.get(&"damage_taken")) == 0, "duelist: hurts without warning")
