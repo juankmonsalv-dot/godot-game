@@ -1,18 +1,29 @@
 class_name FireTrail
-extends Node2D
-## Every ember left by FireTrailBehavior, in packed arrays: one node draws
-## them and, every fire_tick seconds, burns each enemy that touches any (once
+extends MultiMeshInstance2D
+## Every ember left by FireTrailBehavior. They live in a ring of fixed size: one
+## MultiMesh draws them all in a single call (fire_trail.gdshader animates
+## them) and, every fire_tick seconds, each enemy that touches any burns (once
 ## per tick, by the hottest ember under it).
 
 const OUTER: Color = Color(1.0, 0.3, 0.08)
 const INNER: Color = Color(1.0, 0.8, 0.3)
+const SHADER: Shader = preload("res://entities/player/bullet_behaviors/fire_trail.gdshader")
+## Lit times wrap here: the MultiMesh keeps them as half floats. Must be longer
+## than fire_lifetime.
+const CLOCK_WRAP: float = 8.0
+const HIDDEN := Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
 
 static var _instance: FireTrail
 
+## Ring of embers: `_count` of them from `_first` on, oldest first.
 var _points := PackedVector2Array()
-var _ages := PackedFloat32Array()
+var _births := PackedFloat64Array()
 var _damages := PackedFloat32Array()
+var _first: int = 0
+var _count: int = 0
+var _clock: float = 0.0
 var _tick_left: float = 0.0
+var _material := ShaderMaterial.new()
 
 
 ## Makes sure one trail runs, as a child of `parent` (the bullets' parent).
@@ -31,7 +42,30 @@ static func add_ember(at: Vector2, damage: float) -> void:
 
 
 static func get_ember_count() -> int:
-	return _instance._points.size() if is_instance_valid(_instance) else 0
+	return _instance._count if is_instance_valid(_instance) else 0
+
+
+func _init() -> void:
+	var rules: BulletSynergies = BulletSynergies.get_rules()
+	_points.resize(rules.fire_max_embers)
+	_births.resize(rules.fire_max_embers)
+	_damages.resize(rules.fire_max_embers)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.0, 2.0)
+	multimesh = MultiMesh.new()
+	multimesh.use_custom_data = true
+	multimesh.mesh = quad
+	multimesh.instance_count = rules.fire_max_embers
+	for i: int in rules.fire_max_embers:
+		multimesh.set_instance_transform_2d(i, HIDDEN)
+	_material.shader = SHADER
+	_material.set_shader_parameter(&"outer", OUTER)
+	_material.set_shader_parameter(&"inner", INNER)
+	_material.set_shader_parameter(&"clock_wrap", CLOCK_WRAP)
+	_material.set_shader_parameter(&"lifetime", rules.fire_lifetime)
+	_material.set_shader_parameter(&"radius", rules.fire_radius)
+	material = _material
+	visible = false
 
 
 func _exit_tree() -> void:
@@ -40,60 +74,63 @@ func _exit_tree() -> void:
 
 
 func _add(at: Vector2, damage: float) -> void:
-	while _points.size() >= BulletSynergies.get_rules().fire_max_embers:
-		_remove(0)
-	_points.append(at)
-	_ages.append(0.0)
-	_damages.append(damage)
+	if _count == _points.size():
+		_drop_oldest()
+	var slot: int = (_first + _count) % _points.size()
+	_points[slot] = at
+	_births[slot] = _clock
+	_damages[slot] = damage
+	_count += 1
+	multimesh.set_instance_transform_2d(slot, Transform2D(0.0, to_local(at)))
+	multimesh.set_instance_custom_data(slot, Color(fmod(_clock, CLOCK_WRAP), fmod(slot * 1.7, TAU), 0.0, 0.0))
+	visible = true
 
 
-func _remove(i: int) -> void:
-	_points.remove_at(i)
-	_ages.remove_at(i)
-	_damages.remove_at(i)
+func _drop_oldest() -> void:
+	multimesh.set_instance_transform_2d(_first, HIDDEN)
+	_first = (_first + 1) % _points.size()
+	_count -= 1
 
 
 func _physics_process(delta: float) -> void:
-	if _points.is_empty():
+	if _count == 0:
 		return
 	var rules: BulletSynergies = BulletSynergies.get_rules()
-	for i: int in range(_points.size() - 1, -1, -1):
-		_ages[i] += delta
-		if _ages[i] >= rules.fire_lifetime:
-			_remove(i)
-	queue_redraw()
+	_clock += delta
+	while _count > 0 and _clock - _births[_first] >= rules.fire_lifetime:
+		_drop_oldest()
+	_material.set_shader_parameter(&"clock", fmod(_clock, CLOCK_WRAP))
+	visible = _count > 0
 	_tick_left -= delta
-	if _tick_left > 0.0 or _points.is_empty():
+	if _tick_left > 0.0 or _count == 0:
 		return
 	_tick_left = rules.fire_tick
 	_burn(rules)
 
 
 func _burn(rules: BulletSynergies) -> void:
-	var area := Rect2(_points[0], Vector2.ZERO)
-	for point: Vector2 in _points:
-		area = area.expand(point)
+	var points := PackedVector2Array()
+	var damages := PackedFloat32Array()
+	var hottest: float = 0.0
+	var area := Rect2(_points[_first], Vector2.ZERO)
+	for i: int in _count:
+		var slot: int = (_first + i) % _points.size()
+		points.append(_points[slot])
+		damages.append(_damages[slot])
+		hottest = maxf(hottest, _damages[slot])
+		area = area.expand(_points[slot])
 	for target: Node2D in BulletArea.in_rect(self, area.grow(rules.fire_radius)):
 		var enemy: Enemy = target as Enemy
 		var reach: float = rules.fire_radius + (enemy.data.radius if enemy != null and enemy.data != null else 20.0)
+		var reach_squared: float = reach * reach
+		var at: Vector2 = target.global_position
 		var damage: float = 0.0
-		for i: int in _points.size():
-			if _damages[i] > damage and _points[i].distance_squared_to(target.global_position) <= reach * reach:
-				damage = _damages[i]
+		for i: int in points.size():
+			if damages[i] > damage and points[i].distance_squared_to(at) <= reach_squared:
+				damage = damages[i]
+				if damage >= hottest:
+					break
 		if damage > 0.0:
 			target.call(&"take_damage", damage)
-			NeonFx.hit(target.global_position, OUTER)
-			Sfx.play_at(&"fire_burn", target.global_position)
-
-
-func _draw() -> void:
-	var rules: BulletSynergies = BulletSynergies.get_rules()
-	for i: int in _points.size():
-		var left: float = 1.0 - _ages[i] / rules.fire_lifetime
-		# Each ember wavers on its own and rises a little as it cools.
-		var wave: float = sin(_ages[i] * 14.0 + i * 1.7)
-		var at: Vector2 = to_local(_points[i]) + Vector2(wave * 2.0, -10.0 * (1.0 - left))
-		var radius: float = rules.fire_radius * (0.45 + 0.55 * left) * (1.0 + 0.12 * wave)
-		draw_circle(at, radius, Color(OUTER, 0.22 * left))
-		draw_circle(at, radius * 0.6, Color(OUTER, 0.6 * left))
-		draw_circle(at + Vector2(0.0, 1.5), radius * 0.3, Color(INNER, 0.9 * left))
+			NeonFx.hit(at, OUTER)
+			Sfx.play_at(&"fire_burn", at)
