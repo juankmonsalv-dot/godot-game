@@ -27,7 +27,8 @@ const ENEMY_IDS: Array[StringName] = [
 	&"spore_larva", &"stunt_cannon", &"swarmling", &"sweeper", &"tracer", &"turret", &"umbra", &"urchin",
 	&"veiled", &"wallbreaker", &"warden", &"wraith",
 ]
-const BOSS_IDS: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"ship_echo", &"forge", &"singular", &"fortress_elite"]
+const BOSS_IDS: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"ship_echo", &"forge", &"singular", &"fortress_elite",
+	&"dredger", &"borer", &"ringmaster", &"medusa", &"midnight", &"orbital", &"king", &"source"]
 
 ## Mirrors EnemyData.Look, for the legacy placeholders.
 enum Look { DART, DIAMOND, BLOB, TURRET, RAM, BOMB, MINE, CARRIER, MEDIC, LINKER, PHASER, BULWARK, POD, MISSILE, TRACER, MAGNET }
@@ -514,6 +515,14 @@ static func _build() -> void:
 	_add(&"oracle", "Jefe: Oráculo del Vacío", Color(0.69, 0.36, 1.0), 50.0, Look.PHASER, regular(6, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
 	_add(&"forge", "Jefe: Forja Titán", Color(1.0, 0.55, 0.15), 60.0, Look.CARRIER, regular(8, 1.0, PI / 8.0), {"cores": [[Vector2.ZERO, 0.36]]})
 	_add(&"singular", "Jefe: Núcleo Singular", Color(0.62, 0.42, 1.0), 60.0, Look.MAGNET, regular(12, 1.0), {"cores": [[Vector2.ZERO, 0.4]]})
+	_add(&"dredger", "Jefe: Draga Carroñera", Color(1.0, 0.29, 0.23), 60.0, Look.CARRIER, regular(6, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"borer", "Jefe: La Tuneladora", Color(1.0, 0.86, 0.1), 60.0, Look.RAM, regular(7, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"ringmaster", "Jefe: El Maestro de Pista", Color(1.0, 0.18, 0.42), 60.0, Look.CARRIER, regular(8, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"medusa", "Jefe: Medusa de Nebulosa", Color(1.0, 0.54, 0.85), 60.0, Look.BLOB, regular(9, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"midnight", "Jefe: Medianoche", Color(1.0, 0.94, 0.69), 60.0, Look.MAGNET, regular(10, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"orbital", "Jefe: Sierpe Orbital", Color(0.69, 1.0, 0.31), 60.0, Look.CARRIER, regular(6, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"king", "Jefe: El Rey Apagado", Color(1.0, 0.93, 0.72), 60.0, Look.PHASER, regular(7, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
+	_add(&"source", "Jefe: Fuente Desconocida", Color(1.0, 0.17, 0.94), 60.0, Look.PHASER, regular(8, 1.0), {"cores": [[Vector2.ZERO, 0.3]]})
 	_add(&"mirror", "Jefe: Doble Espejo", Color(0.8, 0.72, 1.0), 34.0, Look.DART, mirror([
 		Vector2(1.2, 0.0), Vector2(0.1, -0.35), Vector2(-0.7, -1.0), Vector2(-0.8, 0.0)]), {"cores": [[Vector2(0.3, 0.0), 0.2]]})
 	_add(&"ship_echo", "Jefe: El Eco", Color(1.0, 0.4, 0.5), 34.0, Look.DART, mirror([

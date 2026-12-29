@@ -7,6 +7,7 @@
 script = ExtResource("1_data")
 id = &"singular"
 display_name = "Núcleo Singular"
+theme = &"cult"
 scene = ExtResource("2_scene")
 max_health = 3400
 color = Color(0.62, 0.42, 1, 1)

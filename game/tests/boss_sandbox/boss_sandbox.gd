@@ -1,9 +1,13 @@
 extends Node2D
 ## Boss sandbox (F6): fight one boss at a time with the real ship.
 ## 1 = Sanguijuela madre · 2 = Fortaleza torreta · 3 = Forja Titán · 4 = Corsario Ancla
-## · 5 = Oráculo del Vacío · 6 = Doble Espejo · 7 = El Eco (of this ship) · K = 10 % damage to the boss
+## · 5 = Oráculo del Vacío · 6 = Doble Espejo · 7 = El Eco (of this ship) · 8 = Núcleo Singular
+## Shift + 1 Draga Carroñera · 2 La Tuneladora · 3 El Maestro de Pista · 4 Medusa de Nebulosa
+## · 5 Medianoche · 6 Sierpe Orbital · 7 El Rey Apagado · 8 Fuente Desconocida · K = 10 % damage to the boss
 ## · H = repair the ship. Test-only keys, not part of the game controls.
 
+## Index of the first boss reached with Shift.
+const FIRST_SHIFTED: int = 8
 const SPAWN_MARGIN: float = 48.0
 
 @export var bosses: Array[WaveData] = []
@@ -36,7 +40,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match key.physical_keycode:
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9:
-			_start(key.physical_keycode - KEY_1)
+			_start(key.physical_keycode - KEY_1 + (FIRST_SHIFTED if key.shift_pressed else 0))
 		KEY_K:
 			_hurt_boss()
 		KEY_H:

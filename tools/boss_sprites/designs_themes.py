@@ -449,24 +449,29 @@ def orbital_b(n=208):
     return chain(n, (head, 80), (seg, 48), tail=.72)
 
 
+def orbital_gear(m, i):
+    """Un engranaje de la Sierpe: impar de bronce, par de acero."""
+    return spec(m, MAQ, [
+        P(BRONZE if i % 2 else STEEL, [gear(.5, .5, .48, 12, .07)], h=.8, round=.08),
+        P(GUN, [dot(.5, .5, .33)], h=.3, round=.04, lift=.1, bright=.05),
+        P(STEEL if i % 2 else BRONZE, full_ring(.5, .5, .25, .07), h=.7, round=.04, lift=.3),
+    ], [(LIME, [dot(.5, .5, .12)]), (LIME2, [dot(.46, .45, .045)]), ("#b4c2cc", [dot(*polar(.5, .5, .34, a), .022) for a in range(0, 360, 60)])])
+
+
+def orbital_head(m):
+    """La broca de tres garras que va delante."""
+    claws = both([("poly", [(.30, .52), (.10, .62), (.10, .82), (.27, .99), (.24, .80), (.40, .68)])])
+    return spec(m, MAQ, [
+        P(STEEL, claws + [("poly", [(.42, .60), (.58, .60), (.54, .86), (.5, .97), (.46, .86)])], h=.9, round=.05),
+        P(BRONZE, [gear(.5, .38, .37, 16, .045)], h=.9, round=.07, lift=.1),
+        P(GUN, [dot(.5, .38, .27)], h=.4, round=.04, lift=.2, bright=.05),
+        P(STEEL, [ngon(.5, .38, .20, 6, 0)], h=.9, round=.08, lift=.4),
+    ], [(LIME, full_ring(.5, .38, .245, .025) + [dot(.5, .38, .075)]), (LIME2, [dot(.48, .36, .03)])])
+
+
 def orbital_c(n=208):
     """Columna de engranajes: anillos dentados encajados que giran; la cabeza es una broca de tres garras."""
-    def seg(m, i):
-        return spec(m, MAQ, [
-            P(BRONZE if i % 2 else STEEL, [gear(.5, .5, .48, 12, .07)], h=.8, round=.08),
-            P(GUN, [dot(.5, .5, .33)], h=.3, round=.04, lift=.1, bright=.05),
-            P(STEEL if i % 2 else BRONZE, full_ring(.5, .5, .25, .07), h=.7, round=.04, lift=.3),
-        ], [(LIME, [dot(.5, .5, .12)]), (LIME2, [dot(.46, .45, .045)]), ("#b4c2cc", [dot(*polar(.5, .5, .34, a), .022) for a in range(0, 360, 60)])])
-
-    def head(m):
-        claws = both([("poly", [(.30, .52), (.10, .62), (.10, .82), (.27, .99), (.24, .80), (.40, .68)])])
-        return spec(m, MAQ, [
-            P(STEEL, claws + [("poly", [(.42, .60), (.58, .60), (.54, .86), (.5, .97), (.46, .86)])], h=.9, round=.05),
-            P(BRONZE, [gear(.5, .38, .37, 16, .045)], h=.9, round=.07, lift=.1),
-            P(GUN, [dot(.5, .38, .27)], h=.4, round=.04, lift=.2, bright=.05),
-            P(STEEL, [ngon(.5, .38, .20, 6, 0)], h=.9, round=.08, lift=.4),
-        ], [(LIME, full_ring(.5, .38, .245, .025) + [dot(.5, .38, .075)]), (LIME2, [dot(.48, .36, .03)])])
-    return chain(n, (head, 80), (seg, 46), tail=.7)
+    return chain(n, (orbital_head, 80), (orbital_gear, 46), tail=.7)
 
 
 # ============================ EL REY APAGADO (Corte del Eclipse) ============================
@@ -779,6 +784,22 @@ def ringmaster_g(n=200):
     ], [("#ff2f6a", [dot(.5, .52, .015)]), ("#12040a", both([("ell", (.075, .885, .175, .918))])),
         ("#fff2a0", [dot(.5 + .165 * math.cos(math.radians(a)), .542 + .056 * math.sin(math.radians(a)), .008) for a in range(4, 180, 21)]),
         ("#fff2a0", [dot(rib(t, .76), .67, .009) for t in cuts]), ("#fff2a0", [dot(.5, .915, .018)])])
+
+
+def source_antenna(n=120):
+    """Antena repetidora de Fuente Desconocida: plato sobre un trípode gris, con la señal en magenta."""
+    return spec(n, dict(outline_color="#08040e", bevel=True, dither=.4), [
+        P(GRY, [("line", [(.5, .55), (.5, .95)], .06), ("line", [(.5, .60), (.20, .93)], .05), ("line", [(.5, .60), (.80, .93)], .05)], h=.6, round=.03),
+        P(GRY, [half([(.5, .20), (.24, .22), (.08, .34), (.14, .50), (.32, .62), (.5, .66)])], h=1, round=.10, lift=.2),
+        P(MAG, [half([(.5, .28), (.29, .30), (.19, .37), (.25, .47), (.5, .56)])], h=.4, round=.05, lift=.4, bright=-.15),
+        P(GRY, [("line", [(.5, .42), (.5, .08)], .045)], h=.7, round=.03, lift=.8),
+    ], [("#ff2cf0", [dot(.5, .08, .055)]), ("#ffffff", [dot(.49, .07, .022)])])
+
+
+def source_blades(n=150):
+    """Tres cristales cruzados: el corte del Doble Espejo, para la silueta de Fuente Desconocida."""
+    blades = [("poly", [polar(.5, .5, .46, a), polar(.5, .5, .09, a + 60), polar(.5, .5, .46, a + 180), polar(.5, .5, .09, a + 240)]) for a in (30, 90, 150)]
+    return spec(n, dict(outline_color="#08040e", bevel=True, dither=.4), [P(CRYS, [b], h=.9, round=.05, lift=.2 * i) for i, b in enumerate(blades)], [])
 
 
 DESIGNS = {f"{boss}_{v}": globals()[f"{boss}_{v}"] for boss in

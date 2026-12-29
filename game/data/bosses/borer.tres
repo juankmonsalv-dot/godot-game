@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BorerData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/borer/borer_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/bosses/borer/borer.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_data")
+body_radius = 56.0
+move_speed = 55.0
+keep_distance = 300.0
+attack_pause = 1.0
+id = &"borer"
+display_name = "La Tuneladora"
+theme = &"miners"
+scene = ExtResource("2_scene")
+max_health = 400
+color = Color(1, 0.86, 0.1, 1)
+edge_color = Color(1, 0.86, 0.1, 1)
+contact_damage = 1
+arena_margin = 90.0
+projectile_speed = 215.0
+projectile_lifetime = 4.5
+projectile_color = Color(1, 0.86, 0.1, 1)
+projectile_reserve = 140

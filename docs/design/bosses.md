@@ -4,10 +4,10 @@
 Cada etapa tiene una sola temática y su jefe es de esa temática (issue 306). Si la temática tiene varios, o puede venir un raro, se sortea al llegar (`WaveData.boss` + `boss_options`, peso `BossData.roll_weight`). Una temática sin jefe no sale en las etapas 1-3: al crear su jefe entra sola en el sorteo.
 | Piso | Jefes | Raro (peso 0,35) |
 | --- | --- | --- |
-| 7 | Sanguijuela madre (Criaturas), Corsario Ancla (Piratas) | |
-| 14 | Fortaleza torreta (Orden), Oráculo del Vacío (Culto) | Doble Espejo, El Eco |
-| 20 | Forja Titán (Titanes) | Doble Espejo (vida ×2,4) |
-| 24 (etapa secreta) | Núcleo Singular | |
+| 7 | Sanguijuela madre (Criaturas), Corsario Ancla (Piratas), Draga Carroñera (Derrelictos), La Tuneladora (Consorcio Minero), El Maestro de Pista (Circo Errante) | |
+| 14 | Fortaleza torreta (Orden), Oráculo del Vacío (Culto), Medusa de Nebulosa (Nebulosa), Medianoche (Relojeros) | Doble Espejo, El Eco |
+| 20 | Forja Titán (Titanes), Sierpe Orbital (Máquinas), El Rey Apagado (Eclipse), Fuente Desconocida (La Señal) | Doble Espejo (vida ×2,4) |
+| 24 (etapa secreta) | Núcleo Singular (Culto del vacío) | |
 
 La Fortaleza reforzada era el jefe final provisional: ya no sale en la partida, pero sigue en el panel Test.
 
@@ -83,9 +83,26 @@ Un núcleo quieto en el centro que arrastra la nave (hasta 45 px/s; 140 en el co
 - **Alineación:** los huecos se giran hacia la nave 0,9 s y salen espirales de 4 brazos durante 4,5 s. Es el momento de disparar.
 - **Colapso:** 2 s de arrastre fuerte con un círculo que se cierra; quien siga a menos de 210 px recibe 2. Después salen de 2 a 4 anillos de 26 balas, uno más por fase.
 
+## Jefes de temática (issue 308)
+Los ocho comparten base, `StagedBoss` (`entities/bosses/staged/`): un cuerpo que se acerca despacio y ataques escritos como pasos en el tiempo con `after()`. Un jefe nuevo solo define `_next_attack()` y lo que dibuja.
+
+**Piso 7 (vida 400)**
+- **Draga Carroñera** (`dredger`): un cono de succión te arrastra a 120 px/s y trae 4 chatarras. Cada una que llega le da 10 de escudo (máximo 40). Con la compuerta abierta recibe el doble. Fase 2: escopeta de 7 balas. Fase 3: dos conos a la vez.
+- **La Tuneladora** (`borer`): marca un túnel y embiste por él rompiendo rocas; alterna con derrumbes avisados con círculo. Fase 2: dinamita de 4 s de mecha; si estalla a su lado le quita un 5 %. Fase 3: dos túneles que se cruzan.
+- **El Maestro de Pista** (`ringmaster`): pelotas que rebotan dos veces, con todo el camino dibujado antes. Fase 2: globos, los dorados dan 1 de energía y los rayados que tiemblan son bombas. Fase 3: dos focos más lentos que la nave; si te pillan, cañonazo.
+
+**Piso 14 (vida 1500)**
+- **Medusa de Nebulosa** (`medusa`): escondida en la niebla recibe el 35 % del daño. Su pulso (3 anillos con hueco) la deja a la vista 3,2 s. Tres nubes roban 1 de energía por segundo. Fase 2: 4 anillos y rayos. Fase 3: el anillo que te da bloquea una carta 4 s.
+- **Medianoche** (`midnight`): todo ocurre al dar la hora. La línea dorada se cierra en ese momento y suenan tres tics antes. Horas 1-4: agujas congeladas que salen a la vez. Horas 5-8: la manecilla barre la parte roja. Horas 9-12: las dos cosas. Tras las doce descansa 5 s y recibe el doble.
+
+**Piso 20 (vida 3990)**
+- **Sierpe Orbital** (`orbital`): cabeza y 9 engranajes de 190 de vida que cuentan para la barra. Romper uno la parte en dos y la cola sigue sola, un 25 % más rápida. La cabeza está blindada hasta romper 3 (o la fase 3). Andanada de cabeza a cola, embestida con franja y, desde la fase 2, cerco.
+- **El Rey Apagado** (`king`): apaga la arena; sus balas, los faroles y la sombra siempre se ven. Con escudo recibe el 30 %. Tres de cuatro faroles encendidos (se encienden a tiros) se lo quitan 9 s. Fase 2: destello de 2 de daño, a salvo dentro del círculo violeta. Fase 3: dos destellos seguidos con la sombra en movimiento.
+- **Fuente Desconocida** (`source`): repite el martillo de la Forja, el ancla del Corsario, la letanía del Oráculo y el corte del Doble Espejo; una silueta magenta enseña cuál. Dos antenas la curan 7 por segundo cada una, sin deshacer una fase. Fase 2: cada ataque se repite 1,1 s después en el mismo sitio, más flojo. Fase 3: dos ataques a la vez.
+
 ## Sprites y sonidos
-- PNG en `game/assets/textures/bosses/`, hechos con `tools/boss_sprites/` (`designs.py` tiene 3 versiones por jefe; `LOOK` en `export_boss_sprites.py` elige). El juego les pone el anillo (`BossSprites`).
-- Cada jefe tiene `boss_roar_`, `boss_phase_`, `boss_death_` y `boss_shot_` + id, y su efecto propio: `corsair_anchor`, `oracle_reflect`, `forge_hammer`, `mirror_shatter`, `singular_collapse`, `singular_eject`.
+- PNG en `game/assets/textures/bosses/`, hechos con `tools/boss_sprites/` (`designs.py` y `designs_themes.py` tienen 3 versiones por jefe; `LOOK` en `export_boss_sprites.py` elige). El juego les pone el anillo (`BossSprites`).
+- Cada jefe tiene `boss_roar_`, `boss_phase_`, `boss_death_` y `boss_shot_` + id, y su efecto propio: `corsair_anchor`, `oracle_reflect`, `forge_hammer`, `mirror_shatter`, `singular_collapse`, `singular_eject`. Los de los ocho jefes de temática salen de `python3 tools/audio/boss_theme_sounds.py --game`.
 
 ## Crear o ajustar un jefe
 - **Ajustar:** abre el `.tres` de `game/data/bosses/` en el inspector y cambia valores.
@@ -93,7 +110,7 @@ Un núcleo quieto en el centro que arrastra la nave (hasta 45 px/s; 140 en el co
 - **Jefe nuevo:** necesita código (Gameplay): un script que extienda `Boss`, sus piezas (`BossPart`) y sus datos (extienden `BossData`). Ver `docs/architecture/contracts/waves.md`.
 
 ## Cómo probarlos
-- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Forja Titán, 4 = Corsario Ancla, 5 = Oráculo del Vacío, 6 = Doble Espejo, 7 = El Eco, 8 = Núcleo Singular, K = quitar 10 % al jefe, H = reparar la nave.
+- `game/tests/boss_sandbox/boss_sandbox.tscn` (F6): 1 = Sanguijuela madre, 2 = Fortaleza torreta, 3 = Forja Titán, 4 = Corsario Ancla, 5 = Oráculo del Vacío, 6 = Doble Espejo, 7 = El Eco, 8 = Núcleo Singular; con Mayús: 1 = Draga Carroñera, 2 = La Tuneladora, 3 = El Maestro de Pista, 4 = Medusa de Nebulosa, 5 = Medianoche, 6 = Sierpe Orbital, 7 = El Rey Apagado, 8 = Fuente Desconocida; K = quitar 10 % al jefe, H = reparar la nave.
 - En la partida (F5) son los pisos 7, 14 y 20.
 
 ## Ataque extra en Amenaza 5
@@ -108,3 +125,4 @@ Solo en la última fase, encima de sus ataques normales, siempre con aviso y 1 d
 | Doble Espejo | Corte de cristal: tres rayos por copia | Quedarse entre dos rayos |
 | Núcleo Singular | Fracturas: cuatro rayos en cruz desde el núcleo, uno hacia ti | Quedarse entre dos rayos |
 | Forja Titán | Martilleo: cuatro golpes seguidos te persiguen | No dejar de moverse |
+| Los ocho jefes de temática | Rayo recto hacia ti (el ataque extra común) | Salir de la franja |

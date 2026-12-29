@@ -7,7 +7,8 @@ extends SceneTree
 ## Exits with code 1 if any check fails.
 
 const TEST_PATH: String = "user://threat_test.json"
-const BOSSES: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"forge", &"fortress_elite"]
+const BOSSES: Array[StringName] = [&"mother_leech", &"corsair", &"fortress", &"oracle", &"mirror", &"forge", &"fortress_elite",
+		&"dredger", &"borer", &"ringmaster", &"medusa", &"midnight", &"orbital", &"king", &"source"]
 const ARENA_BOUNDS := Rect2(-1150.0, -1150.0, 2300.0, 2300.0)
 
 ## Stands in for the ship: takes hits without dying.

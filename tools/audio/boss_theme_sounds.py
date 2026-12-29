@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Sounds of the bosses of the eight themes that had none (2026-12-29): two roars to choose
 from, phase change, death, shot and one signature sound each. Materials of faction_sounds.py.
-Run from the repository root:  python3 tools/audio/boss_theme_sounds.py <folder> [boss ...]"""
+Run from the repository root:  python3 tools/audio/boss_theme_sounds.py <folder> [boss ...]
+With --game instead of a folder it writes the chosen ones into the game."""
 
 import os
 import sys
@@ -300,8 +301,60 @@ def special_source():  # a borrowed attack loads: tuning, lock, hammer through a
     return lay((0, .7, tuning), (.6, .8, tone(1000, .1)), (.75, 1, g.bandpass(g.bitcrush(g.hammer(.7), 4, 6), 200, 3000)))
 
 
+def special_king_lantern():
+    return rev(lay((0, .5, tick(1500)), (.04, 1, glass(784, .7)), (.04, .4, swell(air(600, 3000, .3, 2)))), 1.2, .3, 5000)
+
+
+def special_king_bell():
+    return rev(lay((0, 1, bell(147, 1.6)), (0, .4, glass(588, .9))), 2.0, .4, 3500)
+
+
+def special_midnight_rest():  # the spring runs out
+    return rev(lay((0, .9, spring(1.3, 26, 3)), (1.25, .8, bell(131, 1.0))), 1.4, .3)
+
+
+def special_borer_dynamite():
+    return blast(1.1)
+
+
+def special_ringmaster_balloon():
+    return lay(*[(k * .13, .8, glide(300 + 50 * k, 620 + 70 * k, .16, .12)) for k in range(4)])
+
+
+def special_ringmaster_cannon():
+    return lay((0, .5, spring(.45, 8, 30)), (.45, 1, blast(.8)), (.45, .5, pipes([55, 62], .4, .95)))
+
+
 BOSSES = ("dredger", "borer", "ringmaster", "medusa", "midnight", "orbital", "king", "source")
 KINDS = ("roar1", "roar2", "phase", "death", "shot", "special")
+# Roar chosen by Juan (2026-12-29) and name of each signature sound in the game.
+ROAR = dict(dredger=2, borer=1, ringmaster=2, medusa=2, midnight=2, orbital=2, king=1, source=1)
+SPECIAL = dict(dredger="dredger_suction", borer="borer_drill", ringmaster="ringmaster_juggle", medusa="medusa_lightning",
+               midnight="midnight_hour", orbital="orbital_broadside", king="king_flash", source="source_replay")
+EXTRA = ("king_lantern", "king_bell", "midnight_rest", "borer_dynamite", "ringmaster_balloon", "ringmaster_cannon")
+SFX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "game", "assets", "audio", "sfx")
+IMPORT = """[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+
+[deps]
+
+source_file="res://assets/audio/sfx/%s.wav"
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
+"""
 
 
 def render(kind: str, boss: str) -> np.ndarray:
@@ -320,7 +373,32 @@ def _save(job) -> str:
     return f"{boss}_{kind} {x.size / g.SR:.1f}s peak {np.max(np.abs(x)):.2f} rms {np.sqrt(np.mean(x ** 2)):.2f}"
 
 
+def _save_game(job) -> dict:
+    name, kind, boss, level, jitter, voices, interval, positional = job
+    path = os.path.join(SFX, name + ".wav")
+    g.write_wav(path, render(kind, boss))
+    if not os.path.exists(path + ".import"):
+        with open(path + ".import", "w", encoding="utf-8") as out:
+            out.write(IMPORT % name)
+    return {"id": name, "streams": [f"sfx/{name}.wav"], "volume_db": level, "pitch_jitter": jitter,
+            "max_voices": voices, "min_interval": interval, "positional": positional}
+
+
+def game_jobs() -> list:
+    jobs = []
+    for b in BOSSES:
+        jobs += [(f"boss_roar_{b}", f"roar{ROAR[b]}", b, -3, 0, 1, .5, False), (f"boss_phase_{b}", "phase", b, -4, 0, 1, .5, False),
+                 (f"boss_death_{b}", "death", b, -2, 0, 1, 1.0, False), (f"boss_shot_{b}", "shot", b, -17, .08, 3, .07, True),
+                 (SPECIAL[b], "special", b, -6, 0, 2, .2, b not in ("king", "midnight"))]
+    return jobs + [(e, "special", e, -8, .02, 2, .1, e not in ("king_bell", "midnight_rest")) for e in EXTRA]
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "--game":  # the chosen ones, into the game and its sound bank
+        import bank
+        with Pool(4) as pool:
+            print(bank.append(pool.map(_save_game, game_jobs())), "sounds added to the bank")
+        sys.exit()
     os.makedirs(sys.argv[1], exist_ok=True)
     with Pool(4) as pool:
         for line in pool.imap(_save, [(sys.argv[1], k, b) for b in sys.argv[2:] or BOSSES for k in KINDS]):

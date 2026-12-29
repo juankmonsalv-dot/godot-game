@@ -105,7 +105,7 @@ func _test_floors_draw_their_boss() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var expected: Dictionary = {
-		7: "corsair mother_leech", 14: "fortress mirror oracle", 20: "forge mirror",
+		7: "borer corsair dredger mother_leech ringmaster", 14: "fortress medusa midnight mirror oracle", 20: "forge king mirror orbital source",
 	}
 	for number: int in expected:
 		var wave: WaveData = load("res://data/waves/floor_%02d.tres" % number)

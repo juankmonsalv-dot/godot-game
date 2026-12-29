@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EndlessConfig" load_steps=28 format=3]
+[gd_resource type="Resource" script_class="EndlessConfig" load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://systems/endless/endless_config.gd" id="1"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2"]
@@ -16,6 +16,14 @@
 [ext_resource type="Resource" path="res://data/bosses/oracle.tres" id="b_oracle"]
 [ext_resource type="Resource" path="res://data/bosses/forge.tres" id="b_forge"]
 [ext_resource type="Resource" path="res://data/bosses/mirror.tres" id="b_mirror"]
+[ext_resource type="Resource" path="res://data/bosses/dredger.tres" id="b_dredger"]
+[ext_resource type="Resource" path="res://data/bosses/borer.tres" id="b_borer"]
+[ext_resource type="Resource" path="res://data/bosses/ringmaster.tres" id="b_ringmaster"]
+[ext_resource type="Resource" path="res://data/bosses/medusa.tres" id="b_medusa"]
+[ext_resource type="Resource" path="res://data/bosses/midnight.tres" id="b_midnight"]
+[ext_resource type="Resource" path="res://data/bosses/orbital.tres" id="b_orbital"]
+[ext_resource type="Resource" path="res://data/bosses/king.tres" id="b_king"]
+[ext_resource type="Resource" path="res://data/bosses/source.tres" id="b_source"]
 [ext_resource type="Resource" path="res://data/endless/curses/thick_plating.tres" id="c_thick_plating"]
 [ext_resource type="Resource" path="res://data/endless/curses/hot_engines.tres" id="c_hot_engines"]
 [ext_resource type="Resource" path="res://data/endless/curses/heavy_ammo.tres" id="c_heavy_ammo"]
@@ -32,6 +40,6 @@
 script = ExtResource("1")
 wave_templates = Array[ExtResource("2")]([ExtResource("w15"), ExtResource("w16"), ExtResource("w17"), ExtResource("w18")])
 boss_template = ExtResource("w20")
-bosses = Array[ExtResource("3")]([ExtResource("b_mother_leech"), ExtResource("b_corsair"), ExtResource("b_fortress"), ExtResource("b_oracle"), ExtResource("b_forge"), ExtResource("b_mirror")])
+bosses = Array[ExtResource("3")]([ExtResource("b_mother_leech"), ExtResource("b_corsair"), ExtResource("b_fortress"), ExtResource("b_oracle"), ExtResource("b_forge"), ExtResource("b_mirror"), ExtResource("b_dredger"), ExtResource("b_borer"), ExtResource("b_ringmaster"), ExtResource("b_medusa"), ExtResource("b_midnight"), ExtResource("b_orbital"), ExtResource("b_king"), ExtResource("b_source")])
 curses = Array[ExtResource("4")]([ExtResource("c_thick_plating"), ExtResource("c_hot_engines"), ExtResource("c_heavy_ammo"), ExtResource("c_mutation"), ExtResource("c_contagion"), ExtResource("c_colossi"), ExtResource("c_war_tax"), ExtResource("c_cracked_hull"), ExtResource("c_rust"), ExtResource("c_ballast"), ExtResource("c_worn_battery")])
 map_generator = ExtResource("map")
