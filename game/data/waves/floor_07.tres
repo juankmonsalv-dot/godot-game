@@ -26,7 +26,7 @@ interval = 18.0
 
 [resource]
 script = ExtResource("1_wave")
-display_name = "Piso 7: Sanguijuela madre"
+display_name = "Piso 7: Jefe"
 stage = 1
 enemy_health_multiplier = 1.36
 enemy_speed_multiplier = 0.88

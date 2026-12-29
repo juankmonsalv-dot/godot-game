@@ -206,10 +206,21 @@ Las balas enemigas hacen 1 de daño, se paran en las paredes y desaparecen al te
 | `repeater_network` | Red repetidora | 1 repeater + 3 echo |
 | `repeater_mix` | Retransmisión | 1 repeater + 1 glitcher + 1 echo + 1 mirror_feed |
 
+## Una temática por etapa
+Al empezar la partida cada etapa (pisos 1-7, 8-14 y 15-20) recibe una temática y todos sus pisos traen solo sus enemigos, hasta su jefe (issue 306, decisión de Juan). Solo entran las que tienen jefe:
+
+| Etapa | Pisos | Salen | Esperan jefe |
+| --- | --- | --- | --- |
+| 1 | 1-7 | Criaturas, Piratas | Derrelictos, Mineros, Circo |
+| 2 | 8-14 | Orden, Culto | Nebulosa, Relojeros |
+| 3 | 15-20 | Titanes | Máquinas, Eclipse, La Señal |
+
+Los escuadrones de la tabla de pisos marcan cuánta amenaza llega y cuándo; la temática pone las naves. Todas las temáticas siguen saliendo en los pisos sin fin y en la etapa secreta. Orbitador, reparador y nodriza no son de ninguna temática y por ahora solo aparecen en el panel Test.
+
 ## Los 20 pisos
 Cada piso normal manda escuadrones durante unos 13 a 18 s; con la limpieza final dura de 20 a 30 s. Los pisos de jefe duran lo que tarde el jefe (objetivo: 90 s o más). La dificultad no sube por duración sino por enemigos: cada piso sube la vida un 6 % y el daño un 5 % respecto al piso 1 (`enemy_health_multiplier`, `enemy_damage_multiplier`). El daño se redondea: un golpe de 1 pasa a 2 desde el piso 11. Cada etapa presenta enemigos nuevos de uno en uno y luego los mezcla. «A / B» = la línea elige al azar.
 
-**Probabilidad de escuadrón** (`WaveData.squad_chance`): cada salida de la línea de tiempo trae un escuadrón completo con esta probabilidad; si no, llega un grupo suelto de 1 nave (35 %: 2) de un solo tipo, distinto al del grupo suelto anterior. Los pisos 1 y 2 son para aprender: pocas naves, mezcladas, y su temática solo aporta enemigos de amenaza 2 o menos (`max_theme_threat`).
+**Probabilidad de escuadrón** (`WaveData.squad_chance`): cada salida de la línea de tiempo trae un escuadrón completo con esta probabilidad; si no, llega un grupo suelto de 1 nave (35 %: 2) de un solo tipo, distinto al del grupo suelto anterior. Los pisos 1 y 2 son para aprender: pocas naves, mezcladas, y su temática solo aporta enemigos de amenaza 2 o menos (`max_theme_threat`; si así no hay dos tipos, el límite sube).
 
 | Piso | 1 | 2 | 3 | 4 | 5 | 6 | 7 en adelante |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -229,9 +240,9 @@ Objetos, decisiones y eventos la empeoran con `extra_squad_chance` (Apuesta +50 
 
 | Etapa | Vida / daño / velocidad | Pisos |
 | --- | --- | --- |
-| 1 | ×1 → ×1,36 / ×1 → ×1,3 / ×1 | 1 Primer contacto · 2 Fuego cruzado (bombarderos) · 3 Embestida (embestidores, torretas) · 4 Parpadeo (parpadeadores) · 5 Muralla (acorazados) · 6 Asedio (todo lo anterior) · **7 Jefe: Sanguijuela madre** |
-| 2 | ×1,42 → ×1,78 / ×1,35 → ×1,65 / ×1,06 | 8 Mira láser (francotiradores) · 9 Campo minado (minadores) · 10 Reparadores · 11 Nodriza · 12 Espiral (torretas espiral) · 13 Tormenta (mezcla) · **14 Jefe: Fortaleza torreta** |
-| 3 | ×1,84 → ×2,14 / ×1,7 → ×1,95 / ×1,12 | 15 Vanguardia · 16 Hangar · 17 Remolino · 18 Fuego total · 19 Última línea · **20 Jefe: Fortaleza reforzada** (6 torretas, 1800 de vida, fases más rápidas) |
+| 1 | ×1 → ×1,36 / ×1 → ×1,3 / ×1 | 1 Primer contacto · 2 Fuego cruzado (bombarderos) · 3 Embestida (embestidores, torretas) · 4 Parpadeo (parpadeadores) · 5 Muralla (acorazados) · 6 Asedio (todo lo anterior) · **7 Jefe** |
+| 2 | ×1,42 → ×1,78 / ×1,35 → ×1,65 / ×1,06 | 8 Mira láser (francotiradores) · 9 Campo minado (minadores) · 10 Reparadores · 11 Nodriza · 12 Espiral (torretas espiral) · 13 Tormenta (mezcla) · **14 Jefe** |
+| 3 | ×1,84 → ×2,14 / ×1,7 → ×1,95 / ×1,12 | 15 Vanguardia · 16 Hangar · 17 Remolino · 18 Fuego total · 19 Última línea · **20 Jefe final** |
 
 El detalle de cada línea está en su `.tres`. En los pisos de jefe, vencerlo termina el piso aunque falten escuadrones. Reglas de jefes: `docs/design/bosses.md`. Tras el piso 20 la lista vuelve a empezar, salvo que se abra la etapa secreta (pisos 21 a 24, `docs/design/secret-stage.md`).
 

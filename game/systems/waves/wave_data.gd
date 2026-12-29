@@ -70,16 +70,19 @@ func roll_affix(rng: RandomNumberGenerator) -> EnemyAffix:
 
 
 ## This floor with its boss drawn: itself when there is nothing to draw, or a
-## copy with one of `boss` + `boss_options`.
-func roll_boss(rng: RandomNumberGenerator) -> WaveData:
+## copy with one of `boss` + `boss_options`. With the stage's `theme` only its own
+## bosses are drawn, plus the ones without a theme (Doble Espejo, El Eco).
+func roll_boss(rng: RandomNumberGenerator, theme: EnemyTheme = null) -> WaveData:
 	if boss == null or boss_options.is_empty():
 		return self
 	var bosses: Array[BossData] = [boss]
 	bosses.append_array(boss_options)
+	if theme != null:
+		bosses = _bosses_of(theme, bosses)
 	var total: float = 0.0
 	for option: BossData in bosses:
 		total += option.roll_weight
-	var pick: BossData = boss
+	var pick: BossData = bosses[0]
 	var roll: float = rng.randf() * total
 	for option: BossData in bosses:
 		roll -= option.roll_weight
@@ -93,6 +96,12 @@ func roll_boss(rng: RandomNumberGenerator) -> WaveData:
 	wave.boss = pick
 	wave.boss_options = []
 	return wave
+
+
+func _bosses_of(theme: EnemyTheme, bosses: Array[BossData]) -> Array[BossData]:
+	var fitting: Array[BossData] = bosses.filter(func(option: BossData) -> bool:
+		return option.theme == theme.id or option.theme == &"")
+	return bosses if fitting.is_empty() else fitting
 
 
 func has_boss() -> bool:

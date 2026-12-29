@@ -29,7 +29,7 @@ interval = 15.0
 
 [resource]
 script = ExtResource("1_wave")
-display_name = "Piso 20: Forja Titán"
+display_name = "Piso 20: Jefe final"
 stage = 3
 enemy_health_multiplier = 2.14
 enemy_speed_multiplier = 1.12

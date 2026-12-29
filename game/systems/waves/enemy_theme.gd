@@ -1,8 +1,8 @@
 class_name EnemyTheme
 extends Resource
-## An enemy theme (creatures, pirates, nebula...). Each floor rolls one theme
-## of its stage: its squads take the place of the floor's lines that bring other
-## factions, and of part of the neutral ones (WaveRolls).
+## An enemy theme (creatures, pirates, nebula...). Each stage of a run rolls one
+## of its themes and keeps it up to its boss: its squads take the place of every
+## line of the floors that brings any other enemy (WaveRolls).
 ## Catalog lives in game/data/themes/.
 
 @export var id: StringName = &""
@@ -20,10 +20,10 @@ extends Resource
 @export var projectile_color: Color = Color(1.0, 0.55, 0.2)
 
 
-## True for its own enemies, the neutral ones (no theme) and the guests its squads bring
-## (snipers fly as corsairs with the pirates).
+## True for its own enemies and the guests its squads bring (snipers fly as corsairs with
+## the pirates, chasers with the creatures). Other neutral ships (no theme) are strangers.
 func is_home(enemy: EnemyData) -> bool:
-	if enemy == null or enemy.theme == &"" or enemy.theme == id:
+	if enemy == null or enemy.theme == id:
 		return true
 	for squad: SquadData in squads:
 		for member: SquadMember in squad.members:
@@ -32,7 +32,7 @@ func is_home(enemy: EnemyData) -> bool:
 	return false
 
 
-## True if the squad brings an enemy of another faction.
+## True if the squad brings an enemy from outside the theme.
 func has_strangers(squad: SquadData) -> bool:
 	for member: SquadMember in squad.members:
 		if not is_home(member.enemy):
