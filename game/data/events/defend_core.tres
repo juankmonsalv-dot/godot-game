@@ -12,8 +12,8 @@ bonus_items = 1
 [resource]
 script = ExtResource("1_data")
 id = &"defend_core"
-display_name = "Defender el núcleo"
-description = "Los enemigos atacan el núcleo del centro, no a ti. Mantenlo en pie hasta limpiar la oleada."
+display_name = "Robo del núcleo"
+description = "Unos ladrones marcados arrastran el núcleo hacia el borde. Destrúyelos y limpia la oleada antes de que lo saquen."
 category = 2
 scene = ExtResource("3_scene")
 floor_end = 0

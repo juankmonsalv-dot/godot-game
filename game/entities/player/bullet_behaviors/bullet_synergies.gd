@@ -112,7 +112,10 @@ static var _rules: BulletSynergies
 @export_group("Orbit")
 ## Distance from the ship where bullets start to circle, in px.
 @export var orbit_radius: float = 90.0
+## Turning speed where the orbit starts; it eases off as the spiral opens.
 @export var orbit_speed_degrees: float = 300.0
+## Px per second an orbiting bullet drifts away from the ship.
+@export var orbit_growth: float = 80.0
 ## Seconds a bullet keeps circling.
 @export var orbit_lifetime: float = 3.0
 ## Bullets circling at once; the rest fly straight.

@@ -121,11 +121,15 @@ func _test_orbit() -> void:
 	_check(alive and OrbitBehavior.is_orbiting(bullet), "Anillo orbital: the bullet circles past its normal range")
 	if alive:
 		var distance: float = bullet.global_position.distance_to(player.global_position)
-		_check(absf(distance - rules.orbit_radius) < 8.0, "it circles at the orbit radius (%.0f px)" % distance)
+		var expected: float = bullet.memo[&"orbit_distance"]
+		_check(expected > rules.orbit_radius and absf(distance - expected) < 8.0, "it circles past the first radius (%.0f px)" % distance)
+		var before: float = distance
+		var angle: float = player.global_position.angle_to_point(bullet.global_position)
 		player.global_position += Vector2(200.0, 0.0)
 		await _frames(30)
 		distance = bullet.global_position.distance_to(player.global_position)
-		_check(absf(distance - rules.orbit_radius) < 8.0, "and follows the ship (%.0f px)" % distance)
+		_check(absf(distance - before - rules.orbit_growth * 0.5) < 8.0, "and drifts away while it follows the ship (%.0f -> %.0f px)" % [before, distance])
+		_check(absf(angle_difference(angle, player.global_position.angle_to_point(bullet.global_position))) > 0.5, "while it keeps turning")
 	_check(OrbitBehavior.orbiting_count == 1, "one bullet counted in orbit")
 	world.free()
 	_check(OrbitBehavior.orbiting_count == 0, "freed bullets release the orbit cap")

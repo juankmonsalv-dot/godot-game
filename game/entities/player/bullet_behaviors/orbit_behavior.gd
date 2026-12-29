@@ -1,7 +1,7 @@
 class_name OrbitBehavior
 extends BulletBehavior
-## "Anillo orbital": the bullet flies out to orbit_radius and then circles the
-## ship for orbit_lifetime, hitting the same enemy again every orbit_rehit_time.
+## "Anillo orbital": the bullet flies out to orbit_radius and then spirals away
+## from the ship (orbit_growth) for orbit_lifetime, hitting the same enemy again every orbit_rehit_time.
 ## Synergy: planet_meteor (it is a planet, and falls on an enemy at the end).
 ## With the cap full, new bullets just fly straight.
 ## Numbers in BulletSynergies (Orbit group).
@@ -32,13 +32,16 @@ func get_motion(bullet: PlayerProjectile, delta: float) -> Vector2:
 			return bullet.velocity * delta
 		_join(bullet, offset, rules)
 	var spin: float = bullet.memo[&"orbit_spin"]
-	var angle: float = bullet.memo[&"orbit_angle"] + spin * deg_to_rad(rules.orbit_speed_degrees) * delta
+	var radius: float = bullet.memo[&"orbit_distance"] + rules.orbit_growth * delta
+	bullet.memo[&"orbit_distance"] = radius
+	# Wider turns are slower in degrees, or the bullet would keep accelerating.
+	var turn: float = deg_to_rad(rules.orbit_speed_degrees) * sqrt(rules.orbit_radius / radius)
+	var angle: float = bullet.memo[&"orbit_angle"] + spin * turn * delta
 	bullet.memo[&"orbit_angle"] = angle
 	if bullet.age >= bullet.memo[&"orbit_rehit_at"]:
 		bullet.memo[&"orbit_rehit_at"] = bullet.age + rules.orbit_rehit_time
 		bullet.clear_hits()
 	bullet.velocity = Vector2.from_angle(angle + spin * PI * 0.5) * bullet.velocity.length()
-	var radius: float = rules.orbit_radius
 	if bullet.has_synergy(&"helix_orbit"):
 		radius += sin(bullet.age * TAU * rules.helix_turns_per_second) * rules.helix_orbit_width \
 				* float(bullet.memo.get(&"helix_side", 1.0))
@@ -77,6 +80,7 @@ static func is_planet(bullet: PlayerProjectile) -> bool:
 func _join(bullet: PlayerProjectile, offset: Vector2, rules: BulletSynergies) -> void:
 	orbiting_count += 1
 	bullet.memo[&"orbit_angle"] = offset.angle()
+	bullet.memo[&"orbit_distance"] = rules.orbit_radius
 	# Keep turning the way the bullet was already drifting around the ship.
 	bullet.memo[&"orbit_spin"] = -1.0 if offset.cross(bullet.velocity) < 0.0 else 1.0
 	bullet.memo[&"orbit_rehit_at"] = bullet.age + rules.orbit_rehit_time

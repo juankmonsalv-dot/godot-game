@@ -199,13 +199,48 @@ def frigate_cannon():
     return build(64, parts, [[(c - 10, c), (c - 4, c)]], [], [("#ff5a3a", [circle(c, c, 3)], 4)], ring="#ff7a5a", scale=1.3)
 
 
+# ---- Robo del núcleo (the thief faces +x and hooks with the claws behind it)
+
+def energy_core():
+    c = 80
+    parts = [
+        part(IRON, radial([box(74, 6, 12, 30, 3)], c, c, 6), .7),
+        part(STEEL, [ngon(c, c, 58, 12)], .9), part(IRON, [ngon(c, c, 48, 12)], .6),
+        part(GOLD, radial([poly((66, 20), (94, 20), (90, 32), (70, 32))], c, c, 6), 1.2),
+        part(STEEL, [circle(c, c, 38)], 1.3), part(HOLE, [circle(c, c, 31)], .1),
+        part(GREEN, [circle(c, c, 25)], 2.2, .3),
+        part(GOLD, radial([box(78, 44, 4, 16)], c, c, 3, .52), 1.3),
+    ]
+    lights = [("#5affcc", radial([box(77, 9, 6, 12)], c, c, 6), 5), ("#c8fff0", [circle(c - 6, c - 7, 8, 7)], 12),
+              ("#5affcc", radial([box(79, 37, 2, 7)], c, c, 12), 3)]
+    rivets = [(c + 53 * math.cos(i * math.pi / 9), c + 53 * math.sin(i * math.pi / 9)) for i in range(18)]
+    return build(160, parts, seams_of(radial([line([(c + 40, c), (c + 47, c)], 1)], c, c, 18, .1)), rivets, lights,
+                 ring="#5affcc", wear=.06)
+
+
+def thief():
+    c = 45
+    parts = [
+        part(IRON, mirror_y([line([(34, 34), (18, 24), (6, 32)], 6), poly((2, 28), (12, 28), (10, 40), (4, 38))], c), .9),
+        part(STEEL, mirror_y([circle(18, 24, 5)], c), 1.4),
+        part(VIOLET, mirror_y([poly((26, 30), (50, 12), (64, 14), (52, 34))], c), 1),
+        part(IRON, [poly((26, 34), (60, 30), (84, 45), (60, 60), (26, 56))], 1.4),
+        part(VIOLET, [poly((40, 38), (62, 36), (78, 45), (62, 54), (40, 52))], 1.6, .1),
+        part(GOLD, [box(28, 39, 8, 12, 2)], 1.2),
+    ]
+    lights = [("#ff5ad0", [poly((58, 41), (70, 45), (58, 49))], 5), ("#ffb0f0", mirror_y([box(52, 15, 8, 2)], c), 4)]
+    return build(90, parts, [[(48, 31), (48, 59)], [(34, 45), (56, 45)]], [(x, y) for x in (30, 44) for y in (35, 54)],
+                 lights, ring="#ff5ad0")
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     cropped = {"locomotive": locomotive(), "wagon_container": wagon("container"), "wagon_tank": wagon("tank"),
                "wagon_armored": wagon("armored"), "relay_off": relay(False), "relay_on": relay(True), "nest": nest()}
     centred = {"turret_base_off": turret_base(False), "turret_base_on": turret_base(True),
                "turret_head_off": turret_head(False), "turret_head_on": turret_head(True), "race_ring": ring(),
-               "frigate_hull": frigate_hull(), "frigate_cannon": frigate_cannon()}
+               "frigate_hull": frigate_hull(), "frigate_cannon": frigate_cannon(),
+               "energy_core": energy_core(), "core_thief": thief()}
     centred.update({"vault_%d" % i: vault(i) for i in range(4)})
     for name, im in list(cropped.items()) + list(centred.items()):
         if name in cropped:

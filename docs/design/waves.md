@@ -103,7 +103,7 @@ La cámara muestra 960 × 540 px, así que 480 px es el borde lateral de la pant
 | `alarm_buoy` | Boya de alarma (Derrelictos) | Quieta | 12 | Su foco avisa a los demás: esquívalo o destrúyela |
 | `patroller` | Patrulla (Orden) | `RANGED` a 310 px, en trío | 8 | Los tres disparan a la vez: rompe el trío |
 | `inquisitor` | Inquisidor (Orden) | `RANGED` a 330 px | 24 | Marca el suelo bajo la nave y arde 5 s: no te quedes quieto |
-| `custodian` | Custodio (Orden) | `RANGED` a 330 px | 24 | Levanta un muro de luz de 5 s que te corta el paso |
+| `custodian` | Custodio (Orden) | `RANGED` a 330 px | 24 | Levanta un muro de luz de 5 s que te corta el paso: dos pilones se despliegan y los paneles se encienden desde las puntas; se cierra cuando se juntan en el centro |
 | `rock_hauler` | Carretilla (Mineros) | `TRACE`, roca cada 2,2 s | 12 | Cruza la arena y va soltando rocas. Las rocas paran balas de los dos bandos: úsalas para cubrirte. |
 | `blaster` | Dinamitero (Mineros) | `RANGED`, carga de 1,5 s cada 4 s | 13 | Pega cargas a la roca más cercana a ti. Estallan en ocho esquirlas. Aléjate del círculo rojo. La explosión también daña a los suyos. |
 | `quarry_digger` | Excavadora (Mineros) | `CHASE` lento, escudo frontal de rocas | 34 | Avanza empujando un muro de rocas que para tus balas. Gira lento: rodéala, o rompe el muro con mucho fuego. |

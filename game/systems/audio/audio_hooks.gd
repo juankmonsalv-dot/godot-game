@@ -118,8 +118,6 @@ func _on_node_added(node: Node) -> void:
 		(node as EventGate).entered.connect(_play.bind(&"portal"))
 	elif node is CrystalField:
 		(node as CrystalField).orb_taken.connect(_on_orb_taken)
-	elif node is DefenseCore:
-		(node as DefenseCore).destroyed.connect(_play_at_node.bind(&"enemy_death_big", node))
 	elif node is DistressedShip:
 		(node as DistressedShip).rescued.connect(_play.bind(&"event_success"))
 		(node as DistressedShip).destroyed.connect(_play_at_node.bind(&"enemy_death_big", node))
