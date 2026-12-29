@@ -232,6 +232,13 @@ func _wall() -> void:
 	guard.global_position = Vector2(400, 300)
 	var hit: KinematicCollision2D = _ship.move_and_collide(Vector2(400, 0))
 	_check(hit != null and _ship.global_position.x < 200.0, "custodian: the ship crosses the wall")
+	var look: LightWall = zones[0]._wall
+	_check(look != null and look.warned >= 1.0 and look.fade >= 1.0, "custodian: its look is not up")
+	zones[0].take_bullet(zones[0].to_global(Vector2(50, 0)), 1.0)
+	_check(look._ripple_at(50.0) > 0.5 and look._ripple_at(-200.0) == 0.0, "custodian: no ripple where the bullet hit")
+	guard.take_damage(9999.0)
+	await _frames(40)
+	_check(_zones().is_empty(), "custodian: the wall outlives it")
 
 
 func _spawn(id: StringName, at: Vector2) -> Enemy:
