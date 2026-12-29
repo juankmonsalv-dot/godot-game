@@ -2,10 +2,12 @@ extends SceneTree
 ## Automatic checks for the objective and encounter events: defend the core,
 ## crystal harvest, survive, wandering merchant, ship in distress and the
 ## unstable portal. Each check plays the real run scene with the event forced.
-## Run: godot --headless --path game -s res://tests/events/objective_events_test.gd
+## Run: godot --headless --path game -s res://tests/events/objective_events_test.gd [-- --only=defend_core]
 ## Exits with code 1 if any check fails.
 
 const RUN_SCENE: String = "res://levels/run/run.tscn"
+const CHECKS: Array[String] = ["defend_core_fail", "defend_core_success", "crystal_harvest", "survive",
+		"merchant", "distress", "portal_rift", "portal_collapse"]
 const EVENTS_DIR: String = "res://data/events/"
 
 var _failures: int = 0
@@ -20,15 +22,14 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Engine.max_physics_steps_per_frame = 16
+	var only: String = ""
+	for arg: String in OS.get_cmdline_user_args():
+		only = arg.trim_prefix("--only=") if arg.begins_with("--only=") else only
 	_test_pool()
-	await _test_defend_core_fail()
-	await _test_defend_core_success()
-	await _test_crystal_harvest()
-	await _test_survive()
-	await _test_merchant()
-	await _test_distress()
-	await _test_portal_rift()
-	await _test_portal_collapse()
+	for check: String in CHECKS:
+		if only == "" or check.begins_with(only):
+			Engine.time_scale = 4.0
+			await call(&"_test_" + check)
 	print("Objective events: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -116,23 +117,43 @@ func _test_defend_core_fail() -> void:
 	var run: Node = await _start_run("defend_core")
 	var event: Node = _event(run)
 	var core: DefenseCore = event.get(&"core")
+	var player: Player = run.get_node(^"Player")
 	var spawner: WaveSpawner = run.get_node(^"WaveSpawner")
+	spawner.hold_clear = true
 	await _until(func() -> bool: return not spawner.get_active_enemies().is_empty(), 10.0)
 	var enemies: Array[Enemy] = spawner.get_active_enemies()
-	_check(not enemies.is_empty() and enemies[0].get(&"_target") == core, "core: enemies go for the core")
-	core.take_damage(core.max_health)
+	_check(not enemies.is_empty() and enemies[0].get_target() == player, "core: the wave goes for the ship")
+	var start: Vector2 = core.global_position
+	event.set(&"raid_left", 0.0)
+	await _until(func() -> bool: return (event.get(&"thieves") as Array).size() >= 2, 5.0)
+	var thieves: Array = (event.get(&"thieves") as Array).duplicate()
+	_check(thieves.size() >= 2, "core: a raid of thieves comes in")
+	_check((thieves[0] as Node2D).global_position.distance_to(start) >= 500.0, "core: thieves come from afar")
+	await _until(func() -> bool: return core.is_dragged and core.global_position.distance_to(start) > 30.0, 10.0)
+	_check(core.is_dragged and core.global_position.distance_to(start) > 30.0, "core: thieves drag it")
+	for thief: Variant in thieves:
+		thief.take_damage(9999)
 	await process_frame
-	_check(_last_result == 0, "core: destroyed core fails the event")
-	enemies = spawner.get_active_enemies()
-	_check(enemies.is_empty() or enemies[0].get(&"_target") == run.get_node(^"Player"), "core: enemies turn on the ship")
-	_check(not (run.get_node(^"Player") as Player).is_dead, "core: the ship is still alive")
+	var left_at: Vector2 = core.global_position
+	_check(not core.is_dragged and float(event.get(&"raid_left")) > 1.0, "core: without thieves it is free")
+	await _seconds(0.2)
+	_check(core.global_position == left_at and _last_result == -1, "core: it stays where they left it")
+	event.set(&"raid_left", 0.0)
+	await _until(func() -> bool: return core.is_dragged, 10.0)
+	core.global_position = core.exit_point.move_toward(core.global_position, 5.0)
+	await _until(func() -> bool: return _last_result != -1, 5.0)
+	_check(_last_result == 0, "core: taken out of the arena fails the event")
+	_check((event.get(&"thieves") as Array).is_empty(), "core: the thieves leave with it")
+	_check(not player.is_dead, "core: the ship is still alive")
+	spawner.hold_clear = false
 	_check(await _clear_floor(run, 30.0), "core: floor still ends when the wave is cleared")
 
 
 func _test_defend_core_success() -> void:
 	var run: Node = await _start_run("defend_core")
-	_check(await _clear_floor(run, 30.0), "core: floor ends")
-	_check(_last_result == 1, "core: wave cleared with the core alive succeeds")
+	_event(run).set(&"raid_left", 0.0)
+	_check(await _clear_floor(run, 30.0), "core: floor ends with a raid alive")
+	_check(_last_result == 1, "core: wave cleared with the core inside succeeds")
 
 
 func _test_crystal_harvest() -> void:

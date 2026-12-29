@@ -25,7 +25,7 @@ Decisiones mías, por confirmar con Juan: las cifras de arriba, que los meteoros
 
 | Evento | Desde el piso | Cómo acaba el piso | Extra si sale bien | Cómo se juega |
 | --- | --- | --- | --- | --- |
-| Defender el núcleo | 3 | Al limpiar la oleada | +15 dinero, +1 objeto en la oferta | Una estación en el centro de la arena (30 + 2 × piso de vida). Los enemigos van a por ella, no a por ti; sus choques y balas le quitan vida. Si cae no mueres: el evento falla, los enemigos se vuelven contra ti y el piso sigue normal. Flecha en el borde si no la ves. |
+| Robo del núcleo | 3 | Al limpiar la oleada | +15 dinero, +1 objeto en la oferta | Un núcleo en el centro de la arena. La oleada pelea contigo como siempre. A los 6 s, y luego 12 s después de acabar con cada grupo, entran por el borde 2 ladrones marcados en rosa (3 desde el piso 10; 10 + 2 × piso de vida; no atacan). Tardan 1,5 s en engancharlo y lo arrastran a la pared más cercana a 45 px/s (+25 por cada ladrón extra). Al destruirlos se queda donde esté. Si lo sacan, el evento falla y el piso sigue normal. Flechas en el borde hacia el núcleo y los ladrones. |
 | Recolección | 2 | Al llegar a la cuota o a los 60 s | +8 minerales, +1 objeto | Cristales que flotan a 260-750 px de la nave (hasta 6 a la vez, uno cada 1,6 s, duran 9 s y parpadean antes de apagarse). Hay que atrapar 8 (+1 cada 4 pisos) en 60 s mientras los escuadrones del piso no paran de llegar. Si se acaba el tiempo, falla. |
 | Sobrevivir | 3 | A los 60 s | Dinero y minerales ×1,5, +1 objeto | Los escuadrones del piso vuelven a empezar sin fin. No hace falta limpiar: aguanta 60 s. A los 30 s, cada escuadrón tiene un 30 % de venir doble. Al acabar desaparecen los enemigos que queden. |
 | Mercader errante | 3 | Al cruzar la puerta «Seguir viaje» | Nada (la tienda es el premio) | Sin enemigos. El mercader entra desde el borde y pone 3 objetos a la venta: comunes 25, poco comunes 40, raros 65 (+2 por piso). Vuela hacia uno para comprarlo; si no te alcanza, te lo dice. Se va a los 45 s. Si le disparas: dos avisos y al tercero se ofende, cierra la tienda, se va y sus escoltas (2 perseguidores y 1 orbitador) te atacan. Las balas teledirigidas, los drones y la cadena nunca lo eligen como objetivo. |
@@ -44,6 +44,8 @@ Orbes de **Recolección** (elegidos por Juan, 2026-12-21; cifras por confirmar).
 | Corrupto | -1 | 10 | Máximo 2 a la vez; el total no baja de cero |
 
 Decisiones mías, por confirmar con Juan: todas las cifras; que el mercader no quite la recompensa normal del piso; que la recompensa de la nave en apuros se decida al azar al aparecer; y que limpiar la oleada antes del rescate cuente como fallo.
+
+«Robo del núcleo» sustituye a «Defender el núcleo» (Juan, 29-12-2026): antes todos los enemigos corrían directos al núcleo. Eligió el robo entre cuatro propuestas; las cifras son mías, por confirmar.
 
 ## Probar
 - Escena `game/tests/events_sandbox/events_sandbox.tscn` (F6): la partida real con un evento en cada piso. F1 meteoros, F2 tormenta solar, F3 agujero negro, F4 sin evento, F5 limpia la oleada (para ver la recompensa), H repara.
