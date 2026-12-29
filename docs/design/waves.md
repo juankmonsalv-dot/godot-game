@@ -58,6 +58,13 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 - En los pisos (decisión de Juan, 2026-12-14): pisos 4-6 un 4-5 % (Sobrecargado o Kamikaze), 8-13 del 7 al 10 % y 15-19 del 12 al 15 % (también Titán). Pisos 1-3 y de jefe, sin variantes al azar.
 - Los escuadrones nuevos entran como opciones extra de líneas que ya existían (mismos tiempos): kamikazes desde el piso 3, sobrecargados en el 4, fantasmas y trazadores en el 5, imán en el 6, bastiones en el 8, barredores en el 9, misiles en el 11, vallas en el 12, titán en el 15.
 
+## Alcance de ataque
+La cámara muestra 960 × 540 px, así que 480 px es el borde lateral de la pantalla.
+- **Francotiradores** (`sniper` y `javelin`): `fire_range` de 850 y 900, siempre con `aim_line` (línea marcada antes del disparo).
+- **Todos los demás**: atacan desde 480 px como máximo; los que se mueven, desde 460 o menos, y se paran dentro de su propio alcance (`preferred_distance` + `distance_tolerance` < `fire_range`). Sus balas se apagan poco después (≤ 1,35 veces el alcance).
+- También cumplen el tope `dash_range`, `zone_range` y `jam_range`. Excepciones: el destello del Heraldo (560), que se tapa con rocas; las esquirlas de la Geoda, que solo responde a tus disparos; las balas del Reflejo, que vive al otro lado de la arena, y las pelotas que rebotan del Malabarista.
+- Lo comprueba `tests/gameplay/enemy_range_test.gd`; un francotirador nuevo se añade a su lista `SNIPERS`.
+
 ## Enemigos
 | Archivo | Nombre | Comportamiento | Vida | Cómo se juega |
 | --- | --- | --- | --- | --- |
@@ -65,8 +72,8 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `orbiter` | Orbitador | `ORBIT` | 3 | Gira y se cierra |
 | `leech` | Sanguijuela espacial | `CHASE` serpenteando | 4 | Al morir se divide en 2 crías |
 | `leechling` | Cría de sanguijuela | `CHASE` serpenteando | 1 | Pequeña y rápida |
-| `turret` | Torreta | `RANGED` a 420 px | 3 | 1 bala cada 2 s |
-| `scatter_turret` | Torreta de dispersión | `RANGED` a 520 px | 5 | Abanico de 5 balas cada 4,2 s |
+| `turret` | Torreta | `RANGED` a 310 px | 3 | 1 bala cada 2 s |
+| `scatter_turret` | Torreta de dispersión | `RANGED` a 320 px | 5 | Abanico de 5 balas cada 4,2 s |
 | `charger` | Embestidor | `DASH` | 3 | Marca una franja 0,65 s y embiste a 950 px/s: apártate de lado |
 | `bomber` | Bombardero | `CHASE` | 2 | Al matarlo suelta 5 balas lentas en anillo: mátalo de lejos |
 | `warden` | Acorazado | `CHASE` lento | 4 + escudo 6 | El escudo se recarga si dejas de disparar 1,5 s |
@@ -77,7 +84,7 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `carrier` | Nodriza | `RANGED` sin disparar | 14 | Suelta 3 perseguidores cada 4 s (máx. 15) |
 | `medic` | Reparador | `RANGED` sin disparar a 330 px | 3 | Cura 2 a los enemigos a menos de 240 px cada 2,5 s |
 | `spiral_turret` | Torreta espiral | `RANGED` quieta, `ring_pattern` | 8 | 3 balas cada 0,3 s girando: esquiva por los huecos |
-| `sweeper` | Barredor | `RANGED` a 380 px, láser | 5 | Marca la línea 1 s y barre con un láser 2,2 s girando 45°/s hacia ti: sal del haz o rodéalo |
+| `sweeper` | Barredor | `RANGED` a 300 px, láser | 5 | Marca la línea 1 s y barre con un láser 2,2 s girando 45°/s hacia ti: sal del haz o rodéalo |
 | `linker` | Enlazador | `ORBIT` lento, valla | 3 | En pareja, unidos por un láser que daña: no cruces, rompe uno |
 | `phaser` | Fantasma de fase | `CHASE` serpenteando | 3 | 1,8 s sólido, 1,6 s fantasma (más rápido e intocable): dispara a tiempo |
 | `bulwark` | Bastión | `CHASE` lento, giro 1 rad/s | 9 | Escudo frontal de 130°: rodéalo y pégale por detrás, o rómpelo de frente |
@@ -91,30 +98,30 @@ El mismo enemigo, mejorado. Se reconocen por un contorno de color.
 | `spore_larva` | Larva espora (Criaturas) | `CHASE` serpenteando | 10 | Deja una nube que frena 4 s: no la mates encima de ti |
 | `urchin` | Erizo (Criaturas) | `BOUNCE` a 190 px/s | 12 | Más rápido con cada rebote: mátalo pronto |
 | `salvager` | Reanimador (Derrelictos) | `RANGED` sin disparar a 400 px | 11 | Revive caídos con media vida: mátalo primero |
-| `assembler` | Ensamblador (Derrelictos) | `RANGED` a 330 px | 14 | Hasta 4 cañones más si otros caen cerca de él |
+| `assembler` | Ensamblador (Derrelictos) | `RANGED` a 280 px | 14 | Hasta 4 cañones más si otros caen cerca de él |
 | `cargo_pod` | Contenedor (Derrelictos) | `BOUNCE` a 45 px/s | 60 | Inofensivo, para las balas de los dos bandos: úsalo de escudo. Se va a los 22 s |
 | `alarm_buoy` | Boya de alarma (Derrelictos) | Quieta | 12 | Su foco avisa a los demás: esquívalo o destrúyela |
-| `patroller` | Patrulla (Orden) | `RANGED` a 360 px, en trío | 8 | Los tres disparan a la vez: rompe el trío |
-| `inquisitor` | Inquisidor (Orden) | `RANGED` a 430 px | 24 | Marca el suelo bajo la nave y arde 5 s: no te quedes quieto |
-| `custodian` | Custodio (Orden) | `RANGED` a 430 px | 24 | Levanta un muro de luz de 5 s que te corta el paso: dos pilones se despliegan y los paneles se encienden desde las puntas; se cierra cuando se juntan en el centro |
+| `patroller` | Patrulla (Orden) | `RANGED` a 310 px, en trío | 8 | Los tres disparan a la vez: rompe el trío |
+| `inquisitor` | Inquisidor (Orden) | `RANGED` a 330 px | 24 | Marca el suelo bajo la nave y arde 5 s: no te quedes quieto |
+| `custodian` | Custodio (Orden) | `RANGED` a 330 px | 24 | Levanta un muro de luz de 5 s que te corta el paso: dos pilones se despliegan y los paneles se encienden desde las puntas; se cierra cuando se juntan en el centro |
 | `rock_hauler` | Carretilla (Mineros) | `TRACE`, roca cada 2,2 s | 12 | Cruza la arena y va soltando rocas. Las rocas paran balas de los dos bandos: úsalas para cubrirte. |
 | `blaster` | Dinamitero (Mineros) | `RANGED`, carga de 1,5 s cada 4 s | 13 | Pega cargas a la roca más cercana a ti. Estallan en ocho esquirlas. Aléjate del círculo rojo. La explosión también daña a los suyos. |
 | `quarry_digger` | Excavadora (Mineros) | `CHASE` lento, escudo frontal de rocas | 34 | Avanza empujando un muro de rocas que para tus balas. Gira lento: rodéala, o rompe el muro con mucho fuego. |
 | `mine_cart` | Vagoneta (Mineros) | `DASH` de 900 px con vía | 16 | Dibuja una vía y la recorre a toda velocidad, rompiendo rocas. Sal de la vía: el aviso dura un segundo. |
 | `balloon` | Globo (Circo) | `CHASE` flotando, sorpresa | 4 | Puede esconder chatarra o una bomba. Dorado, premio: reviéntalo. Rojo que parpadea, bomba: hazlo de lejos. |
-| `juggler` | Malabarista (Circo) | `RANGED` a 340 px, 3 pelotas con 2 rebotes | 13 | Lanza tres pelotas, una a una. Cada una rebota dos veces. Atácalo cuando se quede sin pelotas. |
+| `juggler` | Malabarista (Circo) | `RANGED` a 300 px, 3 pelotas con 2 rebotes | 13 | Lanza tres pelotas, una a una. Cada una rebota dos veces. Atácalo cuando se quede sin pelotas. |
 | `big_top` | Carpa (Circo) | `RANGED`, espiral con 1 rebote | 34 | Suelta pelotas en espiral que rebotan una vez. Gira con la espiral y no te pegues a los bordes. |
-| `stunt_cannon` | Cañón de feria (Circo) | `RANGED` a 460 px, lanza acróbatas | 22 | Dispara acróbatas por la línea que marca. Sal de la línea y derriba al acróbata mientras rebota. |
+| `stunt_cannon` | Cañón de feria (Circo) | `RANGED` a 320 px, lanza acróbatas | 22 | Dispara acróbatas por la línea que marca. Sal de la línea y derriba al acróbata mientras rebota. |
 | `acrobat` | Acróbata (Circo) | `BOUNCE`, tras 2 rebotes `CHASE` | 4 | Sale del cañón, rebota dos veces y luego te persigue. Es débil. Se va solo a los nueve segundos. |
 | `second_hand` | Segundero (Relojeros) | `RANGED` sin disparar, agujas en espera | 9 | Deja agujas quietas en el aire. Al dar la hora salen todas juntas. Mira las líneas de las agujas y ponte en un hueco antes de la campanada. |
 | `pendulum` | Péndulo (Relojeros) | Pendular, radio 210 px | 14 | Se balancea de un pivote. La pesa y la barra dañan. Su arco está dibujado: quédate fuera y dispara cuando pase. |
 | `great_dial` | Gran Esfera (Relojeros) | `RANGED` lenta, campanada cada 8 s | 36 | Cuando su manecilla llega a las doce, todos disparan a la vez. Cuenta la vuelta, que dura ocho segundos, y prepárate para esquivar. |
-| `hourglass` | Reloj de arena (Relojeros) | `RANGED` a 320 px, rebobina una vez | 18 | La primera vez que lo destruyes vuelve a donde estaba hace tres segundos, con media vida. El aro al final de su rastro te dice dónde volverá. |
-| `page_disc` | Paje (Eclipse) | `RANGED` a 330 px, camuflado | 10 | Casi invisible: solo se ve su aro. Sigue el aro. Se ilumina entero antes de disparar. |
+| `hourglass` | Reloj de arena (Relojeros) | `RANGED` a 280 px, rebobina una vez | 18 | La primera vez que lo destruyes vuelve a donde estaba hace tres segundos, con media vida. El aro al final de su rastro te dice dónde volverá. |
+| `page_disc` | Paje (Eclipse) | `RANGED` a 290 px, camuflado | 10 | Casi invisible: solo se ve su aro. Sigue el aro. Se ilumina entero antes de disparar. |
 | `herald` | Heraldo (Eclipse) | `RANGED` sin disparar, destello cada 9,5 s | 24 | Cuenta tres segundos y lanza un destello que quema todo a su alrededor. Escóndete en la sombra de una roca. Si no hay rocas, él mismo las levanta. |
 | `umbra` | Umbra (Eclipse) | `RANGED` a 220 px, oscuridad de 230 px | 36 | Lleva un círculo de oscuridad que esconde a los enemigos. Las coronas y las balas siempre se ven: guíate por ellas. |
 | `duelist` | Duelista (Eclipse) | `DASH` con salto previo a 250 px | 18 | Desaparece, aparece cerca de ti y corta en línea recta. Sal de la línea y dispárale mientras se recupera. |
-| `echo` | Eco (La Señal) | `RANGED` a 280 px, reaparece | 10 | Vuelve a los tres segundos de caer, mientras quede una Repetidora. Destruye primero la Repetidora. Al volver no da chatarra. |
+| `echo` | Eco (La Señal) | `RANGED` a 260 px, reaparece | 10 | Vuelve a los tres segundos de caer, mientras quede una Repetidora. Destruye primero la Repetidora. Al volver no da chatarra. |
 | `glitcher` | Desfase (La Señal) | Salta cada 0,95 s | 14 | No vuela: salta de un sitio a otro y dispara de a dos. Dispara al contorno: ahí va a aparecer. |
 | `repeater` | Repetidora (La Señal) | `RANGED` sin disparar a 520 px | 26 | No ataca. Devuelve a la arena las naves de La Señal que caen. Sus hilos muestran a quién va a devolver. Destrúyela primero. |
 | `mirror_feed` | Reflejo (La Señal) | Posición reflejada | 15 | Se mueve al lado opuesto de la arena y dispara cuando tú disparas. Si dejas de disparar, él también. Llévalo contra una esquina. |

@@ -20,5 +20,5 @@ swing_seconds = 3.6
 contact_harmless = true
 projectile_speed = 400.0
 projectile_damage = 1
-projectile_lifetime = 2.4
+projectile_lifetime = 1.25
 max_squad_size = 2
