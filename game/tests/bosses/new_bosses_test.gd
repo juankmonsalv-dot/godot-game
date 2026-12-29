@@ -123,6 +123,15 @@ func _test_floors_draw_their_boss() -> void:
 			_check(seen[&"mirror"] < seen[&"oracle"], "the mirror is the rare one")
 		if number == 20:
 			_check(mirror_health == 3600, "the mirror grows on the last floor (%d)" % mirror_health)
+		for theme: EnemyTheme in ThemeCatalog.get_stage_themes(wave.stage):
+			var own: PackedStringArray = []
+			for option: BossData in [wave.boss] + wave.boss_options:
+				if option.theme == theme.id:
+					own.append(option.id)
+			_check(not own.is_empty(), "floor %d has the boss of %s" % [number, theme.id])
+			for i: int in 50:
+				var id: StringName = wave.roll_boss(rng, theme).boss.id
+				_check(own.has(id) or (id == &"mirror" and number > 7), "floor %d, %s: boss %s" % [number, theme.id, id])
 	var plain: WaveData = load("res://data/waves/floor_01.tres")
 	_check(plain.roll_boss(rng) == plain, "a floor without options stays as it is")
 

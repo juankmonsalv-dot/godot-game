@@ -147,6 +147,17 @@ func peek_theme(stage: int) -> EnemyTheme:
 	return _rolls.peek_theme(stage, next_wave) if themes_enabled else null
 
 
+## The one theme of `stage` in this run, drawn the first time (null while themes are off):
+## its floors bring only its enemies and its boss is one of the theme (WaveData.roll_boss).
+func get_stage_theme(stage: int) -> EnemyTheme:
+	return _rolls.get_stage_theme(stage) if themes_enabled else null
+
+
+## Changes the theme of its stage from the next floor on (Test panel).
+func set_stage_theme(theme: EnemyTheme) -> void:
+	_rolls.set_stage_theme(theme.stage, theme)
+
+
 ## A squad of the running floor's theme in place of `squad` if this one is of another faction
 ## (reinforcements that take a squad from the floor's lines).
 func fit_theme(squad: SquadData) -> SquadData:

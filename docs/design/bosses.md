@@ -1,12 +1,12 @@
 # Jefes
 
 ## Qué jefe sale en cada etapa
-El piso de jefe sortea uno al llegar (`WaveData.boss` + `boss_options`, peso `BossData.roll_weight`) y lo mantiene hasta que acaba el piso.
+Cada etapa tiene una sola temática y su jefe es de esa temática (issue 306). Si la temática tiene varios, o puede venir un raro, se sortea al llegar (`WaveData.boss` + `boss_options`, peso `BossData.roll_weight`). Una temática sin jefe no sale en las etapas 1-3: al crear su jefe entra sola en el sorteo.
 | Piso | Jefes | Raro (peso 0,35) |
 | --- | --- | --- |
-| 7 | Sanguijuela madre, Corsario Ancla | |
-| 14 | Fortaleza torreta, Oráculo del Vacío | Doble Espejo |
-| 20 | Forja Titán | Doble Espejo (vida ×2,4) |
+| 7 | Sanguijuela madre (Criaturas), Corsario Ancla (Piratas) | |
+| 14 | Fortaleza torreta (Orden), Oráculo del Vacío (Culto) | Doble Espejo, El Eco |
+| 20 | Forja Titán (Titanes) | Doble Espejo (vida ×2,4) |
 | 24 (etapa secreta) | Núcleo Singular | |
 
 La Fortaleza reforzada era el jefe final provisional: ya no sale en la partida, pero sigue en el panel Test.
