@@ -207,6 +207,14 @@ func _test_fire_trail() -> void:
 	_check(enemy.health < 100000, "embers burn who stands on them")
 	await _frames(150)
 	_check(FireTrail.get_ember_count() == 0, "and go out")
+	var rules: BulletSynergies = BulletSynergies.get_rules()
+	for i: int in rules.fire_max_embers * 2:
+		FireTrail.add_ember(Vector2(i * 4.0, 300.0), 1.0)
+	_check(FireTrail.get_ember_count() == rules.fire_max_embers, "a flood of embers keeps the newest")
+	var trail: MultiMeshInstance2D = _world.get_node(^"FireTrail")
+	_check(trail.visible and trail.get_child_count() == 0, "one node draws them all")
+	await _frames(100)
+	_check(FireTrail.get_ember_count() == 0 and not trail.visible, "and nothing is left to draw")
 
 
 ## Every behaviour at once must stay bounded and leave nothing behind.
