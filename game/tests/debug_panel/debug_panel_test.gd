@@ -44,7 +44,7 @@ func _run() -> void:
 	for class_name_: StringName in [&"ItemData", &"CardData", &"EventData", &"EnemyData",
 			&"SquadData", &"BossData", &"WaveData"]:
 		_check(not panel.catalog.get_all(class_name_).is_empty(), "catalog has no %s" % class_name_)
-	for title: String in ["Objetos", "Cartas", "Eventos", "Enemigos", "Pisos"]:
+	for title: String in ["Objetos", "Cartas", "Eventos", "Enemigos", "Pisos", "Temáticas"]:
 		var tab: DebugListTab = panel.get_list_tab(title)
 		_check(tab != null and tab.get_entry_count() > 0, "tab %s is empty" % title)
 	var item_count: int = panel.catalog.get_all(&"ItemData").size()

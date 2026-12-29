@@ -55,6 +55,7 @@ func _ready() -> void:
 	_build_events_tab()
 	_build_enemies_tab()
 	_build_floors_tab()
+	_build_themes_tab()
 	_build_modifiers_tab()
 	_refresh_labels()
 
@@ -335,6 +336,14 @@ func _build_floors_tab() -> void:
 		_run(func() -> String: return tools.go_to_floor(tools.get_floor_number())))
 	row.add_child(again)
 	tab.add_extra(row)
+	tab.refresh()
+
+
+func _build_themes_tab() -> void:
+	var tab: DebugListTab = _add_list_tab("Temáticas", catalog.get_all(&"EnemyTheme"))
+	tab.label_for = func(entry: Resource) -> String:
+		return "Etapa %d · %s" % [(entry as EnemyTheme).stage, DebugCatalog.get_label(entry)]
+	tab.add_button("Usar en su etapa", func(entry: Resource) -> String: return tools.use_theme(entry as EnemyTheme))
 	tab.refresh()
 
 

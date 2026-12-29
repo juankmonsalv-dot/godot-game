@@ -105,5 +105,5 @@ func _get_floor_wave() -> WaveData:
 		return wave
 	if _boss_floor != number:
 		_boss_floor = number
-		_boss_wave = wave.roll_boss(_rng)
+		_boss_wave = wave.roll_boss(_rng, _spawner.get_stage_theme(wave.stage))
 	return _boss_wave

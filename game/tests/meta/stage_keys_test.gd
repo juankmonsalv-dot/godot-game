@@ -45,7 +45,7 @@ func _test_catalog(profile: Node) -> void:
 	_check(keys.for_stage(3).boss_stage == 2, "stage 3 is opened by boss 2's key")
 	_check(keys.is_stage_open(profile, 1) and not keys.is_stage_open(profile, 2), "only stage 1 open at first")
 	var key: StageKeyData = keys.key_to_award(profile, 1)
-	_check(key != null and key.display_name == "Baliza de la Madre", "first kill of boss 1 awards its key")
+	_check(key != null and key.display_name == "Baliza del cinturón", "first kill of boss 1 awards its key")
 	keys.award(profile, key)
 	_check(profile.is_unlocked("key:stage_2") and keys.is_stage_open(profile, 2), "the key opens stage 2")
 	_check(keys.key_to_award(profile, 1) == null, "a key drops only once")

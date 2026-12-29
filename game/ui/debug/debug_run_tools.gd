@@ -289,6 +289,17 @@ func empty_arena() -> String:
 	return "Arena vacía: genera enemigos y usa Pasar oleada para terminar"
 
 
+## The run's theme for its stage from the next floor on (its enemies and its boss).
+func use_theme(theme: EnemyTheme) -> String:
+	var run: Node = tree.current_scene
+	var spawner: WaveSpawner = get_spawner()
+	if spawner == null or run == null or not run.has_method(&"_start_floor"):
+		return "Cambiar la temática solo funciona en la partida (run.tscn)"
+	spawner.set_stage_theme(theme)
+	run.set(&"_boss_floor", -1)  # its boss is drawn again
+	return "Etapa %d: %s desde el próximo piso" % [theme.stage, theme.display_name]
+
+
 ## The floor's boss fight alone (floor multipliers kept), right now.
 func fight_boss(boss: BossData) -> String:
 	var wave: WaveData = _make_empty_wave()
