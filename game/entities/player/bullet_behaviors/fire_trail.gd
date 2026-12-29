@@ -3,7 +3,8 @@ extends MultiMeshInstance2D
 ## Every ember left by FireTrailBehavior. They live in a ring of fixed size: one
 ## MultiMesh draws them all in a single call (fire_trail.gdshader animates
 ## them) and, every fire_tick seconds, each enemy that touches any burns (once
-## per tick, by the hottest ember under it).
+## per tick, by the hottest ember under it). The enemies of a tick burn spread
+## over its frames, so a crowd on fire never piles up in one frame.
 
 const OUTER: Color = Color(1.0, 0.3, 0.08)
 const INNER: Color = Color(1.0, 0.8, 0.3)
@@ -23,6 +24,10 @@ var _first: int = 0
 var _count: int = 0
 var _clock: float = 0.0
 var _tick_left: float = 0.0
+## Enemies near the fire at the start of this tick; burnt up to `_next_target`.
+## Untyped: any of them may be freed while it waits.
+var _targets: Array = []
+var _next_target: int = 0
 var _material := ShaderMaterial.new()
 
 
@@ -88,12 +93,15 @@ func _add(at: Vector2, damage: float) -> void:
 
 func _drop_oldest() -> void:
 	multimesh.set_instance_transform_2d(_first, HIDDEN)
+	_damages[_first] = 0.0
 	_first = (_first + 1) % _points.size()
 	_count -= 1
 
 
 func _physics_process(delta: float) -> void:
 	if _count == 0:
+		_targets.clear()
+		_next_target = 0
 		return
 	var rules: BulletSynergies = BulletSynergies.get_rules()
 	_clock += delta
@@ -102,35 +110,44 @@ func _physics_process(delta: float) -> void:
 	_material.set_shader_parameter(&"clock", fmod(_clock, CLOCK_WRAP))
 	visible = _count > 0
 	_tick_left -= delta
-	if _tick_left > 0.0 or _count == 0:
-		return
-	_tick_left = rules.fire_tick
-	_burn(rules)
+	if _tick_left <= 0.0:
+		_burn_until(_targets.size(), rules)
+		_tick_left = rules.fire_tick
+		_next_target = 0
+		_targets = _find_targets(rules)
+	var progress: float = clampf(1.0 - (_tick_left - delta) / rules.fire_tick, 0.0, 1.0)
+	_burn_until(ceili(_targets.size() * progress), rules)
 
 
-func _burn(rules: BulletSynergies) -> void:
-	var points := PackedVector2Array()
-	var damages := PackedFloat32Array()
-	var hottest: float = 0.0
+func _find_targets(rules: BulletSynergies) -> Array:
+	if _count == 0:
+		return []
 	var area := Rect2(_points[_first], Vector2.ZERO)
 	for i: int in _count:
-		var slot: int = (_first + i) % _points.size()
-		points.append(_points[slot])
-		damages.append(_damages[slot])
-		hottest = maxf(hottest, _damages[slot])
-		area = area.expand(_points[slot])
-	for target: Node2D in BulletArea.in_rect(self, area.grow(rules.fire_radius)):
-		var enemy: Enemy = target as Enemy
-		var reach: float = rules.fire_radius + (enemy.data.radius if enemy != null and enemy.data != null else 20.0)
-		var reach_squared: float = reach * reach
-		var at: Vector2 = target.global_position
-		var damage: float = 0.0
-		for i: int in points.size():
-			if damages[i] > damage and points[i].distance_squared_to(at) <= reach_squared:
-				damage = damages[i]
-				if damage >= hottest:
-					break
-		if damage > 0.0:
-			target.call(&"take_damage", damage)
-			NeonFx.hit(at, OUTER)
-			Sfx.play_at(&"fire_burn", at)
+		area = area.expand(_points[(_first + i) % _points.size()])
+	return BulletArea.in_rect(self, area.grow(rules.fire_radius))
+
+
+## Burns the waiting targets up to index `end`.
+func _burn_until(end: int, rules: BulletSynergies) -> void:
+	while _next_target < end:
+		var target: Variant = _targets[_next_target]
+		_next_target += 1
+		if is_instance_valid(target):
+			_burn(target, rules)
+
+
+func _burn(target: Node2D, rules: BulletSynergies) -> void:
+	var enemy: Enemy = target as Enemy
+	var reach: float = rules.fire_radius + (enemy.data.radius if enemy != null and enemy.data != null else 20.0)
+	var reach_squared: float = reach * reach
+	var at: Vector2 = target.global_position
+	var damage: float = 0.0
+	# Embers that went out keep damage 0, so the whole ring can be scanned.
+	for i: int in _points.size():
+		if _damages[i] > damage and _points[i].distance_squared_to(at) <= reach_squared:
+			damage = _damages[i]
+	if damage > 0.0:
+		target.call(&"take_damage", damage)
+		NeonFx.hit(at, OUTER)
+		Sfx.play_at(&"fire_burn", at)
