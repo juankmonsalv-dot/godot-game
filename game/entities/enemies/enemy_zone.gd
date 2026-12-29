@@ -29,6 +29,8 @@ var _owner_life: int = 0
 var _warn_time: float = 0.0
 var _age: float = 0.0
 var _burn_wait: float = 0.0
+## Draws the wall (WALL only).
+var _wall: LightWall
 
 
 ## Takes radius, times and strength from the enemy that makes it.
@@ -63,15 +65,29 @@ func _ready() -> void:
 		var collision := CollisionShape2D.new()
 		collision.shape = shape
 		add_child(collision)
+		_wall = LightWall.new()
+		_wall.length = length
+		_wall.color = color
+		add_child(_wall)
 
 
 func is_working() -> bool:
 	return warn_left <= 0.0 and seconds > 0.0
 
 
+## Player bullets and lasers call this on the walls they hit.
+func take_bullet(at: Vector2, _amount: float) -> void:
+	if _wall != null:
+		_wall.ripple(to_local(at).x)
+
+
 func _physics_process(delta: float) -> void:
 	_age += delta
-	queue_redraw()
+	if _wall == null:
+		queue_redraw()
+	else:
+		_wall.warned = _get_warned()
+		_wall.fade = clampf(seconds / FADE_TIME, 0.0, 1.0)
 	if owner_enemy != null and (not owner_enemy.is_active or owner_enemy.life_id != _owner_life):
 		owner_enemy = null
 		seconds = minf(seconds, FADE_TIME) if warn_left <= 0.0 else 0.0
@@ -98,9 +114,14 @@ func _physics_process(delta: float) -> void:
 		target.call(&"take_damage", damage)
 
 
+## 0..1 through the warning; 1 = it already works.
+func _get_warned() -> float:
+	return 1.0 - warn_left / _warn_time if _warn_time > 0.0 and warn_left > 0.0 else 1.0
+
+
 func _draw() -> void:
 	var fade: float = clampf(seconds / FADE_TIME, 0.0, 1.0)
-	var warned: float = 1.0 - warn_left / _warn_time if _warn_time > 0.0 and warn_left > 0.0 else 1.0
+	var warned: float = _get_warned()
 	match kind:
 		Kind.CLOUD:
 			var grow: float = minf(_age / FADE_TIME, 1.0) * fade
@@ -125,12 +146,3 @@ func _draw() -> void:
 				var arm: Vector2 = Vector2.from_angle(TAU * float(i) / 4.0 + _age * 0.6)
 				draw_line(arm * radius * 0.35, arm * radius * 0.85, Color(1.0, 0.88, 0.44, 0.7 * fade), 3.0)
 			draw_arc(Vector2.ZERO, radius * 0.35, 0.0, TAU, 24, Color(1.0, 0.88, 0.44, 0.7 * fade), 2.0)
-		Kind.WALL:
-			var half := Vector2(length * 0.5, 0.0)
-			if warn_left > 0.0:
-				draw_dashed_line(-half, half, Color(color, 0.4 + 0.5 * warned), 2.0 + 2.0 * warned, 12.0)
-				return
-			draw_line(-half, half, Color(color, 0.45 * fade), WALL_THICKNESS * 1.7)
-			draw_line(-half, half, Color(1.0, 1.0, 1.0, (0.8 + 0.2 * sin(_age * 25.0)) * fade), WALL_THICKNESS * 0.4)
-			for side: float in [-1.0, 1.0]:
-				draw_circle(half * side, WALL_THICKNESS * 0.8, Color(1.0, 0.88, 0.44, fade))
