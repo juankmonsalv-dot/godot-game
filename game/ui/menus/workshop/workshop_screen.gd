@@ -1,10 +1,10 @@
 class_name WorkshopScreen
 extends CanvasLayer
-## Map workshop node: the player picks ONE service, repair the hull or upgrade
-## a card of the deck (then which card). Runs while the game is paused.
+## Map workshop node: the player picks ONE service, repair the hull, raise
+## its maximum or upgrade a card of the deck (then which card). Runs while the game is paused.
 ## Built in code, like MapScreen. The rules live in Workshop; the run calls:
 ##   screen.open(workshop, player, card_hand)
-##   var result: StringName = await screen.finished   # &"repair", &"upgrade", &"none"
+##   var result: StringName = await screen.finished   # &"repair", &"hull_raise", &"upgrade", &"none"
 
 signal finished(result: StringName)
 
@@ -22,6 +22,7 @@ var _title: Label
 var _text: Label
 var _services: HBoxContainer
 var _repair_button: Button
+var _hull_raise_button: Button
 var _upgrade_button: Button
 var _cards_scroll: ScrollContainer
 var _cards: GridContainer
@@ -51,6 +52,15 @@ func choose_repair() -> void:
 	var restored: int = _workshop.repair(_player)
 	Sfx.play(&"ui_click")
 	_close(&"repair", "Casco reparado: +%d" % restored)
+
+
+## Raises the max hull and closes (also what the raise button does).
+func choose_hull_raise() -> void:
+	if not is_open:
+		return
+	var added: int = _workshop.raise_hull(_player)
+	Sfx.play(&"heal")
+	_close(&"hull_raise", "Casco máximo: +%d" % added)
 
 
 ## Upgrades `card` and closes. False if it cannot be upgraded.
@@ -93,17 +103,23 @@ func _show_services() -> void:
 	_repair_button.disabled = _player == null or _player.hp >= _player.max_hp
 	if _repair_button.disabled:
 		_repair_button.text = "Reparar casco\nCasco completo"
+	_hull_raise_button.text = "Aumentar casco\n+%d de casco máximo" % _workshop.hull_raise
+	_hull_raise_button.disabled = _player == null
 	var upgradable: int = get_upgradable().size()
 	_upgrade_button.text = "Mejorar una carta\n%s" % _workshop.describe_upgrade()
 	_upgrade_button.disabled = upgradable == 0
 	if _upgrade_button.disabled:
 		_upgrade_button.text = "Mejorar una carta\nNada que mejorar"
-	if _repair_button.disabled and _upgrade_button.disabled:
+	if _repair_button.disabled and _hull_raise_button.disabled and _upgrade_button.disabled:
 		# Nothing to do here: leave at once.
 		_close.call_deferred(&"none", "Taller: nada que hacer")
 		return
-	NeonUi.stagger_in([_repair_button, _upgrade_button] as Array[Control], 0.09)
-	(_upgrade_button if _repair_button.disabled else _repair_button).grab_focus()
+	var buttons: Array[Button] = [_repair_button, _hull_raise_button, _upgrade_button]
+	NeonUi.stagger_in([_repair_button, _hull_raise_button, _upgrade_button] as Array[Control], 0.09)
+	for button: Button in buttons:
+		if not button.disabled:
+			button.grab_focus()
+			break
 
 
 func _show_cards() -> void:
@@ -160,6 +176,8 @@ func _build() -> void:
 	layout.add_child(_services)
 	_repair_button = _service_button(palette.heal)
 	_repair_button.pressed.connect(choose_repair)
+	_hull_raise_button = _service_button(palette.primary)
+	_hull_raise_button.pressed.connect(choose_hull_raise)
 	_upgrade_button = _service_button(palette.accent)
 	_upgrade_button.pressed.connect(_show_cards)
 

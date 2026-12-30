@@ -37,6 +37,16 @@ func _start() -> void:
 	_check(screen.is_open and screen.get_upgradable() == [card], "the screen lists the upgradable cards")
 	_check(screen.choose_upgrade(card), "upgrading from the screen")
 	_check(not screen.is_open and Workshop.is_upgraded(hand.collection[1]), "the screen closes after one service")
+	var ship: Player = (load("res://entities/player/player.tscn") as PackedScene).instantiate()
+	root.add_child(ship)
+	ship.hp = ship.max_hp
+	var max_hull: int = ship.max_hp
+	screen.open(workshop, ship, hand)
+	_check(screen.is_open, "a full hull still has the raise to pick")
+	screen.choose_hull_raise()
+	_check(ship.max_hp == max_hull + 3 and ship.hp == max_hull + 3, "raise: +3 max hull, and it arrives full")
+	_check(not screen.is_open, "the raise uses up the visit")
+	ship.free()
 	hand.queue_free()
 	screen.queue_free()
 	await _test_run_flow()

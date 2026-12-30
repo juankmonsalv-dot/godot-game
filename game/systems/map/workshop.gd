@@ -1,11 +1,13 @@
 class_name Workshop
 extends Resource
-## Rules of the map's workshop node: the player either repairs the hull or
-## upgrades one card of the deck. Numbers are data: data/map/workshop.tres.
+## Rules of the map's workshop node: the player repairs the hull,
+## raises its maximum or upgrades one card of the deck. Numbers are data: data/map/workshop.tres.
 ## Knows nothing of the screen (WorkshopScreen) or the run.
 
 ## Hull repaired, as a fraction of max hull (rounded up, at least 1).
 @export_range(0.0, 1.0) var repair_fraction: float = 0.5
+## Max hull the raise gives; the new points arrive full.
+@export_range(1, 10) var hull_raise: int = 3
 ## An upgraded card gets this many more uses per draw.
 @export_range(0, 5) var extra_uses: int = 1
 ## Its cooldown between uses is multiplied by this.
@@ -28,6 +30,15 @@ func repair(player: Player) -> int:
 	var before: int = player.hp
 	player.heal(get_repair_amount(player.max_hp))
 	return player.hp - before
+
+
+## Raises the max hull for the rest of the run. Returns the points added.
+func raise_hull(player: Player) -> int:
+	if player == null:
+		return 0
+	var before: int = player.max_hp
+	player.raise_max_hull(hull_raise)
+	return player.max_hp - before
 
 
 ## A card is upgraded once.

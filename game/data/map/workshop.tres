@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_ws")
 repair_fraction = 0.5
+hull_raise = 3
 extra_uses = 1
 cooldown_multiplier = 0.75
 name_suffix = "+"

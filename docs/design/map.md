@@ -31,7 +31,7 @@ Cada etapa tiene un mapa de ruta **oculto** (nodos por piso que convergen en el 
 | Evento | La oleada con un evento de piso al azar (peligro, objetivo o exploración). Nunca el mercader. | La del evento si sale bien, más la normal |
 | Decisión | Un evento de decisión (texto con opciones), sin combate. | Lo que diga la opción elegida. Sin carta ni objeto. |
 | Mercader | Pantalla de tienda (ver `docs/design/shop.md` si existe). Sin combate. | Lo que compres. Sin carta ni objeto. |
-| Taller | Reparar el casco o mejorar una carta. Sin combate. | La mejora elegida |
+| Taller | Un solo servicio: reparar la mitad del casco, +3 de casco máximo (llegan llenos) o mejorar una carta. Sin combate. | La mejora elegida |
 | Tesoro | Un objeto gratis de rareza "mejora" o más. Sin combate. | El objeto |
 | Jefe | El piso del jefe, como antes. | Botín ×2 y objeto raro |
 

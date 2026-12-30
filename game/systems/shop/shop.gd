@@ -1,7 +1,7 @@
 class_name Shop
 extends Node
 ## The map's shop node: no combat, a screen where money buys punch cards for
-## the deck, items by rarity, hull repairs and the removal of a deck card.
+## the deck, items by rarity, hull repairs, max hull and the removal of a deck card.
 ## Owns the stock and the rules; ShopScreen only shows them and asks.
 ## The run calls `await visit(floor_number, stage)`; the game stays paused
 ## until the player leaves.
@@ -9,7 +9,7 @@ extends Node
 
 signal opened()
 signal closed()
-## Something was bought. kind: &"card", &"item", &"repair" or &"removal".
+## Something was bought. kind: &"card", &"item", &"repair", &"hull_raise" or &"removal".
 signal purchased(kind: StringName, price: int)
 
 @export var config: ShopConfig
@@ -31,6 +31,9 @@ var items: Array[ItemData] = []
 var items_sold: Array[bool] = []
 ## Repairs bought in this visit (each one costs more).
 var repairs_done: int = 0
+## Max hull raises in this visit, and in the whole run (the price grows with the latter).
+var hull_raises_here: int = 0
+var hull_raises_total: int = 0
 ## Removals in this visit, and in the whole run (the price grows with the latter).
 var removals_here: int = 0
 var removals_total: int = 0
@@ -68,6 +71,7 @@ func stock(floor_number_now: int, stage_now: int) -> void:
 	stage = stage_now
 	free_item_index = -1
 	repairs_done = 0
+	hull_raises_here = 0
 	removals_here = 0
 	cards.clear()
 	items.clear()
@@ -133,6 +137,10 @@ func get_repair_price() -> int:
 	return _scaled(config.get_repair_price(repairs_done, floor_number))
 
 
+func get_hull_raise_price() -> int:
+	return _scaled(config.get_hull_raise_price(hull_raises_total, floor_number))
+
+
 func get_removal_price() -> int:
 	return _scaled(config.get_removal_price(removals_total, floor_number))
 
@@ -175,6 +183,14 @@ func repair_block_reason() -> String:
 	if player == null or player.hp >= player.max_hp:
 		return "Casco al máximo"
 	return _money_reason(get_repair_price())
+
+
+func hull_raise_block_reason() -> String:
+	if player == null:
+		return "No hay nave"
+	if hull_raises_here >= config.hull_raises_per_shop:
+		return "Ya lo aumentaste aquí"
+	return _money_reason(get_hull_raise_price())
 
 
 func removal_block_reason() -> String:
@@ -223,6 +239,19 @@ func buy_repair() -> bool:
 	repairs_done += 1
 	player.heal(config.repair_amount)
 	_after_purchase(&"repair", price)
+	return true
+
+
+## Raises the max hull for the rest of the run.
+func buy_hull_raise() -> bool:
+	if hull_raise_block_reason() != "":
+		return false
+	var price: int = get_hull_raise_price()
+	_spend(price)
+	hull_raises_here += 1
+	hull_raises_total += 1
+	player.raise_max_hull(config.hull_raise_amount)
+	_after_purchase(&"hull_raise", price)
 	return true
 
 
