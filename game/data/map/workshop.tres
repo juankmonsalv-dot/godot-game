@@ -1,6 +1,84 @@
-[gd_resource type="Resource" script_class="Workshop" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="Workshop" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://systems/map/workshop.gd" id="1_ws"]
+[ext_resource type="Script" path="res://systems/map/workshop_upgrade.gd" id="2_up"]
+[ext_resource type="Script" path="res://systems/items/stat_modifier.gd" id="3_stat"]
+
+[sub_resource type="Resource" id="Stat_battery"]
+script = ExtResource("3_stat")
+stat = &"seconds_per_energy"
+percent = -0.1304
+
+[sub_resource type="Resource" id="Up_battery"]
+script = ExtResource("2_up")
+id = &"battery"
+title = "Batería"
+effect_text = "Energía 15 % más rápida"
+color = Color(0.7, 0.5, 1, 1)
+target = 1
+modifier = SubResource("Stat_battery")
+price = 35
+value_format = "%.1f s por carga"
+
+[sub_resource type="Resource" id="Stat_engines"]
+script = ExtResource("3_stat")
+stat = &"move_speed"
+percent = 0.12
+
+[sub_resource type="Resource" id="Up_engines"]
+script = ExtResource("2_up")
+id = &"engines"
+title = "Motores"
+effect_text = "+12 % de velocidad"
+color = Color(0.35, 0.85, 1, 1)
+modifier = SubResource("Stat_engines")
+price = 25
+value_format = "%.0f"
+
+[sub_resource type="Resource" id="Stat_fire_rate"]
+script = ExtResource("3_stat")
+stat = &"attack_speed"
+percent = 0.12
+
+[sub_resource type="Resource" id="Up_fire_rate"]
+script = ExtResource("2_up")
+id = &"fire_rate"
+title = "Cadencia"
+effect_text = "+12 % de cadencia"
+color = Color(1, 0.85, 0.3, 1)
+modifier = SubResource("Stat_fire_rate")
+price = 40
+value_format = "%.1f disparos/s"
+
+[sub_resource type="Resource" id="Stat_caliber"]
+script = ExtResource("3_stat")
+stat = &"damage"
+percent = 0.1
+
+[sub_resource type="Resource" id="Up_caliber"]
+script = ExtResource("2_up")
+id = &"caliber"
+title = "Calibre"
+effect_text = "+10 % de daño"
+color = Color(1, 0.5, 0.3, 1)
+modifier = SubResource("Stat_caliber")
+price = 40
+value_format = "%.0f por disparo"
+
+[sub_resource type="Resource" id="Stat_shield"]
+script = ExtResource("3_stat")
+stat = &"max_shield"
+flat = 60.0
+
+[sub_resource type="Resource" id="Up_shield"]
+script = ExtResource("2_up")
+id = &"shield"
+title = "Escudo"
+effect_text = "+60 de escudo que se recarga"
+color = Color(0.3, 0.75, 1, 1)
+modifier = SubResource("Stat_shield")
+price = 60
+once_per_run = true
 
 [resource]
 script = ExtResource("1_ws")
@@ -13,3 +91,5 @@ repair_price = 10
 hull_raise_price = 45
 upgrade_price = 30
 price_per_floor = 2
+services_per_visit = 2
+upgrades = Array[ExtResource("2_up")]([SubResource("Up_battery"), SubResource("Up_engines"), SubResource("Up_fire_rate"), SubResource("Up_caliber"), SubResource("Up_shield")])

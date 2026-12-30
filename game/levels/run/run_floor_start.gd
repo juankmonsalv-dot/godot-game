@@ -126,7 +126,7 @@ func _make_elite(wave: WaveData) -> WaveData:
 	return elite
 
 
-## Workshop node: the game pauses while the player pays for one service, or leaves.
+## Workshop node: the game pauses while the player pays for a few services, or leaves.
 func _run_workshop() -> void:
 	if workshop == null:
 		return

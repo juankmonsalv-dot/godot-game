@@ -1,7 +1,8 @@
 class_name Workshop
 extends Resource
 ## Rules of the map's workshop node: the player repairs the hull,
-## raises its maximum or upgrades one card of the deck. Numbers are data: data/map/workshop.tres.
+## raises its maximum, upgrades one card of the deck or tunes a stat for the
+## rest of the run (WorkshopUpgrade). Numbers are data: data/map/workshop.tres.
 ## Knows nothing of the screen (WorkshopScreen) or the run.
 
 ## Hull repaired, as a fraction of max hull (rounded up, at least 1).
@@ -14,6 +15,10 @@ extends Resource
 @export_range(0.0, 1.0) var cooldown_multiplier: float = 0.75
 ## Added to the upgraded card's name.
 @export var name_suffix: String = "+"
+## How many different services can be paid in one visit.
+@export_range(1, 20) var services_per_visit: int = 2
+## Stat services, in the order the screen shows them.
+@export var upgrades: Array[WorkshopUpgrade] = []
 
 @export_group("Prices")
 ## Always below the shop's (data/shop/shop_config.tres): the raise costs much
@@ -37,6 +42,18 @@ func get_hull_raise_price(floor_number: int) -> int:
 
 func get_upgrade_price(floor_number: int) -> int:
 	return upgrade_price + price_per_floor * floor_number
+
+
+func get_stat_price(upgrade: WorkshopUpgrade, floor_number: int) -> int:
+	return upgrade.price + price_per_floor * floor_number
+
+
+## The stat service with this id, null if there is none.
+func find_upgrade(id: StringName) -> WorkshopUpgrade:
+	for upgrade: WorkshopUpgrade in upgrades:
+		if upgrade.id == id:
+			return upgrade
+	return null
 
 
 ## Hull the repair gives a ship with `max_hp` (before capping at max).
