@@ -93,7 +93,7 @@ Los ocho comparten base, `StagedBoss` (`entities/bosses/staged/`): un cuerpo que
 
 **Piso 14 (vida 1500)**
 - **Medusa de Nebulosa** (`medusa`): escondida en la niebla recibe el 35 % del daño. Su pulso (3 anillos con hueco) la deja a la vista 3,2 s. Tres nubes roban 1 de energía por segundo. Fase 2: 4 anillos y rayos. Fase 3: el anillo que te da bloquea una carta 4 s.
-- **Medianoche** (`midnight`): todo ocurre al dar la hora. La línea dorada se cierra en ese momento y suenan tres tics antes. Horas 1-4: agujas congeladas que salen a la vez. Horas 5-8: la manecilla barre la parte roja. Horas 9-12: las dos cosas. Tras las doce descansa 5 s y recibe el doble.
+- **Medianoche** (`midnight`): **hay que pelear cerca.** Fuera de la esfera del reloj el suelo es rojo y la nave recibe 1 de daño a los 0,8 s y luego cada 1,2 s. La esfera empieza en 1000 px, se cierra más despacio de lo que vuela la nave y queda en 460, 410 y 360 px según la fase. Todo ocurre al dar la hora. La línea dorada se cierra en ese momento y suenan tres tics antes. Horas 1-4: agujas congeladas que salen a la vez. Horas 5-8: la manecilla barre la parte roja. Horas 9-12: las dos cosas. Tras las doce descansa 5 s y recibe el doble.
 
 **Piso 20 (vida 3990)**
 - **Sierpe Orbital** (`orbital`): cabeza y 9 engranajes de 190 de vida que cuentan para la barra. Romper uno la parte en dos y la cola sigue sola, un 25 % más rápida. La cabeza está blindada hasta romper 3 (o la fase 3). Andanada de cabeza a cola, embestida con franja y, desde la fase 2, cerco.

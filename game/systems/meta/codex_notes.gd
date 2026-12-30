@@ -105,7 +105,7 @@ const ENEMIES: Dictionary = {
 	&"borer": ["Marca un túnel y embiste por él. También hace caer rocas y deja dinamita que parpadea.", "Sal de la franja antes de la embestida. Si revientas la dinamita a su lado, el daño es para ella."],
 	&"ringmaster": ["Hace malabares con pelotas que rebotan, suelta globos y te sigue con focos.", "El camino de las pelotas se dibuja antes. Los globos rayados que tiemblan son bombas; los dorados dan energía."],
 	&"medusa": ["Se esconde en la niebla, donde casi no recibe daño. La niebla violeta te roba energía de cartas.", "Cruza sus anillos por el hueco: al lanzarlos queda a la vista unos segundos."],
-	&"midnight": ["Todo pasa cuando da la hora: salen las agujas y la manecilla barre la parte roja.", "La línea dorada avisa cuándo suena. Tras la duodécima campanada descansa y recibe el doble de daño."],
+	&"midnight": ["Fuera de su esfera recibes daño, y la esfera se encoge en cada fase. Al dar la hora salen las agujas y barre la manecilla.", "Pelea cerca de él. La línea dorada avisa cuándo suena. Tras la duodécima campanada descansa y recibe el doble de daño."],
 	&"orbital": ["Una cadena de engranajes. Al romper uno se parte en dos y la cola sigue sola.", "La cabeza está blindada hasta que rompas tres engranajes."],
 	&"king": ["Apaga la arena. Con su escudo casi no recibe daño, y su destello golpea a quien no esté en la sombra.", "Dispara a los faroles: con tres encendidos pierde el escudo. Cuando suene la campana, entra en el círculo violeta."],
 	&"source": ["Repite ataques de otros jefes. Una silueta magenta enseña cuál viene.", "Rompe primero sus dos antenas, que la curan. Desde la fase 2 cada ataque se repite en el mismo sitio."],

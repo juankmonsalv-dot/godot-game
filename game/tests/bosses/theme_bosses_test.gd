@@ -208,12 +208,25 @@ func _test_medusa() -> void:
 
 func _test_midnight() -> void:
 	var boss: Midnight = await _fight(&"midnight", 0.0) as Midnight
+	_check(boss.dial_radius > 900.0 and boss.midnight_data().dial_close_speed < 260.0, "midnight: the dial starts wide and closes slower than the ship")
 	await _frames(30)
 	_check(_spawner.get_projectile_count() >= boss.midnight_data().needles, "midnight: needles wait frozen")
 	_check(boss.hour == 0, "midnight: nothing leaves before the stroke")
 	_check(await _until(func() -> bool: return boss.hour == 1, 4.0), "midnight: the first hour strikes")
 	_check(await _until(func() -> bool: return not is_nan(boss.sweep_from), 14.0) and boss.hour == 4, "midnight: the hand comes from the fifth hour")
-	var from: float = boss.sweep_from
+	_check(boss.dial_radius == 460.0, "midnight: the dial has closed")
+	boss.sweep_from = NAN
+	_target.global_position = boss.global_position + Vector2(300.0, 0.0)
+	_check(not boss.is_outside(_target.global_position), "midnight: near it the ground is safe")
+	_target.collision_layer = 0
+	_target.global_position = boss.global_position + Vector2(700.0, 0.0)
+	var hurt: int = _target.damage_taken
+	await _frames(30)
+	_check(_target.damage_taken == hurt, "midnight: leaving the dial gives a moment to come back")
+	await _frames(100)
+	_check(_target.damage_taken == hurt + 2, "midnight: staying out hurts again and again (%d)" % (_target.damage_taken - hurt))
+	_target.collision_layer = EnemyProjectile.PLAYER_MASK
+	var from: float = 0.0
 	_target.global_position = boss.global_position + Vector2.from_angle(from - 0.4) * 200.0
 	_check(not boss.is_in_sweep(_target.global_position, from) and boss.is_in_sweep(boss.global_position + Vector2.from_angle(from + 0.3) * 200.0, from),
 			"midnight: only the red part is swept")
