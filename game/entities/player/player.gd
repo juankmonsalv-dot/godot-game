@@ -254,6 +254,14 @@ func heal(amount: int) -> void:
 	hp_changed.emit(hp, max_hp)
 
 
+## Raises the max hull for the rest of the run; the new points arrive full.
+func raise_max_hull(amount: int) -> void:
+	if is_dead or amount <= 0:
+		return
+	max_hp += amount
+	heal(amount)
+
+
 ## Gives up hull as a price: no damage filters, no invulnerability, and never
 ## the last point. Returns false when the ship cannot pay.
 func pay_hull(amount: int) -> bool:

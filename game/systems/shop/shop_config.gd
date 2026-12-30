@@ -22,6 +22,12 @@ extends Resource
 @export var repair_price: int = 12
 ## Each repair in the same shop costs this much more.
 @export var repair_price_step: int = 4
+## Max hull points one raise adds (they arrive full).
+@export_range(1, 10) var hull_raise_amount: int = 1
+@export var hull_raise_price: int = 60
+## Each raise in the run costs this much more (in every later shop too).
+@export var hull_raise_price_step: int = 30
+@export_range(0, 5) var hull_raises_per_shop: int = 1
 ## Removing a card from the deck.
 @export var removal_price: int = 50
 ## Each removal in the run costs this much more (in every later shop too).
@@ -48,6 +54,10 @@ func get_item_price(item: ItemData, floor_number: int) -> int:
 
 func get_repair_price(repairs_done: int, floor_number: int) -> int:
 	return repair_price + repair_price_step * repairs_done + price_per_floor * floor_number / 2
+
+
+func get_hull_raise_price(raises_done: int, floor_number: int) -> int:
+	return hull_raise_price + hull_raise_price_step * raises_done + price_per_floor * floor_number
 
 
 func get_removal_price(removals_done: int, floor_number: int) -> int:

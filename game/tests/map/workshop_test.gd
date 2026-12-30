@@ -33,10 +33,39 @@ func _start() -> void:
 	var screen := WorkshopScreen.new()
 	root.add_child(screen)
 	await process_frame
+	var state: Node = root.get_node("GameState")
+	var shop: ShopConfig = load("res://data/shop/shop_config.tres") as ShopConfig
+	var cheaper: bool = true
+	for floor_number: int in range(1, 21):
+		cheaper = cheaper and workshop.get_repair_price(floor_number) < shop.get_repair_price(0, floor_number) \
+				and workshop.get_hull_raise_price(floor_number) < shop.get_hull_raise_price(0, floor_number)
+	_check(cheaper, "repair and raise are cheaper than in the shop on every floor")
+	state.call(&"add_loot", -int(state.get(&"money")), 0)
 	screen.open(workshop, null, hand)
+	_check(not screen.choose_upgrade(card) and screen.is_open and hand.collection[1] == card, "no money: refused, nothing changes")
+	state.call(&"add_loot", 500, 0)
+	var upgrade_price: int = screen.get_upgrade_price()
 	_check(screen.is_open and screen.get_upgradable() == [card], "the screen lists the upgradable cards")
 	_check(screen.choose_upgrade(card), "upgrading from the screen")
+	_check(int(state.get(&"money")) == 500 - upgrade_price, "the upgrade costs its price")
 	_check(not screen.is_open and Workshop.is_upgraded(hand.collection[1]), "the screen closes after one service")
+	var ship: Player = (load("res://entities/player/player.tscn") as PackedScene).instantiate()
+	root.add_child(ship)
+	ship.hp = ship.max_hp
+	var max_hull: int = ship.max_hp
+	screen.open(workshop, ship, hand)
+	_check(screen.is_open and not screen.choose_repair(), "a full hull cannot be repaired, but can be raised")
+	var before: int = int(state.get(&"money"))
+	var raise_price: int = screen.get_hull_raise_price()
+	_check(screen.choose_hull_raise(), "raising from the screen")
+	_check(int(state.get(&"money")) == before - raise_price, "the raise costs its price")
+	_check(ship.max_hp == max_hull + 3 and ship.hp == max_hull + 3, "raise: +3 max hull, and it arrives full")
+	_check(not screen.is_open, "the raise uses up the visit")
+	state.call(&"add_loot", -int(state.get(&"money")), 0)
+	screen.open(workshop, ship, hand)
+	screen.leave()
+	_check(not screen.is_open, "with no money the player can still leave")
+	ship.free()
 	hand.queue_free()
 	screen.queue_free()
 	await _test_run_flow()
@@ -62,6 +91,7 @@ func _test_run_flow() -> void:
 
 	# Workshop node: pauses, no wave, repairing ends the floor.
 	player.hp = 1
+	state.call(&"add_loot", 500, 0)
 	var node: MapNode = director.portals[0].node
 	node.type = MapNode.Type.WORKSHOP
 	director.choose(node)

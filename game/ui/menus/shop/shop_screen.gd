@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Full-screen shop of the map's shop node: three rows on the screen
 ##   · punch cards for the deck (they look like the cards in the hand),
 ##   · items, each with its own icon in its rarity mount (never as cards),
-##   · services: repair the hull, take a card out of the deck,
+##   · services: repair the hull, raise its maximum, take a card out of the deck,
 ## and a button to leave. Taking a card out opens the deck over the shop to
 ## pick which one. Runs while the game is paused. Knows nothing of the rules:
 ## the Shop node owns the stock and the prices, this screen only asks it.
@@ -22,6 +22,7 @@ var _status: Label
 var _cards_row: HBoxContainer
 var _items_row: HBoxContainer
 var _repair_button: Button
+var _hull_raise_button: Button
 var _removal_button: Button
 var _leave_button: Button
 var _message: Label
@@ -61,6 +62,7 @@ func open() -> void:
 	for tile: ShopItemTile in _item_tiles:
 		animated.append(tile)
 	animated.append(_repair_button)
+	animated.append(_hull_raise_button)
 	animated.append(_removal_button)
 	animated.append(_leave_button)
 	NeonUi.stagger_in.call_deferred(animated, 0.05)
@@ -97,6 +99,10 @@ func refresh() -> void:
 	_repair_button.text = "Reparar casco  +%d\n%s" % [shop.config.repair_amount,
 			_price_text(shop.get_repair_price(), repair_reason)]
 	_repair_button.modulate.a = 1.0 if repair_reason == "" else 0.55
+	var raise_reason: String = shop.hull_raise_block_reason()
+	_hull_raise_button.text = "Aumentar casco máximo  +%d\n%s" % [shop.config.hull_raise_amount,
+			_price_text(shop.get_hull_raise_price(), raise_reason)]
+	_hull_raise_button.modulate.a = 1.0 if raise_reason == "" else 0.55
 	var removal_reason: String = shop.removal_block_reason()
 	_removal_button.text = "Quitar una carta del mazo\n%s" % _price_text(shop.get_removal_price(), removal_reason)
 	_removal_button.modulate.a = 1.0 if removal_reason == "" else 0.55
@@ -179,6 +185,15 @@ func _on_repair_pressed() -> void:
 		return
 	Sfx.play(&"heal")
 	_say("Casco reparado.")
+
+
+func _on_hull_raise_pressed() -> void:
+	var reason: String = shop.hull_raise_block_reason()
+	if reason != "" or not shop.buy_hull_raise():
+		_refuse(reason)
+		return
+	Sfx.play(&"heal")
+	_say("Casco máximo +%d." % shop.config.hull_raise_amount)
 
 
 func _on_removal_pressed() -> void:
@@ -334,6 +349,9 @@ func _build() -> void:
 	_repair_button = _service_button(palette.heal)
 	_repair_button.pressed.connect(_on_repair_pressed)
 	services.add_child(_repair_button)
+	_hull_raise_button = _service_button(palette.primary)
+	_hull_raise_button.pressed.connect(_on_hull_raise_pressed)
+	services.add_child(_hull_raise_button)
 	_removal_button = _service_button(palette.danger)
 	_removal_button.pressed.connect(_on_removal_pressed)
 	services.add_child(_removal_button)
