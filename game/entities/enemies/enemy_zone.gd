@@ -19,7 +19,7 @@ var length: float = 400.0
 var warn_left: float = 0.0
 var seconds: float = 4.0
 var slow_factor: float = 0.5
-var damage: int = 1
+var damage: int = Balance.HULL_UNIT
 var color: Color = Color.WHITE
 var target: Node2D
 var owner_enemy: Enemy

@@ -124,12 +124,12 @@ func _play(kind: int, from: Vector2, spot: Vector2, is_repeat: bool) -> float:
 		Replay.HAMMER:
 			_show_ghost(kind, spot + Vector2(0.0, -70.0), 0.0, stats.hammer_windup)
 			var radius: float = stats.hammer_radius * (0.7 if is_repeat else 1.0)
-			get_hazards().add_blast(spot, radius, stats.hammer_windup, 1 if is_repeat else 2, data.color,
+			get_hazards().add_blast(spot, radius, stats.hammer_windup, Balance.HULL_UNIT if is_repeat else 2 * Balance.HULL_UNIT, data.color,
 					func(center: Vector2) -> void: fire_ring(center, 6 if is_repeat else 12, 0.0, 0.8))
 			return stats.hammer_windup
 		Replay.ANCHOR:
 			_show_ghost(kind, from + way * 130.0, way.angle(), stats.anchor_windup)
-			get_hazards().add_beam(from, from + way * 1300.0, 34.0 if is_repeat else 56.0, stats.anchor_windup, 1, data.color)
+			get_hazards().add_beam(from, from + way * 1300.0, 34.0 if is_repeat else 56.0, stats.anchor_windup, Balance.HULL_UNIT, data.color)
 			return stats.anchor_windup
 		Replay.LITANY:
 			_show_ghost(kind, from + way * 120.0, way.angle(), 1.3)
@@ -143,7 +143,7 @@ func _play(kind: int, from: Vector2, spot: Vector2, is_repeat: bool) -> float:
 			_show_ghost(kind, from + way * 130.0, 0.0, 1.1)
 			for i: int in 3:
 				var blade: Vector2 = Vector2.from_angle(way.angle() + PI * 0.5 + PI * float(i) / 3.0) * 420.0
-				get_hazards().add_beam(spot - blade, spot + blade, 24.0 if is_repeat else 40.0, 1.1, 1, data.color)
+				get_hazards().add_beam(spot - blade, spot + blade, 24.0 if is_repeat else 40.0, 1.1, Balance.HULL_UNIT, data.color)
 			return 1.1
 
 

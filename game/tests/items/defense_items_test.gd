@@ -115,17 +115,17 @@ func _test_shield_state_is_per_run() -> void:
 func _test_last_spark() -> void:
 	var s: Setup = _setup()
 	s.inventory.add_item(LAST_SPARK)
-	s.player.take_damage(s.player.hp - 2)
-	s.player.take_damage(99)
-	_check(not s.player.is_dead and s.player.hp == 1, "a lethal hit leaves 1 HP")
-	s.player.take_damage(1)
+	s.player.take_damage(s.player.hp - 2 * Balance.HULL_UNIT)
+	s.player.take_damage(9999)
+	_check(not s.player.is_dead and s.player.hp == Balance.HULL_UNIT, "a lethal hit leaves one block")
+	s.player.take_damage(Balance.HULL_UNIT)
 	_check(s.player.is_dead, "only once per run")
 	_teardown(s)
 	var t: Setup = _setup()
 	t.inventory.add_item(LAST_SPARK)
-	t.player.take_damage(t.player.hp - 1)
-	t.player.take_damage(1)
-	_check(not t.player.is_dead and t.player.hp == 1, "at 1 HP the lethal hit is blocked")
+	t.player.take_damage(t.player.hp - Balance.HULL_UNIT)
+	t.player.take_damage(Balance.HULL_UNIT)
+	_check(not t.player.is_dead and t.player.hp == Balance.HULL_UNIT, "at one block the lethal hit is blocked")
 	_teardown(t)
 
 
@@ -133,15 +133,15 @@ func _test_shield_before_spark() -> void:
 	# Spark picked first on purpose: pickup order must not matter.
 	var s: Setup = _setup()
 	s.inventory.add_item(LAST_SPARK)
-	s.player.take_damage(s.player.hp - 1)
+	s.player.take_damage(s.player.hp - Balance.HULL_UNIT)
 	s.inventory.add_item(ENERGY_SHIELD)
-	s.player.take_damage(99)
+	s.player.take_damage(9999)
 	var spark: LastSparkNode = null
 	for child: Node in s.inventory.get_children():
 		if child is LastSparkNode:
 			spark = child
-	_check(s.player.hp == 1 and spark != null and not spark.is_used, "shield spent before the spark, whatever the pickup order")
-	s.player.take_damage(99)
+	_check(s.player.hp == Balance.HULL_UNIT and spark != null and not spark.is_used, "shield spent before the spark, whatever the pickup order")
+	s.player.take_damage(9999)
 	_check(not s.player.is_dead and spark.is_used, "then the spark saves the ship")
 	_teardown(s)
 
@@ -149,11 +149,11 @@ func _test_shield_before_spark() -> void:
 func _test_nanobots() -> void:
 	var s: Setup = _setup()
 	s.inventory.add_item(NANOBOTS)
-	s.player.take_damage(2)
+	s.player.take_damage(2 * Balance.HULL_UNIT)
 	var hp: int = s.player.hp
 	s.spawner.wave_cleared.emit(null)
-	_check(s.player.hp == hp + 1, "heals 1 when the floor is cleared")
-	s.player.heal(99)
+	_check(s.player.hp == hp + Balance.HULL_UNIT, "heals one block when the floor is cleared")
+	s.player.heal(9999)
 	s.spawner.wave_cleared.emit(null)
 	_check(s.player.hp == s.player.max_hp, "never above max HP")
 	_teardown(s)

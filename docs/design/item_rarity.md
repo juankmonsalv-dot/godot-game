@@ -15,7 +15,7 @@ Tamaño objetivo de cada pool: **R1 36 · R2 24 · R3 14 · R4 8** (82 objetos).
 
 ## Escala de los números
 
-Los stats base los define **el tipo de nave** de la run (Juan: habrá varias naves). Los números de abajo están calibrados contra la nave básica actual (5 de vida, 1 de daño, 4 disparos/s, 320 px/s). Con ella, "+0,5 de daño" ya es +50 %, así que el relleno usa pasos pequeños. Cuando haya naves con stats muy distintos, revisar si conviene pasar algunos rellenos de valor fijo a porcentaje para que valgan parecido en todas.
+Los stats base los define **el tipo de nave** de la run (Juan: habrá varias naves). Los números de daño fijo de abajo son del diseño original, anteriores a las decisiones [0003](../decisions/0003-damage-unit-3.md) y [0004](../decisions/0004-hull-300-damage-30.md) (1 de entonces son 30 de hoy); valen los datos de `game/data/items/`. Están calibrados contra la nave básica actual (5 de vida, 1 de daño, 4 disparos/s, 320 px/s). Con ella, "+0,5 de daño" ya es +50 %, así que el relleno usa pasos pequeños. Cuando haya naves con stats muy distintos, revisar si conviene pasar algunos rellenos de valor fijo a porcentaje para que valgan parecido en todas.
 
 - Daño: R1 da +0,15 a +0,25; R2 +0,5. **Requiere que el daño sea decimal** (hoy `damage` es `int`). Ver "Notas para implementar".
 - Velocidad de ataque: R1 +0,2 a +0,3 disparos/s (≈ +5-8 %).
@@ -55,7 +55,7 @@ Casi todos son solo datos (`StatModifier` o `ProjectileModifier`), sin lógica n
 | Motor ajustado | `tuned_engine` | +10 px/s de movimiento y +10 % de aceleración |
 | Aleación ligera | `light_alloy` | +5 % de movimiento y +5 % de velocidad de ataque |
 | Núcleo de repuesto | `spare_core` | +0,1 de daño, +0,1 disparos/s y +5 px/s |
-| Parche de casco | `hull_patch` | Al recogerlo reparas 2 de vida |
+| Parche de casco | `hull_patch` | Al recogerlo reparas 120 de vida |
 | Kit de reparación | `repair_kit` | Al recogerlo reparas todo el casco |
 | Amortiguador | `shock_absorber` | +0,15 s de intangibilidad tras recibir daño |
 | Condensador pequeño | `small_condenser` | La energía se recarga un 8 % más rápido |
@@ -70,7 +70,7 @@ Casi todos son solo datos (`StatModifier` o `ProjectileModifier`), sin lógica n
 
 | Objeto | id | Efecto | Sinergia |
 | --- | --- | --- | --- |
-| Casco reforzado | `reinforced_hull` | +1 de vida máxima y reparas 1 | Trofeo, Nanobots |
+| Casco reforzado | `reinforced_hull` | +60 de vida máxima y reparas 60 | Trofeo, Nanobots |
 | Balas de alta velocidad | `hv_rounds` | +0,5 de daño | Todo lo que dispara varias balas |
 | Módulo crítico | `crit_module` | 10 % de probabilidad de golpe crítico (×2 de daño) | Abre la familia "crítico" |
 | Balas cinéticas | `kinetic_rounds` | +10 % de daño por cada 10 % de velocidad de bala extra | Bobina de riel, Pólvora fina |
@@ -83,7 +83,7 @@ Casi todos son solo datos (`StatModifier` o `ProjectileModifier`), sin lógica n
 | Objeto | id | Efecto | Sinergia |
 | --- | --- | --- | --- |
 | Núcleo sobrecargado | `overcharge_core` | Cada carta jugada da +30 % de velocidad de ataque durante 3 s (se acumula) | Eco, Pacto de sangre, Célula rápida |
-| Balas volátiles | `volatile_rounds` | Los enemigos que destruyes explotan y hacen 1 de daño alrededor | Metralla, Cadena eléctrica, Radiación |
+| Balas volátiles | `volatile_rounds` | Los enemigos que destruyes explotan y hacen 30 de daño alrededor | Metralla, Cadena eléctrica, Radiación |
 
 ### Rareza 4: legendario (2 nuevos, 8 en total)
 

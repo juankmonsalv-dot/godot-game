@@ -11,13 +11,13 @@ blocks = 2
 
 [sub_resource type="Resource" id="Resource_reactive_plating_1"]
 script = ExtResource("heal")
-amount = 1
+amount = 60
 
 [resource]
 script = ExtResource("card")
 id = &"reactive_plating"
 display_name = "Blindaje reactivo"
-description = "Carta del Tanque. Repara 1 de casco y bloquea los 2 próximos golpes de este piso."
+description = "Carta del Tanque. Repara 60 de casco y bloquea los 2 próximos golpes de este piso."
 cost = 3
 card_type = 1
 rarity = 2

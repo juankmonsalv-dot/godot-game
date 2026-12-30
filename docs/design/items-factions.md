@@ -5,9 +5,9 @@
 | Facción | Objeto | id | Rareza | Efecto |
 | --- | --- | --- | --- | --- |
 | Consorcio Minero | Casco de obra | `hard_hat` | Relleno | Al chocar con una roca la rompes y suelta 1 de chatarra. Las rocas que estallan no te hacen daño. |
-| Consorcio Minero | Vagoneta | `ore_cart` | Mejora | Una vagoneta da vueltas por el borde de la arena. Recoge la chatarra que toca y hace 15 de daño a quien atropella. |
-| Consorcio Minero | Carga adhesiva | `sticky_charge` | Clave | Cada octavo disparo pega una carga al enemigo. Estalla a los 1,5 s y hace 18 de daño alrededor. |
-| Consorcio Minero | Veta madre | `mother_lode` | Legendario | Cada piso aparece con 3 rocas de oro. Al romperlas dan 5 minerales y estallan en esquirlas que hacen 12 de daño. |
+| Consorcio Minero | Vagoneta | `ore_cart` | Mejora | Una vagoneta da vueltas por el borde de la arena. Recoge la chatarra que toca y hace 150 de daño a quien atropella. |
+| Consorcio Minero | Carga adhesiva | `sticky_charge` | Clave | Cada octavo disparo pega una carga al enemigo. Estalla a los 1,5 s y hace 180 de daño alrededor. |
+| Consorcio Minero | Veta madre | `mother_lode` | Legendario | Cada piso aparece con 3 rocas de oro. Al romperlas dan 5 minerales y estallan en esquirlas que hacen 120 de daño. |
 | Circo Errante | Boleto premiado | `prize_ticket` | Relleno | Al limpiar cada piso hay sorteo: 1 de cada 4 veces ganas 20 de dinero. |
 | Circo Errante | Algodón de azúcar | `cotton_candy` | Mejora | Los enemigos que destruyes dejan una nube pegajosa 2 s. Quien la cruza va un 40 % más lento. |
 | Circo Errante | Pelota de goma | `rubber_ball` | Clave | Cada sexto disparo lanza una pelota gigante que rebota 6 veces en paredes y enemigos, con +20 % de daño por rebote. |

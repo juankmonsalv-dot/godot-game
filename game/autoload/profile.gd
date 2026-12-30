@@ -12,7 +12,7 @@ signal cores_changed(cores: int)
 ## After reset(): every listener should read the profile again.
 signal profile_reset()
 
-const VERSION: int = 1
+const VERSION: int = 2
 const DEFAULT_PATH: String = "user://profile.json"
 const CATALOG_PATH: String = "res://data/meta/milestone_catalog.tres"
 
@@ -275,6 +275,8 @@ func _migrate(data: Dictionary) -> Dictionary:
 	if version > VERSION:
 		push_warning("Profile: save from a newer version (%d), reading what is known" % version)
 	# version 0 -> 1: nothing to change (first format).
+	if version < 2:
+		ProfileRescale.to_v2(data)
 	data["version"] = VERSION
 	return data
 

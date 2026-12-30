@@ -15,7 +15,7 @@ func _filter_damage(amount: int) -> int:
 		return amount
 	is_used = true
 	show_popup("¡Última chispa!", (effect as LastSparkEffect).color)
-	return player.hp - 1
+	return maxi(0, player.hp - Balance.HULL_UNIT)
 
 
 func _exit_tree() -> void:

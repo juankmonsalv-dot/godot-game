@@ -6,14 +6,14 @@
 [sub_resource type="Resource" id="m"]
 script = ExtResource("2")
 stat = &"max_hp"
-flat = -1.0
+flat = -60.0
 percent = 0.0
 
 [resource]
 script = ExtResource("1")
 id = &"endless_cracked_hull"
 display_name = "Casco agrietado"
-description = "Pierdes 1 de casco máximo ahora mismo."
+description = "Pierdes 60 de casco máximo ahora mismo."
 is_curse = true
 floors = 0
 ship_modifiers = Array[ExtResource("2")]([SubResource("m")])

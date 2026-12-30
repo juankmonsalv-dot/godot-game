@@ -15,7 +15,7 @@ const BIG_ENEMY_RADIUS: float = 24.0
 const PITCH_REFERENCE_RADIUS: float = 14.0
 ## Hull at or below this share of max (and at most LOW_HULL_MAX) beats the alarm.
 const LOW_HULL_RATIO: float = 0.25
-const LOW_HULL_MAX: int = 2
+const LOW_HULL_MAX: int = 2 * Balance.HULL_UNIT
 ## Ion storm strength below this is silent.
 const STORM_AUDIBLE: float = 0.05
 const MUSIC_FADE: float = 1.2
@@ -140,7 +140,7 @@ func _on_player_hp_changed(hp: int, max_hp: int, player: Player) -> void:
 	var key: int = player.get_instance_id()
 	var before: int = _ship_hp.get(key, hp)
 	_ship_hp[key] = hp
-	var low: bool = hp > 0 and hp <= mini(LOW_HULL_MAX, maxi(1, floori(float(max_hp) * LOW_HULL_RATIO)))
+	var low: bool = hp > 0 and hp <= mini(LOW_HULL_MAX, maxi(Balance.HULL_UNIT, floori(float(max_hp) * LOW_HULL_RATIO)))
 	if low:
 		_audio.call(&"start_loop", &"low_hull_loop", player)
 	elif _audio.call(&"is_loop_playing", player):

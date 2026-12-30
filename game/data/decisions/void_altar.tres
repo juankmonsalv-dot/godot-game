@@ -18,8 +18,8 @@ conditions = Array[ExtResource("cond")]([])
 [sub_resource type="Resource" id="choice_2"]
 script = ExtResource("choice")
 label = "Ofrecer tu casco"
-hint = "−1 de casco máximo a cambio de un objeto raro."
-max_hull_cost = 1
+hint = "−60 de casco máximo a cambio de un objeto raro."
+max_hull_cost = 60
 outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1")])
 
 [sub_resource type="Resource" id="outcome_3"]

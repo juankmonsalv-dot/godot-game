@@ -9,8 +9,8 @@ signal destroyed(target: EventTarget)
 const ENEMY_LAYER: int = 1 << 1
 const FLASH_TIME: float = 0.08
 
-var max_health: int = 10
-var health: int = 10
+var max_health: int = 100
+var health: int = 100
 var is_destroyed: bool = false
 var armored: bool = false
 var texture: Texture2D

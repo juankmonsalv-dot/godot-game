@@ -15,7 +15,7 @@ Los tres duran todo el piso y se superan sobreviviendo: el piso acaba como siemp
 
 | Evento | Desde el piso | Extra | Cómo se juega |
 | --- | --- | --- | --- |
-| Lluvia de meteoros | 2 | +15 dinero, +2 minerales | Las rocas cruzan la arena desde un lado (el HUD dice de dónde) y apuntan cerca de la nave. Una línea discontinua marca su camino. Cada choque quita 1 de casco; las pequeñas se rompen al chocar. Disparando, las grandes (10 de vida) se parten en 2 medianas (4) y éstas en 2 pequeñas (1). Las rocas rotas sueltan chatarra. Cada vez caen más seguidas (de 1,1 s a 0,55 s en 45 s). No dañan a los enemigos. |
+| Lluvia de meteoros | 2 | +15 dinero, +2 minerales | Las rocas cruzan la arena desde un lado (el HUD dice de dónde) y apuntan cerca de la nave. Una línea discontinua marca su camino. Cada choque quita 60 de casco; las pequeñas se rompen al chocar. Disparando, las grandes (300 de vida) se parten en 2 medianas (4) y éstas en 2 pequeñas (1). Las rocas rotas sueltan chatarra. Cada vez caen más seguidas (de 1,1 s a 0,55 s en 45 s). No dañan a los enemigos. |
 | Tormenta solar | 3 | +15 dinero, +2 minerales | Franjas de 1/12 de la pantalla de alto (75 px), horizontales, verticales o diagonales, cruzan toda la arena cerca de la nave. Brillan y parpadean cada vez más rápido durante 1,6 s y luego pasa el rayo (0,35 s). El rayo no hace daño: o frena los motores al 50 % durante 4 s (no se acumula, solo reinicia el tiempo) o bloquea una carta 6 s (sale «INTERFERENCIA» y no se puede jugar). Cada 5 s al principio y cada 3,2 s al final, con hasta 3 franjas a la vez. |
 | Agujero negro | 5 | +25 dinero, +4 minerales | Aparece a 650 px o más de la nave, avisa 2,5 s con un anillo que late y luego atrae a la nave, a los enemigos y a todas las balas. La atracción crece al acercarse (fuerza / distancia). Dentro del anillo rojo atrae más rápido que los motores: punto de no retorno. Si te traga, se acaba la partida (sin escudos que valgan). Los enemigos que caen mueren sin contar como bajas tuyas (no sueltan chatarra), así que se puede usar para limpiar. Se mueve despacio por la arena. Si está fuera de pantalla, una flecha en el borde dice dónde está. |
 
@@ -25,7 +25,7 @@ Decisiones mías, por confirmar con Juan: las cifras de arriba, que los meteoros
 
 | Evento | Desde el piso | Cómo acaba el piso | Extra si sale bien | Cómo se juega |
 | --- | --- | --- | --- | --- |
-| Robo del núcleo | 3 | Al limpiar la oleada | +15 dinero, +1 objeto en la oferta | Un núcleo en el centro de la arena. La oleada pelea contigo como siempre. A los 6 s, y luego 12 s después de acabar con cada grupo, entran por el borde 2 ladrones marcados en rosa (3 desde el piso 10; 10 + 2 × piso de vida; no atacan). Tardan 1,5 s en engancharlo y lo arrastran a la pared más cercana a 45 px/s (+25 por cada ladrón extra). Al destruirlos se queda donde esté. Si lo sacan, el evento falla y el piso sigue normal. Flechas en el borde hacia el núcleo y los ladrones. |
+| Robo del núcleo | 3 | Al limpiar la oleada | +15 dinero, +1 objeto en la oferta | Un núcleo en el centro de la arena. La oleada pelea contigo como siempre. A los 6 s, y luego 12 s después de acabar con cada grupo, entran por el borde 2 ladrones marcados en rosa (3 desde el piso 10; 100 + 20 × piso de vida; no atacan). Tardan 1,5 s en engancharlo y lo arrastran a la pared más cercana a 45 px/s (+25 por cada ladrón extra). Al destruirlos se queda donde esté. Si lo sacan, el evento falla y el piso sigue normal. Flechas en el borde hacia el núcleo y los ladrones. |
 | Recolección | 2 | Al llegar a la cuota o a los 60 s | +8 minerales, +1 objeto | Cristales que flotan a 260-750 px de la nave (hasta 6 a la vez, uno cada 1,6 s, duran 9 s y parpadean antes de apagarse). Hay que atrapar 8 (+1 cada 4 pisos) en 60 s mientras los escuadrones del piso no paran de llegar. Si se acaba el tiempo, falla. |
 | Sobrevivir | 3 | A los 60 s | Dinero y minerales ×1,5, +1 objeto | Los escuadrones del piso vuelven a empezar sin fin. No hace falta limpiar: aguanta 60 s. A los 30 s, cada escuadrón tiene un 30 % de venir doble. Al acabar desaparecen los enemigos que queden. |
 | Mercader errante | 3 | Al cruzar la puerta «Seguir viaje» | Nada (la tienda es el premio) | Sin enemigos. El mercader entra desde el borde y pone 3 objetos a la venta: comunes 25, poco comunes 40, raros 65 (+2 por piso). Vuela hacia uno para comprarlo; si no te alcanza, te lo dice. Se va a los 45 s. Si le disparas: dos avisos y al tercero se ofende, cierra la tienda, se va y sus escoltas (2 perseguidores y 1 orbitador) te atacan. Las balas teledirigidas, los drones y la cadena nunca lo eligen como objetivo. |
@@ -64,7 +64,7 @@ Duran todo el piso y acaban con la oleada, como los peligros. Aparecen al azar c
 ## Objetivos
 | Evento | Desde el piso | Extra | Cómo se juega |
 | --- | --- | --- | --- |
-| Cazar al fugitivo | 3 | +40 dinero, +6 minerales, +1 objeto | La arena crece a 4000 × 4000 para ese piso. Una nave dorada aparece a 1100 px y huye (255 px/s; la tuya va a 320). Si te acercas a menos de 330 px, acelera a 560 px/s durante 0,7 s (cada 2,6 s). Si la pierdes de vista (más de 1100 px), se relaja y deriva. Tiene 25 de vida y 35 s para saltar; un anillo alrededor y el HUD marcan el tiempo. Una flecha en el borde de la pantalla dice dónde está. Si la destruyes suelta 10 de chatarra y ganas el extra; si salta, no. La oleada sigue normal y el piso acaba al limpiarla. |
+| Cazar al fugitivo | 3 | +40 dinero, +6 minerales, +1 objeto | La arena crece a 4000 × 4000 para ese piso. Una nave dorada aparece a 1100 px y huye (255 px/s; la tuya va a 320). Si te acercas a menos de 330 px, acelera a 560 px/s durante 0,7 s (cada 2,6 s). Si la pierdes de vista (más de 1100 px), se relaja y deriva. Tiene 750 de vida y 35 s para saltar; un anillo alrededor y el HUD marcan el tiempo. Una flecha en el borde de la pantalla dice dónde está. Si la destruyes suelta 10 de chatarra y ganas el extra; si salta, no. La oleada sigue normal y el piso acaba al limpiarla. |
 
 Decisiones mías, por confirmar con Juan: las cifras de arriba, que la persecución no tenga paredes (la pantalla es la pared), que los enemigos atraviesen las rocas y que el fugitivo no dispare.
 
@@ -72,7 +72,7 @@ Decisiones mías, por confirmar con Juan: las cifras de arriba, que la persecuci
 La cámara ya no es hija de la nave (`RunCamera`): la sigue con suavizado y se adelanta un poco hacia donde apunta el ratón (20 % de la distancia, máximo 220 px), así se ve más de lo que tienes delante.
 
 ## Probar cámara y exploración
-- Escena `game/tests/exploration_sandbox/exploration_sandbox.tscn` (F6): la partida real con 50 de casco y un evento en cada piso. 1 persecución, 2 asteroides, 3 tormenta de iones, 4 fugitivo (reinicia la partida).
+- Escena `game/tests/exploration_sandbox/exploration_sandbox.tscn` (F6): la partida real con 3000 de casco y un evento en cada piso. 1 persecución, 2 asteroides, 3 tormenta de iones, 4 fugitivo (reinicia la partida).
 - Prueba automática: `godot --headless --path game -s res://tests/events/exploration_events_test.gd`.
 
 ## Eventos de la tanda del 22-12-2026 (issue #209)
@@ -80,13 +80,13 @@ Juan los eligió entre ocho propuestas con dos dibujos y dos sonidos cada una (d
 
 | Evento | Desde el piso | Extra si sale bien | Cómo se juega |
 | --- | --- | --- | --- |
-| Tren de carga (espera) | 3 | +1 objeto si caen los 3 vagones | La vía parpadea 1,6 s y el tren cruza la arena a 300 px/s, 3 veces, cerca de la nave. La locomotora es blindada. El contenedor (24 + 2 × piso de vida) da 12 de dinero; la cisterna (igual) da 3 minerales y explota (45 de daño a enemigos a 130 px, 1 a la nave a menos de 78 px); el blindado (42 + 2 × piso) da una carta. Ese botín se cobra al momento. Atropella: 40 de daño a los enemigos, 1 a la nave. |
+| Tren de carga (espera) | 3 | +1 objeto si caen los 3 vagones | La vía parpadea 1,6 s y el tren cruza la arena a 300 px/s, 3 veces, cerca de la nave. La locomotora es blindada. El contenedor (240 + 20 × piso de vida) da 12 de dinero; la cisterna (igual) da 3 minerales y explota (450 de daño a enemigos a 130 px, 1 a la nave a menos de 78 px); el blindado (42 + 2 × piso) da una carta. Ese botín se cobra al momento. Atropella: 40 de daño a los enemigos, 1 a la nave. |
 | Bóveda sellada | 2 | 1 objeto clave o mejor | Un círculo de 230 px (Juan pidió el área más grande que en la imagen). Cada cerrojo se abre con 5 enemigos destruidos dentro. En oleadas pequeñas pide menos (mínimo 2): entre los tres nunca hace falta más del 55 % de la oleada. |
 | Torretas abandonadas | 2 | +15 dinero con las 3 vivas | 3 torretas apagadas. A menos de 90 px durante 3 s se encienden y disparan al enemigo más cercano (430 px, el 60 % del daño de la nave cada 0,35 s). Encendidas, los enemigos pueden romperlas (14 + piso de vida). |
 | Bombardeo orbital | 3 | +4 minerales por bombardeo (máx. 3) | 3 relés a 300 px del centro del triángulo. Al tocar el primero hay 12 s para los otros dos; entonces cae el bombardeo: 30 + 4 × piso de daño a todo enemigo en pantalla y borra las balas enemigas. Recarga de 6 s. |
-| Nidos (espera) | 2 | +3 minerales por nido | 3 nidos (30 + 3 × piso de vida) eclosionan a los 25 s: 5 crías del Enjambre cada uno. Laten más rápido según se acerca la hora. |
+| Nidos (espera) | 2 | +3 minerales por nido | 3 nidos (300 + 30 × piso de vida) eclosionan a los 25 s: 5 crías del Enjambre cada uno. Laten más rápido según se acerca la hora. |
 | Carrera de aros (espera) | 2 | +20 dinero con 5 de 8; además 1 carta con los 8 | Los aros se cruzan en orden. El primero espera 8 s y los demás 5 s; si se acaba, ese aro se pierde y se enciende el siguiente. Cada aro da +40 % de velocidad durante 1 s. |
-| Asalto a la fragata (espera) | 6 | +1 objeto y 14 de chatarra | Cruza la arena a 75 px/s y no choca con nada. 4 cañones (26 + 3 × piso de vida) que apuntan a la nave y disparan pares de balas cada 2,6 s. |
+| Asalto a la fragata (espera) | 6 | +1 objeto y 14 de chatarra | Cruza la arena a 75 px/s y no choca con nada. 4 cañones (260 + 30 × piso de vida) que apuntan a la nave y disparan pares de balas cada 2,6 s. |
 
 Decisiones mías, por confirmar con Juan: todas las cifras.
 

@@ -3,7 +3,7 @@ extends ShipAbility
 ## Cultista "Pacto de sangre": pays hull (never the last point) for a while of
 ## extra damage, and kills give the hull back (BloodRite).
 
-@export var hull_price: int = 1
+@export var hull_price: int = 60
 @export var pact_seconds: float = 5.0
 ## 1.0 = +100 % damage.
 @export var damage_bonus: float = 1.0

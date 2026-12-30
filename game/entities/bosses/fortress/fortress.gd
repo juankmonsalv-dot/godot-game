@@ -224,7 +224,7 @@ func _threat_attack() -> void:
 		var second: bool = beam >= CROSS_BEAMS
 		var angle: float = aim + TAU * (float(beam % CROSS_BEAMS) + (0.5 if second else 0.0)) / float(CROSS_BEAMS)
 		get_hazards().add_beam(global_position, global_position + Vector2.from_angle(angle) * CROSS_LENGTH,
-				CROSS_WIDTH, 1.9 if second else 1.1, 1, data.projectile_color)
+				CROSS_WIDTH, 1.9 if second else 1.1, Balance.HULL_UNIT, data.projectile_color)
 
 
 func _on_defeated() -> void:

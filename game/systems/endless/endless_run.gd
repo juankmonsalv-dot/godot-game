@@ -92,7 +92,7 @@ func _pick_curses(max_hull: int) -> Array[RunCondition]:
 	var fresh: Array[RunCondition] = []
 	var known: Array[RunCondition] = []
 	for curse: RunCondition in config.curses:
-		if max_hull <= 2 and _costs_hull(curse):
+		if max_hull <= 2 * Balance.HULL_UNIT and _costs_hull(curse):
 			continue
 		if _offered.has(curse.id):
 			known.append(curse)

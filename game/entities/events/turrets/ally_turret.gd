@@ -16,12 +16,12 @@ const HEAD: Array[Texture2D] = [preload("res://assets/textures/events/turret_hea
 const MUZZLE: float = 27.0
 const TRACER_TIME: float = 0.07
 
-var max_health: int = 14
+var max_health: int = 840
 var link_radius: float = 90.0
 var link_time: float = 3.0
 var fire_range: float = 430.0
 var fire_interval: float = 0.35
-var shot_damage: float = 2.0
+var shot_damage: float = 20.0
 var ship: Node2D
 var spawner: WaveSpawner
 

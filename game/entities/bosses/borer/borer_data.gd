@@ -14,7 +14,7 @@ extends StagedBossData
 
 @export_group("Dynamite")
 @export_range(0, 12) var charges: int = 3
-@export_range(1, 1000) var charge_health: int = 8
+@export_range(10, 10000) var charge_health: int = 80
 @export_range(0.5, 20.0) var fuse: float = 4.0
 @export_range(20.0, 400.0) var dynamite_radius: float = 125.0
 ## Damage the borer takes from a charge that goes off beside it, as a share of its health.

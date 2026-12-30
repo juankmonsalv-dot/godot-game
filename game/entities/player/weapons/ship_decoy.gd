@@ -8,7 +8,7 @@ const BLINK_FROM: float = 0.6
 var _player: Player
 var _spawner: WaveSpawner
 var _seconds: float = 2.0
-var _damage: int = 9
+var _damage: int = 90
 var _radius: float = 130.0
 var _color: Color = Color.WHITE
 var _fooled: Array[Enemy] = []

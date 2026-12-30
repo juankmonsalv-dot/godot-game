@@ -157,15 +157,15 @@ func _test_effects() -> void:
 	_check(player.knockback > knockback, "bullets push")
 	_check(hand.start_with_full_energy, "floors start with full energy")
 	_check(inventory.shop_price_multiplier < 1.0, "cheaper shop")
-	player.hp = 1
-	player.max_hp = 5
+	player.hp = Balance.HULL_UNIT
+	player.max_hp = 5 * Balance.HULL_UNIT
 	for child: Node in inventory.get_children():
 		if child is FloorHealNode:
 			for wave: int in 6:
 				(child as FloorHealNode)._on_wave_cleared(null)
-			_check(player.hp == 1, "no repair before the seventh wave")
+			_check(player.hp == Balance.HULL_UNIT, "no repair before the seventh wave")
 			(child as FloorHealNode)._on_wave_cleared(null)
-			_check(player.hp == 2, "repairs on the seventh wave")
+			_check(player.hp == 2 * Balance.HULL_UNIT, "repairs on the seventh wave")
 			break
 	run.queue_free()
 	await process_frame

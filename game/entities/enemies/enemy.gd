@@ -575,11 +575,11 @@ func get_deflect_rest_left() -> float:
 	return cycle - at if at >= data.deflect_on_time else 0.0
 
 
-## `base` damage times the floor multiplier, rounded; never below 1 if `base` hurts.
+## `base` damage times the floor multiplier, rounded (Balance.round_hull); never below one block if `base` hurts.
 func get_scaled_damage(base: int) -> int:
 	if base <= 0:
 		return 0
-	return maxi(1, roundi(float(base) * _damage_scale))
+	return maxi(Balance.HULL_UNIT, Balance.round_hull(float(base) * _damage_scale))
 
 
 func _draw() -> void:

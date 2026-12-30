@@ -254,7 +254,7 @@ func _threat_attack() -> void:
 		var aim: Vector2 = from.direction_to(get_target().global_position)
 		for i: int in 3:
 			var direction: Vector2 = aim.rotated(deg_to_rad(CUT_SPREAD_DEGREES) * float(i - 1))
-			get_hazards().add_beam(from, from + direction * CUT_LENGTH, 44.0, 1.0, 1, data.projectile_color)
+			get_hazards().add_beam(from, from + direction * CUT_LENGTH, 44.0, 1.0, Balance.HULL_UNIT, data.projectile_color)
 
 
 func _on_defeated() -> void:

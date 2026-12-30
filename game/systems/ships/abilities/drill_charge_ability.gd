@@ -7,7 +7,7 @@ extends ShipAbility
 @export var charge_speed: float = 900.0
 @export var charge_seconds: float = 0.45
 ## Already in the ×3 scale (Balance.DAMAGE_UNIT).
-@export var damage: int = 15
+@export var damage: int = 150
 @export var refund_seconds: float = 1.5
 
 

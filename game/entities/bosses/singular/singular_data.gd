@@ -44,7 +44,7 @@ extends BossData
 @export_range(0.0, 400.0) var collapse_max: float = 140.0
 ## The ejection hurts whoever was dragged this close.
 @export_range(50.0, 600.0) var eject_radius: float = 210.0
-@export_range(0, 100) var eject_damage: int = 2
+@export_range(0, 6000) var eject_damage: int = 120
 @export_range(4, 80) var eject_bullets: int = 26
 ## Seconds between the rings of an ejection (one per phase reached).
 @export_range(0.1, 3.0) var eject_interval: float = 0.4

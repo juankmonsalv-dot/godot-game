@@ -230,9 +230,9 @@ func _test_scrap_hunger() -> void:
 	for floor_number: int in 6:
 		s.director.apply_to_wave(_wave())
 		s.director.end_floor(null)
-		hull.append(start_hp - s.player.max_hp)
+		hull.append((start_hp - s.player.max_hp) / Balance.HULL_UNIT)
 	var expected_hull: Array[int] = [0, 0, 1, 1, 1, 2]
-	_check(hull == expected_hull, "Hambre: −1 max hull every 3 floors (%s)" % [hull])
+	_check(hull == expected_hull, "Hambre: −1 block of max hull every 3 floors (%s)" % [hull])
 	_teardown(s)
 
 

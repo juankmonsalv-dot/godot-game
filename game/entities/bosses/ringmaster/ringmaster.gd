@@ -104,7 +104,7 @@ func _on_balloon_hit(part: BossPart, _amount: int) -> void:
 	var bomb: bool = is_bomb(part)
 	_remove_balloon(part)
 	if bomb:
-		get_hazards().add_blast(part.global_position, ringmaster_data().bomb_radius, 0.45, 1, data.color)
+		get_hazards().add_blast(part.global_position, ringmaster_data().bomb_radius, 0.45, Balance.HULL_UNIT, data.color)
 		return
 	NeonFx.ring(part.global_position, Color(1.0, 0.86, 0.35), 46.0)
 	var hand: CardHand = get_tree().get_first_node_in_group(&"card_hand") as CardHand
@@ -155,7 +155,7 @@ func _update_balls(delta: float) -> void:
 		var place: Vector2 = place_on(ball.path, ball.along)
 		if not ball.hit and place.distance_to(ship_position()) < ringmaster_data().ball_radius + 14.0:
 			ball.hit = true
-			hurt_target(1)
+			hurt_target(Balance.HULL_UNIT)
 		if place == (ball.path as PackedVector2Array)[-1]:
 			NeonFx.hit(place, data.color, Vector2.UP)
 			balls.remove_at(i)
@@ -183,7 +183,7 @@ func _update_spotlights(delta: float) -> void:
 		if light.blind <= 0.0 and (light.place as Vector2).distance_to(ship_position()) < ringmaster_data().spotlight_radius:
 			light.blind = 2.2
 			Sfx.play_at(&"ringmaster_cannon", global_position)
-			get_hazards().add_blast(ship_position(), 95.0, 0.85, 1, data.color)
+			get_hazards().add_blast(ship_position(), 95.0, 0.85, Balance.HULL_UNIT, data.color)
 
 
 func _on_defeated() -> void:

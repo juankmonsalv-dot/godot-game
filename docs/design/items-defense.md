@@ -5,14 +5,14 @@ Estos objetos tienen lógica propia (no solo cambian stats o balas): usan `ItemD
 | Objeto | id | Rareza | Efecto |
 | --- | --- | --- | --- |
 | Escudo de energía | `energy_shield` | Poco común | Bloquea un golpe entero por piso. Se recarga al empezar cada oleada. Un anillo azul alrededor de la nave muestra que está cargado |
-| Nanobots | `nanobots` | Común | Reparas 1 de vida al limpiar cada piso (nunca por encima del máximo) |
+| Nanobots | `nanobots` | Común | Reparas 60 de vida al limpiar cada piso (nunca por encima del máximo) |
 | Fase | `phase_drive` | Común | Tras recibir daño eres intangible 1 s en vez de 0,5 s (+0,5 s de invulnerabilidad) |
-| Última chispa | `last_spark` | Raro | Una vez por run, un golpe mortal te deja con 1 de vida |
+| Última chispa | `last_spark` | Raro | Una vez por run, un golpe mortal te deja con 60 de vida |
 | Batería extra | `extra_battery` | Poco común | +1 de energía máxima para las cartas (3 → 4) |
 | Eco | `echo` | Raro | Cada tercera carta que juegas se juega otra vez gratis. El eco no cuenta para el siguiente; la cuenta sigue entre pisos |
 | Reciclaje | `recycler` | Común | Al destruir un enemigo, 12 % de probabilidad de recuperar 1 de energía (solo si no la tienes llena) |
 
-- Un golpe bloqueado (escudo, o última chispa con 1 de vida) también da la invulnerabilidad normal, para que tocar a un jefe no gaste el escudo y te golpee en el mismo instante.
+- Un golpe bloqueado (escudo, o última chispa con 60 de vida) también da la invulnerabilidad normal, para que tocar a un jefe no gaste el escudo y te golpee en el mismo instante.
 - Escudo y última chispa juntos: el escudo siempre se gasta primero, sin importar el orden en que los recogiste.
 - Cuando un objeto se activa sale un texto flotante sobre la nave («Escudo», «¡Última chispa!», «+1», «Eco: …», «+1 energía»).
 

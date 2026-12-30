@@ -6,7 +6,7 @@
 script = ExtResource("1_node")
 id = &"hull_4"
 display_name = "Cáliz"
-description = "Pacto de sangre cura 1 de casco cada 6 bajas en vez de 8."
+description = "Pacto de sangre cura 60 de casco cada 6 bajas en vez de 8."
 icon = &"cultist_hull_4"
 branch = 0
 tier = 5

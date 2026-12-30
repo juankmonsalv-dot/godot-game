@@ -6,7 +6,7 @@
 
 [sub_resource type="Resource" id="effect"]
 script = ExtResource("4_effect")
-damage = 2
+damage = 20
 radius = 70.0
 color = Color(1.0, 0.55, 0.2, 1)
 

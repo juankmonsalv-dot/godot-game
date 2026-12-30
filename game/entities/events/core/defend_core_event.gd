@@ -15,8 +15,8 @@ const SPREAD: float = 0.7
 ## One more thief every this many floors.
 @export var floors_per_extra_thief: int = 10
 @export var max_thieves: int = 3
-@export var base_health: int = 10
-@export var health_per_floor: float = 2.0
+@export var base_health: int = 100
+@export var health_per_floor: float = 20.0
 ## Pull speed with one thief, and what each other one adds.
 @export var drag_speed: float = 45.0
 @export var drag_speed_per_extra: float = 25.0

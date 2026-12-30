@@ -8,7 +8,7 @@
 script = ExtResource("4_effect")
 trigger = 1
 radius = 260.0
-damage = 9
+damage = 90
 color = Color(1.0, 0.3, 0.55, 1)
 
 [resource]

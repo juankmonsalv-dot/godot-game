@@ -10,7 +10,7 @@ extends Resource
 @export var theme: StringName = &""
 ## The boss scene; its root script extends Boss.
 @export var scene: PackedScene
-@export_range(1, 100000) var max_health: int = 900
+@export_range(10, 1000000) var max_health: int = 9000
 ## Health fractions where a new phase starts, highest first. [0.66, 0.33] gives
 ## three phases: 100–66 %, 66–33 % and 33–0 %.
 @export var phase_thresholds: PackedFloat32Array = PackedFloat32Array([0.66, 0.33])
@@ -24,7 +24,7 @@ extends Resource
 ## Fits floors of several stages: its health is multiplied by
 ## WaveData.wildcard_health_multiplier there.
 @export var is_wildcard: bool = false
-@export_range(0, 100) var contact_damage: int = 2
+@export_range(0, 6000) var contact_damage: int = 120
 ## Seconds it glows where it is about to appear, untouchable and harmless.
 @export_range(0.0, 5.0) var intro_time: float = 1.2
 ## Keeps at least this far from the arena edge (pixels).
@@ -32,7 +32,7 @@ extends Resource
 
 @export_group("Projectiles")
 @export_range(10.0, 3000.0) var projectile_speed: float = 260.0
-@export_range(0, 100) var projectile_damage: int = 1
+@export_range(0, 6000) var projectile_damage: int = 60
 @export_range(0.1, 10.0) var projectile_lifetime: float = 4.0
 @export var projectile_color: Color = Color(1.0, 0.4, 0.75)
 ## Enemy bullets created when the floor starts, so dense patterns never stutter.

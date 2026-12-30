@@ -3,7 +3,7 @@ extends ItemEffect
 ## Parachoques de púas: an enemy that crashes into the ship drops its scrap and
 ## the spikes hurt the ones around it. (Enemies always break on contact.)
 
-@export var damage: int = 15
+@export var damage: int = 150
 @export var radius: float = 120.0
 @export var scrap: int = 1
 @export var color: Color = Color(1.0, 0.75, 0.13)

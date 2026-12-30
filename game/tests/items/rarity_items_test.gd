@@ -268,16 +268,16 @@ func _test_bullet_items() -> void:
 
 func _test_instant_and_economy_items() -> void:
 	var s: Setup = _setup()
-	s.player.take_damage(3)
+	s.player.take_damage(3 * Balance.HULL_UNIT)
 	var hurt: int = s.player.hp
 	s.inventory.add_item(_item("hull_patch"))
-	_check(s.player.hp == hurt + 2, "Parche de casco repairs 2 (%d -> %d)" % [hurt, s.player.hp])
+	_check(s.player.hp == hurt + 2 * Balance.HULL_UNIT, "Parche de casco repairs two blocks (%d -> %d)" % [hurt, s.player.hp])
 	s.inventory.add_item(_item("repair_kit"))
 	_check(s.player.hp == s.player.max_hp, "Kit de reparación repairs everything")
 	var max_hp: int = s.player.max_hp
-	s.player.take_damage(1)
+	s.player.take_damage(Balance.HULL_UNIT)
 	s.inventory.add_item(_item("reinforced_hull"))
-	_check(s.player.max_hp == max_hp + 1 and s.player.hp == max_hp, "Casco reforzado: +1 max hull and repairs 1")
+	_check(s.player.max_hp == max_hp + Balance.HULL_UNIT and s.player.hp == max_hp, "Casco reforzado: +60 max hull and repairs 60")
 	var state: Node = root.get_node(^"GameState")
 	s.inventory.add_item(_item("coin_pouch"))
 	s.inventory.add_item(_item("ore_sack"))
@@ -330,7 +330,7 @@ func _test_volatile_rounds() -> void:
 	var far_health: int = enemies[2].health
 	enemies[0].take_damage(9999.0)
 	await _frames(2)
-	_check(enemies[1].health == near_health - 3 or not enemies[1].is_active,
+	_check(enemies[1].health == near_health - 30 or not enemies[1].is_active,
 			"Balas volátiles: a kill hurts the enemy next to it (%d -> %d)" % [near_health, enemies[1].health])
 	_check(enemies[2].health == far_health, "far enemies are safe")
 	_teardown(s)

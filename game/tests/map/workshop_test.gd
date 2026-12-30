@@ -28,7 +28,7 @@ func _start() -> void:
 	_check(workshop.get_upgradable(hand.collection).size() == 1, "repeated cards are listed once")
 	var result: CardData = workshop.upgrade_in(hand, card)
 	_check(result != null and hand.collection[0] == result and hand.collection[1] == card, "only one copy is swapped")
-	_check(workshop.get_repair_amount(5) == 3, "repair: half the max hull, rounded up")
+	_check(workshop.get_repair_amount(5 * Balance.HULL_UNIT) == 3 * Balance.HULL_UNIT, "repair: half the max hull, rounded up")
 
 	var screen := WorkshopScreen.new()
 	root.add_child(screen)
@@ -59,7 +59,7 @@ func _start() -> void:
 	var raise_price: int = screen.get_hull_raise_price()
 	_check(screen.choose_hull_raise(), "raising from the screen")
 	_check(int(state.get(&"money")) == before - raise_price, "the raise costs its price")
-	_check(ship.max_hp == max_hull + 3 and ship.hp == max_hull + 3, "raise: +3 max hull, and it arrives full")
+	_check(ship.max_hp == max_hull + 3 * Balance.HULL_UNIT and ship.hp == max_hull + 3 * Balance.HULL_UNIT, "raise: +180 max hull, and it arrives full")
 	_check(not screen.is_open, "the raise uses up the visit")
 	state.call(&"add_loot", -int(state.get(&"money")), 0)
 	screen.open(workshop, ship, hand)

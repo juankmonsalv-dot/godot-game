@@ -22,7 +22,7 @@ const MAX_TARGETS: int = 32
 ## Beam width grows with its damage per second (ship damage x tick rate):
 ## a beam that burns REFERENCE_DPS is BASE_WIDTH wide (the Laser ship).
 const BASE_WIDTH: float = 10.0
-const REFERENCE_DPS: float = 10.0
+const REFERENCE_DPS: float = 100.0
 const MIN_WIDTH: float = 3.0
 const MAX_WIDTH: float = 26.0
 ## Parallel beams (double barrel) sit this many widths apart, so the glows

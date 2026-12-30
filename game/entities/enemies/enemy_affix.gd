@@ -19,7 +19,7 @@ extends Resource
 @export_range(0.1, 5.0) var fire_rate_multiplier: float = 1.0
 ## Body and hitbox size.
 @export_range(0.25, 4.0) var size_multiplier: float = 1.0
-@export_range(-10, 10) var contact_damage_bonus: int = 0
+@export_range(-600, 600) var contact_damage_bonus: int = 0
 ## Extra bullets in a ring when the player kills it.
 @export_range(0, 32) var death_burst_bonus: int = 0
 

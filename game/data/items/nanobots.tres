@@ -8,14 +8,14 @@
 
 [sub_resource type="Resource" id="Effect_1"]
 script = ExtResource("5_fx")
-amount = 1
+amount = 60
 
 
 [resource]
 script = ExtResource("1_item")
 id = &"nanobots"
 display_name = "Nanobots"
-description = "Reparas 1 de vida al limpiar cada piso."
+description = "Reparas 60 de vida al limpiar cada piso."
 rarity = 1
 color = Color(0.4, 1.0, 0.5, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([])

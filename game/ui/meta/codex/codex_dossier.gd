@@ -4,9 +4,9 @@ extends Control
 ## stat bars, how to beat it and the player's history with it.
 
 const ART_HEIGHT: float = 262.0
-const MAX_ENEMY_HEALTH: float = 60.0
+const MAX_ENEMY_HEALTH: float = 600.0
 const MAX_ENEMY_SPEED: float = 240.0
-const MAX_HIT: float = 3.0
+const MAX_HIT: float = 180.0
 const MAX_THREAT: float = 6.0
 
 var entry: Dictionary = {}
@@ -99,9 +99,9 @@ func _draw() -> void:
 
 func _draw_ship(ship: ShipData, y: float, palette: NeonPalette) -> void:
 	y = _body(ship.description, y, palette)
-	y = _bar("Casco", str(ship.max_hp), ship.max_hp / 10.0, palette.heal, y)
+	y = _bar("Casco", str(ship.max_hp), ship.max_hp / 600.0, palette.heal, y)
 	y = _bar("Velocidad", str(int(ship.move_speed)), ship.move_speed / 360.0, palette.primary, y)
-	y = _bar("Daño", String.num(ship.damage, 1), ship.damage / 8.0, palette.danger, y)
+	y = _bar("Daño", String.num(ship.damage, 1), ship.damage / 80.0, palette.danger, y)
 	y += 6.0
 	var runs: int = _stat(ProfileStats.ship_runs(ship.id))
 	var best_score: int = _stat(ProfileStats.ship_best(ship.id, RunSummary.SCORE))

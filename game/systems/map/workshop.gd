@@ -7,7 +7,7 @@ extends Resource
 ## Hull repaired, as a fraction of max hull (rounded up, at least 1).
 @export_range(0.0, 1.0) var repair_fraction: float = 0.5
 ## Max hull the raise gives; the new points arrive full.
-@export_range(1, 10) var hull_raise: int = 3
+@export_range(60, 600) var hull_raise: int = 180
 ## An upgraded card gets this many more uses per draw.
 @export_range(0, 5) var extra_uses: int = 1
 ## Its cooldown between uses is multiplied by this.
@@ -41,7 +41,7 @@ func get_upgrade_price(floor_number: int) -> int:
 
 ## Hull the repair gives a ship with `max_hp` (before capping at max).
 func get_repair_amount(max_hp: int) -> int:
-	return maxi(1, ceili(float(max_hp) * repair_fraction))
+	return maxi(Balance.HULL_UNIT, Balance.ceil_hull(float(max_hp) * repair_fraction))
 
 
 ## Heals the player. Returns the hull actually restored.

@@ -7,14 +7,14 @@
 | Célula rápida | `quick_cell` | Común | La energía se recarga un 25 % más rápido (3 s → 2,4 s por punto) |
 | Descarga | `discharge` | Poco común | Cada carta jugada suelta una onda (radio 210) que hace 1 + coste de la carta de daño |
 | Arranque en caliente | `hot_start` | Común | Cada piso empieza con la energía llena |
-| Pacto de sangre | `blood_pact` | Raro | Si no te alcanza la energía, pagas la carta con 1 de casco (sin gastar energía) y su efecto se activa dos veces. Nunca paga el último punto, ni cartas que reparan, ni entre pisos |
+| Pacto de sangre | `blood_pact` | Raro | Si no te alcanza la energía, pagas la carta con 60 de casco (sin gastar energía) y su efecto se activa dos veces. Nunca paga los últimos 60, ni cartas que reparan, ni entre pisos |
 | Fundición | `foundry` | Poco común | Cada 5 piezas de chatarra recogidas: +1 de energía |
 | Blindaje de chatarra | `scrap_plating` | Común | Cada 20 piezas de chatarra recogidas: reparas 1 |
 | Matagigantes | `giant_slayer` | Poco común | Los jefes reciben ×1,5 de daño (las fracciones se acumulan entre golpes) |
-| Trofeo | `trophy` | Poco común | Al vencer a un jefe: +1 de vida máxima y reparación total |
+| Trofeo | `trophy` | Poco común | Al vencer a un jefe: +60 de vida máxima y reparación total |
 | Radar de largo alcance | `long_range_radar` | Común | +25 puntos de probabilidad de evento por piso; si el evento sale bien, el dinero del piso ×1,5 |
 | Seguro | `insurance` | Común | Si fallas un evento, cobras 30 de dinero igualmente |
-| Onda de rechazo | `repulse_wave` | Poco común | Al recibir daño: borras las balas enemigas en radio 240 y haces 1 de daño a los enemigos cercanos |
+| Onda de rechazo | `repulse_wave` | Poco común | Al recibir daño: borras las balas enemigas en radio 240 y haces 30 de daño a los enemigos cercanos |
 | Postquemador | `afterburner` | Común | +20 % de velocidad de movimiento |
 
 - Pacto de sangre (`HullPaymentEffect`): el coste en rojo con la carta encendida avisa de que se pagará con casco. Duplicado: mismo precio y un efecto más. Antes bajaba el coste 1 a cambio de −1 de vida máxima; Juan pidió otra idea.
@@ -27,7 +27,7 @@ Cambian cuántos enemigos vienen y cuánto pagan, no los números de la nave. Ci
 
 | Objeto | id | Rareza | Efecto |
 | --- | --- | --- | --- |
-| Cebo de enjambre | `swarm_bait` | Relleno | A los 4 s de cada piso llega un escuadrón extra de 5 perseguidores (`chaser`, 1 de vida base). Cada uno suelta 1 pieza de chatarra seguro, además del sorteo normal |
+| Cebo de enjambre | `swarm_bait` | Relleno | A los 4 s de cada piso llega un escuadrón extra de 5 perseguidores (`chaser`, 30 de vida base). Cada uno suelta 1 pieza de chatarra seguro, además del sorteo normal |
 | Señal pirata | `pirate_signal` | Relleno | En 1 de cada 5 pisos, entre los 3 y 8 s, aparece un pirata (`blinker`, se teletransporta). Si lo derribas en 15 s suelta 6 piezas de chatarra; si escapa se va del campo y te roba un 15 % del dinero (mínimo 5, nunca por debajo de 0) |
 | Caja fuerte | `safe_box` | Relleno | Al empezar cada piso ganas 1 de dinero por cada 10 que guardes (usa `CompoundInterestEffect` con su propio texto) |
 | Imán de élites | `elite_magnet` | Mejora | +15 % de probabilidad de que un enemigo llegue como variante. En los pisos sin variantes propias (1-3) usa Sobrecargado, Titán y Kamikaze. Cada variante que destruyes suelta 3 piezas de chatarra |

@@ -135,7 +135,7 @@ func _test_dredger() -> void:
 	boss.body.take_damage(10.0)
 	_check(health - boss.health == 20, "dredger: an open hatch takes double damage")
 	var scrap: BossPart = boss.get_scraps()[0]
-	scrap.take_damage(50.0)
+	scrap.take_damage(5000.0)
 	_check(not scrap.is_active, "dredger: scrap can be shot down")
 	await _frames(60)
 	_check(_target.global_position.distance_to(boss.global_position) < before - 60.0, "dredger: drags the ship in")
@@ -203,7 +203,7 @@ func _test_medusa() -> void:
 	boss._add_pulse(0.0)
 	_target.global_position = boss.global_position + Vector2.LEFT * 180.0
 	await _frames(45)
-	_check(_target.damage_taken == hurt + 1, "medusa: the ring hurts once")
+	_check(_target.damage_taken == hurt + Balance.HULL_UNIT, "medusa: the ring hurts once")
 
 
 func _test_midnight() -> void:
@@ -224,7 +224,7 @@ func _test_midnight() -> void:
 	await _frames(30)
 	_check(_target.damage_taken == hurt, "midnight: leaving the dial gives a moment to come back")
 	await _frames(100)
-	_check(_target.damage_taken == hurt + 2, "midnight: staying out hurts again and again (%d)" % (_target.damage_taken - hurt))
+	_check(_target.damage_taken == hurt + 2 * Balance.HULL_UNIT, "midnight: staying out hurts again and again (%d)" % (_target.damage_taken - hurt))
 	_target.collision_layer = EnemyProjectile.PLAYER_MASK
 	var from: float = 0.0
 	_target.global_position = boss.global_position + Vector2.from_angle(from - 0.4) * 200.0
@@ -249,18 +249,18 @@ func _test_orbital() -> void:
 		worst = maxf(worst, chain.parts[i].global_position.distance_to(chain.parts[i + 1].global_position))
 	_check(worst < 75.0, "orbital: the chain holds together (%d px)" % roundi(worst))
 	var middle: BossPart = chain.parts[5]
-	middle.take_damage(500.0)
+	middle.take_damage(5000.0)
 	_check(boss.chains.size() == 2 and not middle.is_active, "orbital: breaking a gear cuts it in two")
-	_check(health - boss.health == 190, "orbital: a gear counts its health and no more")
+	_check(health - boss.health == 1900, "orbital: a gear counts its health and no more")
 	await _frames(60)
 	for part: BossPart in boss.get_segments().slice(0, 2):
-		part.take_damage(500.0)
+		part.take_damage(5000.0)
 	await _frames(2)
 	health = boss.health
 	boss.body.take_damage(50.0)
 	_check(boss.health == health - 50, "orbital: with three broken the head opens")
 	for part: BossPart in boss.get_segments():
-		part.take_damage(500.0)
+		part.take_damage(5000.0)
 	await _frames(120)
 	_check(boss.chains.size() == 1 and boss.is_fighting, "orbital: the head fights on alone")
 
@@ -297,7 +297,7 @@ func _test_source() -> void:
 	await _frames(120)
 	_check(boss.health > health, "source: they heal it")
 	for antenna: BossPart in boss.get_antennas():
-		antenna.take_damage(500.0)
+		antenna.take_damage(5000.0)
 	await _frames(2)
 	health = boss.health
 	await _frames(60)

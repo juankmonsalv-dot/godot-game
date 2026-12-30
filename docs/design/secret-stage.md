@@ -22,7 +22,7 @@ Al tener el primero aparece un contador bajo el minimapa con la pista del siguie
 ## Final y premio
 - Final propio (`OriginEnding`) y después el final normal. El resumen dice «FINAL VERDADERO».
 - En modo Test se ve el premio pero no cuenta.
-- La primera vez: logro «El origen de la señal» (25 Núcleos) y la reliquia **Horizonte de sucesos** (legendaria) entra en los objetos de las partidas siguientes: cada 10 s, con 3 balas enemigas o más a menos de 230 px, las absorbe y suelta una onda de 320 px con 10 de daño + 3 por bala (máximo 25 balas).
+- La primera vez: logro «El origen de la señal» (25 Núcleos) y la reliquia **Horizonte de sucesos** (legendaria) entra en los objetos de las partidas siguientes: cada 10 s, con 3 balas enemigas o más a menos de 230 px, las absorbe y suelta una onda de 320 px con 100 de daño + 30 por bala (máximo 25 balas).
 
 ## Cambiar cosas
 Todo en `game/data/secret_stage/secret_stage.tres` (pisos, mapa, textos, dureza del élite), `game/data/waves/secret_2*.tres`, `game/data/bosses/singular.tres` y `game/data/items/event_horizon.tres`.

@@ -9,8 +9,8 @@ const SHIP_SCRIPT: GDScript = preload("res://entities/events/distress/distressed
 const INDICATOR_SCRIPT: GDScript = preload("res://ui/hud/offscreen_indicator.gd")
 
 @export var min_distance_from_player: float = 600.0
-@export var base_health: int = 16
-@export var health_per_floor: int = 1
+@export var base_health: int = 960
+@export var health_per_floor: int = 60
 
 var ship: DistressedShip
 var gives_card: bool = false

@@ -73,8 +73,8 @@ func _load_run() -> void:
 func _reset(money: int) -> void:
 	_director.call(&"reset")
 	_state.call(&"add_loot", money - int(_state.get(&"money")), 0)
-	_player.max_hp = 5
-	_player.heal(99)
+	_player.max_hp = 5 * Balance.HULL_UNIT
+	_player.heal(9999)
 
 
 func _money() -> int:
@@ -225,12 +225,12 @@ func _test_void_altar_hull() -> void:
 	var inventory: ItemInventory = _run.get_node(^"ItemInventory")
 	var items_before: int = inventory.items.size()
 	_director.call(&"resolve", _event("void_altar"), 0)
-	_check(_player.max_hp == 4, "altar: costs 1 max hull")
+	_check(_player.max_hp == 4 * Balance.HULL_UNIT, "altar: costs one block of max hull")
 	_check(inventory.items.size() == items_before + 1, "altar: gives an item")
 	_reset(0)
-	_player.hp = 2
+	_player.hp = 2 * Balance.HULL_UNIT
 	_resolve_forced(_event("back_alley_clinic"), 1, 1)
-	_check(_player.hp == 1, "clinic: failed implant hurts but never kills")
+	_check(_player.hp == Balance.HULL_UNIT, "clinic: failed implant hurts but never kills")
 
 
 ## Every choice of every event resolves with plenty of money and hull.

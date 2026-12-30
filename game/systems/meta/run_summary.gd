@@ -176,7 +176,7 @@ func score() -> int:
 	for i: int in floor_numbers.size():
 		if floor_damage_taken[i] == 0 and floor_kills[i] > 0:
 			perfect += 1
-	var points: int = floor_number * 1000 + kills * 50 + damage_dealt / 4 + bosses.size() * 3000 + perfect * 500
+	var points: int = floor_number * 1000 + kills * 50 + damage_dealt / 40 + bosses.size() * 3000 + perfect * 500
 	if reason == Reason.VICTORY:
 		points += 15000
 	return points

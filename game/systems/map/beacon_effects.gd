@@ -47,7 +47,7 @@ static func on_captured(beacon: RouteBeacon, spawner: WaveSpawner, player: Playe
 		BeaconKind.Type.AID:
 			Sfx.play(&"beacon_aid")
 			if player != null:
-				player.heal(maxi(1, ceili(float(player.max_hp) * AID_REPAIR)))
+				player.heal(maxi(Balance.HULL_UNIT, Balance.ceil_hull(float(player.max_hp) * AID_REPAIR)))
 		BeaconKind.Type.CORSAIR:
 			Sfx.play(&"item_pickup")
 			_drop(scrap, beacon.global_position, CORSAIR_SCRAP)

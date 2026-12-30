@@ -209,7 +209,7 @@ func _test_miners() -> void:
 	s.scrap.drop(Vector2(-280.0, -300.0), 1)
 	var health: int = enemy.health
 	await _frames(12)
-	_check(enemy.health == health - 15 and _money() == 1, "Vagoneta: runs over enemies and brings scrap (%d, %d)" % [health - enemy.health, _money()])
+	_check(enemy.health == health - 150 and _money() == 1, "Vagoneta: runs over enemies and brings scrap (%d, %d)" % [health - enemy.health, _money()])
 	_check(OreCartEffect.point_on_border(Rect2(0.0, 0.0, 100.0, 50.0), 125.0) == Vector2(100.0, 25.0)
 			and OreCartEffect.point_on_border(Rect2(0.0, 0.0, 100.0, 50.0), 275.0) == Vector2(0.0, 25.0),
 			"Vagoneta: follows the four sides")
@@ -228,7 +228,7 @@ func _test_miners() -> void:
 	await _frames(60)
 	var waits: bool = enemy.health == health
 	await _frames(40)
-	_check(none and waits and enemy.health == health - 18, "Carga adhesiva: the 8th shot sticks 18 damage, 1.5 s later")
+	_check(none and waits and enemy.health == health - 180, "Carga adhesiva: the 8th shot sticks 180 damage, 1.5 s later")
 	_teardown(s)
 
 	s = _setup()
@@ -240,15 +240,15 @@ func _test_miners() -> void:
 	var at: Vector2 = lode._centers[0]
 	enemy.global_position = at + Vector2(100.0, 0.0)
 	health = enemy.health
-	lode.take_bullet(at, 20.0)
+	lode.take_bullet(at, 200.0)
 	var holds: bool = lode.get_count() == rocks
-	lode.take_bullet(at, 4.0)
-	_check(rocks == 3 and holds and lode.get_count() == 2 and enemy.health == health - 12
-			and int(root.get_node(^"GameState").get(&"minerals")) == 5, "Veta madre: 3 rocks, each gives 5 minerals and 12 damage")
+	lode.take_bullet(at, 40.0)
+	_check(rocks == 3 and holds and lode.get_count() == 2 and enemy.health == health - 120
+			and int(root.get_node(^"GameState").get(&"minerals")) == 5, "Veta madre: 3 rocks, each gives 5 minerals and 120 damage")
 	# A real bullet reaches the rock through the wall hook.
 	var bullet: PlayerProjectile = PlayerProjectile.create()
 	var second: Vector2 = lode._centers[0]
-	bullet.setup(second + Vector2(150.0, 0.0), Vector2.LEFT, 900.0, 30.0, 1.0)
+	bullet.setup(second + Vector2(150.0, 0.0), Vector2.LEFT, 900.0, 300.0, 1.0)
 	enemy.global_position = second + Vector2(0.0, 5000.0)
 	s.world.add_child(bullet)
 	await _frames(20)
@@ -437,7 +437,7 @@ func _test_mycelium() -> void:
 	_kill_signal(s, 1, at + Vector2(100.0, 0.0))
 	await _frames(60)
 	var lost: int = health - enemy.health
-	_check(alone and lost >= 9 and lost <= 12, "Cuerpo fructífero: a thread burns about 9 per second (%d)" % lost)
+	_check(alone and lost >= 90 and lost <= 120, "Cuerpo fructífero: a thread burns about 90 per second (%d)" % lost)
 	for i: int in 12:
 		_kill_signal(s, 1, Vector2(2000.0 + i * 100.0, 0.0))
 	_check(_node(s).mushrooms.size() == 8, "Cuerpo fructífero: 8 mushrooms at most")

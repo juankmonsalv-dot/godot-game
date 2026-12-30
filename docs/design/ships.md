@@ -4,15 +4,15 @@ Cada nave tiene ventaja, desventaja, arma inicial, habilidad propia (Espacio o c
 
 | Nave | Casco | Vel. | Daño × disparos/s | Arma | Habilidad (recarga) | Mazo inicial |
 |---|---|---|---|---|---|---|
-| Caza | 4 | 340 | 3 × 5,5 (balas delgadas) | Ametralladora ligera | Impulso: dash + intangible 0,25 s (2,5 s) | 2 Fuego rápido, Cinta de munición, Propulsores, Maniobra, Impulso de emergencia, Repulsor, Pulso EMP |
-| Tanque | 8 | 200 | 4,5 × 1,5 × 2 cañones (balas grandes) | Cañón doble pesado | Onda de choque: 12 de daño en 230 px y borra balas (8 s) | 2 Munición pesada, Bala gruesa, Lastre, Parche de casco, 2 Repulsor, Pulso EMP |
-| Láser | 5 | 250 | 4 × 3,2 ticks (atraviesa) | Láser continuo (objeto inicial) | Sobrecarga: doble daño 3 s (10 s) | 2 Munición pesada, Lente de enfoque, Cinta de munición, 2 Propulsores, Repulsor, Pulso EMP |
-| Cristal | 2 | 260 | 6 × 3,5 | Cañón de cristal | Refracción: intangible 1,5 s (8 s) | Munición pesada, Bala gruesa, 2 Propulsores, Maniobra, Fase, Repulsor, Pulso EMP |
-| Enjambre | 4 | 240 | 3 × 2,5 + 3 drones (3 × 1,5 cada uno) | Cañón ligero y 3 drones que disparan solos (su cadencia sigue a la de la nave) | Al ataque: los drones embisten 3 s lo que apuntas, el daño de la nave cada 0,25 s (8 s) | 2 Fuego rápido, Cinta de munición, Enjambre, Propulsores, Maniobra, Repulsor, Pulso EMP |
-| Taladro | 6 | 230 | 2 × 5 esquirlas × 1,8 (alcance 260 px) | Perdigonada de esquirlas | Embestida: 0,45 s en línea recta, 15 de daño, rompe asteroides, nada la hiere; cada baja recorta 1,5 s (6 s) | Munición pesada, 2 Propulsores, Lastre, Parche de casco, 2 Repulsor, Pulso EMP |
-| Fantasma | 3 | 280 | 4 × 3 | Hojas espectrales | Salto y señuelo: teletransporte de 320 px; la copia atrae a los enemigos 2 s y explota: 9 de daño en 130 px (5 s) | Munición pesada, Fuego rápido, 2 Propulsores, Maniobra, Fase, Repulsor, Pulso EMP |
-| Reactor | 4 | 250 | 3,5 × 3 en frío, × 8 al máximo de calor | Cañón térmico: disparar calienta (5 s hasta el tope), más calor = más cadencia; al tope se bloquea 1,5 s | Purga: explosión de 3 a 24 de daño y 110 a 230 px según el calor; también desbloquea el arma (3 s) | 2 Fuego rápido, Cinta de munición, Munición pesada, Propulsores, Maniobra, Repulsor, Pulso EMP |
-| Cultista | 6 | 250 | 4 × 3,2; +15 % por cada punto de casco que falta (máx. 6) | Lanza ritual | Pacto de sangre: paga 1 de casco (nunca el último), 5 s de doble daño y cada 8 bajas cura 1 (12 s) | 2 Munición pesada, Bala gruesa, Parche de casco, Propulsores, Maniobra, Repulsor, Pulso EMP |
+| Caza | 240 | 340 | 30 × 5,5 (balas delgadas) | Ametralladora ligera | Impulso: dash + intangible 0,25 s (2,5 s) | 2 Fuego rápido, Cinta de munición, Propulsores, Maniobra, Impulso de emergencia, Repulsor, Pulso EMP |
+| Tanque | 480 | 200 | 45 × 1,5 × 2 cañones (balas grandes) | Cañón doble pesado | Onda de choque: 120 de daño en 230 px y borra balas (8 s) | 2 Munición pesada, Bala gruesa, Lastre, Parche de casco, 2 Repulsor, Pulso EMP |
+| Láser | 300 | 250 | 40 × 3,2 ticks (atraviesa) | Láser continuo (objeto inicial) | Sobrecarga: doble daño 3 s (10 s) | 2 Munición pesada, Lente de enfoque, Cinta de munición, 2 Propulsores, Repulsor, Pulso EMP |
+| Cristal | 120 | 260 | 60 × 3,5 | Cañón de cristal | Refracción: intangible 1,5 s (8 s) | Munición pesada, Bala gruesa, 2 Propulsores, Maniobra, Fase, Repulsor, Pulso EMP |
+| Enjambre | 240 | 240 | 30 × 2,5 + 3 drones (30 × 1,5 cada uno) | Cañón ligero y 3 drones que disparan solos (su cadencia sigue a la de la nave) | Al ataque: los drones embisten 3 s lo que apuntas, el daño de la nave cada 0,25 s (8 s) | 2 Fuego rápido, Cinta de munición, Enjambre, Propulsores, Maniobra, Repulsor, Pulso EMP |
+| Taladro | 360 | 230 | 20 × 5 esquirlas × 1,8 (alcance 260 px) | Perdigonada de esquirlas | Embestida: 0,45 s en línea recta, 150 de daño, rompe asteroides, nada la hiere; cada baja recorta 1,5 s (6 s) | Munición pesada, 2 Propulsores, Lastre, Parche de casco, 2 Repulsor, Pulso EMP |
+| Fantasma | 180 | 280 | 40 × 3 | Hojas espectrales | Salto y señuelo: teletransporte de 320 px; la copia atrae a los enemigos 2 s y explota: 90 de daño en 130 px (5 s) | Munición pesada, Fuego rápido, 2 Propulsores, Maniobra, Fase, Repulsor, Pulso EMP |
+| Reactor | 240 | 250 | 35 × 3 en frío, × 8 al máximo de calor | Cañón térmico: disparar calienta (5 s hasta el tope), más calor = más cadencia; al tope se bloquea 1,5 s | Purga: explosión de 30 a 240 de daño y 110 a 230 px según el calor; también desbloquea el arma (3 s) | 2 Fuego rápido, Cinta de munición, Munición pesada, Propulsores, Maniobra, Repulsor, Pulso EMP |
+| Cultista | 360 | 250 | 40 × 3,2; +15 % por cada 60 de casco que falta (máx. 360) | Lanza ritual | Pacto de sangre: paga 60 de casco (nunca los últimos 60), 5 s de doble daño y cada 8 bajas cura 60 (12 s) | 2 Munición pesada, Bala gruesa, Parche de casco, Propulsores, Maniobra, Repulsor, Pulso EMP |
 
 El Láser recarga la energía de cartas un 25 % más lento (`energy_regen_multiplier = 0.75`).
 
@@ -49,14 +49,14 @@ Iconos (64×64): `tools/talents/generate_icons.py`, uno por talento. Poder bajo 
 | Nave | Cómo se abre | Carta rara propia (entra al pozo solo con esa nave) |
 |---|---|---|
 | Caza | Libre | Ráfaga de as: 6 s, +40 % velocidad y +50 % cadencia (2 usos, recarga 15 s). Se abre al vencer un jefe con el Caza. |
-| Tanque | Vence a un jefe con el Caza | Blindaje reactivo: repara 1 y bloquea 2 golpes (1 uso). Se abre al vencer un jefe con el Tanque. |
+| Tanque | Vence a un jefe con el Caza | Blindaje reactivo: repara 60 y bloquea 2 golpes (1 uso). Se abre al vencer un jefe con el Tanque. |
 | Láser | Vence a un jefe con el Tanque | Foco total: 6 s, +80 % daño y +40 % alcance (2 usos, recarga 18 s). Se abre al vencer un jefe con el Láser. |
 | Cristal | Vence al jefe de la etapa 2 | Refracción prismática: 1,5 s intangible + 5 s de abanico de 3 balas (1 uso). Se abre al vencer un jefe con el Cristal. |
 | Enjambre | Vence a un jefe con el Láser | Colmena furiosa: 6 s, +80 % de cadencia (nave y drones; 2 usos, recarga 16 s). Se abre al vencer un jefe con el Enjambre. |
 | Taladro | Vence a un jefe con el Enjambre | Núcleo profundo: bloquea 1 golpe y 6 s de +60 % de daño (2 usos, recarga 18 s). Se abre al vencer un jefe con el Taladro. |
 | Fantasma | Vence a un jefe con el Taladro | Emboscada: 1 s intangible y 4 s de doble daño (2 usos, recarga 18 s). Se abre al vencer un jefe con el Fantasma. |
 | Reactor | Vence a un jefe con el Fantasma | Núcleo abierto: 6 s, +50 % de daño y balas un 40 % más grandes (2 usos, recarga 16 s). Se abre al vencer un jefe con el Reactor. |
-| Cultista | Vence a un jefe con el Reactor | Ofrenda oscura: repara 2 y 5 s de +40 % de cadencia (1 uso). Se abre al vencer un jefe con el Cultista. |
+| Cultista | Vence a un jefe con el Reactor | Ofrenda oscura: repara 120 y 5 s de +40 % de cadencia (1 uso). Se abre al vencer un jefe con el Cultista. |
 
 El orden de desbloqueo de las cinco naves nuevas y sus cartas están sin confirmar por Juan (issue 202).
 Cifras de las cartas sin confirmar. Eventos que se abren con milestones: Contrabandista de cartas y Bahía de clonación (Explorador: 3 partidas), Baliza de contrabandistas → misión "Ruta del contrabando" (escolta, contacto en tienda, aduana élite; premio Prisma divisor) con Ruta larga (25 pisos).

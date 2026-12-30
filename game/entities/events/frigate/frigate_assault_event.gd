@@ -12,8 +12,8 @@ const HALF_LENGTH: float = 185.0
 const FADE_TIME: float = 1.6
 
 @export var speed: float = 75.0
-@export var cannon_health: int = 26
-@export var health_per_floor: float = 3.0
+@export var cannon_health: int = 260
+@export var health_per_floor: float = 30.0
 @export var fire_interval: float = 2.6
 @export var shot_speed: float = 210.0
 @export var scrap_burst: int = 14
@@ -107,7 +107,7 @@ func _fire(delta: float) -> void:
 		var aim: Vector2 = Vector2.from_angle(cannon.global_rotation)
 		for side: float in [-4.0, 4.0]:
 			context.spawner.get_projectile_pool().fire(cannon.global_position + aim * 20.0 + aim.orthogonal() * side,
-					aim, shot_speed, 1, 5.0, SHOT_COLOR, false, HitSource.FRIGATE)
+					aim, shot_speed, Balance.HULL_UNIT, 5.0, SHOT_COLOR, false, HitSource.FRIGATE)
 		play_sound(&"enemy_shot_turret", cannon.global_position)
 
 

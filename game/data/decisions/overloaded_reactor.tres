@@ -38,8 +38,8 @@ conditions = Array[ExtResource("cond")]([SubResource("cond_3")])
 [sub_resource type="Resource" id="choice_5"]
 script = ExtResource("choice")
 label = "Sobrecargar los motores"
-hint = "+15 % de velocidad y +20 % de cadencia, pero −1 de casco máximo."
-max_hull_cost = 1
+hint = "+15 % de velocidad y +20 % de cadencia, pero −60 de casco máximo."
+max_hull_cost = 60
 outcomes = Array[ExtResource("outcome")]([SubResource("outcome_4")])
 
 [sub_resource type="Resource" id="stat_6"]

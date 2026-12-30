@@ -55,7 +55,7 @@ class Runtime:
 		while brought >= data.pieces_per_repair:
 			brought -= data.pieces_per_repair
 			if player.hp < player.max_hp:
-				player.heal(1)
+				player.heal(Balance.HULL_UNIT)
 				show_popup("+1", data.color)
 
 

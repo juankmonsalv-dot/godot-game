@@ -9,8 +9,8 @@ Sustituye al evento del mercader en ese nodo (el evento sigue existiendo como re
 |---|---|---|
 | Tarjetas perforadas | 3 cartas del pool de recompensas (pesadas por rareza). Entran al mazo. | común 45 · infrecuente 70 · rara 110 |
 | Objetos | 3 objetos con su icono propio (nunca como carta): uno cualquiera, uno de rareza Mejora o más, uno Clave o más. Nunca uno que ya tengas; máximo un legendario. | relleno 30 · mejora 60 · clave 120 · legendario 220 |
-| Reparar casco | +1 de casco por compra; se repite mientras falte casco. | 12, +4 por cada reparación en la misma tienda |
-| Aumentar casco máximo | +1 de casco máximo para toda la partida; el punto nuevo llega lleno. 1 por tienda. | 60, +30 por cada aumento comprado en la partida |
+| Reparar casco | +60 de casco por compra; se repite mientras falte casco. | 12, +4 por cada reparación en la misma tienda |
+| Aumentar casco máximo | +60 de casco máximo para toda la partida; lo nuevo llega lleno. 1 por tienda. | 60, +30 por cada aumento comprado en la partida |
 | Quitar una carta | Abre el mazo y eliges la tarjeta que sale. 1 por tienda; el mazo nunca baja de 3 cartas. | 50, +25 por cada carta quitada en la partida |
 
 Todo sube **+2 $ por piso** (la reparación, +1 por piso).
@@ -24,5 +24,5 @@ Todo sube **+2 $ por piso** (la reparación, +1 por piso).
 
 ## Cómo probar
 
-- Escena `game/tests/shop_sandbox/shop_sandbox.tscn`: T abre la tienda, M +100 $, H −1 de casco.
+- Escena `game/tests/shop_sandbox/shop_sandbox.tscn`: T abre la tienda, M +100 $, H baja el casco.
 - `godot --headless --path game -s res://tests/shop/shop_test.gd`.

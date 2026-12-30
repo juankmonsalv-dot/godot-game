@@ -56,7 +56,7 @@ func _test_floors() -> void:
 	_check(floors[40].enemy_health_multiplier > 0.0 and floors[23].enemy_damage_multiplier > floors[20].enemy_damage_multiplier,
 			"floors get harder")
 	var source: WaveData = load("res://data/waves/floor_20.tres")
-	_check(source.boss.max_health == 3990 and source.partner_boss == null, "the shared floors are not changed")
+	_check(source.boss.max_health == 39900 and source.partner_boss == null, "the shared floors are not changed")
 
 
 func _test_themes() -> void:

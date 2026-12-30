@@ -147,8 +147,8 @@ func _test_loot_items() -> void:
 	var inventory: ItemInventory = run.inventory
 	var player: Player = run.player
 	_add(run, "mining_contract")
-	_check(player.max_hp == 4 and is_equal_approx(inventory.minerals_multiplier, 1.5),
-			"Contrato minero: -1 max hull (%d), minerals x1.5" % player.max_hp)
+	_check(player.max_hp == 4 * Balance.HULL_UNIT and is_equal_approx(inventory.minerals_multiplier, 1.5),
+			"Contrato minero: -60 max hull (%d), minerals x1.5" % player.max_hp)
 	_add(run, "boss_loot")
 	_check(inventory.boss_bonus_items == 1, "Botín de jefe: one free item after each boss")
 	await _end_run(run)
@@ -208,7 +208,7 @@ func _test_radiation() -> void:
 	var enemy: Enemy = spawner.get_active_enemies()[0]
 	var start_health: int = enemy.health
 	await _seconds(0.15)
-	_check(enemy.health == start_health - 3, "Radiación: enemies lose health over time (%d -> %d)" % [start_health, enemy.health])
+	_check(enemy.health == start_health - 30, "Radiación: enemies lose health over time (%d -> %d)" % [start_health, enemy.health])
 	await _seconds(0.6)
 	_check(enemy.is_active and enemy.health == 1, "Radiación: never finishes them off (health %d)" % enemy.health)
 	await _end_run(run)
@@ -222,12 +222,12 @@ func _test_fear() -> void:
 	await _frames(1)
 	var first_ok: bool = spawner.get_active_enemies().size() == 4
 	for enemy: Enemy in spawner.get_active_enemies():
-		first_ok = first_ok and enemy.max_health == 5 and enemy.health == 5
-	_check(first_ok, "Miedo: the first squad appears with half health (9 -> 5)")
+		first_ok = first_ok and enemy.max_health == 45 and enemy.health == 45
+	_check(first_ok, "Miedo: the first squad appears with half health (90 -> 45)")
 	await _seconds(0.2)
 	var full: int = 0
 	for enemy: Enemy in spawner.get_active_enemies():
-		if enemy.max_health == 9:
+		if enemy.max_health == 90:
 			full += 1
 	_check(full == 4, "Miedo: the next squad has full health (%d of 4)" % full)
 	await _end_run(run)
@@ -265,7 +265,7 @@ func _test_glass_cannon_and_frenzy() -> void:
 	var run: Dictionary = _new_run()
 	var player: Player = run.player
 	_add(run, "glass_cannon")
-	_check(player.max_hp == 2 and player.get_projectile_stats().damage == 6,
+	_check(player.max_hp == 2 * Balance.HULL_UNIT and player.get_projectile_stats().damage == 60,
 			"Cañón de cristal: x2 damage (%d), half hull (%d)" % [player.get_projectile_stats().damage, player.max_hp])
 	await _end_run(run)
 	run = _new_run()
@@ -273,9 +273,9 @@ func _test_glass_cannon_and_frenzy() -> void:
 	var base: float = player.attack_speed
 	_add(run, "frenzy")
 	_check(is_equal_approx(player.attack_speed, base), "Modo frenesí: no bonus at full hull")
-	player.take_damage(player.max_hp - 1)
-	_check(is_equal_approx(player.attack_speed, base * 1.8), "Modo frenesí: +80 %% at 1 hull (%.1f)" % player.attack_speed)
-	player.heal(99)
+	player.take_damage(player.max_hp - Balance.HULL_UNIT)
+	_check(is_equal_approx(player.attack_speed, base * 1.8), "Modo frenesí: +80 %% at one block of hull (%.1f)" % player.attack_speed)
+	player.heal(9999)
 	_check(is_equal_approx(player.attack_speed, base), "Modo frenesí: bonus gone after healing")
 	await _end_run(run)
 

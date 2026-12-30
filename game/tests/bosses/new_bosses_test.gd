@@ -122,7 +122,7 @@ func _test_floors_draw_their_boss() -> void:
 		if number == 14:
 			_check(seen[&"mirror"] < seen[&"oracle"], "the mirror is the rare one")
 		if number == 20:
-			_check(mirror_health == 3600, "the mirror grows on the last floor (%d)" % mirror_health)
+			_check(mirror_health == 36000, "the mirror grows on the last floor (%d)" % mirror_health)
 		for theme: EnemyTheme in ThemeCatalog.get_stage_themes(wave.stage):
 			var own: PackedStringArray = []
 			for option: BossData in [wave.boss] + wave.boss_options:

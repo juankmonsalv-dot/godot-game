@@ -4,6 +4,7 @@
 
 ## Nave `Player` (`game/entities/player/player.tscn`, grupo `player`)
 - Stats modificables en tiempo real: `max_hp`, `hp`, `move_speed`, `acceleration`, `damage`, `attack_speed` (disparos por segundo), `projectile_speed`, `projectile_lifetime`, `invulnerability_time`.
+- El casco (`hp`, `max_hp`) se cuenta en bloques de `Balance.HULL_UNIT` (60): un golpe normal quita 60. El daño del jugador va aparte, en `Balance.DAMAGE_UNIT` (30). Ver la decisión [0004](../../decisions/0004-hull-300-damage-30.md).
 - `func take_damage(amount: int) -> void`, `func heal(amount: int) -> void`.
 - `refresh_base_stats()`: tras cambiar los stats base desde fuera (`ShipLoadout`): casco lleno y velocidad base de bala para Balas cinéticas.
 - Señales: `hp_changed(hp: int, max_hp: int)`, `died()`, `shot_fired()`.

@@ -6,8 +6,8 @@
 script = ExtResource("1")
 id = &"endless_rust"
 display_name = "Óxido"
-description = "Pierdes 1 de casco máximo cada 5 pisos."
+description = "Pierdes 60 de casco máximo cada 5 pisos."
 is_curse = true
 floors = 0
-max_hull_loss = 1
+max_hull_loss = 60
 max_hull_loss_every = 5

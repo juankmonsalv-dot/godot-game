@@ -6,7 +6,7 @@
 script = ExtResource("1_node")
 id = &"arsenal_4"
 display_name = "Estigmas"
-description = "Variante del arma: cada punto de casco perdido suma 20 % de daño en vez de 15 %, −5 % de daño base."
+description = "Variante del arma: cada 60 de casco perdido suman 20 % de daño en vez de 15 %, −5 % de daño base."
 icon = &"cultist_arsenal_4"
 branch = 1
 tier = 5

@@ -4,7 +4,7 @@ extends ItemEffect
 ## touches and runs over enemies.
 
 @export var speed: float = 460.0
-@export var damage: int = 15
+@export var damage: int = 150
 @export var radius: float = 34.0
 @export var pickup_radius: float = 60.0
 ## Seconds before the same cart can hit again.

@@ -130,8 +130,8 @@ func _test_rail_coil_and_ballast() -> void:
 	var damage: float = _player.damage
 	var speed: float = _player.move_speed
 	_hand.play_slot(0)
-	_check(is_equal_approx(_player.damage, damage + 3.0) and is_equal_approx(_player.move_speed, speed * 0.8),
-			"Lastre: +3 damage, -20 % move speed")
+	_check(is_equal_approx(_player.damage, damage + 30.0) and is_equal_approx(_player.move_speed, speed * 0.8),
+			"Lastre: +30 damage, -20 % move speed")
 	_hand.end_floor()
 	_check(is_equal_approx(_player.damage, damage) and is_equal_approx(_player.move_speed, speed),
 			"Lastre ends with the floor")
@@ -151,7 +151,7 @@ func _test_ballast_once_per_floor() -> void:
 			plays[0] += 1)
 	_play_everything(10)
 	_check(plays[0] == 1, "one Lastre is played once per floor (got %d)" % plays[0])
-	_check(is_equal_approx(_player.damage, damage + 3.0), "its +3 damage does not stack with itself")
+	_check(is_equal_approx(_player.damage, damage + 30.0), "its +30 damage does not stack with itself")
 	_check(not _hand.deck.draw_pile.has(ballast) and not _hand.deck.discard_pile.has(ballast)
 			and _hand.collection.count(ballast) == 1, "it leaves the piles but stays in the collection")
 	_check(not _hand.hand.has(null), "the other cards keep filling the hand")

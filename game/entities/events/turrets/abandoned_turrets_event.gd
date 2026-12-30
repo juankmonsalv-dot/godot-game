@@ -4,8 +4,8 @@ extends FieldEvent
 ## alive at the end = extra money.
 
 @export var turret_count: int = 3
-@export var base_health: int = 14
-@export var health_per_floor: float = 1.0
+@export var base_health: int = 840
+@export var health_per_floor: float = 60.0
 ## Part of the ship's damage each turret shot does.
 @export var damage_share: float = 0.6
 

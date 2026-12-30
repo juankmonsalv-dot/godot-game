@@ -406,7 +406,7 @@ func _on_player_hp_changed(hp: int, max_hp: int) -> void:
 		if is_instance_valid(player):
 			_spawn_explosion(player.global_position, _palette.danger, 10.0)
 	_last_hp = hp
-	_overlay.set_low_health(hp > 0 and hp <= maxi(1, max_hp / 4))
+	_overlay.set_low_health(hp > 0 and hp <= maxi(Balance.HULL_UNIT, max_hp / 4))
 
 
 func _on_player_damage_blocked(_amount: int) -> void:

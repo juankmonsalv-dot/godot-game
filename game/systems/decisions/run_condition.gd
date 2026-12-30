@@ -65,7 +65,7 @@ extends Resource
 @export_range(0, 3) var boss_reward_min_rarity: int = 3
 ## Max hull lost every `max_hull_loss_every` floors (counted from when the
 ## condition started).
-@export_range(0, 10) var max_hull_loss: int = 0
+@export_range(0, 600) var max_hull_loss: int = 0
 @export_range(0, 20) var max_hull_loss_every: int = 0
 
 
