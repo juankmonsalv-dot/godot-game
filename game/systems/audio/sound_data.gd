@@ -22,6 +22,9 @@ extends Resource
 @export var positional: bool = false
 ## Looping sound or music track (played with start_loop / play_music).
 @export var loop: bool = false
+## Music: beats per minute in bars of four, so play_music_on_bar() can leave this
+## track at the end of a bar. 0 = unknown.
+@export_range(0.0, 300.0) var bpm: float = 0.0
 
 
 func pick_stream() -> AudioStream:
@@ -30,6 +33,11 @@ func pick_stream() -> AudioStream:
 	if streams.size() == 1:
 		return streams[0]
 	return streams[randi() % streams.size()]
+
+
+## Seconds in one bar, 0 when the tempo is unknown.
+func get_bar_length() -> float:
+	return 240.0 / bpm if bpm > 0.0 else 0.0
 
 
 func has_audio() -> bool:

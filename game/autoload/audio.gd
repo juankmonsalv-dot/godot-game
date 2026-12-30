@@ -18,6 +18,8 @@ const WORLD_VOICES: int = 32
 ## Players for sounds without a place (UI, stings, the ship's own gun).
 const FLAT_VOICES: int = 16
 const DEFAULT_MUSIC_FADE: float = 1.2
+## How fast the old track leaves when the new one enters on a bar.
+const BAR_MUSIC_FADE: float = 0.12
 ## Positional sounds fade out over this distance from the camera (px).
 const HEARING_DISTANCE: float = 2400.0
 const HEARING_ATTENUATION: float = 1.2
@@ -52,6 +54,10 @@ var _music_players: Array[AudioStreamPlayer] = []
 var _music_index: int = 0
 var _music_tween: Tween
 var _music_filter: AudioEffectLowPassFilter
+## Track waiting for the end of the bar that is playing (null = none).
+var _queued_music: SoundData
+var _queued_bar_length: float = 0.0
+var _queued_bar_index: int = 0
 ## Only on the web: the browser plays the music (see WebMusic).
 var _web_music: WebMusic
 ## Only on the web: the browser plays the effects (see WebSfx). Loops stay in Godot.
@@ -75,6 +81,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _queued_music != null:
+		_update_queued_music()
 	if _web_music != null:
 		_web_music.follow_buses()
 		_web_sfx.follow_buses()
@@ -241,6 +249,7 @@ func play_music(id: StringName, fade: float = DEFAULT_MUSIC_FADE) -> void:
 		return
 	current_music = id
 	play_counts[id] = int(play_counts.get(id, 0)) + 1
+	_queued_music = null
 	if _web_music != null and not data.files.is_empty():
 		_web_music.play(data.pick_file(), data.volume_db, fade)
 	else:
@@ -248,7 +257,53 @@ func play_music(id: StringName, fade: float = DEFAULT_MUSIC_FADE) -> void:
 	music_changed.emit(id)
 
 
-func _start_music(data: SoundData, fade: float) -> void:
+## Changes track when the bar that is playing ends, so the beat never stumbles.
+## `current_music` changes at once. Without a known tempo it is a plain crossfade.
+func play_music_on_bar(id: StringName) -> void:
+	if id == current_music:
+		return
+	var data: SoundData = _sounds.get(id)
+	var current: SoundData = _sounds.get(current_music)
+	var bar_length: float = current.get_bar_length() if current != null else 0.0
+	if data == null or not data.has_audio() or bar_length <= 0.0:
+		play_music(id)
+		return
+	current_music = id
+	play_counts[id] = int(play_counts.get(id, 0)) + 1
+	if _web_music != null and not data.files.is_empty():
+		_web_music.play(data.pick_file(), data.volume_db, BAR_MUSIC_FADE, bar_length)
+	elif _queued_music != null:
+		_queued_music = data  # The track that sounds is still the old one: same bar.
+	else:
+		_queued_music = data
+		_queued_bar_length = bar_length
+		_queued_bar_index = floori(_get_music_position() / bar_length)
+	music_changed.emit(id)
+
+
+## Gets a track ready before it is needed (on the web it has to be downloaded).
+func prepare_music(id: StringName) -> void:
+	var data: SoundData = _sounds.get(id)
+	if _web_music != null and data != null and not data.files.is_empty():
+		_web_music.prepare(data.files[0])
+
+
+func _get_music_position() -> float:
+	return _music_players[_music_index].get_playback_position() + AudioServer.get_time_since_last_mix()
+
+
+func _update_queued_music() -> void:
+	var position: float = _get_music_position()
+	if _music_players[_music_index].playing and floori(position / _queued_bar_length) == _queued_bar_index:
+		return
+	var data: SoundData = _queued_music
+	_queued_music = null
+	# The frame arrives a little after the bar: enter that far into the track.
+	_start_music(data, BAR_MUSIC_FADE, fposmod(position, _queued_bar_length))
+
+
+## `from` >= 0 enters at full volume from that second (a change on the bar).
+func _start_music(data: SoundData, fade: float, from: float = -1.0) -> void:
 	var stream: AudioStream = data.pick_stream() if data.files.is_empty() else load(data.pick_file()) as AudioStream
 	if stream == null:
 		push_warning("Audio: missing file for music '%s'" % data.id)
@@ -258,8 +313,8 @@ func _start_music(data: SoundData, fade: float) -> void:
 	var new: AudioStreamPlayer = _music_players[_music_index]
 	new.stream = stream
 	_set_looping(stream)
-	new.volume_db = data.volume_db - 40.0 if fade > 0.0 else data.volume_db
-	new.play()
+	new.volume_db = data.volume_db - 40.0 if fade > 0.0 and from < 0.0 else data.volume_db
+	new.play(maxf(from, 0.0))
 	if fade > 0.0:
 		_restart_music_tween()
 		_music_tween.tween_property(new, ^"volume_db", data.volume_db, fade)
@@ -275,6 +330,7 @@ func stop_music(fade: float = DEFAULT_MUSIC_FADE) -> void:
 	if current_music == &"":
 		return
 	current_music = &""
+	_queued_music = null
 	if _web_music != null:
 		_web_music.stop(fade)
 	_kill_music_tween()

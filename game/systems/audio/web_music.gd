@@ -46,29 +46,44 @@ const SCRIPT_SOURCE: String = """
 		param.setValueAtTime(from, now);
 		param.linearRampToValueAtTime(to, now + Math.max(seconds, 0.01));
 	};
-	const fadeOut = function (seconds) {
+	const fadeOut = function (seconds, at) {
 		if (!current) return;
-		ramp(current.gain.gain, 0, seconds);
-		current.source.stop(ctx.currentTime + seconds + 0.05);
+		if (at) {
+			const gain = current.gain.gain;
+			gain.cancelScheduledValues(ctx.currentTime);
+			gain.setValueAtTime(current.volume, at);
+			gain.linearRampToValueAtTime(0, at + seconds);
+		} else {
+			ramp(current.gain.gain, 0, seconds);
+		}
+		current.source.stop((at || ctx.currentTime) + seconds + 0.05);
 		current = null;
 	};
+	// When the bar that is playing ends, a moment ahead so it can be scheduled.
+	const nextBar = function (bar) {
+		const now = ctx.currentTime + 0.03;
+		return current.start + Math.max(0, Math.ceil((now - current.start) / bar)) * bar;
+	};
 	window.gameMusic = {
-		play: function (url, volume, seconds) {
+		prepare: function (url) { load(url).catch(function () {}); },
+		// bar > 0: enters at full volume when the bar of the current song ends.
+		play: function (url, volume, seconds, bar) {
 			const mine = ++request;
 			load(url).then(function (buffer) {
 				if (mine !== request) return;
-				fadeOut(seconds);
+				const at = bar > 0 && current ? nextBar(bar) : 0;
+				fadeOut(seconds, at);
 				const source = ctx.createBufferSource();
 				const gain = ctx.createGain();
 				source.buffer = buffer;
 				source.loop = true;
-				gain.gain.value = 0;
+				gain.gain.value = at ? volume : 0;
 				source.connect(gain);
 				gain.connect(filter);
 				source.onended = function () { gain.disconnect(); };
-				source.start();
-				ramp(gain.gain, volume, seconds);
-				current = { source: source, gain: gain };
+				source.start(at);
+				if (!at) ramp(gain.gain, volume, seconds);
+				current = { source: source, gain: gain, volume: volume, start: at || ctx.currentTime };
 			}).catch(function (error) {
 				console.warn('Music: ' + error);
 				if (mine === request) fadeOut(seconds);
@@ -93,9 +108,16 @@ func _init(muffled_cutoff: float) -> void:
 
 
 ## `file` is the path of the song in the project: only its name is used.
-func play(file: String, volume_db: float, fade: float) -> void:
+## `bar_length` > 0: waits for the end of the bar (seconds) of the song that sounds.
+func play(file: String, volume_db: float, fade: float, bar_length: float = 0.0) -> void:
 	if _player != null:
-		_player.play(FOLDER + file.get_file(), db_to_linear(volume_db), fade)
+		_player.play(FOLDER + file.get_file(), db_to_linear(volume_db), fade, bar_length)
+
+
+## Downloads and unpacks a song that will play soon.
+func prepare(file: String) -> void:
+	if _player != null:
+		_player.prepare(FOLDER + file.get_file())
 
 
 func stop(fade: float) -> void:
