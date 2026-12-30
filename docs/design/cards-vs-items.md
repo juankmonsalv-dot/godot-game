@@ -39,7 +39,7 @@ Un objeto que solo sube un número sin condición ni costo es una carta disfraza
 
 ## Crecimiento de la nave
 
-Sin objetos de stats puros, la nave se hace más fuerte armando mejor el mazo y mejorando cartas en el Taller.
+Sin objetos de stats puros, la nave se hace más fuerte armando mejor el mazo y pagando en el Taller: mejorar cartas o afinar la nave (velocidad, cadencia, daño, energía, escudo). Las subidas de stats puras viven solo ahí, no en objetos.
 
 ## Trabajo que aplica esta regla
 

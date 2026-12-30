@@ -31,7 +31,7 @@ Cada etapa tiene un mapa de ruta **oculto** (nodos por piso que convergen en el 
 | Evento | La oleada con un evento de piso al azar (peligro, objetivo o exploración). Nunca el mercader. | La del evento si sale bien, más la normal |
 | Decisión | Un evento de decisión (texto con opciones), sin combate. | Lo que diga la opción elegida. Sin carta ni objeto. |
 | Mercader | Pantalla de tienda (ver `docs/design/shop.md` si existe). Sin combate. | Lo que compres. Sin carta ni objeto. |
-| Taller | Se paga un solo servicio, más barato que en la tienda: reparar la mitad del casco (10 $, +1 por piso), +180 de casco máximo que llegan llenos (45 $, +2 por piso) o mejorar una carta (30 $, +2 por piso). Se puede salir sin comprar. Sin combate. | La mejora elegida |
+| Taller | Se pagan hasta 2 servicios distintos por visita: reparar la mitad del casco (10 $, +1 por piso), +180 de casco máximo que llegan llenos (45 $, +2 por piso) mejorar una carta (30 $), o afinar la nave para toda la partida: motores +12 % de velocidad (25 $), cadencia +12 % (40 $), calibre +10 % de daño (40 $), batería con energía 15 % más rápida (35 $) y +60 de escudo que se recarga, una vez por partida (60 $). Todos suben 2 $ por piso, salvo reparar. Los porcentajes se acumulan en otro taller. Se puede salir sin comprar. Sin combate. | Las mejoras pagadas |
 | Tesoro | Un objeto gratis de rareza "mejora" o más. Sin combate. | El objeto |
 | Jefe | El piso del jefe, como antes. | Botín ×2 y objeto raro |
 

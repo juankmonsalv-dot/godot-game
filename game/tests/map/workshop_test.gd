@@ -46,6 +46,9 @@ func _start() -> void:
 	state.call(&"add_loot", 500, 0)
 	var upgrade_price: int = screen.get_upgrade_price()
 	_check(screen.is_open and screen.get_upgradable() == [card], "the screen lists the upgradable cards")
+	workshop = workshop.duplicate() as Workshop
+	workshop.services_per_visit = 1
+	screen.open(workshop, null, hand)
 	_check(screen.choose_upgrade(card), "upgrading from the screen")
 	_check(int(state.get(&"money")) == 500 - upgrade_price, "the upgrade costs its price")
 	_check(not screen.is_open and Workshop.is_upgraded(hand.collection[1]), "the screen closes after one service")
@@ -65,12 +68,42 @@ func _start() -> void:
 	screen.open(workshop, ship, hand)
 	screen.leave()
 	_check(not screen.is_open, "with no money the player can still leave")
+	_test_stats(screen, ship, hand, state)
 	ship.free()
 	hand.queue_free()
 	screen.queue_free()
 	await _test_run_flow()
 	print("Workshop: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
+
+
+## Stat services: what each one changes, two per visit, never the same twice.
+func _test_stats(screen: WorkshopScreen, ship: Player, hand: CardHand, state: Node) -> void:
+	var workshop: Workshop = load("res://data/map/workshop.tres") as Workshop
+	state.call(&"add_loot", 2000, 0)
+	var speed: float = ship.move_speed
+	var rate: float = ship.attack_speed
+	var damage: float = ship.damage
+	var energy: float = hand.seconds_per_energy
+	screen.open(workshop, ship, hand)
+	var money: int = int(state.get(&"money"))
+	var price: int = screen.get_stat_price(workshop.find_upgrade(&"engines"))
+	_check(screen.choose_stat(&"engines") and is_equal_approx(ship.move_speed, speed * 1.12), "engines: +12 % speed")
+	_check(int(state.get(&"money")) == money - price, "a stat service costs its price")
+	_check(screen.is_open and not screen.choose_stat(&"engines"), "the same service is not paid twice in a visit")
+	_check(screen.choose_stat(&"fire_rate") and is_equal_approx(ship.attack_speed, rate * 1.12), "fire rate: +12 %")
+	_check(not screen.is_open, "the second service ends the visit")
+	screen.open(workshop, ship, hand)
+	_check(screen.choose_stat(&"caliber") and is_equal_approx(ship.damage, damage * 1.1), "caliber: +10 % damage")
+	_check(screen.choose_stat(&"battery") and absf(energy / hand.seconds_per_energy - 1.15) < 0.001, "battery: energy 15 % faster")
+	screen.open(workshop, ship, hand)
+	_check(screen.choose_stat(&"shield") and ship.max_shield == Balance.HULL_UNIT, "shield: +60")
+	_check(screen.choose_stat(&"engines"), "stat services repeat in another visit")
+	screen.open(workshop, ship, hand)
+	_check(not screen.choose_stat(&"shield") and ship.max_shield == Balance.HULL_UNIT, "the shield is sold once per run")
+	state.call(&"add_loot", -int(state.get(&"money")), 0)
+	_check(not screen.choose_stat(&"caliber"), "no money: a stat service is refused")
+	screen.leave()
 
 
 func _test_run_flow() -> void:
@@ -101,6 +134,8 @@ func _test_run_flow() -> void:
 	_check(not spawner.is_running, "the workshop has no wave")
 	if workshop != null:
 		workshop.choose_repair()
+		_check(workshop.is_open, "one more service can be paid")
+		workshop.leave()
 	_check(player.hp == 1 + (run.get(&"workshop") as Workshop).get_repair_amount(player.max_hp), "repair heals the hull")
 	await _wait_for(func() -> bool: return not director.portals.is_empty(), 3.0)
 	_check(int(state.get(&"floor_number")) == 3 and not director.portals.is_empty(), "after the workshop the map opens for floor 3")
