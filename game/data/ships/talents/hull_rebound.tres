@@ -8,7 +8,7 @@
 script = ExtResource("4_effect")
 trigger = 1
 radius = 130.0
-damage = 1
+damage = 10
 clears_bullets = true
 color = Color(0.45, 1.0, 0.6, 1)
 

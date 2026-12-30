@@ -7,7 +7,7 @@ extends ItemEffect
 @export var link_range: float = 300.0
 ## Two mushrooms never grow closer than this: they would make no thread.
 @export var min_gap: float = 70.0
-@export var damage_per_tick: int = 3
+@export var damage_per_tick: int = 30
 @export var tick: float = 0.3334
 @export var thread_width: float = 14.0
 @export var color: Color = Color(0.24, 1.0, 0.63)

@@ -378,8 +378,8 @@ func _test_floor_multipliers() -> void:
 	spawner.start_wave(wave, target)
 	var warden: Enemy = _first(spawner, WARDEN)
 	_check(warden.max_health == WARDEN.max_health * 2 and warden.health == warden.max_health, "later floors bring tougher enemies")
-	_check(warden.get_scaled_damage(1) == 2 and warden.get_scaled_damage(2) == 3 and warden.get_scaled_damage(0) == 0,
-			"that hit harder (1 -> 2, 2 -> 3, harmless stays harmless)")
+	_check(warden.get_scaled_damage(60) == 120 and warden.get_scaled_damage(120) == 180 and warden.get_scaled_damage(0) == 0,
+			"that hit harder (60 -> 120, 120 -> 180, harmless stays harmless)")
 	warden.global_position = Vector2(900.0, 0.0)
 	await _frames(1)
 	var start: Vector2 = warden.global_position

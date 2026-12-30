@@ -210,7 +210,7 @@ func _build_chart(lost: bool) -> ReportFloorChart:
 	var chart := ReportFloorChart.new()
 	chart.numbers = _summary.floor_numbers
 	chart.kills = _summary.floor_kills
-	chart.hits = _summary.floor_damage_taken
+	chart.hits = _hull_blocks(_summary.floor_damage_taken)
 	chart.themes = _summary.floor_themes
 	chart.items = _summary.floor_items
 	chart.lost = lost
@@ -294,3 +294,11 @@ func _label(parent: Control, at: Vector2, text: String, font_size: int, color: C
 	label.add_theme_font_size_override(&"font_size", font_size)
 	label.add_theme_color_override(&"font_color", color)
 	parent.add_child(label)
+
+
+## The chart shares its axis with the kills: hull lost goes in blocks, not points.
+static func _hull_blocks(lost: PackedInt32Array) -> PackedInt32Array:
+	var blocks := PackedInt32Array()
+	for amount: int in lost:
+		blocks.append(ceili(float(amount) / float(Balance.HULL_UNIT)))
+	return blocks

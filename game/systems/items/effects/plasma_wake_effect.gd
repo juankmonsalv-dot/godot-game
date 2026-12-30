@@ -5,7 +5,7 @@ extends ItemEffect
 @export var duration: float = 3.0
 ## Seconds each piece of the wake keeps burning.
 @export var burn_time: float = 2.0
-@export var damage_per_tick: int = 3
+@export var damage_per_tick: int = 30
 @export var tick: float = 0.5
 @export var radius: float = 26.0
 @export var color: Color = Color(1.0, 0.42, 0.16)

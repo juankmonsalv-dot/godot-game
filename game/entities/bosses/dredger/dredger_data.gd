@@ -14,10 +14,10 @@ extends StagedBossData
 
 @export_group("Scrap")
 @export_range(0, 20) var scraps: int = 4
-@export_range(1, 1000) var scrap_health: int = 6
+@export_range(10, 10000) var scrap_health: int = 60
 @export_range(10.0, 1000.0) var scrap_speed: float = 190.0
-@export_range(0, 1000) var scrap_shield: int = 10
-@export_range(0, 5000) var max_shield: int = 40
+@export_range(0, 10000) var scrap_shield: int = 100
+@export_range(0, 50000) var max_shield: int = 400
 
 @export_group("Shotgun")
 @export_range(1, 40) var fan_bullets: int = 7

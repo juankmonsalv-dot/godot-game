@@ -31,8 +31,8 @@ extends BossData
 ## Bullets per second while it shoots, whatever the build.
 @export_range(1.0, 200.0) var max_bullets_per_second: float = 24.0
 ## Hull a bullet, beam or blast takes at most, and the damage per shot that reaches it.
-@export_range(1, 10) var max_damage: int = 2
-@export var heavy_damage: float = 24.0
+@export_range(60, 600) var max_damage: int = 120
+@export var heavy_damage: float = 240.0
 
 @export_group("Beams")
 @export_range(0.1, 5.0) var beam_windup: float = 0.8
@@ -54,10 +54,10 @@ extends BossData
 
 
 func get_health_for(from: EchoBuild) -> int:
-	var toughness: float = clampf(sqrt(float(from.hull + from.shield) / 5.0), 0.85, 1.25)
+	var toughness: float = clampf(sqrt(float(from.hull + from.shield) / (5.0 * Balance.HULL_UNIT)), 0.85, 1.25)
 	return roundi(float(max_health) * lerpf(health_range.x, health_range.y, from.get_strength()) * toughness)
 
 
 ## Hull one of its hits takes.
 func get_hit_damage(from: EchoBuild) -> int:
-	return mini(max_damage, projectile_damage + (1 if from.damage >= heavy_damage else 0))
+	return mini(max_damage, projectile_damage + (Balance.HULL_UNIT if from.damage >= heavy_damage else 0))

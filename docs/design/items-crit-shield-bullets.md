@@ -25,11 +25,11 @@ Pedido de Juan (2026-12-22). Juan aprobó los 17 objetos (2026-12-21). Para quit
 
 | Objeto | id | Rareza | Efecto |
 | --- | --- | --- | --- |
-| Celda de escudo | `shield_cell` | Relleno | +1 de escudo |
-| Condensador de escudo | `shield_condenser` | Mejora | +1 de escudo y 2,5 s menos de espera |
-| Escudo reactivo | `reactive_shield` | Clave | +1 de escudo; al romperse, onda de 190 px con ×4 de daño que borra balas |
-| Escudo espejo | `mirror_shield` | Clave | +1 de escudo; cada golpe absorbido devuelve 8 balas teledirigidas |
-| Bastión | `bastion` | Legendario | +2 de escudo; lleno da +30 % de daño, y cada crítico adelanta la recarga 0,5 s |
+| Celda de escudo | `shield_cell` | Relleno | +60 de escudo |
+| Condensador de escudo | `shield_condenser` | Mejora | +60 de escudo y 2,5 s menos de espera |
+| Escudo reactivo | `reactive_shield` | Clave | +60 de escudo; al romperse, onda de 190 px con ×4 de daño que borra balas |
+| Escudo espejo | `mirror_shield` | Clave | +60 de escudo; cada golpe absorbido devuelve 8 balas teledirigidas |
+| Bastión | `bastion` | Legendario | +120 de escudo; lleno da +30 % de daño, y cada crítico adelanta la recarga 0,5 s |
 
 ## Balas
 

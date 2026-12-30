@@ -4,7 +4,7 @@ extends ItemEffect
 ## effects are applied again. The rules (never the last point, no repair
 ## cards) live in CardHand.can_pay_with_hull().
 
-@export var hull_cost: int = 1
+@export var hull_cost: int = 60
 @export var extra_plays: int = 1
 @export var color: Color = Color(0.95, 0.2, 0.3, 1.0)
 

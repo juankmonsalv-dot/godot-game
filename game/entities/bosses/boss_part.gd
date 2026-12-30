@@ -18,7 +18,7 @@ var radius: float = 20.0:
 		radius = value
 		_shape.radius = value
 		queue_redraw()
-var contact_damage: int = 1
+var contact_damage: int = Balance.HULL_UNIT
 var is_active: bool = false
 var shielded: bool = false
 ## Own health when the boss tracks one per part (turrets, leech bodies).

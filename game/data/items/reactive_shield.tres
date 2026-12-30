@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Stat_1"]
 script = ExtResource("2_stat")
 stat = &"max_shield"
-flat = 1.0
+flat = 60.0
 
 [sub_resource type="Resource" id="Effect_1"]
 script = ExtResource("7_fx")
@@ -18,7 +18,7 @@ script = ExtResource("7_fx")
 script = ExtResource("1_item")
 id = &"reactive_shield"
 display_name = "Escudo reactivo"
-description = "+1 de escudo. Al romperse suelta una onda que daña y borra balas enemigas."
+description = "+60 de escudo. Al romperse suelta una onda que daña y borra balas enemigas."
 rarity = 2
 color = Color(0.35, 0.8, 1.0, 1)
 stat_modifiers = Array[ExtResource("2_stat")]([SubResource("Stat_1")])

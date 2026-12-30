@@ -143,40 +143,40 @@ func _test_shield() -> void:
 	_check(_player.get_shield() == null, "no shield without items")
 	_inventory.add_item(_item("shield_cell"))
 	var shield: PlayerShield = _player.get_shield()
-	_check(shield != null and shield.points == 1, "Celda de escudo gives one charged point")
+	_check(shield != null and shield.points == Balance.HULL_UNIT, "Celda de escudo gives one charged point")
 	var broken: Array[int] = []
 	_player.shield_broken.connect(func() -> void: broken.append(1))
 	var hp: int = _player.hp
-	_player.take_damage(1)
+	_player.take_damage(Balance.HULL_UNIT)
 	_check(_player.hp == hp and shield.points == 0 and broken.size() == 1, "the shield takes the hit and breaks")
-	_player.take_damage(1)
-	_check(_player.hp == hp - 1, "then the hull does")
+	_player.take_damage(Balance.HULL_UNIT)
+	_check(_player.hp == hp - Balance.HULL_UNIT, "then the hull does")
 	_player.shield_recharge_delay = 0.2
-	_player.take_damage(1)
+	_player.take_damage(Balance.HULL_UNIT)
 	await _frames(int((0.2 + PlayerShield.POINT_TIME) * 60.0) + 10)
-	_check(shield.points == 1, "it comes back after the wait")
+	_check(shield.points == Balance.HULL_UNIT, "it comes back after the wait")
 	hp = _player.hp
-	_player.take_damage(3)
-	_check(_player.hp == hp - 2, "a big hit spends the shield and the rest goes through")
+	_player.take_damage(3 * Balance.HULL_UNIT)
+	_check(_player.hp == hp - 2 * Balance.HULL_UNIT, "a big hit spends the shield and the rest goes through")
 
 	await _setup(["energy_shield", "shield_cell"])
 	hp = _player.hp
-	_player.take_damage(1)
-	_player.take_damage(1)
+	_player.take_damage(Balance.HULL_UNIT)
+	_player.take_damage(Balance.HULL_UNIT)
 	_check(_player.hp == hp, "the shield goes first and Escudo de energía stays for the next hit")
 
 
 func _test_shield_items() -> void:
 	await _setup(["shield_condenser"])
-	_check(is_equal_approx(_player.shield_recharge_delay, 3.5) and _player.max_shield == 1, "Condensador: 3.5 s wait")
+	_check(is_equal_approx(_player.shield_recharge_delay, 3.5) and _player.max_shield == Balance.HULL_UNIT, "Condensador: 3.5 s wait")
 
 	await _setup(["mirror_shield"])
-	_player.take_damage(1)
+	_player.take_damage(Balance.HULL_UNIT)
 	await process_frame
 	_check(_bullets() == 8, "Escudo espejo answers with 8 bullets (%d)" % _bullets())
 
 	await _setup(["reactive_shield"])
-	_player.take_damage(1)
+	_player.take_damage(Balance.HULL_UNIT)
 	await process_frame
 	var wave: Shockwave = null
 	for child: Node in _world.get_children():
@@ -187,9 +187,9 @@ func _test_shield_items() -> void:
 	await _setup([])
 	var plain: float = _player.get_projectile_stats().damage
 	_inventory.add_item(_item("bastion"))
-	_check(_player.max_shield == 2 and is_equal_approx(_player.get_projectile_stats().damage, plain * 1.3),
+	_check(_player.max_shield == 2 * Balance.HULL_UNIT and is_equal_approx(_player.get_projectile_stats().damage, plain * 1.3),
 			"Bastión: +30 % damage with a full shield")
-	_player.take_damage(1)
+	_player.take_damage(Balance.HULL_UNIT)
 	_check(is_equal_approx(_player.get_projectile_stats().damage, plain), "and nothing extra once it is hit")
 	_world.free()
 	_world = null

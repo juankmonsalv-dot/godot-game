@@ -5,7 +5,7 @@ extends ShipAbility
 
 @export var radius: float = 230.0
 ## Already in the ×3 scale (Balance.DAMAGE_UNIT).
-@export var damage: int = 12
+@export var damage: int = 120
 @export var clears_bullets: bool = true
 
 

@@ -1,15 +1,15 @@
 class_name BloodRite
 extends Node2D
-## Cultista (ShipData.attachments): every point of hull missing makes the ship
+## Cultista (ShipData.attachments): every block of hull missing (Balance.HULL_UNIT) makes the ship
 ## hit harder. start_pact() (BloodPactAbility) adds the healing kills and the
 ## red aura while the pact lasts.
 
 const AURA_RADIUS: float = 30.0
 const COLOR: Color = Color(1.0, 0.14, 0.28)
 
-## Extra damage per missing point of hull (0.15 = +15 %).
+## Extra damage per missing block of hull (0.15 = +15 %).
 @export var damage_per_missing: float = 0.15
-## Missing points that count at most, so big hulls do not run away.
+## Missing blocks that count at most, so big hulls do not run away.
 @export var max_missing: int = 6
 
 var _player: Player
@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_hp_changed(hp: int, max_hp: int) -> void:
-	_modifier.damage_multiplier = 1.0 + damage_per_missing * clampi(max_hp - hp, 0, max_missing)
+	_modifier.damage_multiplier = 1.0 + damage_per_missing * clampf(float(max_hp - hp) / float(Balance.HULL_UNIT), 0.0, float(max_missing))
 
 
 func _on_enemy_died(_enemy_data: EnemyData, _at: Vector2, killed_by_player: bool) -> void:
@@ -73,7 +73,7 @@ func _on_enemy_died(_enemy_data: EnemyData, _at: Vector2, killed_by_player: bool
 	_kills += 1
 	if _kills >= _kills_per_heal:
 		_kills = 0
-		_player.heal(1)
+		_player.heal(Balance.HULL_UNIT)
 		Sfx.play(&"blood_heal")
 
 

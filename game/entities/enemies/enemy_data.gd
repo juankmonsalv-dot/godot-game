@@ -36,9 +36,9 @@ enum Look {
 @export var id: StringName = &"enemy"
 @export var behavior: Behavior = Behavior.CHASE
 @export var look: Look = Look.DART
-@export_range(1, 3000) var max_health: int = 3
+@export_range(10, 30000) var max_health: int = 30
 @export_range(0.0, 1000.0) var speed: float = 120.0
-@export_range(0, 100) var contact_damage: int = 1
+@export_range(0, 6000) var contact_damage: int = 60
 @export_range(4.0, 128.0) var radius: float = 14.0
 @export var color: Color = Color(1.0, 0.3, 0.3)
 ## Theme it belongs to (matches EnemyTheme.id; empty = generic). Only a label.
@@ -86,7 +86,7 @@ enum Look {
 @export_range(1, 16) var burst_count: int = 1
 @export_range(0.0, 180.0) var burst_spread_degrees: float = 0.0
 @export_range(10.0, 3000.0) var projectile_speed: float = 320.0
-@export_range(0, 100) var projectile_damage: int = 1
+@export_range(0, 6000) var projectile_damage: int = 60
 @export_range(0.1, 10.0) var projectile_lifetime: float = 3.0
 @export var projectile_color: Color = Color(1.0, 0.55, 0.2)
 
@@ -137,7 +137,7 @@ enum Look {
 @export_range(0.0, 2000.0) var link_range: float = 0.0
 ## Linked partners push apart until they are this far (so the fence is long).
 @export_range(0.0, 2000.0) var link_spacing: float = 220.0
-@export_range(0, 100) var link_damage: int = 1
+@export_range(0, 6000) var link_damage: int = 60
 
 @export_group("Phase")
 ## Seconds solid, then seconds as a ghost (no damage taken, no contact,
@@ -161,7 +161,7 @@ enum Look {
 @export_group("Trail")
 ## Seconds each piece of its neon trail stays and hurts the ship. 0 = no trail.
 @export_range(0.0, 20.0) var trail_duration: float = 0.0
-@export_range(0, 100) var trail_damage: int = 1
+@export_range(0, 6000) var trail_damage: int = 60
 ## TRACE: seconds between 90° turns towards the target.
 @export_range(0.1, 10.0) var trace_turn_interval: float = 1.2
 
@@ -173,11 +173,11 @@ enum Look {
 
 @export_group("Shield")
 ## Shield points absorb damage before health. 0 = no shield.
-@export_range(0, 3000) var shield_max: int = 0
+@export_range(0, 30000) var shield_max: int = 0
 ## Seconds without being hit before the shield starts to recharge.
 @export_range(0.0, 30.0) var shield_regen_delay: float = 2.0
 ## Shield points recovered per second while recharging.
-@export_range(0.0, 300.0) var shield_regen_rate: float = 12.0
+@export_range(0.0, 3000.0) var shield_regen_rate: float = 120.0
 
 @export_group("Spawn")
 ## Every spawn_interval it drops spawn_count of these where it is (mines,
@@ -192,13 +192,13 @@ enum Look {
 
 @export_group("Heal")
 ## Every heal_interval it heals other enemies within heal_radius. 0 = never.
-@export_range(0, 300) var heal_amount: int = 0
+@export_range(0, 3000) var heal_amount: int = 0
 @export_range(0.1, 30.0) var heal_interval: float = 2.5
 @export_range(0.0, 2000.0) var heal_radius: float = 220.0
 ## Gives heal_amount shield points instead of health (shieldbearers), up to
 ## shield_grant_cap on each ally. Granted shield does not recharge.
 @export var heal_as_shield: bool = false
-@export_range(1, 300) var shield_grant_cap: int = 12
+@export_range(10, 3000) var shield_grant_cap: int = 120
 
 @export_group("Boost")
 ## Instead of bullets, each shot (after its windup, aimed at the target) makes the
@@ -333,9 +333,9 @@ enum Look {
 @export_group("Blast")
 ## Blows up when it dies: hurts the ship and also the enemies within this radius. 0 = no blast.
 @export_range(0.0, 1000.0) var blast_radius: float = 0.0
-@export_range(0, 100) var blast_damage: int = 2
+@export_range(0, 6000) var blast_damage: int = 120
 ## Damage to enemies, before the floor's health multiplier.
-@export_range(0, 3000) var blast_enemy_damage: int = 12
+@export_range(0, 30000) var blast_enemy_damage: int = 120
 
 @export_group("Bounce")
 ## BOUNCE: speed gained on each bounce (0.12 = 12 %), its limit (×) and how fast it spins.
@@ -408,7 +408,7 @@ enum Look {
 @export_range(0, 32) var charge_shards: int = 8
 ## Enemies within charge_radius take charge_enemy_damage (before the floor's multiplier).
 @export_range(0.0, 1000.0) var charge_radius: float = 95.0
-@export_range(0, 3000) var charge_enemy_damage: int = 12
+@export_range(0, 30000) var charge_enemy_damage: int = 120
 
 @export_group("Carnival")
 ## Chance that it hides a bomb (its Blast group); otherwise it drops surprise_scrap. 0 = no surprise.

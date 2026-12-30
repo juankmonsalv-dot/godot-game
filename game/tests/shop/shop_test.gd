@@ -76,10 +76,10 @@ func _start() -> void:
 	# Repair.
 	player.hp = player.max_hp
 	_check(shop.repair_block_reason() == "Casco al máximo", "no repair with a full hull")
-	player.hp = player.max_hp - 2
+	player.hp = player.max_hp - 2 * Balance.HULL_UNIT
 	var repair_price: int = shop.get_repair_price()
 	_check(shop.buy_repair(), "repairing the hull")
-	_check(player.hp == player.max_hp - 1, "a repair restores one hull point")
+	_check(player.hp == player.max_hp - Balance.HULL_UNIT, "a repair restores one block of hull")
 	_check(shop.get_repair_price() > repair_price, "each repair costs more")
 
 	# Max hull.
@@ -89,9 +89,9 @@ func _start() -> void:
 	var money_before: int = int(state.get(&"money"))
 	_check(raise_price == shop.config.hull_raise_price + shop.config.price_per_floor * 3, "max hull price")
 	_check(shop.buy_hull_raise(), "raising the max hull")
-	_check(player.max_hp == max_hull + 1 and player.hp == hull + 1, "+1 max hull, and it arrives full")
+	_check(player.max_hp == max_hull + Balance.HULL_UNIT and player.hp == hull + Balance.HULL_UNIT, "+60 max hull, and it arrives full")
 	_check(int(state.get(&"money")) == money_before - raise_price, "the raise costs its price")
-	_check(not shop.buy_hull_raise() and player.max_hp == max_hull + 1, "one raise per shop")
+	_check(not shop.buy_hull_raise() and player.max_hp == max_hull + Balance.HULL_UNIT, "one raise per shop")
 	_check(shop.get_hull_raise_price() == raise_price + shop.config.hull_raise_price_step, "the next raise costs more")
 
 	# Removal.

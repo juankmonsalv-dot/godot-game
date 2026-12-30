@@ -8,8 +8,8 @@ const COLOR := Color(1.0, 0.62, 0.36)
 
 @export var nest_count: int = 3
 @export var hatch_time: float = 25.0
-@export var base_health: int = 30
-@export var health_per_floor: float = 3.0
+@export var base_health: int = 300
+@export var health_per_floor: float = 30.0
 @export var minerals_per_nest: int = 3
 @export var hatchlings: int = 5
 

@@ -6,14 +6,14 @@
 
 [sub_resource type="Resource" id="effect"]
 script = ExtResource("4_effect")
-amount = 1
+amount = 60
 every_waves = 6
 
 [resource]
 script = ExtResource("1_node")
 id = &"hull_4"
 display_name = "Miel reparadora"
-description = "Repara 1 de casco cada 6 oleadas superadas."
+description = "Repara 60 de casco cada 6 oleadas superadas."
 icon = &"swarm_hull_4"
 branch = 0
 tier = 5

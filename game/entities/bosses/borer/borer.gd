@@ -74,7 +74,7 @@ func _rockfall() -> float:
 		var spot: Vector2 = ship_position()
 		if i > 0:
 			spot += Vector2.from_angle(randf() * TAU) * randf_range(140.0, 340.0)
-		get_hazards().add_blast(clamp_to_arena(spot, 40.0), stats.fall_radius, stats.fall_windup + float(i) * 0.12, 1, data.color, _on_rock_landed)
+		get_hazards().add_blast(clamp_to_arena(spot, 40.0), stats.fall_radius, stats.fall_windup + float(i) * 0.12, Balance.HULL_UNIT, data.color, _on_rock_landed)
 	return stats.fall_windup + 0.5
 
 
@@ -113,7 +113,7 @@ func _blow_up(part: BossPart) -> void:
 	NeonFx.explosion(center, DYNAMITE_COLOR, radius)
 	Sfx.play_at(&"borer_dynamite", center)
 	AsteroidField.break_any(center, radius)
-	hurt_target_near(center, radius, 1)
+	hurt_target_near(center, radius, Balance.HULL_UNIT)
 	if center.distance_to(global_position) < radius + body.radius:
 		apply_damage(roundi(float(max_health) * borer_data().dynamite_self_damage))
 

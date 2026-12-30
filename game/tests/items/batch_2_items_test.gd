@@ -205,16 +205,16 @@ func _test_scrap_items() -> void:
 	s.scrap.pieces_collected.emit(11)
 	var before: int = enemy.health
 	s.scrap.pieces_collected.emit(1)
-	_check(before == health and enemy.health == health - 9, "Compactadora: 12 pieces = a wave of 9 damage")
+	_check(before == health and enemy.health == health - 90, "Compactadora: 12 pieces = a wave of 90 damage")
 	_teardown(s)
 
 	s = _setup()
-	s.player.hp = 3
+	s.player.hp = 3 * Balance.HULL_UNIT
 	_give(s, "salvage_drone")
 	await _frames(2)
 	s.scrap.drop(Vector2(350.0, 0.0), 25)
 	await _frames(150)
-	_check(s.scrap.get_count() == 0 and s.player.hp == 4, "Dron chatarrero: brings the scrap, 25 pieces repair 1")
+	_check(s.scrap.get_count() == 0 and s.player.hp == 4 * Balance.HULL_UNIT, "Dron chatarrero: brings the scrap, 25 pieces repair one block")
 	_teardown(s)
 
 
@@ -308,7 +308,7 @@ func _test_plasma_wake() -> void:
 	s.ability.try_activate()
 	await _frames(63)
 	var lost: int = health - enemy.health
-	_check(idle and lost >= 6 and lost <= 9, "Estela de plasma: about 6 damage per second, only after the ability (%d)" % lost)
+	_check(idle and lost >= 60 and lost <= 90, "Estela de plasma: about 60 damage per second, only after the ability (%d)" % lost)
 	_teardown(s)
 
 
@@ -371,7 +371,7 @@ func _test_bumper() -> void:
 	var health: int = enemies[1].health
 	enemies[0].global_position = s.player.global_position + Vector2(20.0, 0.0)
 	enemies[0]._on_contact(s.player)
-	_check(enemies[1].health == health - 15 and s.scrap.get_count() == 1,
+	_check(enemies[1].health == health - 150 and s.scrap.get_count() == 1,
 			"Parachoques de púas: a crash hurts the others and drops scrap")
 	_teardown(s)
 

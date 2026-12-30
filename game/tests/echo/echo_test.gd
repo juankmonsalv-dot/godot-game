@@ -127,7 +127,7 @@ func _test_vault() -> void:
 func _test_strength() -> void:
 	var weak: EchoBuild = _build()
 	var broken: EchoBuild = _build()
-	broken.damage = 12.0
+	broken.damage = 120.0
 	broken.count = 5
 	broken.barrels = 2
 	broken.behaviors = [&"mitosis", &"orbit"]
@@ -210,7 +210,7 @@ func _test_laser() -> void:
 
 func _test_shield() -> void:
 	var build: EchoBuild = _build()
-	build.shield = 3
+	build.shield = 3 * Balance.HULL_UNIT
 	var spawner: WaveSpawner = await _fight(build)
 	var boss: EchoBoss = spawner.current_boss as EchoBoss
 	_check(boss.shield > 0, "a build with shield brings it")

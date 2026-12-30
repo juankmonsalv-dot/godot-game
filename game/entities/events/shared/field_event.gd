@@ -74,7 +74,7 @@ func give_card() -> String:
 
 
 ## One hit to the ship. `source` tells the final report what did it (HitSource).
-func hurt_ship(source: StringName, amount: int = 1) -> void:
+func hurt_ship(source: StringName, amount: int = Balance.HULL_UNIT) -> void:
 	if context.player == null:
 		return
 	HitSource.mark(source)

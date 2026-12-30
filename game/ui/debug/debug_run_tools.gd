@@ -11,7 +11,7 @@ extends RefCounted
 ## looked up by name (has_method/get) and fail with a message, not a crash.
 
 ## Damage to kill everything at once.
-const KILL_DAMAGE: int = 1_000_000
+const KILL_DAMAGE: int = 10_000_000
 ## Enemies appear this far from the ship.
 const SPAWN_DISTANCE_MIN: float = 260.0
 const SPAWN_DISTANCE_MAX: float = 420.0

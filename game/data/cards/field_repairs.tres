@@ -6,13 +6,13 @@
 
 [sub_resource type="Resource" id="Resource_field_repairs_0"]
 script = ExtResource("2_heal")
-amount = 1
+amount = 60
 
 [resource]
 script = ExtResource("9_card")
 id = &"field_repairs"
 display_name = "Reparación de campo"
-description = "Reparas 1 punto de casco."
+description = "Reparas 60 puntos de casco."
 cost = 1
 card_type = 1
 rarity = 1

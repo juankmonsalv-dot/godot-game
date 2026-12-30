@@ -87,7 +87,7 @@ func _register_actions() -> void:
 	add_action("Hitboxes", KEY_F9, _toggle_hitboxes, _hitboxes_label)
 	add_action("Estadísticas", KEY_F11, _toggle_overlay, _overlay_label)
 	add_action("+%d oro" % BIG_GOLD_AMOUNT, KEY_NONE, tools.add_gold.bind(BIG_GOLD_AMOUNT))
-	add_action("+1 casco máximo", KEY_NONE, tools.add_max_hp.bind(1))
+	add_action("+%d casco máximo" % Balance.HULL_UNIT, KEY_NONE, tools.add_max_hp.bind(Balance.HULL_UNIT))
 	add_action("Borrar balas enemigas", KEY_NONE, tools.clear_enemy_bullets)
 	add_action("Piso abierto", KEY_NONE, _toggle_hold_floor, _hold_floor_label)
 	add_action("Destruir nave", KEY_NONE, tools.kill_player)

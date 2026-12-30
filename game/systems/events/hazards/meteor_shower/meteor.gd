@@ -10,7 +10,7 @@ signal shattered(meteor: Meteor)
 signal left_play(meteor: Meteor)
 
 const SIZE_RADIUS: PackedFloat32Array = [16.0, 30.0, 52.0]
-const SIZE_HEALTH: PackedInt32Array = [3, 12, 30]
+const SIZE_HEALTH: PackedInt32Array = [30, 120, 300]
 const PATH_PREVIEW: float = 520.0
 const COLOR_EDGE := Color(1.0, 0.6, 0.25)
 
@@ -21,7 +21,7 @@ var _damage_carry: float = 0.0
 var velocity: Vector2 = Vector2.ZERO
 var radius: float = 16.0
 var is_active: bool = false
-var contact_damage: int = 1
+var contact_damage: int = Balance.HULL_UNIT
 ## Rocks die when they leave this rect (play area grown by a margin).
 var bounds: Rect2 = Rect2()
 

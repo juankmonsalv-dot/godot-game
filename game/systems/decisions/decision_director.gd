@@ -352,7 +352,7 @@ func _apply_outcome(outcome: DecisionOutcome) -> PackedStringArray:
 			player.heal(outcome.hull)
 			lines.append("+%d de casco" % outcome.hull)
 		elif outcome.hull < 0:
-			player.hp = maxi(1, player.hp + outcome.hull)
+			player.hp = maxi(Balance.HULL_UNIT, player.hp + outcome.hull)
 			player.hp_changed.emit(player.hp, player.max_hp)
 			lines.append("−%d de casco" % -outcome.hull)
 	for card: CardData in _pick_cards(outcome.cards, outcome.card_min_rarity):
@@ -484,7 +484,7 @@ func _apply_hull_loss() -> void:
 			continue
 		if (floors_active[i] + 1) % condition.max_hull_loss_every != 0:
 			continue
-		var loss: int = mini(condition.max_hull_loss, player.max_hp - 1)
+		var loss: int = mini(condition.max_hull_loss, player.max_hp - Balance.HULL_UNIT)
 		if loss <= 0:
 			continue
 		player.max_hp -= loss

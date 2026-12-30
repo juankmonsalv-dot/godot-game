@@ -39,7 +39,7 @@ const ACTION_RIGHT: StringName = &"move_right"
 const ACTION_SHOOT: StringName = &"shoot"
 
 @export_group("Stats")
-@export var max_hp: int = 5:
+@export var max_hp: int = 300:
 	set(value):
 		max_hp = maxi(1, value)
 		hp = mini(hp, max_hp)
@@ -48,7 +48,7 @@ const ACTION_SHOOT: StringName = &"shoot"
 @export var acceleration: float = 1700.0
 ## Speed multiplier while Shift is held and `cruise_enabled` (no wave running).
 @export var cruise_multiplier: float = 2.2
-@export var damage: float = 3.0
+@export var damage: float = 30.0
 ## Shots per second while the shoot button is held.
 @export var attack_speed: float = 4.0
 @export var projectile_speed: float = 780.0

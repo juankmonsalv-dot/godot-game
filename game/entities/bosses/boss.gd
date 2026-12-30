@@ -289,7 +289,7 @@ func _on_phase_started(_new_phase: int) -> void:
 ## Default: a beam at the ship.
 func _threat_attack() -> void:
 	var direction: Vector2 = global_position.direction_to(get_target().global_position)
-	get_hazards().add_beam(global_position, global_position + direction * 1400.0, 60.0, 1.1, 1, data.projectile_color)
+	get_hazards().add_beam(global_position, global_position + direction * 1400.0, 60.0, 1.1, Balance.HULL_UNIT, data.projectile_color)
 
 
 ## Turn every part off here.

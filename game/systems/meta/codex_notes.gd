@@ -46,7 +46,7 @@ const ENEMIES: Dictionary = {
 	&"herald": ["Cuenta tres segundos y lanza un destello que quema todo a su alrededor.", "Escóndete en la sombra de una roca. Si no hay rocas, él mismo las levanta."],
 	&"hourglass": ["La primera vez que lo destruyes vuelve a donde estaba hace tres segundos, con media vida.", "El aro al final de su rastro te dice dónde volverá."],
 	&"inquisitor": ["Marca el suelo bajo tu nave y lo deja ardiendo.", "No te quedes quieto y sal del círculo antes de que arda."],
-	&"ironclad": ["Te atrae con su imán y dispara balas pesadas.", "Aléjate del imán. Sus balas quitan 2 de casco."],
+	&"ironclad": ["Te atrae con su imán y dispara balas pesadas.", "Aléjate del imán. Sus balas quitan 120 de casco."],
 	&"jammer": ["Bloquea una de tus cartas por unos segundos.", "Tiene poca vida. Búscalo primero."],
 	&"javelin": ["Dispara un lanzazo muy rápido que atraviesa rocas.", "Marca la línea antes de disparar. Sal de ella."],
 	&"juggler": ["Lanza tres pelotas, una a una. Cada una rebota dos veces.", "Atácalo cuando se quede sin pelotas."],
@@ -65,7 +65,7 @@ const ENEMIES: Dictionary = {
 	&"mirror_feed": ["Se mueve al lado opuesto de la arena y dispara cuando tú disparas.", "Si dejas de disparar, él también. Llévalo contra una esquina."],
 	&"missile": ["Te sigue por unos segundos.", "Gira de golpe: no puede doblar tan rápido."],
 	&"missile_pod": ["Lanza misiles de dos en dos.", "Derriba los misiles y acércate entre tandas."],
-	&"monolith": ["No se mueve. Dibuja runas bajo tu nave que explotan.", "No te quedes quieto. Las runas quitan 2 de casco."],
+	&"monolith": ["No se mueve. Dibuja runas bajo tu nave que explotan.", "No te quedes quieto. Las runas quitan 120 de casco."],
 	&"mother_leech": ["Se parte en cuerpos más pequeños y suelta crías.", "Esquiva sus embestidas y reparte el daño entre los cuerpos."],
 	&"node_station": ["Fabrica drones desde lejos.", "Al destruirla, sus drones también caen."],
 	&"oracle": ["Sus espejos te devuelven las balas y desde la fase 2 crea copias.", "Rompe primero los espejos. El verdadero es el único con sombra."],
@@ -253,7 +253,7 @@ static func _engine(e: EnemyData) -> Array:
 
 
 static func _hull(e: EnemyData) -> Array:
-	var title: String = "Casco frágil" if e.max_health <= 6 else ("Casco medio" if e.max_health < 20 else "Casco grueso")
+	var title: String = "Casco frágil" if e.max_health <= 60 else ("Casco medio" if e.max_health < 200 else "Casco grueso")
 	return [title, "%d de vida en el primer piso." % e.max_health, &"hull"]
 
 

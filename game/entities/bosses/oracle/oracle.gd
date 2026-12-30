@@ -267,7 +267,7 @@ func _threat_attack() -> void:
 		var angle: float = gap + deg_to_rad(ECLIPSE_GAP_DEGREES) * 0.5 \
 				+ (TAU - deg_to_rad(ECLIPSE_GAP_DEGREES)) * float(i) / float(ECLIPSE_ORBS - 1)
 		var from: Vector2 = center + Vector2.from_angle(angle) * ECLIPSE_RADIUS
-		get_hazards().add_blast(from, 16.0, 1.2, 1, REFLECT_COLOR, _on_eclipse_orb.bind(center))
+		get_hazards().add_blast(from, 16.0, 1.2, Balance.HULL_UNIT, REFLECT_COLOR, _on_eclipse_orb.bind(center))
 
 
 func _on_eclipse_orb(from: Vector2, center: Vector2) -> void:

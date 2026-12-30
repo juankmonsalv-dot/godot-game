@@ -3,7 +3,7 @@ extends Node2D
 ## Regenerating shield of the ship (Player.max_shield, given by items). Its
 ## points are spent before the hull and before one-off blocks (Escudo de
 ## energía). After Player.shield_recharge_delay seconds without a hit it comes
-## back, one point every POINT_TIME. Drawn as one arc per point around the ship
+## back, one cell (Balance.HULL_UNIT points) every POINT_TIME. Drawn as one arc per cell around the ship
 ## plus a honeycomb that lights up when a hit lands.
 
 const POINT_TIME: float = 1.5
@@ -21,7 +21,7 @@ var player: Player
 var points: int = 0
 var capacity: int = 0
 
-## Seconds left before recharging, then progress (0-1) of the next point.
+## Seconds left before recharging, then progress (0-1) of the next cell.
 var _wait: float = 0.0
 var _progress: float = 0.0
 var _flash: float = 0.0
@@ -86,8 +86,8 @@ func _physics_process(delta: float) -> void:
 			_progress += delta / POINT_TIME
 			if _progress >= 1.0:
 				_progress = 0.0
-				points += 1
-				Sfx.play(&"shield_recharge", 0.0, 1.0 + 0.12 * (points - 1))
+				points = mini(capacity, points + Balance.HULL_UNIT)
+				Sfx.play(&"shield_recharge", 0.0, 1.0 + 0.12 * (ceili(_cells(points)) - 1))
 				_changed()
 	queue_redraw()
 
@@ -105,17 +105,19 @@ func _changed() -> void:
 func _draw() -> void:
 	if capacity <= 0:
 		return
-	var span: float = TAU / capacity
-	var gap: float = ARC_GAP if capacity > 1 else 0.0
-	for i: int in capacity:
+	var cells: int = ceili(_cells(capacity))
+	var charged: int = ceili(_cells(points))
+	var span: float = TAU / cells
+	var gap: float = ARC_GAP if cells > 1 else 0.0
+	for i: int in cells:
 		var from: float = _spin + span * i + gap * 0.5
 		var to: float = from + span - gap
 		draw_arc(Vector2.ZERO, RADIUS, from, to, 24, Color(COLOR, 0.12), ARC_WIDTH)
-		if i < points:
+		if i < charged:
 			draw_arc(Vector2.ZERO, RADIUS, from, to, 24, Color(COLOR, 0.22), ARC_WIDTH * 3.0)
 			draw_arc(Vector2.ZERO, RADIUS, from, to, 24, COLOR, ARC_WIDTH)
 			draw_arc(Vector2.ZERO, RADIUS - 1.0, from, to, 24, Color(0.85, 0.97, 1.0), 1.2)
-		elif i == points and _progress > 0.0:
+		elif i == charged and _progress > 0.0:
 			draw_arc(Vector2.ZERO, RADIUS, from, lerpf(from, to, _progress), 24, Color(COLOR, 0.6), ARC_WIDTH)
 	if points > 0:
 		draw_circle(Vector2.ZERO, RADIUS, Color(COLOR, 0.06))
@@ -124,6 +126,10 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, RADIUS, Color(_flash_color, 0.18 * strength))
 		for hex: PackedVector2Array in _hexes:
 			draw_polyline(hex, Color(_flash_color, 0.75 * strength), 1.4)
+
+
+static func _cells(amount: int) -> float:
+	return float(amount) / float(Balance.HULL_UNIT)
 
 
 ## Honeycomb cells that fit inside the shield.

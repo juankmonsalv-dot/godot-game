@@ -163,10 +163,10 @@ func _test_charge() -> void:
 	var charged_size: float = 0.0
 	for bullet: PlayerProjectile in _bullets(world):
 		damages.append(bullet._stats.damage)
-		if bullet._stats.damage == 15.0:
+		if bullet._stats.damage == 150.0:
 			charged_size = bullet._stats.size
-	_check(damages.count(15.0) == 1 and charged_size > 1.0, "the first shot does x5 damage and is bigger")
-	_check(damages.size() >= 2 and damages.count(3.0) == damages.size() - 1, "the next shots are normal again %s" % [damages])
+	_check(damages.count(150.0) == 1 and charged_size > 1.0, "the first shot does x5 damage and is bigger")
+	_check(damages.size() >= 2 and damages.count(30.0) == damages.size() - 1, "the next shots are normal again %s" % [damages])
 	world.free()
 
 
@@ -239,7 +239,7 @@ func _test_laser() -> void:
 func _test_laser_width_and_barrels() -> void:
 	var world: Node2D = _new_world()
 	var player: Player = _add_player(world, [BEAM_EMITTER])
-	player.damage = 3.0
+	player.damage = 30.0
 	player.attack_speed = 3.0
 	await _frames(1)
 	var beam: LaserBeam = null
@@ -249,12 +249,12 @@ func _test_laser_width_and_barrels() -> void:
 	Input.action_press(&"shoot")
 	await _frames(2)
 	var base_width: float = beam.get_width()
-	player.damage = 6.0
+	player.damage = 60.0
 	await _frames(2)
 	var double_width: float = beam.get_width()
 	_check(is_equal_approx(double_width, base_width * 2.0),
 		"laser width doubles with double damage (%.1f -> %.1f px)" % [base_width, double_width])
-	player.damage = 3.0
+	player.damage = 30.0
 	TWIN_BARREL.apply_to(player)
 	await _frames(2)
 	var beams: PackedVector2Array = beam._beams

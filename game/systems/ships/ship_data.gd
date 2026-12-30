@@ -19,11 +19,11 @@ extends Resource
 @export var color: Color = Color(0.35, 0.85, 1.0)
 
 @export_group("Stats")
-@export var max_hp: int = 5
+@export var max_hp: int = 300
 @export var move_speed: float = 260.0
 @export var acceleration: float = 1700.0
 ## Per bullet (or per laser tick). The starting standard ship had 3.0.
-@export var damage: float = 3.0
+@export var damage: float = 30.0
 ## Shots (or laser ticks) per second.
 @export var attack_speed: float = 4.0
 @export var projectile_speed: float = 780.0

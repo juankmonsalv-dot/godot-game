@@ -5,7 +5,7 @@ extends ItemEffect
 
 @export var shots: int = 8
 @export var fuse: float = 1.5
-@export var damage: int = 18
+@export var damage: int = 180
 @export var radius: float = 120.0
 @export var color: Color = Color(1.0, 0.86, 0.1)
 

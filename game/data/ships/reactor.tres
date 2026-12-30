@@ -56,11 +56,11 @@
 script = ExtResource("5_ab")
 id = &"purge"
 display_name = "Purga"
-description = "Suelta todo el calor en una explosión: de 3 a 24 de daño, y más grande cuanto más caliente estés."
+description = "Suelta todo el calor en una explosión: de 30 a 240 de daño, y más grande cuanto más caliente estés."
 cooldown = 3.0
 color = Color(1, 0.42, 0.12, 1)
-min_damage = 3.0
-max_damage = 24.0
+min_damage = 30.0
+max_damage = 240.0
 min_radius = 110.0
 max_radius = 230.0
 
@@ -74,10 +74,10 @@ disadvantage = "Se queda sin arma si te pasas"
 weapon_name = "Cañón térmico"
 design = &"twin_core"
 color = Color(1, 0.42, 0.12, 1)
-max_hp = 4
+max_hp = 240
 move_speed = 250.0
 acceleration = 1700.0
-damage = 3.5
+damage = 35.0
 attack_speed = 3.0
 projectile_speed = 820.0
 projectile_lifetime = 1.3

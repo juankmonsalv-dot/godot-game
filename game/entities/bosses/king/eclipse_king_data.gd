@@ -21,4 +21,4 @@ extends StagedBossData
 @export_range(3, 60) var ring_bullets: int = 16
 @export_range(0.5, 10.0) var flash_windup: float = 2.1
 @export_range(20.0, 400.0) var shade_radius: float = 95.0
-@export_range(0, 100) var flash_damage: int = 2
+@export_range(0, 6000) var flash_damage: int = 120

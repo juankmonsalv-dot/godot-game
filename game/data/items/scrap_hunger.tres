@@ -15,10 +15,10 @@ scrap_value_multiplier = 3.0
 script = ExtResource("5_cond")
 id = &"scrap_hunger"
 display_name = "Hambre de chatarra"
-description = "Pierdes 1 de casco máximo cada 3 pisos."
+description = "Pierdes 60 de casco máximo cada 3 pisos."
 is_curse = true
 floors = 0
-max_hull_loss = 1
+max_hull_loss = 60
 max_hull_loss_every = 3
 
 [resource]

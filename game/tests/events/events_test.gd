@@ -259,7 +259,7 @@ func _test_meteor_shower() -> void:
 	await _frames(2)
 	for i: int in 12:
 		var bullet: PlayerProjectile = PROJECTILE_SCENE.instantiate()
-		bullet.setup(player.global_position + Vector2(40.0, 0.0), Vector2.RIGHT, 900.0, 3, 1.0)
+		bullet.setup(player.global_position + Vector2(40.0, 0.0), Vector2.RIGHT, 900.0, 30, 1.0)
 		run.world.add_child(bullet)
 		await _frames(3)
 	await _frames(2)
@@ -268,7 +268,7 @@ func _test_meteor_shower() -> void:
 	var hp: int = player.hp
 	shower._launch(0, player.global_position + Vector2(-60.0, 0.0), Vector2(400.0, 0.0))
 	await _seconds(0.4)
-	_check(player.hp == hp - 1, "a rock that hits the ship deals 1 damage")
+	_check(player.hp == hp - Balance.HULL_UNIT, "a rock that hits the ship takes one block of hull")
 	(run.spawner as WaveSpawner).finish_wave()
 	director.end_floor()
 	await _frames(2)

@@ -16,7 +16,7 @@ const COLOR := Color(0.4, 1.0, 0.55)
 const LINK_COLOR := Color(0.5, 1.0, 0.9)
 const HURT_COLOR := Color(1.0, 0.35, 0.3)
 
-@export var max_health: int = 20
+@export var max_health: int = 1200
 @export var radius: float = 30.0
 ## The ship must stay this close to charge the link.
 @export var link_radius: float = 230.0

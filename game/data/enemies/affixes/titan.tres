@@ -10,5 +10,5 @@ aura_color = Color(1, 0.6, 1, 1)
 health_multiplier = 3.0
 speed_multiplier = 0.7
 size_multiplier = 1.7
-contact_damage_bonus = 1
+contact_damage_bonus = 60
 death_burst_bonus = 6

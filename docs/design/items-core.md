@@ -20,7 +20,7 @@ Issue #10. Objetos al estilo roguelike: una vez recogidos duran toda la run y ca
 | Bobina de riel | `rail_coil` | Común | Balas ×1,5 de velocidad y ×1,25 de alcance |
 | Gatillo fino | `hair_trigger` | Común | +25 % de velocidad de ataque |
 | Chip buscador | `seeker_chip` | Poco común | Las balas giran hasta 240°/s hacia el enemigo más cercano que tengan delante (radio 450 px) |
-| Calibre pesado | `heavy_caliber` | Poco común | Balas ×2 de tamaño (también al impactar), +1 de daño, ×0,8 de velocidad |
+| Calibre pesado | `heavy_caliber` | Poco común | Balas ×2 de tamaño (también al impactar), +30 de daño, ×0,8 de velocidad |
 | Prisma divisor | `split_prism` | Raro | 3 balas por disparo en abanico (12° entre ellas), −35 % de velocidad de ataque |
 | Núcleo de metralla | `shrapnel_core` | Raro | Cada impacto suelta 3 fragmentos en abanico con la mitad de daño (mínimo 1) |
 

@@ -102,7 +102,7 @@ func _build() -> void:
 	_body.color = data.color
 	_body.hit.connect(_on_body_hit)
 	add_child(_body)
-	_shield_max = roundi(float(max_health) * echo_data().shield_ratio * float(mini(build.shield, echo_data().max_shield_points)))
+	_shield_max = roundi(float(max_health) * echo_data().shield_ratio * float(mini(build.shield / Balance.HULL_UNIT, echo_data().max_shield_points)))
 
 
 func _on_fight_started() -> void:

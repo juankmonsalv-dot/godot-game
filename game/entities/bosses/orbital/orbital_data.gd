@@ -8,7 +8,7 @@ extends StagedBossData
 @export_range(8.0, 100.0) var segment_radius: float = 26.0
 @export_range(10.0, 200.0) var spacing: float = 58.0
 ## Health of each gear. It also counts for the boss.
-@export_range(1, 10000) var segment_health: int = 190
+@export_range(10, 100000) var segment_health: int = 1900
 @export_range(0, 30) var breaks_to_open_head: int = 3
 @export_range(10.0, 2000.0) var crawl_speed: float = 170.0
 @export_range(0.1, 20.0) var turn_speed: float = 1.7

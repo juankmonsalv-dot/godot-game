@@ -6,9 +6,9 @@ extends FieldEvent
 
 const LOCOMOTIVE: Texture2D = preload("res://assets/textures/events/locomotive.png")
 const WAGONS: Array = [
-	["container", preload("res://assets/textures/events/wagon_container.png"), 24],
-	["tank", preload("res://assets/textures/events/wagon_tank.png"), 24],
-	["armored", preload("res://assets/textures/events/wagon_armored.png"), 42],
+	["container", preload("res://assets/textures/events/wagon_container.png"), 240],
+	["tank", preload("res://assets/textures/events/wagon_tank.png"), 240],
+	["armored", preload("res://assets/textures/events/wagon_armored.png"), 420],
 ]
 const COLOR := Color(1.0, 0.7, 0.32)
 const COUPLING: float = 4.0
@@ -17,13 +17,13 @@ const COUPLING: float = 4.0
 @export var speed: float = 300.0
 ## Seconds the track shows before the train enters.
 @export var warning_time: float = 1.6
-@export var health_per_floor: float = 2.0
+@export var health_per_floor: float = 20.0
 @export var container_money: int = 12
 @export var tank_minerals: int = 3
 @export var tank_blast_radius: float = 130.0
-@export var tank_blast_damage: int = 45
+@export var tank_blast_damage: int = 450
 ## Damage to an enemy run over, at most once per second each.
-@export var ram_damage: int = 40
+@export var ram_damage: int = 400
 
 var locomotive: EventTarget
 var wagons: Array[EventTarget] = []

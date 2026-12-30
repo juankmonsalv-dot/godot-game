@@ -49,6 +49,6 @@ extends Resource
 ## Squad size of every regular floor (WaveData.squad_size). Does not grow.
 @export_range(0.1, 2.0) var squad_size: float = 1.25
 ## Health of a lone boss before the growth, whichever boss it is.
-@export_range(1, 100000) var boss_health: int = 4000
+@export_range(10, 1000000) var boss_health: int = 40000
 ## Health of each boss of a pair, as a part of a lone one.
 @export_range(0.1, 1.0) var pair_health: float = 0.6

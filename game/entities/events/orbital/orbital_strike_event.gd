@@ -13,8 +13,8 @@ const BLAST_TIME: float = 0.6
 @export var recharge_time: float = 6.0
 @export var max_strikes: int = 3
 @export var minerals_per_strike: int = 4
-@export var base_damage: int = 30
-@export var damage_per_floor: int = 4
+@export var base_damage: int = 300
+@export var damage_per_floor: int = 40
 @export var touch_radius: float = 52.0
 ## Distance from the middle of the triangle to each relay.
 @export var spread: float = 300.0

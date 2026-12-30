@@ -25,21 +25,21 @@ outcomes = Array[ExtResource("outcome")]([SubResource("outcome_1")])
 script = ExtResource("outcome")
 weight = 65.0
 text = "El implante encaja. Tu casco aguanta un golpe más."
-hull = 1
-max_hull = 1
+hull = 60
+max_hull = 60
 conditions = Array[ExtResource("cond")]([])
 
 [sub_resource type="Resource" id="outcome_4"]
 script = ExtResource("outcome")
 weight = 35.0
 text = "Chispas. El implante se quema y te deja un boquete."
-hull = -1
+hull = -60
 conditions = Array[ExtResource("cond")]([])
 
 [sub_resource type="Resource" id="choice_5"]
 script = ExtResource("choice")
 label = "Implante barato (40 créditos)"
-hint = "65 %: +1 de casco máximo · 35 %: falla y pierdes 1 de casco."
+hint = "65 %: +60 de casco máximo · 35 %: falla y pierdes 60 de casco."
 money_cost = 40
 outcomes = Array[ExtResource("outcome")]([SubResource("outcome_3"), SubResource("outcome_4")])
 

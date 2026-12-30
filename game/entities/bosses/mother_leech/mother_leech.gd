@@ -148,13 +148,13 @@ func _threat_attack() -> void:
 		var center: Vector2 = ship
 		if i > 0:
 			center += Vector2.from_angle(TAU * float(i) / float(ACID_SPLASHES - 1) + randf() * 0.5) * randf_range(170.0, 260.0)
-		get_hazards().add_blast(clamp_to_arena(center, 20.0), ACID_RADIUS, 1.1 + 0.12 * i, 1, ACID_COLOR, _on_acid_landed)
+		get_hazards().add_blast(clamp_to_arena(center, 20.0), ACID_RADIUS, 1.1 + 0.12 * i, Balance.HULL_UNIT, ACID_COLOR, _on_acid_landed)
 	for body: LeechBody in bodies:
 		NeonFx.ring(body.global_position, ACID_COLOR, body.radius * 1.8)
 
 
 func _on_acid_landed(center: Vector2) -> void:
-	get_hazards().add_pool(center, ACID_RADIUS, 3.5, 1, ACID_COLOR)
+	get_hazards().add_pool(center, ACID_RADIUS, 3.5, Balance.HULL_UNIT, ACID_COLOR)
 
 
 func _on_defeated() -> void:

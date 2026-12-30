@@ -12,7 +12,7 @@ const MIDDLE: float = 400.0
 const WAVE: float = 118.0
 const EDGE: float = 130.0
 const STRIP_TOP: float = 676.0
-const MAX_HIT_ARC: float = 6.0
+const MAX_HIT_ARC: float = 360.0
 
 var summary: RunSummary
 var selected: int = 0

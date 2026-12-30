@@ -10,7 +10,7 @@ Al recogerlo, su maldición pasa a la lista de efectos activos (a la derecha, co
 | Reloj roto | Mejora (2) | Si limpias el piso en 60 s, recompensa del piso ×2 | Si no, llegan 2 escuadrones de refuerzo del piso |
 | Marca de cazador | Clave (3) | Cada jefe vencido suelta un objeto legendario (gratis, directo al inventario) | Jefes +50 % de vida |
 | Contrato con el vacío | Legendario (4) | Cada oferta de objetos trae 1 objeto más | Cada piso +10 % de variantes (Sobrecargado, Kamikaze, Titán), acumulativo: 10 %, 20 %, 30 %… |
-| Hambre de chatarra | Mejora (2) | La chatarra vale ×3 | −1 de casco **máximo** cada 3 pisos (nunca baja de 1) |
+| Hambre de chatarra | Mejora (2) | La chatarra vale ×3 | −60 de casco **máximo** cada 3 pisos (nunca baja de 60) |
 | Gemelo oscuro | Legendario (4) | Tu próximo objeto cuenta doble (como el Duplicador; no dobla otro duplicador) | El siguiente piso, todos los enemigos son Titán (los jefes no cambian) |
 
 Cifras de partida, sin jugar.

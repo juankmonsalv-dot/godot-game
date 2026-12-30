@@ -3,7 +3,7 @@ extends ItemEffect
 ## Compactadora: every few scrap pieces, a damaging wave around the ship.
 
 @export var every_pieces: int = 12
-@export var damage: int = 9
+@export var damage: int = 90
 @export var radius: float = 190.0
 @export var color: Color = Color(1.0, 0.6, 0.24)
 

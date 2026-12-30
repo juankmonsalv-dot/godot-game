@@ -13,16 +13,16 @@
 | Campana final | `last_bell` | Relleno | El último enemigo de cada oleada suelta 5 piezas de chatarra |
 | Bobina de retorno | `return_coil` | Mejora | Usar la habilidad de tu nave te da 1 de energía |
 | Ancla gravitatoria | `gravity_anchor` | Mejora | Mientras no te mueves, haces un 30 % más de daño |
-| Compactadora | `scrap_compactor` | Mejora | Cada 12 piezas de chatarra que recoges sueltan una onda que hace 9 de daño alrededor |
+| Compactadora | `scrap_compactor` | Mejora | Cada 12 piezas de chatarra que recoges sueltan una onda que hace 90 de daño alrededor |
 | Perforadora | `ticket_punch` | Mejora | La primera carta que juegas en cada piso no cuesta energía |
-| Estela de plasma | `plasma_wake` | Mejora | Tu habilidad enciende el motor 3 s: dejas una estela que hace 6 de daño por segundo a quien la cruce |
-| Parachoques de púas | `spiked_bumper` | Mejora | Si un enemigo choca contigo, suelta 1 de chatarra y las púas hacen 15 de daño a los que estén a 120 px |
+| Estela de plasma | `plasma_wake` | Mejora | Tu habilidad enciende el motor 3 s: dejas una estela que hace 60 de daño por segundo a quien la cruce |
+| Parachoques de púas | `spiked_bumper` | Mejora | Si un enemigo choca contigo, suelta 1 de chatarra y las púas hacen 150 de daño a los que estén a 120 px |
 | Contador de racha | `streak_counter` | Mejora | Cada 10 enemigos destruidos sin recibir daño, +5 % de velocidad de ataque (hasta +25 %). Un golpe lo pone a cero |
 | Señuelo | `decoy_projector` | Clave | Tu habilidad deja un holograma 3 s: los enemigos lo persiguen y le disparan a él |
 | Freno temporal | `chrono_brake` | Clave | Al recibir daño, los enemigos y sus balas van a la mitad de velocidad durante 3 s |
 | Guillotina láser | `laser_guillotine` | Clave | Destruyes al instante a los enemigos que se queden con menos del 15 % de vida (no a los jefes) |
 | Reactor gemelo | `twin_reactor` | Clave | Guardas 2 cargas de la habilidad de tu nave en vez de 1 |
-| Dron chatarrero | `salvage_drone` | Clave | Un dron vuela solo a por la chatarra. Cada 25 piezas que trae, repara 1 de vida |
+| Dron chatarrero | `salvage_drone` | Clave | Un dron vuela solo a por la chatarra. Cada 25 piezas que trae, repara 60 de vida |
 | Agujero de bolsillo | `pocket_hole` | Clave | Cada 10 s se abre un agujero junto a los enemigos más juntos y los arrastra al centro 1,5 s. No hace daño |
 | Corazón de Cronos | `chronos_heart` | Legendario | Cuando te quedas quieto, los enemigos y sus balas van al 45 % de velocidad |
 | Casco de oro | `golden_hull` | Legendario | Mientras tengas 25 de dinero, un golpe te quita 25 de dinero en vez de vida |

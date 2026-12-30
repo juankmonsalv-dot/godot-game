@@ -33,7 +33,7 @@ var hold_left: float = 0.0
 var drag: float = 1.0
 
 var _velocity: Vector2 = Vector2.ZERO
-var _damage: int = 1
+var _damage: int = Balance.HULL_UNIT
 ## Who fired it (HitSource id).
 var _source: StringName = &""
 var _lifetime: float = 0.0

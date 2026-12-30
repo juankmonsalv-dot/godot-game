@@ -222,16 +222,16 @@ func _test_fortress_shield_and_phases() -> void:
 		return
 	_check(boss.get_alive_turrets().size() == stats.turret_count, "all %d turrets are up" % stats.turret_count)
 	var start_position: Vector2 = boss.global_position
-	boss.get_core().take_damage(999)
+	boss.get_core().take_damage(9990)
 	_check(boss.health == boss.max_health and boss.get_core().is_active, "the shielded core takes no damage")
 	var turrets: Array[FortressTurret] = boss.get_alive_turrets()
 	for i: int in 2:
-		turrets[i].take_damage(999)
+		turrets[i].take_damage(9990)
 	await _frames(2)
 	_check(boss.phase == 1, "two turrets down reaches phase 2")
 	_check(not boss.is_core_exposed(), "the core stays shielded while a turret lives")
 	for i: int in range(2, turrets.size()):
-		turrets[i].take_damage(999)
+		turrets[i].take_damage(9990)
 	await _frames(2)
 	_check(boss.get_alive_turrets().is_empty() and boss.is_core_exposed(), "with every turret gone the core is exposed")
 	_check(boss.health == stats.core_health, "only the core health is left (%d)" % boss.health)
@@ -292,10 +292,10 @@ func _test_boss_ends_floor() -> void:
 	var boss: Fortress = spawner.current_boss as Fortress
 	_check(spawner.alive_count > 1, "squads of the floor appear next to the boss")
 	for turret: FortressTurret in boss.get_alive_turrets():
-		turret.take_damage(999)
+		turret.take_damage(9990)
 	await _frames(2)
 	_check(cleared[0] == 0, "the floor is not over while the boss lives")
-	boss.get_core().take_damage(999)
+	boss.get_core().take_damage(9990)
 	await _frames(2)
 	_check(defeated[0] == 1 and cleared[0] == 1, "defeating the boss clears the floor once")
 	_check(spawner.alive_count == 0 and spawner.get_projectile_count() == 0, "its minions and bullets go with it")

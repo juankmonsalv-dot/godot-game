@@ -149,9 +149,9 @@ func _test_pulse() -> void:
 func _test_aid() -> void:
 	var beacon: RouteBeacon = _beacon(BeaconKind.Type.AID)
 	_check(is_equal_approx(beacon.capture_time, 0.8), "aid: it takes twice as long")
-	_player.hp = 1
+	_player.hp = Balance.HULL_UNIT
 	await _capture(beacon)
-	_check(_player.hp == 1 + maxi(1, ceili(_player.max_hp * BeaconEffects.AID_REPAIR)), "aid: it repairs some hull")
+	_check(_player.hp == Balance.HULL_UNIT + maxi(Balance.HULL_UNIT, Balance.ceil_hull(_player.max_hp * BeaconEffects.AID_REPAIR)), "aid: it repairs some hull")
 
 
 func _test_corsair() -> void:

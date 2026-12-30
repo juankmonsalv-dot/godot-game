@@ -19,9 +19,9 @@ const PICK_SPACING: float = 180.0
 const TABLE_CENTER := Vector2(0.0, 144.0)
 const TABLE_HALF_WIDTH: float = 284.0
 ## Bars are relative to these values (the strongest ship fills about 90 %).
-const BAR_MAX_HP: float = 9.0
+const BAR_MAX_HP: float = 540.0
 const BAR_MAX_SPEED: float = 380.0
-const BAR_MAX_DPS: float = 30.0
+const BAR_MAX_DPS: float = 300.0
 const BAR_CELLS: int = 18
 const LAUNCH_TIME: float = 0.55
 

@@ -250,7 +250,7 @@ func _threat_attack() -> void:
 
 func _mark_strike(left: int) -> void:
 	var center: Vector2 = clamp_to_arena(get_target().global_position, 30.0)
-	get_hazards().add_blast(center, HAMMERING_RADIUS, 0.75, 1, SLAG_COLOR, _on_strike_landed.bind(left - 1))
+	get_hazards().add_blast(center, HAMMERING_RADIUS, 0.75, Balance.HULL_UNIT, SLAG_COLOR, _on_strike_landed.bind(left - 1))
 
 
 func _on_strike_landed(center: Vector2, left: int) -> void:

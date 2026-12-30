@@ -96,7 +96,7 @@ func _draw_segmented(rect: Rect2, color: Color) -> void:
 
 func _draw_legend(palette: NeonPalette) -> void:
 	var x: float = size.x - 8.0
-	for entry: Array in [["Casco perdido", palette.danger], ["Bajas (color de la temática)", palette.primary]]:
+	for entry: Array in [["Casco perdido (1 = %d)" % Balance.HULL_UNIT, palette.danger], ["Bajas (color de la temática)", palette.primary]]:
 		var width: float = _font.get_string_size(entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x if _font != null else 60.0
 		x -= width
 		_text(entry[0], Vector2(x, 15.0), 15, palette.text_dim, HORIZONTAL_ALIGNMENT_LEFT)

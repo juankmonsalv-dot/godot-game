@@ -60,12 +60,12 @@ spread_degrees = 9.0
 script = ExtResource("5_ab")
 id = &"charge"
 display_name = "Embestida"
-description = "Atraviesas en línea recta hacia donde apuntas: 15 de daño, rompe asteroides y nada te hiere. Cada baja recorta 1,5 s de recarga."
+description = "Atraviesas en línea recta hacia donde apuntas: 150 de daño, rompe asteroides y nada te hiere. Cada baja recorta 1,5 s de recarga."
 cooldown = 6.0
 color = Color(1, 0.88, 0.3, 1)
 charge_speed = 900.0
 charge_seconds = 0.45
-damage = 15
+damage = 150
 refund_seconds = 1.5
 
 [resource]
@@ -78,10 +78,10 @@ disadvantage = "No alcanza a los que disparan de lejos"
 weapon_name = "Perdigonada de esquirlas"
 design = &"excavator"
 color = Color(1, 0.88, 0.3, 1)
-max_hp = 6
+max_hp = 360
 move_speed = 230.0
 acceleration = 1600.0
-damage = 2.0
+damage = 20.0
 attack_speed = 1.8
 projectile_speed = 700.0
 projectile_lifetime = 0.37

@@ -6,8 +6,8 @@ extends ShipAbility
 const MIN_HEAT: float = 0.1
 
 ## Damage and radius with the ship cold and at full heat (×3 damage scale).
-@export var min_damage: float = 3.0
-@export var max_damage: float = 24.0
+@export var min_damage: float = 30.0
+@export var max_damage: float = 240.0
 @export var min_radius: float = 110.0
 @export var max_radius: float = 230.0
 

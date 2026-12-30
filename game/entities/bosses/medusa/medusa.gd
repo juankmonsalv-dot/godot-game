@@ -85,7 +85,7 @@ func _update_pulses(delta: float) -> void:
 		var crosses: bool = away.length() > before - 14.0 and away.length() < pulse.radius + 14.0
 		if crosses and not pulse.hit and absf(angle_difference(away.angle(), pulse.gap)) > half_gap:
 			pulse.hit = true
-			hurt_target(1)
+			hurt_target(Balance.HULL_UNIT)
 			if is_last_phase():
 				_jam_card()
 		if pulse.radius > medusa_data().pulse_reach:
@@ -120,7 +120,7 @@ func _strike(way: Vector2, windup: float) -> void:
 	for step: int in 6:
 		var spot: Vector2 = global_position + way * (120.0 + 95.0 * float(step)) + way.orthogonal() * randf_range(-26.0, 26.0)
 		points.append(spot)
-		get_hazards().add_blast(spot, 46.0, windup + float(step) * 0.05, 1, data.color)
+		get_hazards().add_blast(spot, 46.0, windup + float(step) * 0.05, Balance.HULL_UNIT, data.color)
 	after(windup, func() -> void: _bolts.append({points = points, left = 0.3}))
 
 

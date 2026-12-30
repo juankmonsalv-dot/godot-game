@@ -105,7 +105,7 @@ func _draw_numbers(canvas: Node2D) -> void:
 	for i: int in _pos.size():
 		var t: float = _age[i] / NUMBER_LIFE
 		var pop: float = 1.0 + 0.5 * maxf(0.0, 1.0 - _age[i] / 0.08)
-		var size: int = int(FONT_SIZE * pop * (1.0 + minf(_amount[i], 20.0) * 0.02))
+		var size: int = int(FONT_SIZE * pop * (1.0 + minf(_amount[i], 200.0) * 0.002))
 		var text: String = _format(_amount[i])
 		if _critical[i] == 1:
 			size = int(size * CRIT_SCALE)

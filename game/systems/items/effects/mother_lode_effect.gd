@@ -4,9 +4,9 @@ extends ItemEffect
 ## give minerals and burst into splinters that hurt enemies.
 
 @export var rocks: int = 3
-@export var rock_health: float = 24.0
+@export var rock_health: float = 240.0
 @export var minerals: int = 5
-@export var damage: int = 12
+@export var damage: int = 120
 @export var blast_radius: float = 190.0
 @export var color: Color = Color(1.0, 0.86, 0.1)
 

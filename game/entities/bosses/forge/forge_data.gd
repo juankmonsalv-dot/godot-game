@@ -13,7 +13,7 @@ extends BossData
 @export_group("Hammer")
 @export_range(0.1, 5.0) var hammer_windup: float = 1.15
 @export_range(20.0, 400.0) var hammer_radius: float = 115.0
-@export_range(0, 10) var hammer_damage: int = 2
+@export_range(0, 600) var hammer_damage: int = 120
 ## Bullets of each shockwave ring, rings per blow and seconds between them.
 @export_range(1, 60) var wave_bullets: int = 14
 @export_range(1, 5) var wave_count: int = 2
@@ -26,7 +26,7 @@ extends BossData
 
 @export_group("Belts")
 @export var turret_enemy: EnemyData
-@export_range(1, 10000) var belt_health: int = 260
+@export_range(10, 100000) var belt_health: int = 2600
 @export_range(1.0, 60.0) var belt_interval: float = 8.0
 @export_range(0, 50) var turret_limit: int = 5
 
@@ -35,7 +35,7 @@ extends BossData
 @export_range(10.0, 300.0) var slag_radius: float = 58.0
 @export_range(0.1, 5.0) var slag_windup: float = 0.9
 @export_range(0.5, 20.0) var slag_time: float = 4.5
-@export_range(0, 10) var slag_damage: int = 1
+@export_range(0, 600) var slag_damage: int = 60
 
 @export_group("Open furnace")
 @export_range(1, 40) var fan_count: int = 9

@@ -180,19 +180,19 @@ func _test_blood_pact() -> void:
 			"Pacto de sangre: max hull and costs do not change")
 	s.hand.add_energy(1.0)
 	_check(s.hand.get_slot_state(0) == CardHand.SlotState.READY and s.hand.play_slot(0)
-			and s.player.hp == hp - 1 and is_equal_approx(s.hand.energy, 1.0),
-			"Pacto de sangre: short of energy, the card costs 1 hull and no energy")
+			and s.player.hp == hp - Balance.HULL_UNIT and is_equal_approx(s.hand.energy, 1.0),
+			"Pacto de sangre: short of energy, the card costs one block of hull and no energy")
 	_check(is_equal_approx(s.player.damage, damage + 2.0), "a card paid with hull works twice")
 	s.hand.add_energy(1.0)
 	s.hand.set_slot_card(0, card)
-	_check(s.hand.play_slot(0) and s.player.hp == hp - 1 and is_zero_approx(s.hand.energy)
+	_check(s.hand.play_slot(0) and s.player.hp == hp - Balance.HULL_UNIT and is_zero_approx(s.hand.energy)
 			and is_equal_approx(s.player.damage, damage + 3.0),
 			"with enough energy it pays energy and works once")
 	s.hand.set_slot_card(0, repair)
-	_check(not s.hand.play_slot(0) and s.player.hp == hp - 1, "repair cards cannot be paid with hull")
+	_check(not s.hand.play_slot(0) and s.player.hp == hp - Balance.HULL_UNIT, "repair cards cannot be paid with hull")
 	s.hand.set_slot_card(0, card)
-	s.player.hp = 1
-	_check(not s.hand.play_slot(0) and s.player.hp == 1, "never pays the last hull point")
+	s.player.hp = Balance.HULL_UNIT
+	_check(not s.hand.play_slot(0) and s.player.hp == Balance.HULL_UNIT, "never pays the last block of hull")
 	s.player.hp = hp
 	s.hand.end_floor()
 	_check(not s.hand.play_slot(0) and s.player.hp == hp, "no hull payments between floors")
@@ -214,7 +214,7 @@ func _test_scrap_items() -> void:
 	_check(is_equal_approx(s.hand.energy, 1.0), "Fundición: 5 pieces = +1 energy (%.2f)" % s.hand.energy)
 	s.scrap.drop(s.player.global_position, 15)
 	await _frames(30)
-	_check(s.player.hp == 3, "Blindaje de chatarra: 20 pieces repair 1 (hp %d)" % s.player.hp)
+	_check(s.player.hp == 2 + Balance.HULL_UNIT, "Blindaje de chatarra: 20 pieces repair one block (hp %d)" % s.player.hp)
 	_teardown(s)
 
 
@@ -234,10 +234,10 @@ func _test_boss_items() -> void:
 	boss.free()
 	s.inventory.add_item(_item("trophy"))
 	var max_hp: int = s.player.max_hp
-	s.player.hp = 1
+	s.player.hp = Balance.HULL_UNIT
 	s.spawner.boss_defeated.emit(FORTRESS, Vector2.ZERO)
-	_check(s.player.max_hp == max_hp + 1 and s.player.hp == s.player.max_hp,
-			"Trofeo: +1 max hull and full repair (%d/%d)" % [s.player.hp, s.player.max_hp])
+	_check(s.player.max_hp == max_hp + Balance.HULL_UNIT and s.player.hp == s.player.max_hp,
+			"Trofeo: +60 max hull and full repair (%d/%d)" % [s.player.hp, s.player.max_hp])
 	_teardown(s)
 
 
@@ -272,7 +272,7 @@ func _test_repulse_wave() -> void:
 	var bullets: int = pool.active_count
 	s.player.take_damage(1)
 	_check(pool.active_count == bullets - 1, "Onda de rechazo: wipes nearby bullets only (%d -> %d)" % [bullets, pool.active_count])
-	_check(enemies[0].health == health - 3, "Onda de rechazo: 3 damage to nearby enemies")
+	_check(enemies[0].health == health - 30, "Onda de rechazo: 30 damage to nearby enemies")
 	s.player.heal(1)
 	_check(pool.active_count == bullets - 1, "healing does not trigger it")
 	await _frames(1)

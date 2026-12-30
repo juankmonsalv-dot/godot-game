@@ -6,7 +6,7 @@ extends Resource
 ## Contract: docs/architecture/contracts/meta.md
 
 ## Damage per second of the plain starting ship: a build's power is 1.0 there.
-const BASE_DPS: float = 12.0
+const BASE_DPS: float = 120.0
 ## Power doubles this many times from the weakest to the strongest Echo.
 const POWER_DOUBLINGS: float = 5.0
 const MAX_LEVEL: int = 5
@@ -21,12 +21,12 @@ const DRONE_ITEM: StringName = &"orbit_missiles"
 @export var item_ids: Array[StringName] = []
 
 @export_group("Ship")
-@export var hull: int = 5
+@export var hull: int = 300
 @export var shield: int = 0
 @export var move_speed: float = 260.0
 
 @export_group("Weapon")
-@export var damage: float = 3.0
+@export var damage: float = 30.0
 @export var attack_speed: float = 4.0
 @export var count: int = 1
 @export var barrels: int = 1

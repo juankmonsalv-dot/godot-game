@@ -13,7 +13,7 @@ const WALL_MARGIN: float = 48.0
 @export var max_distance: float = 320.0
 @export var decoy_seconds: float = 2.0
 ## Already in the ×3 scale (Balance.DAMAGE_UNIT).
-@export var damage: int = 9
+@export var damage: int = 90
 @export var radius: float = 130.0
 
 

@@ -40,17 +40,17 @@ Además, una carta está **activa** mientras dura su efecto (p. ej. los 5 s de F
 | Impulso de emergencia | `emergency_boost` | 0 | 1 | — | Movimiento | Común | +100 % velocidad de movimiento, 2 s |
 | Fuego rápido | `rapid_fire` | 1 | 2 | 6 s | Ataque | Común | +75 % velocidad de ataque, 5 s |
 | Cinta de munición | `ammo_belt` | 1 | 3 | 3 s | Ataque | Común | +40 % velocidad de ataque, 2,5 s |
-| Munición pesada | `heavy_rounds` | 1 | 1 | — | Ataque | Común | +1 de daño, 8 s |
+| Munición pesada | `heavy_rounds` | 1 | 1 | — | Ataque | Común | +30 de daño, 8 s |
 | Pulso EMP | `emp_burst` | 1 | 1 | — | Defensa | Común | Empuja lejos las balas enemigas en un radio grande (320 px), a la mitad de velocidad |
 | Repulsor | `repulsor` | 0 | 3 | 6 s | Defensa | Común | Frena las balas enemigas cercanas (200 px) a un 35 % de su velocidad, sin desviarlas |
-| Reparación de campo | `field_repairs` | 1 | 2 | 12 s | Defensa | Poco común | Repara 1 de casco |
-| Parche de casco | `patch_hull` | 2 | 1 | — | Defensa | Poco común | Repara 1 de casco |
-| Lente de enfoque | `focus_lens` | 2 | 2 | 8 s | Ataque | Poco común | +1,5 de daño, 4 s |
+| Reparación de campo | `field_repairs` | 1 | 2 | 12 s | Defensa | Poco común | Repara 60 de casco |
+| Parche de casco | `patch_hull` | 2 | 1 | — | Defensa | Poco común | Repara 60 de casco |
+| Lente de enfoque | `focus_lens` | 2 | 2 | 8 s | Ataque | Poco común | +45 de daño, 4 s |
 | Sobrecarga | `overclock` | 2 | 1 | — | Poder | Poco común | +30 % velocidad de ataque, resto del piso |
-| Núcleo de plasma | `plasma_core` | 3 | 1 | — | Poder | Rara | +1 de daño y +40 % velocidad de bala, resto del piso |
-| Sobremarcha | `overdrive` | 3 | 2 | 15 s | Poder | Rara | +60 % velocidad de ataque y +1 de daño, 6 s |
+| Núcleo de plasma | `plasma_core` | 3 | 1 | — | Poder | Rara | +30 de daño y +40 % velocidad de bala, resto del piso |
+| Sobremarcha | `overdrive` | 3 | 2 | 15 s | Poder | Rara | +60 % velocidad de ataque y +30 de daño, 6 s |
 | Maniobra | `maneuver` | 0 | 3 | 5 s | Movimiento | Común | +60 % aceleración y +20 % velocidad de movimiento, 4 s |
-| Lastre | `ballast` | 0 | 1 | — | Poder | Común | +3 de daño y −20 % velocidad de movimiento, resto del piso. Cada copia, una vez por piso |
+| Lastre | `ballast` | 0 | 1 | — | Poder | Común | +30 de daño y −20 % velocidad de movimiento, resto del piso. Cada copia, una vez por piso |
 | Bala gruesa | `heavy_slug` | 1 | 2 | 8 s | Ataque | Común | Balas el doble de grandes (dibujo y radio de impacto), 6 s |
 | Fase | `phase_shift` | 1 | 2 | 4 s | Defensa | Poco común | Intangible 1,2 s: las balas y enemigos te atraviesan, nada te daña |
 | Bobina de riel | `rail_coil` | 2 | 1 | — | Poder | Poco común | +50 % velocidad de bala y +40 % alcance (duración de la bala), resto del piso |

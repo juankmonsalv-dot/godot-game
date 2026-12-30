@@ -2,6 +2,8 @@
 
 **Fecha:** 2026-12-16 · **Issue:** #117 · **Decide:** Juan
 
+> Ampliada por [0004](0004-hull-300-damage-30.md): las cifras de abajo ya no son las actuales (hoy la unidad es 30).
+
 ## Decisión
 La nave inicial hace **3 de daño** por disparo (antes 1). Todo lo que se mide en
 «daño que hace el jugador» se multiplicó por 3 en los datos, para mantener las

@@ -18,12 +18,12 @@ extends Resource
 
 @export_group("Services")
 ## Hull points restored by one repair.
-@export_range(1, 10) var repair_amount: int = 1
+@export_range(60, 600) var repair_amount: int = 60
 @export var repair_price: int = 12
 ## Each repair in the same shop costs this much more.
 @export var repair_price_step: int = 4
 ## Max hull points one raise adds (they arrive full).
-@export_range(1, 10) var hull_raise_amount: int = 1
+@export_range(60, 600) var hull_raise_amount: int = 60
 @export var hull_raise_price: int = 60
 ## Each raise in the run costs this much more (in every later shop too).
 @export var hull_raise_price_step: int = 30

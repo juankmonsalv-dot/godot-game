@@ -13,7 +13,7 @@ extends BossData
 @export_range(0.1, 10.0) var attack_pause: float = 1.3
 
 @export_group("Broadside")
-@export_range(1, 10000) var cannon_health: int = 45
+@export_range(10, 100000) var cannon_health: int = 450
 @export_range(0.1, 5.0) var broadside_windup: float = 0.9
 ## Balls per gun and seconds between them.
 @export_range(1, 20) var broadside_shots: int = 4
@@ -27,7 +27,7 @@ extends BossData
 @export_range(100.0, 3000.0) var anchor_speed: float = 950.0
 @export_range(100.0, 2000.0) var anchor_range: float = 640.0
 @export_range(5.0, 100.0) var anchor_radius: float = 28.0
-@export_range(0, 10) var anchor_damage: int = 1
+@export_range(0, 600) var anchor_damage: int = 60
 @export_range(50.0, 2000.0) var drag_speed: float = 430.0
 @export_range(0.1, 5.0) var drag_time: float = 0.8
 
@@ -35,7 +35,7 @@ extends BossData
 @export_range(1, 10) var mine_count: int = 3
 @export_range(20.0, 300.0) var mine_radius: float = 72.0
 @export_range(0.2, 5.0) var mine_fuse: float = 1.3
-@export_range(0, 10) var mine_damage: int = 1
+@export_range(0, 600) var mine_damage: int = 60
 @export_range(0, 24) var mine_bullets: int = 6
 
 @export_group("Boarding party")
