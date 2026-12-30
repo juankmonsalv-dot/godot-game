@@ -126,7 +126,7 @@ func _make_elite(wave: WaveData) -> WaveData:
 	return elite
 
 
-## Workshop node: the game pauses while the player repairs or upgrades a card.
+## Workshop node: the game pauses while the player pays for one service, or leaves.
 func _run_workshop() -> void:
 	if workshop == null:
 		return
@@ -136,7 +136,8 @@ func _run_workshop() -> void:
 		add_child(_workshop_screen)
 	var was_paused: bool = get_tree().paused
 	get_tree().paused = true
-	_workshop_screen.open(workshop, _player, _card_hand)
+	var price_multiplier: float = _inventory.shop_price_multiplier * ThreatLevels.price_multiplier()
+	_workshop_screen.open(workshop, _player, _card_hand, price_multiplier)
 	await _workshop_screen.finished
 	get_tree().paused = was_paused
 	if not _is_game_over and _workshop_screen.last_message != "":

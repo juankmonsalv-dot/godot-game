@@ -9,3 +9,7 @@ hull_raise = 3
 extra_uses = 1
 cooldown_multiplier = 0.75
 name_suffix = "+"
+repair_price = 10
+hull_raise_price = 45
+upgrade_price = 30
+price_per_floor = 2

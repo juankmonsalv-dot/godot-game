@@ -15,7 +15,28 @@ extends Resource
 ## Added to the upgraded card's name.
 @export var name_suffix: String = "+"
 
+@export_group("Prices")
+## Always below the shop's (data/shop/shop_config.tres): the raise costs much
+## more than the repair, so picking between them is a real choice.
+@export var repair_price: int = 10
+@export var hull_raise_price: int = 45
+@export var upgrade_price: int = 30
+## Each price grows by this × floor number (the repair, by half), like the shop.
+@export var price_per_floor: int = 2
+
 const UPGRADED_META: StringName = &"workshop_upgraded"
+
+
+func get_repair_price(floor_number: int) -> int:
+	return repair_price + price_per_floor * floor_number / 2
+
+
+func get_hull_raise_price(floor_number: int) -> int:
+	return hull_raise_price + price_per_floor * floor_number
+
+
+func get_upgrade_price(floor_number: int) -> int:
+	return upgrade_price + price_per_floor * floor_number
 
 
 ## Hull the repair gives a ship with `max_hp` (before capping at max).
