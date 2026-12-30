@@ -7,6 +7,10 @@ extends StagedBoss
 
 ## Wide enough to cover the arena from any point.
 const OUTSIDE_WIDTH: float = 2600.0
+## The night outside, from the rim outward.
+const NIGHT: Array[Color] = [Color(0.12, 0.13, 0.4, 0.5), Color(0.08, 0.08, 0.3, 0.7), Color(0.045, 0.045, 0.2, 0.86), Color(0.02, 0.02, 0.1, 0.96)]
+const NIGHT_STEP: float = 34.0
+const STAR_CELL: float = 90.0
 
 ## The bell rings this long after its sound starts.
 const HOUR_SOUND_LEAD: float = 0.9
@@ -159,20 +163,41 @@ func _draw_under() -> void:
 		draw_line(at, at + (needle.way as Vector2) * stats.needle_distance * 1.7, Color(1.0, 0.25, 0.25, 0.12 + 0.3 * t), 3.0)
 
 
-## Red ground with clock teeth: the edge blinks while the ship is out.
+## Midnight falls outside the dial: a night that hides the floor, darker with every
+## step, with stars. The gold rim turns red and blinks while the ship is out.
 func _draw_outside() -> void:
+	for step: int in NIGHT.size():
+		var last: bool = step == NIGHT.size() - 1
+		_draw_band(dial_radius + NIGHT_STEP * float(step), OUTSIDE_WIDTH if last else NIGHT_STEP, NIGHT[step])
+	_draw_stars()
 	var out: bool = is_outside(ship_position())
-	var ground := Color(0.9, 0.08, 0.12, 0.3 if out else 0.2)
-	# Slices, not one thick arc: its two ends would overlap.
+	var rim := Color(1.0, 0.25, 0.25, 0.55 + 0.45 * sin(age * 22.0)) if out else Color(1.0, 0.82, 0.4, 0.9)
+	for i: int in 60:
+		var way: Vector2 = Vector2.from_angle(TAU * float(i) / 60.0)
+		draw_line(way * (dial_radius + 22.0), way * (dial_radius + (74.0 if i % 5 == 0 else 48.0)), Color(rim, rim.a * 0.5), 5.0)
+	draw_arc(Vector2.ZERO, dial_radius, 0.0, TAU, 128, rim, 6.0)
+
+
+## Slices, not one thick arc: its two ends would overlap.
+func _draw_band(radius: float, width: float, color: Color) -> void:
 	for i: int in 64:
 		var near: Vector2 = Vector2.from_angle(TAU * float(i) / 64.0)
 		var next: Vector2 = Vector2.from_angle(TAU * float(i + 1) / 64.0)
-		draw_colored_polygon(PackedVector2Array([near * dial_radius, near * (dial_radius + OUTSIDE_WIDTH), next * (dial_radius + OUTSIDE_WIDTH), next * dial_radius]), ground)
-	for i: int in 60:
-		var way: Vector2 = Vector2.from_angle(TAU * float(i) / 60.0)
-		draw_line(way * (dial_radius + 22.0), way * (dial_radius + (74.0 if i % 5 == 0 else 48.0)), Color(1.0, 0.28, 0.26, 0.6), 5.0)
-	var lit: float = 0.55 + 0.45 * sin(age * 22.0) if out else 0.8
-	draw_arc(Vector2.ZERO, dial_radius, 0.0, TAU, 128, Color(1.0, 0.25, 0.25, lit), 6.0)
+		draw_colored_polygon(PackedVector2Array([near * radius, near * (radius + width), next * (radius + width), next * radius]), color)
+
+
+## One star per cell of a grid fixed to the arena, only around the ship.
+func _draw_stars() -> void:
+	var center := Vector2i((ship_position() / STAR_CELL).floor())
+	for x: int in range(center.x - 10, center.x + 11):
+		for y: int in range(center.y - 7, center.y + 8):
+			var seed_value: int = absi(hash(Vector2i(x, y)))
+			var place: Vector2 = Vector2(x, y) * STAR_CELL + Vector2(seed_value % 83, (seed_value >> 8) % 83) - global_position
+			if place.length() < dial_radius + NIGHT_STEP * float(NIGHT.size()):
+				continue
+			var glow: float = 0.45 + 0.4 * sin(age * 1.6 + float(seed_value % 63))
+			var side: float = 4.0 if seed_value % 5 == 0 else 2.0
+			draw_rect(Rect2(place.round(), Vector2(side, side)), Color(1.0, 0.93, 0.7, glow))
 
 
 func _draw_sector(from: float, color: Color) -> void:
