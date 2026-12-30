@@ -9,7 +9,7 @@ BANK_PATH = os.path.join(os.path.dirname(__file__), "..", "..", "game", "data", 
 
 def append(entries) -> int:
     """entries: dicts with id, streams (paths under assets/audio/), volume_db, pitch_jitter,
-    max_voices, min_interval and optionally bus, positional, loop. Ids already in the bank are skipped."""
+    max_voices, min_interval and optionally bus, positional, loop, bpm. Ids already in the bank are skipped."""
     with open(BANK_PATH, encoding="utf-8") as source:
         text = source.read()
     ext, sub, refs = [], [], []
@@ -33,7 +33,8 @@ def append(entries) -> int:
         sub.append(f'[sub_resource type="Resource" id="d_{e["id"]}"]\nscript = ExtResource("data_script")\nid = &"{e["id"]}"\n'
                    f'{audio}\nbus = &"{e.get("bus", "SFX")}"\nvolume_db = {float(e["volume_db"])}\n'
                    f'pitch_jitter = {float(e["pitch_jitter"])}\nmax_voices = {e["max_voices"]}\nmin_interval = {float(e["min_interval"])}\n'
-                   f'positional = {"true" if e.get("positional", True) else "false"}\n' + ("loop = true\n" if e.get("loop") else "") + "\n")
+                   f'positional = {"true" if e.get("positional", True) else "false"}\n' + ("loop = true\n" if e.get("loop") else "")
+                   + (f'bpm = {float(e["bpm"])}\n' if e.get("bpm") else "") + "\n")
         refs.append(f', SubResource("d_{e["id"]}")')
     if not refs:
         return 0

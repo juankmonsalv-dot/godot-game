@@ -25,6 +25,9 @@ var _ship_hp: Dictionary = {}
 var _lasers: Array[LaserBeam] = []
 var _storms: Array[IonStorm] = []
 var _music_override: StringName = &""
+## The boss whose phases lead the music, and the phase (0, 1, 2) of the song.
+var _music_boss_id: StringName = &""
+var _music_phase: int = 0
 ## Per card hand: last energy and hand size (energy full, card drawn).
 var _hand_energy: Dictionary = {}
 var _hand_size: Dictionary = {}
@@ -218,14 +221,38 @@ func _on_squad_spawned(_squad: SquadData, position: Vector2) -> void:
 func _on_boss_spawned(boss: Boss) -> void:
 	var boss_id: StringName = boss.data.id if boss.data != null else &""
 	_play(_audio.call(&"resolve", &"boss_roar", boss_id))
-	_music_override = _audio.call(&"resolve", &"music_boss", boss_id)
-	_play_music(_music_override)
+	_start_boss_music(boss_id)
 	boss.phase_changed.connect(_on_boss_phase.bind(boss_id))
 	boss.defeated.connect(_on_boss_defeated.bind(boss_id))
 
 
-func _on_boss_phase(_phase: int, boss_id: StringName) -> void:
+func _on_boss_phase(phase: int, boss_id: StringName) -> void:
 	_play(_audio.call(&"resolve", &"boss_phase", boss_id))
+	if boss_id != _music_boss_id or phase <= _music_phase:
+		return  # another boss leads the music, or its twin is already further on
+	var song: StringName = _boss_song(boss_id, phase)
+	if _audio.call(&"has_sound", song):
+		_music_phase = phase
+		_music_override = song
+		_audio.call(&"play_music_on_bar", song)
+
+
+## A song per phase (music_boss_<id>_p1, _p2, _p3); without them, one for the whole fight.
+func _start_boss_music(boss_id: StringName) -> void:
+	if boss_id == _music_boss_id and _music_override != &"":
+		return  # a twin joins the fight: the music goes on
+	_music_boss_id = boss_id
+	_music_phase = 0
+	_music_override = _boss_song(boss_id, 0)
+	if not _audio.call(&"has_sound", _music_override):
+		_music_override = _audio.call(&"resolve", &"music_boss", boss_id)
+	_play_music(_music_override)
+	for phase: int in [1, 2]:
+		_audio.call(&"prepare_music", _boss_song(boss_id, phase))
+
+
+static func _boss_song(boss_id: StringName, phase: int) -> StringName:
+	return StringName("music_boss_%s_p%d" % [boss_id, phase + 1])
 
 
 func _on_boss_defeated(boss: Boss, boss_id: StringName) -> void:
