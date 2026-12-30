@@ -22,7 +22,7 @@ func _initialize() -> void:
 	for stage: int in [1, 2, 3]:
 		for theme: EnemyTheme in ThemeCatalog.get_stage_themes(stage):
 			led.append(theme.id)
-	_check(" ".join(led) == "creatures pirates cult order titans", "themes with a boss: %s" % " ".join(led))
+	_check(" ".join(led) == "carnival creatures derelict miners pirates clockmakers cult nebula order eclipse machines signal titans", "themes with a boss: %s" % " ".join(led))
 	for theme: EnemyTheme in themes:
 		for squad: SquadData in theme.squads:
 			_check(squad != null and EnemyTheme.squad_threat(squad) > 0, "%s: squad without threat" % theme.id)

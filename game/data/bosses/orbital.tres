@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="OrbitalData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://entities/bosses/orbital/orbital_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://entities/bosses/orbital/orbital.tscn" id="2_scene"]
+
+[resource]
+script = ExtResource("1_data")
+body_radius = 36.0
+move_speed = 0.0
+keep_distance = 0.0
+attack_pause = 0.9
+id = &"orbital"
+display_name = "Sierpe Orbital"
+theme = &"machines"
+scene = ExtResource("2_scene")
+max_health = 3990
+color = Color(0.69, 1, 0.31, 1)
+edge_color = Color(0.69, 1, 0.31, 1)
+contact_damage = 2
+arena_margin = 60.0
+projectile_speed = 250.0
+projectile_lifetime = 4.5
+projectile_color = Color(0.69, 1, 0.31, 1)
+projectile_reserve = 260

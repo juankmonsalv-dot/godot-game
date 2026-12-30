@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://tests/boss_sandbox/boss_sandbox.gd" id="1_sandbox"]
 [ext_resource type="Script" path="res://systems/waves/wave_data.gd" id="2_wave"]
@@ -15,11 +15,19 @@
 [ext_resource type="Resource" path="res://data/bosses/mirror.tres" id="13_mirror"]
 [ext_resource type="Resource" path="res://data/bosses/ship_echo.tres" id="14_echo"]
 [ext_resource type="Resource" path="res://data/bosses/singular.tres" id="15_singular"]
+[ext_resource type="Resource" path="res://data/bosses/dredger.tres" id="n_dredger"]
+[ext_resource type="Resource" path="res://data/bosses/borer.tres" id="n_borer"]
+[ext_resource type="Resource" path="res://data/bosses/ringmaster.tres" id="n_ringmaster"]
+[ext_resource type="Resource" path="res://data/bosses/medusa.tres" id="n_medusa"]
+[ext_resource type="Resource" path="res://data/bosses/midnight.tres" id="n_midnight"]
+[ext_resource type="Resource" path="res://data/bosses/orbital.tres" id="n_orbital"]
+[ext_resource type="Resource" path="res://data/bosses/king.tres" id="n_king"]
+[ext_resource type="Resource" path="res://data/bosses/source.tres" id="n_source"]
 
 [node name="BossSandbox" type="Node2D"]
 script = ExtResource("1_sandbox")
 bosses = Array[ExtResource("2_wave")]([ExtResource("3_leech"), ExtResource("4_fortress"), ExtResource("9_elite")])
-extra_bosses = Array[ExtResource("10_boss")]([ExtResource("11_corsair"), ExtResource("12_oracle"), ExtResource("13_mirror"), ExtResource("14_echo"), ExtResource("15_singular")])
+extra_bosses = Array[ExtResource("10_boss")]([ExtResource("11_corsair"), ExtResource("12_oracle"), ExtResource("13_mirror"), ExtResource("14_echo"), ExtResource("15_singular"), ExtResource("n_dredger"), ExtResource("n_borer"), ExtResource("n_ringmaster"), ExtResource("n_medusa"), ExtResource("n_midnight"), ExtResource("n_orbital"), ExtResource("n_king"), ExtResource("n_source")])
 
 [node name="Arena" type="Node2D" parent="."]
 script = ExtResource("5_arena")
@@ -62,4 +70,4 @@ offset_bottom = -16.0
 grow_vertical = 0
 modulate = Color(1, 1, 1, 0.6)
 theme_override_font_sizes/font_size = 14
-text = "1 Sanguijuela madre · 2 Fortaleza torreta · 3 Forja Titán · 4 Corsario Ancla · 5 Oráculo · 6 Doble Espejo · 7 El Eco · 8 Núcleo Singular · K quitar 10 % al jefe · H reparar la nave · WASD + ratón + clic"
+text = "1 Sanguijuela madre · 2 Fortaleza torreta · 3 Forja Titán · 4 Corsario Ancla · 5 Oráculo · 6 Doble Espejo · 7 El Eco · 8 Núcleo Singular · Mayús + 1 Draga, 2 Tuneladora, 3 Maestro, 4 Medusa, 5 Medianoche, 6 Sierpe, 7 Rey Apagado, 8 Fuente · K quitar 10 % al jefe · H reparar la nave · WASD + ratón + clic"
