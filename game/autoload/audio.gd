@@ -81,6 +81,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _web_music == null:
+		_wait_for_mixer()
 	if _queued_music != null:
 		_update_queued_music()
 	if _web_music != null:
@@ -91,6 +93,16 @@ func _process(_delta: float) -> void:
 			var entry: Dictionary = _loops[key]
 			if not is_instance_valid(entry.owner):
 				_stop_loop_entry(key, 0.1)
+
+
+## Works around a crash of the engine (signal 11, godotengine/godot#124217): a
+## volume or pan change swaps data that the mixing thread may still be reading,
+## and Godot frees the old copy two frames later. The mixer holds this lock for
+## its whole step, so taking it once per frame outlives any old copy.
+## Remove it when the engine has the fix.
+func _wait_for_mixer() -> void:
+	AudioServer.lock()
+	AudioServer.unlock()
 
 
 # ---------------------------------------------------------------- effects
