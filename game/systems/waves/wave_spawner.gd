@@ -383,6 +383,8 @@ func _spawn_boss(boss_data: BossData, at: Vector2) -> Boss:
 func _spawn_enemy(enemy_data: EnemyData, spawn_position: Vector2, affix: EnemyAffix = null) -> Enemy:
 	var enemy: Enemy = _pool.pop_back() if not _pool.is_empty() else _create_enemy()
 	enemy.move_bounds = spawn_bounds
+	if enemy_data.speed <= 0.0:
+		spawn_position = AsteroidField.free_point(spawn_position, enemy_data.radius, spawn_bounds)
 	enemy.activate(enemy_data, _target, spawn_position, _projectiles,
 			current_wave.enemy_health_multiplier * DifficultyModifiers.enemy_health,
 			current_wave.enemy_speed_multiplier * DifficultyModifiers.enemy_speed,
