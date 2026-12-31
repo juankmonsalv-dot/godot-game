@@ -73,6 +73,9 @@ func _process(_delta: float) -> bool:
 			for id: StringName in [&"shot", &"floor_start"]:
 				if int(counts.get(id, 0)) == 0:
 					return _fail("'%s' never played in a run" % id)
+			var shot_error: String = _check_ship_shots(current_scene.get_node(^"Player"))
+			if not shot_error.is_empty():
+				return _fail(shot_error)
 			var song: String = String(_audio.get(&"current_music"))
 			if not (song.begins_with("music_stage") or song.begins_with("music_theme")):
 				return _fail("run did not start floor music (%s)" % song)
@@ -137,6 +140,30 @@ func _check_boss_songs() -> String:
 	return ""
 
 
+func _ship_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for ship: Resource in load("res://data/ships/ship_catalog.tres").get(&"ships"):
+		ids.append(ship.get(&"id"))
+	return ids
+
+
+## Each ship fires its own sound, and quieter when it fires very fast.
+func _check_ship_shots(player: Node) -> String:
+	for id: StringName in _ship_ids():
+		player.call(&"set_shot_sound", id)
+		player.call(&"_shoot")
+		if int((_audio.get(&"play_counts") as Dictionary).get(StringName("shot_" + id), 0)) == 0:
+			return "ship '%s' does not play its own shot" % id
+	var usual: float = player.get(&"attack_speed")
+	player.set(&"attack_speed", 5.5)
+	var normal: float = player.call(&"_get_shot_volume_offset")
+	player.set(&"attack_speed", 24.0)
+	var fast: float = player.call(&"_get_shot_volume_offset")
+	player.set(&"attack_speed", usual)
+	player.call(&"set_shot_sound", &"")
+	return "" if normal == 0.0 and fast <= -7.9 else "shot volume does not fall with fire rate (%.1f, %.1f)" % [normal, fast]
+
+
 func _check_static() -> String:
 	for bus_name: String in ["Music", "SFX", "UI"]:
 		if AudioServer.get_bus_index(bus_name) < 0:
@@ -179,6 +206,9 @@ func _check_static() -> String:
 	for card_id: StringName in _ids_in("res://data/cards"):
 		if not ids.has(StringName("card_play_" + card_id)):
 			return "bank lacks 'card_play_%s'" % card_id
+	for ship_id: StringName in _ship_ids():
+		if not ids.has(StringName("shot_" + ship_id)):
+			return "bank lacks 'shot_%s'" % ship_id
 	for rarity: int in range(1, 5):
 		if not ids.has(StringName("item_pickup_r%d" % rarity)):
 			return "bank lacks 'item_pickup_r%d'" % rarity

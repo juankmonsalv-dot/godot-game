@@ -6,7 +6,7 @@ Todo el sonido del juego (efectos y música) es **sintético**: se genera con un
 
 | Familia | Sonidos |
 | --- | --- |
-| Armas de la nave | `shot` (bala normal; las balas grandes suenan más graves), `shot_charged` (disparo cargado), `laser_loop` (zumbido continuo mientras el láser dispara) + `laser_hit` (chisporroteo al quemar), `chain_zap` (cadena eléctrica), `drone_shot` (misiles de los drones), `ricochet` (rebote), `fragment` (metralla), `shockwave` (onda de choque) |
+| Armas de la nave | `shot_<nave>` (**un disparo propio por nave**, 3 variantes; ver abajo; `shot` es el genérico; si las balas crecen suenan más graves), `shot_charged` (disparo cargado), `laser_loop` (zumbido continuo mientras el láser dispara; la nave Láser usa el suyo, `laser_loop_laser`) + `laser_hit` (chisporroteo al quemar), `chain_zap` (cadena eléctrica), `drone_shot` (misiles de los drones), `ricochet` (rebote), `fragment` (metralla), `shockwave` (onda de choque) |
 | Impactos | `hit` (bala contra enemigo), `hit_guard` (escudo o guardia frontal), `hit_wall`, `boss_hit` (metálico) |
 | Muertes | Una **propia para cada uno de los 24 enemigos** (`enemy_death_<id>`), en 6 familias: pop (naves pequeñas), metal (acorazados y torretas), orgánica (sanguijuelas), bomba (bombarderos, minas, nodriza), eléctrica (naves de energía) y fase (parpadeador, fásico). Genéricas `enemy_death` (3 variantes) y `enemy_death_big` |
 | Enemigos | Disparo por tipo (`enemy_shot_turret`, `_scatter_turret`, `_spiral_turret`, `_sniper`, `_bomber`; el resto usa `enemy_shot`), `enemy_beam` (barredor), `enemy_dash_windup` + `enemy_dash` (embestida), `enemy_blink` (teletransporte), `enemy_heal` (reparador), `enemy_spawn` (nodriza y minador), `enemy_warp` (llega un escuadrón) |
@@ -36,6 +36,23 @@ Todo el sonido del juego (efectos y música) es **sintético**: se genera con un
 - 32 voces en el mundo (se oyen desde su sitio: panorama y distancia) + 16 sin posición (interfaz, la nave). Nunca se crean reproductores durante la partida.
 - Cada sonido tiene `max_voices` (copias a la vez; una nueva reemplaza a la más vieja) y `min_interval` (si suena otra vez antes, se descarta). Así 200 muertes en un frame son unas pocas explosiones.
 - Limitador en el bus Master: muchas explosiones juntas no saturan.
+
+## Disparos de las naves
+Suenan cientos de veces por piso, así que todos son cortos (menos de 0,25 s), de ataque suave y sin agudos (corte en 2600 Hz), y las naves que disparan más seguido suenan más bajo por disparo. Por encima de 6 disparos por segundo el volumen baja 4 dB cada vez que se duplica la cadencia (máximo 8 dB).
+
+| Nave | Sonido |
+| --- | --- |
+| Caza | toque seco y redondo |
+| Tanque | dos golpes graves casi juntos |
+| Láser | zumbido grave y cálido que respira |
+| Cristal | nota de vidrio apagada |
+| Enjambre | doble chirrido pequeño con aleteo |
+| Taladro | crujido de grava con golpe sordo |
+| Fantasma | soplo que pasa |
+| Reactor | bocanada de llama |
+| Cultista | «om» grave muy corto a dos voces |
+
+Se generan con `python3 tools/audio/ship_shots.py`.
 
 ## Añadir o cambiar un sonido
 1. Escribe una función `sfx_<nombre>()` en `tools/audio/generate_audio.py` y añádela a `SOUNDS` o `EXTRA_SOUNDS` con su bus, volumen, variación de tono, voces e intervalo.

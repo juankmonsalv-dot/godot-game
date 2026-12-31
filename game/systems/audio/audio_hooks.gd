@@ -53,7 +53,7 @@ func _physics_process(_delta: float) -> void:
 			_lasers.remove_at(i)
 			continue
 		if laser.is_firing():
-			_audio.call(&"start_loop", &"laser_loop", laser)
+			_audio.call(&"start_loop", _get_laser_loop(laser), laser)
 		elif _audio.call(&"is_loop_playing", laser):
 			_audio.call(&"stop_loop", laser, 0.08)
 	for i: int in range(_storms.size() - 1, -1, -1):
@@ -131,6 +131,14 @@ func _on_node_added(node: Node) -> void:
 
 
 # ---------------------------------------------------------------- ship
+
+## The Láser has its own softer beam; any other ship with the item uses the common one.
+func _get_laser_loop(laser: LaserBeam) -> StringName:
+	var player: Player = laser.get_parent() as Player
+	if player == null or player.shot_sound == &"":
+		return &"laser_loop"
+	return _audio.call(&"resolve", &"laser_loop", player.shot_sound)
+
 
 func _hook_player(player: Player) -> void:
 	_ship_hp[player.get_instance_id()] = player.hp

@@ -30,6 +30,10 @@ const BARREL_SPACING: float = 14.0
 ## Size multiplier of a charged shot (its damage comes from ProjectileStats).
 const CHARGED_SIZE_MULTIPLIER: float = 1.8
 ## Body opacity while intangible.
+## Above this many shots per second each doubling takes SHOT_FADE_DB off the shot sound.
+const SHOT_FADE_RATE: float = 6.0
+const SHOT_FADE_DB: float = 4.0
+const SHOT_FADE_MAX_DB: float = 8.0
 const INTANGIBLE_ALPHA: float = 0.35
 # Input actions are defined in project.godot (see docs/architecture/contracts/core.md).
 const ACTION_UP: StringName = &"move_up"
@@ -110,6 +114,10 @@ var aim_direction: Vector2 = Vector2.ZERO
 var damage_filters: Array[Callable] = []
 
 var _fire_cooldown: float = 0.0
+## Ship id: each shot plays "shot_<this>" (plain "shot" when empty or not in the bank).
+var shot_sound: StringName = &""
+## Bullet size of the bare ship, the one its shot sound is made for.
+var _shot_sound_size: float = 1.0
 var _invulnerable_left: float = 0.0
 ## Seconds since the last shot (charged shots).
 var _idle_time: float = 0.0
@@ -237,6 +245,12 @@ func is_invulnerable() -> bool:
 
 func is_intangible() -> bool:
 	return _intangible_left > 0.0
+
+
+## The ship's own shot, tuned to the bullet size it has now (ShipLoadout).
+func set_shot_sound(ship_id: StringName) -> void:
+	shot_sound = ship_id
+	_shot_sound_size = projectile_size
 
 
 ## Call after changing the base stats from outside (ShipLoadout): full hull
@@ -432,8 +446,20 @@ func _shoot() -> void:
 		projectile.setup_with_stats(shot.origin, direction, stats)
 		projectile.shooter = self
 		parent.add_child(projectile)
-	Sfx.play(&"shot_charged" if charged else &"shot", 0.0, 1.0 / sqrt(maxf(stats.size, 0.25)))
+	# The own sound of a ship is made for its usual bullet: only size gained later makes it deeper.
+	if charged:
+		Sfx.play(&"shot_charged", 0.0, 1.0 / sqrt(maxf(stats.size, 0.25)))
+	else:
+		var relative_size: float = stats.size / maxf(_shot_sound_size, 0.01)
+		Sfx.play_variant(&"shot", shot_sound, _get_shot_volume_offset(), clampf(1.0 / sqrt(maxf(relative_size, 0.25)), 0.6, 1.25))
 	shot_fired.emit()
+
+
+
+## Fast fire gets quieter per shot, so a build full of attack speed does not tire the ear.
+func _get_shot_volume_offset() -> float:
+	var rate: float = attack_speed * fire_rate_factor
+	return -minf(SHOT_FADE_DB * maxf(log(maxf(rate, 0.01) / SHOT_FADE_RATE) / log(2.0), 0.0), SHOT_FADE_MAX_DB)
 
 
 func _end_intangibility() -> void:
