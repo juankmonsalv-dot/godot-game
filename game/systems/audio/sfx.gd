@@ -20,6 +20,13 @@ static func play_at(id: StringName, position: Vector2, volume_offset_db: float =
 		audio.call(&"play_at", id, position, volume_offset_db, pitch_scale)
 
 
+## Flat version of play_variant_at (the ship's own shot).
+static func play_variant(id: StringName, variant: StringName, volume_offset_db: float = 0.0, pitch_scale: float = 1.0) -> void:
+	var audio: Node = get_audio()
+	if audio != null:
+		audio.call(&"play", id if variant == &"" else audio.call(&"resolve", id, variant), volume_offset_db, pitch_scale)
+
+
 ## `id_<variant>` when the bank has it, otherwise `id` (per-enemy or per-boss sounds).
 static func play_variant_at(id: StringName, variant: StringName, position: Vector2, volume_offset_db: float = 0.0, pitch_scale: float = 1.0) -> void:
 	var audio: Node = get_audio()

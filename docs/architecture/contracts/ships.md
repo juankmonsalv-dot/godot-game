@@ -11,6 +11,7 @@
 
 ## Habilidad propia
 - `ShipAbility` (recurso): `id`, `display_name`, `description`, `cooldown`, `color`, `activate(controller) -> bool`, `get_sound_id()` = `ship_ability_<id>` (obligatorio en el banco de sonidos).
+- Disparo: `shot_<id de nave>` es obligatorio en el banco de sonidos (`audio_test` lo exige). `ShipLoadout` llama a `Player.set_shot_sound(id)`; `laser_loop_<id>` es opcional.
 - `ShipData.attachments`: escenas hijas del `Player` toda la partida (Enjambre: `SwarmDrones`; Reactor: `HeatCore`; Cultista: `BloodRite`); `support_damage_ratio` solo cambia la barra de Daño/s de la selección.
 - `Player`: `weapon_locked` (ningún arma dispara), `fire_rate_factor` (cadencia aparte de `attack_speed`), `pay_hull(n) -> bool` y señal `hull_paid` (precio, no golpe: no rompe "Intocable").
 - Sprites a mano: `assets/textures/ships/<design>.png` (68 px, morro a +x, sin anillo), generados por `tools/ship_sprites/export_ship_sprites.py`; `PixelShipArt` los usa si existen. El diseño necesita además su entrada en `ShipDesigns` (motores).

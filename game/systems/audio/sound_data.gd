@@ -4,7 +4,7 @@ extends Resource
 ## how the Audio autoload plays it. Contract: docs/architecture/contracts/audio.md
 
 @export var id: StringName = &""
-## Variants: each play picks one at random.
+## Variants: each play picks one at random, never the last one again.
 @export var streams: Array[AudioStream] = []
 ## Music: paths instead of streams, so a song is only loaded when it is about to play
 ## (the web version does not even download it before).
@@ -26,13 +26,16 @@ extends Resource
 ## track at the end of a bar. 0 = unknown.
 @export_range(0.0, 300.0) var bpm: float = 0.0
 
+var _last_pick: int = -1
+
 
 func pick_stream() -> AudioStream:
 	if streams.is_empty():
 		return null
 	if streams.size() == 1:
 		return streams[0]
-	return streams[randi() % streams.size()]
+	_last_pick = (_last_pick + 1 + randi() % (streams.size() - 1)) % streams.size() if _last_pick >= 0 else randi() % streams.size()
+	return streams[_last_pick]
 
 
 ## Seconds in one bar, 0 when the tempo is unknown.
