@@ -123,6 +123,8 @@ func _start() -> void:
 	_check(screen.get_card_views().size() == shop.cards.size() and screen.get_item_tiles().size() == shop.items.size(),
 			"one card view per card and one item tile per item")
 	var money: int = int(state.get(&"money"))
+	var cut: PackedStringArray = await _find_cut_descriptions()
+	_check(cut.is_empty(), "every item description fits its shop tile: %s" % ", ".join(cut))
 	screen.get_item_tiles()[0].pressed.emit()
 	_check(shop.items_sold[0] and int(state.get(&"money")) < money, "clicking an item tile buys it")
 	screen.get_card_views()[1].pressed.emit()
@@ -142,6 +144,39 @@ func _start() -> void:
 	RunMap.auto_pick = false
 	print("Shop: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
+
+
+## Names of the items whose description does not fit a tile of the shop's size.
+func _find_cut_descriptions() -> PackedStringArray:
+	var window_size: Vector2i = root.size
+	root.size = Vector2i(1280, 720)  # Headless opens a tiny window, where the font rounds up a lot.
+	var layer := CanvasLayer.new()
+	root.add_child(layer)
+	var holder := Control.new()
+	holder.theme = NeonUi.hud_theme()
+	layer.add_child(holder)
+	var grid := GridContainer.new()
+	grid.columns = 12
+	holder.add_child(grid)
+	for file: String in DirAccess.get_files_at("res://data/items"):
+		var item: ItemData = load("res://data/items/" + file) as ItemData
+		if item == null:
+			continue
+		var tile := ShopItemTile.new()
+		tile.custom_minimum_size = ShopScreen.ITEM_TILE_SIZE
+		grid.add_child(tile)
+		tile.set_item(item)
+	for i: int in 5:
+		await process_frame
+	var cut: PackedStringArray = PackedStringArray()
+	for tile: ShopItemTile in grid.get_children():
+		var label: Label = tile._description
+		var needed: float = label.get_line_count() * label.get_line_height()
+		if label.position.y + needed > (label.get_parent() as Control).size.y or label.get_parent().size.y > tile.size.y:
+			cut.append(tile.item.display_name)
+	layer.queue_free()
+	root.size = window_size
+	return cut
 
 
 ## Path of the "Seguir la ruta" button inside the screen.

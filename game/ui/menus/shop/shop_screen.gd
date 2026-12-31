@@ -10,7 +10,7 @@ extends CanvasLayer
 
 const CARD_VIEW_SCENE: PackedScene = preload("res://ui/cards/card_view.tscn")
 const SHOP_COLOR: Color = Color(1.0, 0.85, 0.3)
-const ITEM_TILE_SIZE: Vector2 = Vector2(330.0, 150.0)
+const ITEM_TILE_SIZE: Vector2 = Vector2(480.0, 150.0)
 const DECK_COLUMNS: int = 5
 
 var is_open: bool = false
@@ -306,7 +306,7 @@ func _build() -> void:
 	add_child(_root)
 	var dim := ColorRect.new()
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.01, 0.01, 0.04, 0.93)
+	dim.color = Color(0.01, 0.01, 0.04)  # Opaque: the HUD behind must not show under the title.
 	_root.add_child(dim)
 
 	_title = Label.new()
