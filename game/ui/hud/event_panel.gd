@@ -4,6 +4,7 @@ extends VBoxContainer
 ## line (timer, progress) and the result when it ends. Builds its own labels.
 
 const RESULT_TIME: float = 3.0
+const TOP: float = 206.0  # below the minimap
 
 var _title := Label.new()
 var _description := Label.new()
@@ -14,7 +15,7 @@ var _tween: Tween
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 16)
-	offset_top += 190.0  # below the minimap
+	offset_top = TOP
 	grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	custom_minimum_size = Vector2(340.0, 0.0)
 	alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -40,6 +41,11 @@ func show_event(event_data: EventData) -> void:
 	_status.text = ""
 	_status.hide()
 	show()
+
+
+## Leaves `height` px free above the panel for another widget under the minimap.
+func make_room(height: float) -> void:
+	offset_top = TOP + height
 
 
 func set_status(text: String) -> void:

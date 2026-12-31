@@ -52,6 +52,12 @@ func _ready() -> void:
 		counter.name = &"SignalCounter"
 		hud.add_child(counter)
 		counter.bind(self)
+		if hud.has_method(&"get_event_panel"):
+			var panel: EventPanel = hud.call(&"get_event_panel")
+			var make_room: Callable = func() -> void:
+				panel.make_room(SignalCounter.ROOM if counter.visible else 0.0)
+			counter.visibility_changed.connect(make_room)
+			make_room.call()
 
 
 func is_complete() -> bool:
