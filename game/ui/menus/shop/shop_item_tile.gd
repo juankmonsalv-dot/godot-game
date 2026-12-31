@@ -36,6 +36,7 @@ func _ready() -> void:
 	_rarity = _label(14)
 	text_box.add_child(_rarity)
 	_description = _label(14)
+	_description.add_theme_constant_override(&"line_spacing", 0)
 	_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_description.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_description.add_theme_color_override(&"font_color", NeonPalette.current().text_dim.lightened(0.25))

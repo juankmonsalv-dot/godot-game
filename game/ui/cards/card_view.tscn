@@ -40,7 +40,7 @@ mouse_filter = 2
 theme_override_constants/margin_left = 14
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 34
+theme_override_constants/margin_bottom = 32
 
 [node name="Layout" type="VBoxContainer" parent="Body/Margin"]
 layout_mode = 2
@@ -87,6 +87,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 13
 autowrap_mode = 3
 text_overrun_behavior = 3
