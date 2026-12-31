@@ -7,6 +7,8 @@ extends Control
 const COLOR := Color(1.0, 0.48, 0.85)
 const SLOT: float = 26.0
 const WIDTH: float = 300.0
+## Height the event panel leaves free while the counter shows.
+const ROOM: float = 44.0
 
 var _signal: SecretSignal
 var _hint := Label.new()

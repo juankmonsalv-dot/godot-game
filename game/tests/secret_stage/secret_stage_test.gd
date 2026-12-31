@@ -24,9 +24,10 @@ func _run() -> void:
 	_test_data()
 	_test_map()
 	await _test_fragments()
+	await _test_hud_room()
 	await _test_relic()
 	await _test_trip()
-	_check(_finished == 5, "every test ran to its end (%d)" % _finished)
+	_check(_finished == 6, "every test ran to its end (%d)" % _finished)
 	print("Secret stage: %s" % ("OK" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -145,6 +146,31 @@ func _test_fragments() -> void:
 	_check(secret.is_complete(), "a clean floor gives fragment 3 (hull paid is not a hit)")
 	for node: Node in [secret, run_map, player]:
 		node.free()
+	_finished += 1
+
+
+## The event panel of the HUD moves down while the fragment counter shows.
+func _test_hud_room() -> void:
+	var hud: CanvasLayer = (load("res://ui/hud/run_hud.tscn") as PackedScene).instantiate()
+	root.add_child(hud)
+	hud.process_mode = Node.PROCESS_MODE_DISABLED  # no player to show here
+	var secret := SecretSignal.new()
+	secret.hud = hud
+	root.add_child(secret)
+	var panel: Control = hud.call(&"get_event_panel")
+	var counter: Control = hud.get_node("SignalCounter")
+	var top: float = panel.offset_top
+	secret.add_fragment()
+	panel.show()
+	await process_frame
+	await process_frame
+	_check(counter.visible and panel.offset_top > top, "the event panel makes room for the counter")
+	_check(not panel.get_global_rect().intersects(counter.get_global_rect()), "they do not overlap")
+	secret.is_rift_open = true
+	secret.rift_opened.emit()
+	_check(not counter.visible and panel.offset_top == top, "it goes back up when the counter hides")
+	secret.queue_free()
+	hud.queue_free()
 	_finished += 1
 
 
