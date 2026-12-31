@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SoundBank" load_steps=1031 format=3]
+[gd_resource type="Resource" script_class="SoundBank" load_steps=1049 format=3]
 
 [ext_resource type="Script" path="res://systems/audio/sound_bank.gd" id="bank_script"]
 [ext_resource type="Script" path="res://systems/audio/sound_data.gd" id="data_script"]
@@ -460,30 +460,48 @@
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_fighter_1.wav" id="s_shot_fighter_1"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_fighter_2.wav" id="s_shot_fighter_2"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_fighter_3.wav" id="s_shot_fighter_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_fighter_4.wav" id="s_shot_fighter_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_fighter_5.wav" id="s_shot_fighter_5"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_tank_1.wav" id="s_shot_tank_1"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_tank_2.wav" id="s_shot_tank_2"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_tank_3.wav" id="s_shot_tank_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_tank_4.wav" id="s_shot_tank_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_tank_5.wav" id="s_shot_tank_5"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_laser_1.wav" id="s_shot_laser_1"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_laser_2.wav" id="s_shot_laser_2"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_laser_3.wav" id="s_shot_laser_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_laser_4.wav" id="s_shot_laser_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_laser_5.wav" id="s_shot_laser_5"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_crystal_1.wav" id="s_shot_crystal_1"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_crystal_2.wav" id="s_shot_crystal_2"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_crystal_3.wav" id="s_shot_crystal_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_crystal_4.wav" id="s_shot_crystal_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_crystal_5.wav" id="s_shot_crystal_5"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_swarm_1.wav" id="s_shot_swarm_1"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_swarm_2.wav" id="s_shot_swarm_2"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_swarm_3.wav" id="s_shot_swarm_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_swarm_4.wav" id="s_shot_swarm_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_swarm_5.wav" id="s_shot_swarm_5"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_drill_1.wav" id="s_shot_drill_1"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_drill_2.wav" id="s_shot_drill_2"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_drill_3.wav" id="s_shot_drill_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_drill_4.wav" id="s_shot_drill_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_drill_5.wav" id="s_shot_drill_5"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_ghost_1.wav" id="s_shot_ghost_1"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_ghost_2.wav" id="s_shot_ghost_2"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_ghost_3.wav" id="s_shot_ghost_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_ghost_4.wav" id="s_shot_ghost_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_ghost_5.wav" id="s_shot_ghost_5"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_reactor_1.wav" id="s_shot_reactor_1"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_reactor_2.wav" id="s_shot_reactor_2"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_reactor_3.wav" id="s_shot_reactor_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_reactor_4.wav" id="s_shot_reactor_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_reactor_5.wav" id="s_shot_reactor_5"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_cultist_1.wav" id="s_shot_cultist_1"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_cultist_2.wav" id="s_shot_cultist_2"]
 [ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_cultist_3.wav" id="s_shot_cultist_3"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_cultist_4.wav" id="s_shot_cultist_4"]
+[ext_resource type="AudioStreamWAV" path="res://assets/audio/sfx/shot_cultist_5.wav" id="s_shot_cultist_5"]
 [ext_resource type="AudioStreamOggVorbis" path="res://assets/audio/loops/laser_loop_laser.ogg" id="s_laser_loop_laser"]
 
 [sub_resource type="Resource" id="d0"]
@@ -6855,99 +6873,99 @@ bpm = 152.0
 [sub_resource type="Resource" id="d_shot_fighter"]
 script = ExtResource("data_script")
 id = &"shot_fighter"
-streams = Array[AudioStream]([ExtResource("s_shot_fighter_1"), ExtResource("s_shot_fighter_2"), ExtResource("s_shot_fighter_3")])
+streams = Array[AudioStream]([ExtResource("s_shot_fighter_1"), ExtResource("s_shot_fighter_2"), ExtResource("s_shot_fighter_3"), ExtResource("s_shot_fighter_4"), ExtResource("s_shot_fighter_5")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.05
-max_voices = 3
+max_voices = 4
 min_interval = 0.06
 positional = false
 
 [sub_resource type="Resource" id="d_shot_tank"]
 script = ExtResource("data_script")
 id = &"shot_tank"
-streams = Array[AudioStream]([ExtResource("s_shot_tank_1"), ExtResource("s_shot_tank_2"), ExtResource("s_shot_tank_3")])
+streams = Array[AudioStream]([ExtResource("s_shot_tank_1"), ExtResource("s_shot_tank_2"), ExtResource("s_shot_tank_3"), ExtResource("s_shot_tank_4"), ExtResource("s_shot_tank_5")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.05
-max_voices = 3
+max_voices = 4
 min_interval = 0.06
 positional = false
 
 [sub_resource type="Resource" id="d_shot_laser"]
 script = ExtResource("data_script")
 id = &"shot_laser"
-streams = Array[AudioStream]([ExtResource("s_shot_laser_1"), ExtResource("s_shot_laser_2"), ExtResource("s_shot_laser_3")])
+streams = Array[AudioStream]([ExtResource("s_shot_laser_1"), ExtResource("s_shot_laser_2"), ExtResource("s_shot_laser_3"), ExtResource("s_shot_laser_4"), ExtResource("s_shot_laser_5")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.05
-max_voices = 3
+max_voices = 4
 min_interval = 0.06
 positional = false
 
 [sub_resource type="Resource" id="d_shot_crystal"]
 script = ExtResource("data_script")
 id = &"shot_crystal"
-streams = Array[AudioStream]([ExtResource("s_shot_crystal_1"), ExtResource("s_shot_crystal_2"), ExtResource("s_shot_crystal_3")])
+streams = Array[AudioStream]([ExtResource("s_shot_crystal_1"), ExtResource("s_shot_crystal_2"), ExtResource("s_shot_crystal_3"), ExtResource("s_shot_crystal_4"), ExtResource("s_shot_crystal_5")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.05
-max_voices = 3
+max_voices = 4
 min_interval = 0.06
 positional = false
 
 [sub_resource type="Resource" id="d_shot_swarm"]
 script = ExtResource("data_script")
 id = &"shot_swarm"
-streams = Array[AudioStream]([ExtResource("s_shot_swarm_1"), ExtResource("s_shot_swarm_2"), ExtResource("s_shot_swarm_3")])
+streams = Array[AudioStream]([ExtResource("s_shot_swarm_1"), ExtResource("s_shot_swarm_2"), ExtResource("s_shot_swarm_3"), ExtResource("s_shot_swarm_4"), ExtResource("s_shot_swarm_5")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.05
-max_voices = 3
+max_voices = 4
 min_interval = 0.06
 positional = false
 
 [sub_resource type="Resource" id="d_shot_drill"]
 script = ExtResource("data_script")
 id = &"shot_drill"
-streams = Array[AudioStream]([ExtResource("s_shot_drill_1"), ExtResource("s_shot_drill_2"), ExtResource("s_shot_drill_3")])
+streams = Array[AudioStream]([ExtResource("s_shot_drill_1"), ExtResource("s_shot_drill_2"), ExtResource("s_shot_drill_3"), ExtResource("s_shot_drill_4"), ExtResource("s_shot_drill_5")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.05
-max_voices = 3
+max_voices = 4
 min_interval = 0.06
 positional = false
 
 [sub_resource type="Resource" id="d_shot_ghost"]
 script = ExtResource("data_script")
 id = &"shot_ghost"
-streams = Array[AudioStream]([ExtResource("s_shot_ghost_1"), ExtResource("s_shot_ghost_2"), ExtResource("s_shot_ghost_3")])
+streams = Array[AudioStream]([ExtResource("s_shot_ghost_1"), ExtResource("s_shot_ghost_2"), ExtResource("s_shot_ghost_3"), ExtResource("s_shot_ghost_4"), ExtResource("s_shot_ghost_5")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.05
-max_voices = 3
+max_voices = 4
 min_interval = 0.06
 positional = false
 
 [sub_resource type="Resource" id="d_shot_reactor"]
 script = ExtResource("data_script")
 id = &"shot_reactor"
-streams = Array[AudioStream]([ExtResource("s_shot_reactor_1"), ExtResource("s_shot_reactor_2"), ExtResource("s_shot_reactor_3")])
+streams = Array[AudioStream]([ExtResource("s_shot_reactor_1"), ExtResource("s_shot_reactor_2"), ExtResource("s_shot_reactor_3"), ExtResource("s_shot_reactor_4"), ExtResource("s_shot_reactor_5")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.05
-max_voices = 3
+max_voices = 4
 min_interval = 0.06
 positional = false
 
 [sub_resource type="Resource" id="d_shot_cultist"]
 script = ExtResource("data_script")
 id = &"shot_cultist"
-streams = Array[AudioStream]([ExtResource("s_shot_cultist_1"), ExtResource("s_shot_cultist_2"), ExtResource("s_shot_cultist_3")])
+streams = Array[AudioStream]([ExtResource("s_shot_cultist_1"), ExtResource("s_shot_cultist_2"), ExtResource("s_shot_cultist_3"), ExtResource("s_shot_cultist_4"), ExtResource("s_shot_cultist_5")])
 bus = &"SFX"
 volume_db = -9.0
 pitch_jitter = 0.05
-max_voices = 3
+max_voices = 4
 min_interval = 0.06
 positional = false
 

@@ -30,10 +30,9 @@ const BARREL_SPACING: float = 14.0
 ## Size multiplier of a charged shot (its damage comes from ProjectileStats).
 const CHARGED_SIZE_MULTIPLIER: float = 1.8
 ## Body opacity while intangible.
-## Above this many shots per second each doubling takes SHOT_FADE_DB off the shot sound.
-const SHOT_FADE_RATE: float = 6.0
-const SHOT_FADE_DB: float = 4.0
-const SHOT_FADE_MAX_DB: float = 8.0
+## Each time the fire rate doubles over the ship's usual one, its shot loses this many dB.
+const SHOT_FADE_DB: float = 3.5
+const SHOT_FADE_MAX_DB: float = 9.0
 const INTANGIBLE_ALPHA: float = 0.35
 # Input actions are defined in project.godot (see docs/architecture/contracts/core.md).
 const ACTION_UP: StringName = &"move_up"
@@ -116,8 +115,9 @@ var damage_filters: Array[Callable] = []
 var _fire_cooldown: float = 0.0
 ## Ship id: each shot plays "shot_<this>" (plain "shot" when empty or not in the bank).
 var shot_sound: StringName = &""
-## Bullet size of the bare ship, the one its shot sound is made for.
+## Bullet size and fire rate of the bare ship, the ones its shot sound is made for.
 var _shot_sound_size: float = 1.0
+var _shot_sound_rate: float = 4.0
 var _invulnerable_left: float = 0.0
 ## Seconds since the last shot (charged shots).
 var _idle_time: float = 0.0
@@ -251,6 +251,7 @@ func is_intangible() -> bool:
 func set_shot_sound(ship_id: StringName) -> void:
 	shot_sound = ship_id
 	_shot_sound_size = projectile_size
+	_shot_sound_rate = attack_speed
 
 
 ## Call after changing the base stats from outside (ShipLoadout): full hull
@@ -459,7 +460,7 @@ func _shoot() -> void:
 ## Fast fire gets quieter per shot, so a build full of attack speed does not tire the ear.
 func _get_shot_volume_offset() -> float:
 	var rate: float = attack_speed * fire_rate_factor
-	return -minf(SHOT_FADE_DB * maxf(log(maxf(rate, 0.01) / SHOT_FADE_RATE) / log(2.0), 0.0), SHOT_FADE_MAX_DB)
+	return -minf(SHOT_FADE_DB * maxf(log(maxf(rate, 0.01) / maxf(_shot_sound_rate, 0.1)) / log(2.0), 0.0), SHOT_FADE_MAX_DB)
 
 
 func _end_intangibility() -> void:

@@ -154,14 +154,19 @@ func _check_ship_shots(player: Node) -> String:
 		player.call(&"_shoot")
 		if int((_audio.get(&"play_counts") as Dictionary).get(StringName("shot_" + id), 0)) == 0:
 			return "ship '%s' does not play its own shot" % id
+	var last: AudioStream
+	for i: int in 20:
+		var stream: AudioStream = _get_sound(&"shot_fighter").pick_stream()
+		if stream == last:
+			return "the same shot variant twice in a row"
+		last = stream
 	var usual: float = player.get(&"attack_speed")
-	player.set(&"attack_speed", 5.5)
 	var normal: float = player.call(&"_get_shot_volume_offset")
-	player.set(&"attack_speed", 24.0)
+	player.set(&"attack_speed", usual * 8.0)
 	var fast: float = player.call(&"_get_shot_volume_offset")
 	player.set(&"attack_speed", usual)
 	player.call(&"set_shot_sound", &"")
-	return "" if normal == 0.0 and fast <= -7.9 else "shot volume does not fall with fire rate (%.1f, %.1f)" % [normal, fast]
+	return "" if normal == 0.0 and fast <= -8.9 else "shot volume does not fall with fire rate (%.1f, %.1f)" % [normal, fast]
 
 
 func _check_static() -> String:
