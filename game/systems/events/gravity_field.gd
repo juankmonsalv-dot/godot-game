@@ -65,10 +65,14 @@ static func clear() -> void:
 
 ## Drift velocity (pixels per second) at `point`, all wells added up. Bullet-only
 ## wells count only when `for_bullets` (the player's bullets ask with true).
-static func pull_at(point: Vector2, for_bullets: bool = false) -> Vector2:
+## `only_deadly` leaves out the wells that never swallow (magnet enemies): enemies
+## ask with true, or a magnet would glue its own squad to one point.
+static func pull_at(point: Vector2, for_bullets: bool = false, only_deadly: bool = false) -> Vector2:
 	var pull: Vector2 = Vector2.ZERO
 	for i: int in well_count:
 		if _bullets_only[i] != 0 and not for_bullets:
+			continue
+		if only_deadly and _kill_radii[i] <= 0.0:
 			continue
 		var offset: Vector2 = _centers[i] - point
 		var distance: float = offset.length()

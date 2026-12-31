@@ -51,7 +51,7 @@ func update_gravity(delta: float) -> bool:
 		GravityField.update_well(e._well_id, e.global_position,
 				e.data.pull_strength if e.data.pulls() else e.data.bullet_pull_strength)
 	elif GravityField.well_count > 0 and not (e.affix != null and e.affix.nature_immune):
-		e.global_position += GravityField.pull_at(e.global_position) * (delta * Enemy.TIDAL_PULL_SCALE)
+		e.global_position += GravityField.pull_at(e.global_position, false, true) * (delta * Enemy.TIDAL_PULL_SCALE)
 		if GravityField.is_swallowed(e.global_position):
 			# The horizon crushes instead of deleting: tough enemies survive
 			# a brush with it, weak ones do not.

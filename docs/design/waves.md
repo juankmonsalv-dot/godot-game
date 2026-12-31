@@ -33,7 +33,7 @@ Cada piso es una oleada. Todo son datos (`.tres`): crear enemigos, escuadrones o
 - **Fase** (`phase_solid_time`, `phase_ghost_time`, `phase_ghost_speed`): alterna entre sólido y fantasma. De fantasma las balas lo atraviesan y no choca; parpadea antes de volver a ser sólido.
 - **Escudo frontal** (`guard_degrees`): bloquea todo daño mientras la nave está dentro de ese ángulo de su frente. Aguanta `guard_strength` veces su vida máxima (1 = tanto como su vida): al gastarse se agrieta, se rompe y deja pasar el daño, y vuelve entero tras `guard_recharge_time` (6 s). Si no llega a romperse y pasa ese tiempo sin golpes, también se repara. Se combina con `turn_rate` bajo.
 - **Estela** (`trail_duration`, `trail_damage`): deja una línea de neón que daña durante esos segundos. Al matarlo, su estela desaparece.
-- **Atracción** (`pull_strength`, `pull_max`): un pozo de gravedad pequeño que atrae nave, balas y enemigos. Nunca traga nada.
+- **Atracción** (`pull_strength`, `pull_max`): un pozo de gravedad pequeño que atrae la nave y las balas, pero no a otros enemigos (si no, pegaba a su escuadrón en un punto). Nunca traga nada.
 - **Garfio** (`hook_*`): tras un aviso lanza un gancho en línea recta; si engancha, arrastra la nave hacia él.
 - **Explosión** (`blast_radius`, `blast_damage`, `blast_enemy_damage`): al morir daña a la nave y a los enemigos cercanos, y puede encadenar otras explosiones.
 - **Nube al morir** (`cloud_radius`, `cloud_seconds`, `cloud_slow`): deja una nube que frena la nave.
