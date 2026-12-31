@@ -15,6 +15,9 @@ extends StaticBody2D
 
 const WORLD_LAYER: int = 1 << 4
 const PLACE_ATTEMPTS: int = 30
+## free_point: air left next to the rock, and directions tried around it.
+const FREE_MARGIN: float = 8.0
+const FREE_ANGLES: int = 16
 ## Corners of the drawn outline.
 const OUTLINE_POINTS: int = 11
 
@@ -43,6 +46,26 @@ static func touches_any(point: Vector2, radius: float) -> bool:
 		if field.find_rock(point, radius) >= 0:
 			return true
 	return false
+
+
+## `point` if a circle there touches no rock; else the closest free spot next to
+## the rock, inside `bounds` (no area = anywhere). For enemies that never move:
+## inside a rock no bullet could reach them and the floor would not end.
+static func free_point(point: Vector2, radius: float, bounds: Rect2) -> Vector2:
+	for field: AsteroidField in active_fields:
+		var index: int = field.find_rock(point, radius)
+		if index < 0:
+			continue
+		var center: Vector2 = field.to_global(field._centers[index])
+		var reach: float = field._radii[index] + radius + FREE_MARGIN
+		var away: float = center.angle_to_point(point)
+		for i: int in FREE_ANGLES:
+			# 0, +1, -1, +2, -2...: the side it was already on comes first.
+			var step: int = ceili(i / 2.0) * (1 if i % 2 == 1 else -1)
+			var spot: Vector2 = center + Vector2.from_angle(away + TAU * step / FREE_ANGLES) * reach
+			if (not bounds.has_area() or bounds.has_point(spot)) and not touches_any(spot, radius):
+				return spot
+	return point
 
 
 ## Breaks every rock of every field that a circle at the global `point`

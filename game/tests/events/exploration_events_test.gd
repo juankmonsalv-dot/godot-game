@@ -38,6 +38,7 @@ func _run() -> void:
 	await _test_camera(player, camera)
 	await _test_arena(run, arena, spawner)
 	await _test_asteroids(run, arena, player)
+	_test_still_enemies(run, spawner)
 	await _test_fugitive(run, player, arena)
 	await _test_ion_storm(run, player, camera, spawner)
 	await _test_chase(run, player, camera, arena, spawner)
@@ -97,6 +98,25 @@ func _test_asteroids(run: Node, arena: Arena, player: Player) -> void:
 	await _wait_physics(1)
 	_check(field.get_count() == 0 and field.get_child_count() == 0, "field clears")
 	field.queue_free()
+
+
+## An enemy that never moves must not appear inside a rock: nothing could hit it.
+func _test_still_enemies(run: Node, spawner: WaveSpawner) -> void:
+	var field := AsteroidField.new()
+	run.add_child(field)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	field.generate(spawner.spawn_bounds, 20, rng, Vector2.ZERO, 300.0)
+	var data: EnemyData = load("res://data/enemies/anemone.tres")
+	var stuck: int = 0
+	for i: int in field.get_count():
+		var enemy: Enemy = spawner._spawn_enemy(data, field.to_global(field._centers[i]))
+		if AsteroidField.touches_any(enemy.global_position, data.radius) \
+				or not spawner.spawn_bounds.has_point(enemy.global_position):
+			stuck += 1
+	_check(field.get_count() > 10 and stuck == 0, "still enemies appear outside the rocks (%d inside)" % stuck)
+	spawner._despawn_enemies()
+	field.free()
 
 
 func _test_fugitive(run: Node, player: Player, arena: Arena) -> void:
